@@ -91,8 +91,12 @@ async function duocVao(req, env) {
     const r = await env.DB.prepare('SELECT gd FROM phien WHERE bam=? AND tao_luc>?').bind(await bam(s), Date.now() - HAN_PHIEN_S * 1000).first();
     if (r) return r.gd;
   }
-  // Cookie kieu cu (truoc khi co nhieu gia dinh) van vao duoc gia dinh 1.
-  if (env.PIN && bang(docCookie(req, 'qlc_ok') || '', await chuKy(env.PIN))) return 1;
+  // Cookie kieu cu (truoc khi co nhieu gia dinh) van vao duoc gia dinh 1 — cho toi khi gia dinh 1 doi PIN tren web.
+  const cu = docCookie(req, 'qlc_ok');
+  if (cu && env.PIN && bang(cu, await chuKy(env.PIN))) {
+    const g = await docGiaDinh(env, 1);
+    if (g && !g.pin_bam) return 1;
+  }
   return 0;
 }
 
@@ -113,23 +117,28 @@ async function dungPin(g, env, pin) {
   return false;
 }
 
+// Chan doan PIN: 5 lan sai / 15 phut / gia dinh => khoa 15 phut (dung chung cho dang nhap va doi PIN).
+async function docSaiPin(env, gd) {
+  const r = await env.DB.prepare('SELECT v FROM cai_dat WHERE k=?').bind(khoaCaiDat(gd, 'sai_pin')).first();
+  return r ? JSON.parse(r.v).filter((t) => Date.now() - t < 15 * 60e3) : [];
+}
+async function ghiSaiPin(env, gd, sai, viec) {
+  sai.push(Date.now());
+  await env.DB.prepare('INSERT INTO cai_dat(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').bind(khoaCaiDat(gd, 'sai_pin'), JSON.stringify(sai)).run();
+  await ghiNhatKy(env, gd, null, 'pin_sai', `${viec} sai PIN (${sai.length}/5)`);
+}
+
 // { pin, ma_gd? }. Khong co ma_gd => gia dinh 1 (dien thoai cu cua nha chu).
-// Chan doan PIN: 5 lan sai / 15 phut / gia dinh => khoa 15 phut.
 async function dangNhap(req, env) {
   const { pin, ma_gd } = await docBody(req);
   const ma = String(ma_gd || '').trim().toLowerCase();
   const g = ma ? await env.DB.prepare('SELECT * FROM gia_dinh WHERE ma=?').bind(ma).first() : await docGiaDinh(env, 1);
   if (!g) return loi('Sai mã gia đình hoặc PIN', 401);
-  if (!coPin(g, env)) return loi('Gia đình này chưa đặt PIN — quét mã QR trên máy con để đặt', 409);
-  const now = Date.now();
-  const k = khoaCaiDat(g.id, 'sai_pin');
-  const r = await env.DB.prepare('SELECT v FROM cai_dat WHERE k=?').bind(k).first();
-  const sai = r ? JSON.parse(r.v).filter((t) => now - t < 15 * 60e3) : [];
+  if (!coPin(g, env)) return loi('Gia đình này chưa đặt PIN — mở link đặt lại PIN người mời gửi, hoặc quét mã QR trên máy con', 409);
+  const sai = await docSaiPin(env, g.id);
   if (sai.length >= 5) return loi('Sai quá 5 lần, thử lại sau 15 phút', 429);
   if (!(await dungPin(g, env, String(pin || '')))) {
-    sai.push(now);
-    await env.DB.prepare('INSERT INTO cai_dat(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').bind(k, JSON.stringify(sai)).run();
-    await ghiNhatKy(env, g.id, null, 'pin_sai', `Đăng nhập sai PIN (${sai.length}/5)`);
+    await ghiSaiPin(env, g.id, sai, 'Đăng nhập');
     return loi(ma ? 'Sai mã gia đình hoặc PIN' : 'Sai PIN', 401);
   }
   return moPhien(env, g.id, { ok: true, ma_gd: g.ma });
@@ -141,12 +150,63 @@ async function dangXuat(req, env) {
   return json({ ok: true }, 200, { 'set-cookie': 'qlc_s=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict' });
 }
 
+// { pin_cu, pin_moi }: doi xong thi dang xuat moi dien thoai khac cua gia dinh (ai biet PIN cu cung bi day ra).
+async function doiPin(req, env, gd) {
+  const { pin_cu, pin_moi } = await docBody(req);
+  const g = await docGiaDinh(env, gd);
+  if (coPin(g, env)) {
+    const sai = await docSaiPin(env, gd);
+    if (sai.length >= 5) return loi('Sai quá 5 lần, thử lại sau 15 phút', 429);
+    if (!(await dungPin(g, env, String(pin_cu || '')))) {
+      await ghiSaiPin(env, gd, sai, 'Đổi PIN');
+      return loi('PIN cũ không đúng', 401);
+    }
+  }
+  const l = pinHopLe(pin_moi);
+  if (l) return loi(l);
+  const h = await bamPin(String(pin_moi));
+  const s = docCookie(req, 'qlc_s');
+  await env.DB.batch([
+    env.DB.prepare('UPDATE gia_dinh SET pin_bam=?, pin_muoi=? WHERE id=?').bind(h.bam, h.muoi, gd),
+    env.DB.prepare('DELETE FROM phien WHERE gd=? AND bam!=?').bind(gd, s ? await bam(s) : ''),
+  ]);
+  await ghiNhatKy(env, gd, null, 'doi_pin', 'Bố mẹ đổi PIN — các điện thoại khác phải đăng nhập lại');
+  // Dien thoai dang dung cookie kieu cu (qlc_ok) => cap phien moi de khong bi day ra.
+  return s ? json({ ok: true }) : moPhien(env, gd, { ok: true });
+}
+
+// ---------- Danh sach gia dinh + dat lai PIN (chi nha chu) ----------
+const HAN_DAT_LAI_MS = 24 * 3600e3;
+async function dsGiaDinh(env) {
+  const now = Date.now();
+  const { results } = await env.DB.prepare(`SELECT g.id, g.ma, g.ten, g.tao_luc, g.pin_bam IS NOT NULL AS co_pin, g.cho_chup,
+      (SELECT COUNT(*) FROM may WHERE may.gd = g.id) AS so_may,
+      (SELECT group_concat(COALESCE(NULLIF(ten,''), id), ', ') FROM may WHERE may.gd = g.id) AS ten_may,
+      (SELECT MAX(lan_cuoi) FROM may WHERE may.gd = g.id) AS lan_cuoi,
+      (SELECT COUNT(*) FROM phien WHERE phien.gd = g.id AND phien.tao_luc > ?) AS so_dien_thoai,
+      (SELECT COUNT(*) FROM ma_ghep WHERE ma_ghep.gd = g.id AND da_dung = 0 AND het_han > ?) AS ma_cho
+    FROM gia_dinh g WHERE g.id != 1 ORDER BY g.tao_luc DESC`).bind(now - HAN_PHIEN_S * 1000, now).all();
+  return json({ gia_dinh: results, now });
+}
+// Xoa PIN cua gia dinh do + cap link ghep 24 gio: mo link => dat PIN moi. Dien thoai dang dang nhap van dung tiep.
+async function datLaiPin(req, env, url) {
+  const { gd } = await docBody(req);
+  const id = Number(gd);
+  const g = id > 1 ? await docGiaDinh(env, id) : null;
+  if (!g) return loi('Không thấy gia đình', 404);
+  await env.DB.prepare('UPDATE gia_dinh SET pin_bam=NULL, pin_muoi=NULL WHERE id=?').bind(id).run();
+  const ma = await taoGhep(env, id, HAN_DAT_LAI_MS);
+  await ghiNhatKy(env, id, null, 'dat_lai_pin', 'Người quản lý server tạo link đặt lại PIN (24 giờ)');
+  await ghiNhatKy(env, 1, null, 'dat_lai_pin', `Tạo link đặt lại PIN cho ${g.ten || g.ma}`);
+  return json({ link: `${url.origin}/#ghep=${ma}`, het_han: Date.now() + HAN_DAT_LAI_MS });
+}
+
 // ---------- Ma ghep (QR luc cai) ----------
-async function taoGhep(env, gd) {
+async function taoGhep(env, gd, han = HAN_GHEP_MS) {
   const ma = taoMaGhep();
   const now = Date.now();
   await env.DB.batch([
-    env.DB.prepare('INSERT INTO ma_ghep(bam,gd,het_han) VALUES(?,?,?)').bind(await bam(ma), gd, now + HAN_GHEP_MS),
+    env.DB.prepare('INSERT INTO ma_ghep(bam,gd,het_han) VALUES(?,?,?)').bind(await bam(ma), gd, now + han),
     env.DB.prepare('DELETE FROM ma_ghep WHERE het_han < ?').bind(now - 864e5),
   ]);
   return ma;
@@ -155,7 +215,7 @@ async function docGhep(env, ma) {
   if (typeof ma !== 'string' || ma.length < 16 || ma.length > 64) return null;
   return env.DB.prepare('SELECT g.bam, g.gd, g.het_han, g.da_dung FROM ma_ghep g WHERE g.bam=?').bind(await bam(ma)).first();
 }
-const lyDoGhepHong = (r, now) => (!r ? 'Mã QR không đúng' : r.da_dung ? 'Mã QR này đã được quét rồi — trên máy con chạy lại "quanlycon.exe ghep" (quyền Admin) để lấy mã mới' : r.het_han < now ? 'Mã QR đã hết hạn (15 phút) — trên máy con chạy lại "quanlycon.exe ghep" (quyền Admin)' : '');
+const lyDoGhepHong = (r, now) => (!r ? 'Mã QR không đúng' : r.da_dung ? 'Mã QR này đã được quét rồi — trên máy con chạy lại "quanlycon.exe ghep" (quyền Admin) để lấy mã mới' : r.het_han < now ? 'Mã đã hết hạn — trên máy con chạy lại "quanlycon.exe ghep" (quyền Admin), hoặc nhờ người mời gửi link mới' : '');
 
 async function xemGhep(req, env) {
   const { ma } = await docBody(req);
@@ -185,7 +245,7 @@ async function ghep(req, env) {
     const h = await bamPin(String(pin));
     await env.DB.prepare('UPDATE gia_dinh SET pin_bam=?, pin_muoi=? WHERE id=? AND pin_bam IS NULL').bind(h.bam, h.muoi, g.id).run();
   }
-  await ghiNhatKy(env, g.id, null, 'ghep', datPin ? 'Điện thoại đầu tiên đã ghép và đặt PIN' : 'Thêm một điện thoại bằng mã QR');
+  await ghiNhatKy(env, g.id, null, 'ghep', datPin ? 'Ghép điện thoại và đặt PIN' : 'Thêm một điện thoại bằng mã QR');
   return moPhien(env, g.id, { ok: true, ma_gd: g.ma });
 }
 
@@ -657,9 +717,12 @@ export default {
         if (p === '/api/push/dang-ky' && req.method === 'POST') return await dangKyPush(req, env, gd);
         if (p === '/api/push/thu' && req.method === 'POST')
           return json({ kq: await guiPush(env, { tieu_de: 'Thử thông báo', noi_dung: 'Điện thoại này sẽ nhận yêu cầu từ máy con.', the: 'thu' }, gd) });
-        if (p.startsWith('/api/moi')) {
+        if (p === '/api/doi-pin' && req.method === 'POST') return await doiPin(req, env, gd);
+        if (p.startsWith('/api/moi') || p.startsWith('/api/gia-dinh')) {
           const g = await docGiaDinh(env, gd);
-          if (!g || !g.la_chu) return loi('Chỉ chủ server được tạo mã mời', 403);
+          if (!g || !g.la_chu) return loi('Chỉ chủ server được dùng mục này', 403);
+          if (p === '/api/gia-dinh' && req.method === 'GET') return await dsGiaDinh(env);
+          if (p === '/api/gia-dinh/dat-lai-pin' && req.method === 'POST') return await datLaiPin(req, env, url);
           if (p === '/api/moi' && req.method === 'GET') return await dsMoi(env);
           if (p === '/api/moi' && req.method === 'POST') return await taoMoi(req, env);
           if (p === '/api/moi/thu-hoi' && req.method === 'POST') return await thuHoiMoi(req, env);

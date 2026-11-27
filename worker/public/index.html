@@ -236,10 +236,25 @@ label.ck small{display:block;color:var(--mo)}
     <div id="dsMoi"></div>
   </section>
 
+  <section class="the an" id="theGD">
+    <h2>Gia đình đang dùng</h2>
+    <p style="margin:0 0 10px;color:var(--mo);font-size:13px">Các gia đình đã cài bằng mã mời. Ai quên PIN: bấm "Đặt lại PIN", gửi link cho họ (dùng 1 lần trong 24 giờ, mở ra là đặt PIN mới).</p>
+    <div id="dsGD"></div>
+  </section>
+
   <section class="the">
     <h2>Gia đình</h2>
     <div style="font-size:14px">Mã gia đình: <code id="maGdHien" style="font-size:16px;font-weight:700"></code></div>
     <p style="margin:6px 0 10px;color:var(--mo);font-size:13px">Đăng nhập trên điện thoại khác: nhập mã này + PIN. Hoặc trên máy con chạy <code>quanlycon.exe ghep</code> (quyền Admin) để lấy mã QR mới.</p>
+    <details id="khoiDoiPin" style="margin-bottom:10px">
+      <summary style="cursor:pointer;font-weight:600;font-size:14px;padding:6px 0">Đổi PIN</summary>
+      <input id="pinCu" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN đang dùng" style="margin-top:8px">
+      <input id="pinMoi1" type="password" inputmode="numeric" autocomplete="new-password" placeholder="PIN mới (6–12 số)" style="margin-top:8px">
+      <input id="pinMoi2" type="password" inputmode="numeric" autocomplete="new-password" placeholder="Nhập lại PIN mới" style="margin-top:8px">
+      <p style="margin:6px 0;color:var(--mo);font-size:13px">Đổi xong, các điện thoại khác phải đăng nhập lại bằng PIN mới.</p>
+      <button class="nut-cam" id="nutDoiPin" style="width:100%">Đổi PIN</button>
+      <div class="loi" id="loiDoiPin"></div>
+    </details>
     <button class="nut-phu" id="nutDangXuat" style="width:100%">Đăng xuất điện thoại này</button>
   </section>
 
@@ -416,8 +431,51 @@ function veGiaDinh() {
   if (g.ma) { $('maGdHien').textContent = g.ma; nho.ghi('qlc_ma_gd', g.ma); }
   document.querySelectorAll('.chup').forEach((e) => e.classList.toggle('an', !g.cho_chup));
   $('theMoi').classList.toggle('an', !g.la_chu);
-  if (g.la_chu && !DEMO && !daTaiMoi) { daTaiMoi = true; taiMoi(); }
+  $('theGD').classList.toggle('an', !g.la_chu);
+  if (g.la_chu && !DEMO && !daTaiMoi) { daTaiMoi = true; taiMoi(); taiGD(); }
 }
+async function taiGD() {
+  let kq;
+  try { kq = await api('gia-dinh'); } catch (e) { if (e.message !== 'chua-dang-nhap') toast(e.message); return; }
+  const box = $('dsGD'); box.innerHTML = '';
+  for (const g of kq.gia_dinh) {
+    const d = document.createElement('div'); d.className = 'moi'; d.style.flexWrap = 'wrap';
+    const s = document.createElement('span'); s.style.flex = '1';
+    const b = document.createElement('b'); b.textContent = g.ten || '(không tên)'; s.appendChild(b);
+    const sm = document.createElement('small');
+    const song = g.lan_cuoi && kq.now - g.lan_cuoi < 120000;
+    sm.textContent = `Mã gia đình ${g.ma} · ${g.so_may} máy${g.ten_may ? ' (' + g.ten_may + ')' : ''} · ` +
+      (g.lan_cuoi ? (song ? 'máy đang bật' : 'máy báo lúc ' + ngayGio(g.lan_cuoi)) : 'chưa báo về') +
+      ` · ${g.so_dien_thoai} điện thoại đăng nhập · ` + (g.co_pin ? 'đã đặt PIN' : (g.ma_cho ? 'chưa đặt PIN, link đang chờ' : 'CHƯA đặt PIN'));
+    s.appendChild(sm); d.appendChild(s);
+    const kqLink = document.createElement('div'); kqLink.style.cssText = 'flex-basis:100%;font-size:13px';
+    d.appendChild(nut('Đặt lại PIN', 'nut-phu', async () => {
+      try {
+        const r = await api('gia-dinh/dat-lai-pin', { gd: g.id });
+        kqLink.innerHTML = '<div style="margin:6px 0 4px">Gửi link này cho họ (hết hạn ' + ngayGio(r.het_han) + '):</div>';
+        const o = document.createElement('input'); o.type = 'text'; o.readOnly = true; o.value = r.link; o.onclick = () => o.select();
+        kqLink.appendChild(o);
+        kqLink.appendChild(nut('Sao chép link', 'nut-cam', async () => {
+          try { await navigator.clipboard.writeText(r.link); toast('Đã sao chép'); } catch { o.select(); toast('Giữ vào ô để sao chép'); }
+        }));
+        kqLink.lastChild.style.marginTop = '6px';
+      } catch (e) { toast(e.message); }
+    }));
+    d.appendChild(kqLink);
+    box.appendChild(d);
+  }
+  if (!kq.gia_dinh.length) box.innerHTML = '<div style="color:var(--mo);font-size:13px">Chưa có gia đình nào cài</div>';
+}
+$('nutDoiPin').onclick = async () => {
+  $('loiDoiPin').textContent = '';
+  if (DEMO) { toast('Bản xem thử'); return; }
+  if ($('pinMoi1').value !== $('pinMoi2').value) { $('loiDoiPin').textContent = 'Hai lần nhập PIN mới không giống nhau'; return; }
+  try {
+    await api('doi-pin', { pin_cu: $('pinCu').value, pin_moi: $('pinMoi1').value });
+    ['pinCu', 'pinMoi1', 'pinMoi2'].forEach((i) => { $(i).value = ''; });
+    $('khoiDoiPin').open = false; toast('Đã đổi PIN');
+  } catch (e) { if (e.message !== 'chua-dang-nhap') $('loiDoiPin').textContent = e.message; }
+};
 let daTaiMoi = false;
 async function taiMoi(kq) {
   try { kq = kq || await api('moi'); } catch (e) { if (e.message !== 'chua-dang-nhap') $('loiMoi').textContent = e.message; return; }
