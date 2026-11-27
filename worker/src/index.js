@@ -1,13 +1,19 @@
 // Worker quanlycon — server dieu khien may tinh cua con.
 // Hai loai khach:
-//   1) Dien thoai cua Sep: /api/* dang nhap bang PIN (cookie).
-//   2) May con (agent Windows): /api/may/*, xac thuc bang Bearer AGENT_TOKEN.
+//   1) Dien thoai bo me: /api/* dang nhap bang PIN hoac quet QR ghep (cookie phien).
+//   2) May con (agent Windows): /api/may/*, xac thuc bang Bearer <khoa may>.
+// Nhieu gia dinh dung chung (cot gd o moi bang). Gia dinh 1 = nha chu server: secret PIN + AGENT_TOKEN cu.
+// Gia dinh khac: chu server tao ma moi tren web => cai may bang ma moi (/api/dang-ky) => quet QR ghep dien thoai.
 // Moi quyet dinh "luc nay co chan khong" agent tu tinh theo GIO SERVER gui kem (khong tin dong ho may con).
 // Cung mot luat duoc viet lai o agent/lich.go — sua mot ben phai sua ben kia (co test o ca hai).
 import { DANH_MUC, NHOM, MA_HOP_LE } from './danhmuc.js';
 import { dangChan, chuanHoaCauHinh, quyTacTuDuongDan } from './luat.js';
 import { guiPush, khoaCongKhai } from './push.js';
 import { traKenh } from './kenh.js';
+import {
+  HAN_MOI_MS, TOI_DA_MAY_MOI, HAN_GHEP_MS, taoMaMoi, chuanHoaMaMoi, lyDoMaMoiHong, taoKhoaMay, taoPhien, taoMaGhep,
+  taoMaGiaDinh, taoIdMay, bam, bamPin, pinHopLe, khoaCaiDat,
+} from './giadinh.js';
 
 const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), {
@@ -36,22 +42,23 @@ const MAC_DINH = {
   khoa_luc: 0,
 };
 
-async function docCauHinh(env) {
-  const r = await env.DB.prepare("SELECT v FROM cai_dat WHERE k='cau_hinh'").first();
+async function docCauHinh(env, gd) {
+  const r = await env.DB.prepare('SELECT v FROM cai_dat WHERE k=?').bind(khoaCaiDat(gd, 'cau_hinh')).first();
   if (!r) return { ...MAC_DINH };
   try { return chuanHoaCauHinh({ ...MAC_DINH, ...JSON.parse(r.v) }, MA_HOP_LE).cau_hinh; } catch { return { ...MAC_DINH }; }
 }
-async function ghiCauHinh(env, ch) {
-  await env.DB.prepare("INSERT INTO cai_dat(k,v) VALUES('cau_hinh',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v")
-    .bind(JSON.stringify(ch)).run();
+async function ghiCauHinh(env, gd, ch) {
+  await env.DB.prepare('INSERT INTO cai_dat(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v')
+    .bind(khoaCaiDat(gd, 'cau_hinh'), JSON.stringify(ch)).run();
 }
-async function ghiNhatKy(env, may, loai, noiDung, ts = Date.now()) {
-  await env.DB.prepare('INSERT INTO nhat_ky(ts,may,loai,noi_dung) VALUES(?,?,?,?)').bind(ts, may, loai, noiDung).run();
+async function ghiNhatKy(env, gd, may, loai, noiDung, ts = Date.now()) {
+  await env.DB.prepare('INSERT INTO nhat_ky(gd,ts,may,loai,noi_dung) VALUES(?,?,?,?,?)').bind(gd, ts, may, loai, noiDung).run();
 }
+const docGiaDinh = (env, gd) => env.DB.prepare('SELECT * FROM gia_dinh WHERE id=?').bind(gd).first();
 
 // Gui thong bao nhung khong de loi push lam hong yeu cau chinh.
-function baoSep(env, ctx, tin) {
-  const p = guiPush(env, tin).catch((e) => console.log('push loi', e));
+function baoSep(env, ctx, gd, tin) {
+  const p = guiPush(env, tin, gd).catch((e) => console.log('push loi', e));
   if (ctx && ctx.waitUntil) ctx.waitUntil(p);
 }
 
@@ -62,7 +69,7 @@ function bang(a, b) {
   return x === 0;
 }
 
-// ---------- PIN dien thoai ----------
+// ---------- Dang nhap dien thoai ----------
 async function chuKy(pin) {
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode('quanlycon-ok-v1'));
@@ -75,27 +82,175 @@ function docCookie(req, ten) {
   }
   return null;
 }
+const HAN_PHIEN_S = 60 * 60 * 24 * 180;
+
+// Tra ve so gia dinh cua dien thoai dang goi, 0 = chua dang nhap.
 async function duocVao(req, env) {
-  if (!env.PIN) return false; // chua dat PIN => dong, khong bao gio mo tu do
-  return bang(docCookie(req, 'qlc_ok') || '', await chuKy(env.PIN));
+  const s = docCookie(req, 'qlc_s');
+  if (s) {
+    const r = await env.DB.prepare('SELECT gd FROM phien WHERE bam=? AND tao_luc>?').bind(await bam(s), Date.now() - HAN_PHIEN_S * 1000).first();
+    if (r) return r.gd;
+  }
+  // Cookie kieu cu (truoc khi co nhieu gia dinh) van vao duoc gia dinh 1.
+  if (env.PIN && bang(docCookie(req, 'qlc_ok') || '', await chuKy(env.PIN))) return 1;
+  return 0;
 }
 
-// Chan doan PIN: 5 lan sai / 15 phut => khoa 15 phut.
-async function dangNhap(req, env) {
-  if (!env.PIN) return loi('Chưa đặt PIN trên server', 503);
+async function moPhien(env, gd, thanJson) {
+  const s = taoPhien();
   const now = Date.now();
-  const r = await env.DB.prepare("SELECT v FROM cai_dat WHERE k='sai_pin'").first();
+  await env.DB.batch([
+    env.DB.prepare('INSERT INTO phien(bam,gd,tao_luc) VALUES(?,?,?)').bind(await bam(s), gd, now),
+    env.DB.prepare('DELETE FROM phien WHERE tao_luc < ?').bind(now - HAN_PHIEN_S * 1000),
+  ]);
+  return json(thanJson, 200, { 'set-cookie': `qlc_s=${s}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${HAN_PHIEN_S}` });
+}
+
+const coPin = (g, env) => !!(g.pin_bam || (g.id === 1 && env.PIN));
+async function dungPin(g, env, pin) {
+  if (g.pin_bam) return bang((await bamPin(pin, g.pin_muoi)).bam, g.pin_bam);
+  if (g.id === 1 && env.PIN) return bang(pin, env.PIN);
+  return false;
+}
+
+// { pin, ma_gd? }. Khong co ma_gd => gia dinh 1 (dien thoai cu cua nha chu).
+// Chan doan PIN: 5 lan sai / 15 phut / gia dinh => khoa 15 phut.
+async function dangNhap(req, env) {
+  const { pin, ma_gd } = await docBody(req);
+  const ma = String(ma_gd || '').trim().toLowerCase();
+  const g = ma ? await env.DB.prepare('SELECT * FROM gia_dinh WHERE ma=?').bind(ma).first() : await docGiaDinh(env, 1);
+  if (!g) return loi('Sai mã gia đình hoặc PIN', 401);
+  if (!coPin(g, env)) return loi('Gia đình này chưa đặt PIN — quét mã QR trên máy con để đặt', 409);
+  const now = Date.now();
+  const k = khoaCaiDat(g.id, 'sai_pin');
+  const r = await env.DB.prepare('SELECT v FROM cai_dat WHERE k=?').bind(k).first();
   const sai = r ? JSON.parse(r.v).filter((t) => now - t < 15 * 60e3) : [];
   if (sai.length >= 5) return loi('Sai quá 5 lần, thử lại sau 15 phút', 429);
-  const { pin } = await docBody(req);
-  if (!bang(String(pin || ''), env.PIN)) {
+  if (!(await dungPin(g, env, String(pin || '')))) {
     sai.push(now);
-    await env.DB.prepare("INSERT INTO cai_dat(k,v) VALUES('sai_pin',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(JSON.stringify(sai)).run();
-    await ghiNhatKy(env, null, 'pin_sai', `Đăng nhập sai PIN (${sai.length}/5)`);
-    return loi('Sai PIN', 401);
+    await env.DB.prepare('INSERT INTO cai_dat(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').bind(k, JSON.stringify(sai)).run();
+    await ghiNhatKy(env, g.id, null, 'pin_sai', `Đăng nhập sai PIN (${sai.length}/5)`);
+    return loi(ma ? 'Sai mã gia đình hoặc PIN' : 'Sai PIN', 401);
   }
-  const cookie = `qlc_ok=${await chuKy(env.PIN)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${60 * 60 * 24 * 180}`;
-  return json({ ok: true }, 200, { 'set-cookie': cookie });
+  return moPhien(env, g.id, { ok: true, ma_gd: g.ma });
+}
+
+async function dangXuat(req, env) {
+  const s = docCookie(req, 'qlc_s');
+  if (s) await env.DB.prepare('DELETE FROM phien WHERE bam=?').bind(await bam(s)).run();
+  return json({ ok: true }, 200, { 'set-cookie': 'qlc_s=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict' });
+}
+
+// ---------- Ma ghep (QR luc cai) ----------
+async function taoGhep(env, gd) {
+  const ma = taoMaGhep();
+  const now = Date.now();
+  await env.DB.batch([
+    env.DB.prepare('INSERT INTO ma_ghep(bam,gd,het_han) VALUES(?,?,?)').bind(await bam(ma), gd, now + HAN_GHEP_MS),
+    env.DB.prepare('DELETE FROM ma_ghep WHERE het_han < ?').bind(now - 864e5),
+  ]);
+  return ma;
+}
+async function docGhep(env, ma) {
+  if (typeof ma !== 'string' || ma.length < 16 || ma.length > 64) return null;
+  return env.DB.prepare('SELECT g.bam, g.gd, g.het_han, g.da_dung FROM ma_ghep g WHERE g.bam=?').bind(await bam(ma)).first();
+}
+const lyDoGhepHong = (r, now) => (!r ? 'Mã QR không đúng' : r.da_dung ? 'Mã QR này đã được quét rồi — trên máy con chạy lại "quanlycon.exe ghep" (quyền Admin) để lấy mã mới' : r.het_han < now ? 'Mã QR đã hết hạn (15 phút) — trên máy con chạy lại "quanlycon.exe ghep" (quyền Admin)' : '');
+
+async function xemGhep(req, env) {
+  const { ma } = await docBody(req);
+  const r = await docGhep(env, ma);
+  const ly = lyDoGhepHong(r, Date.now());
+  if (ly) return loi(ly, 410);
+  const g = await docGiaDinh(env, r.gd);
+  return json({ can_dat_pin: !coPin(g, env) });
+}
+
+// { ma, pin? }: gia dinh chua co PIN thi dat PIN ngay luc nay.
+async function ghep(req, env) {
+  const { ma, pin } = await docBody(req);
+  const now = Date.now();
+  const r = await docGhep(env, ma);
+  const ly = lyDoGhepHong(r, now);
+  if (ly) return loi(ly, 410);
+  const g = await docGiaDinh(env, r.gd);
+  const datPin = !coPin(g, env);
+  if (datPin) {
+    const l = pinHopLe(pin);
+    if (l) return loi(l);
+  }
+  const dung = await env.DB.prepare('UPDATE ma_ghep SET da_dung=1 WHERE bam=? AND da_dung=0 AND het_han>=?').bind(r.bam, now).run();
+  if (!dung.meta.changes) return loi('Mã QR này đã được quét rồi', 410);
+  if (datPin) {
+    const h = await bamPin(String(pin));
+    await env.DB.prepare('UPDATE gia_dinh SET pin_bam=?, pin_muoi=? WHERE id=? AND pin_bam IS NULL').bind(h.bam, h.muoi, g.id).run();
+  }
+  await ghiNhatKy(env, g.id, null, 'ghep', datPin ? 'Điện thoại đầu tiên đã ghép và đặt PIN' : 'Thêm một điện thoại bằng mã QR');
+  return moPhien(env, g.id, { ok: true, ma_gd: g.ma });
+}
+
+// ---------- Ma moi (chi nha chu) ----------
+// Lan dung dau tao gia dinh moi; moi lan cai mot may tru mot luot (toi da 2 may, 7 ngay).
+async function dangKy(req, env, ctx) {
+  const b = await docBody(req);
+  const ma = chuanHoaMaMoi(b.ma_moi);
+  const now = Date.now();
+  const m = ma ? await env.DB.prepare('SELECT * FROM ma_moi WHERE ma=?').bind(ma).first() : null;
+  const ly = lyDoMaMoiHong(m, now);
+  if (ly) return loi(ly, 403);
+  const lay = await env.DB.prepare('UPDATE ma_moi SET da_dung=da_dung+1 WHERE ma=? AND da_dung<toi_da AND thu_hoi=0 AND het_han>=?').bind(ma, now).run();
+  if (!lay.meta.changes) return loi('Mã mời đã dùng đủ số máy', 403);
+  if (!m.gd) {
+    // Nha duoc moi cung chup man hinh (Sep chot 27/11/2026); anh chi gia dinh do xem duoc (moi truy van anh loc theo gd).
+    const t = await env.DB.prepare('INSERT INTO gia_dinh(ma,ten,tao_luc,ma_moi,cho_chup) VALUES(?,?,?,?,1)').bind(taoMaGiaDinh(), m.ten || '', now, ma).run();
+    await env.DB.prepare('UPDATE ma_moi SET gd=? WHERE ma=? AND gd IS NULL').bind(t.meta.last_row_id, ma).run();
+  }
+  const { gd } = await env.DB.prepare('SELECT gd FROM ma_moi WHERE ma=?').bind(ma).first();
+  const khoa = taoKhoaMay();
+  const may = taoIdMay();
+  const ten = String(b.ten || '').slice(0, 64);
+  await env.DB.batch([
+    env.DB.prepare('INSERT INTO khoa_may(bam,gd,may,tao_luc) VALUES(?,?,?,?)').bind(await bam(khoa), gd, may, now),
+    env.DB.prepare('INSERT INTO may(id,gd,ten,phien_ban,lan_cuoi,dang_chan,ghi_chu) VALUES(?,?,?,?,?,0,?)')
+      .bind(may, gd, ten, String(b.phien_ban || '').slice(0, 32), now, 'vừa cài'),
+    env.DB.prepare('INSERT INTO nhat_ky(gd,ts,may,loai,noi_dung) VALUES(?,?,?,?,?)').bind(gd, now, may, 'cai', `Cài phần mềm lên máy ${ten || may} bằng mã mời`),
+    env.DB.prepare('INSERT INTO nhat_ky(gd,ts,may,loai,noi_dung) VALUES(1,?,NULL,?,?)').bind(now, 'moi', `Mã mời ${ma}${m.ten ? ' (' + m.ten + ')' : ''} vừa cài máy thứ ${m.da_dung + 1}/${m.toi_da}`),
+  ]);
+  baoSep(env, ctx, 1, { tieu_de: `Mã mời ${m.ten || ma} vừa được dùng`, noi_dung: `Cài máy ${ten || may} (máy thứ ${m.da_dung + 1}/${m.toi_da})`, the: 'moi-' + ma });
+  const g = await docGiaDinh(env, gd);
+  return json({ token: khoa, may, ma_ghep: await taoGhep(env, gd), ma_gd: g.ma });
+}
+
+async function dsMoi(env) {
+  const { results } = await env.DB.prepare(`SELECT m.ma, m.ten, m.tao_luc, m.het_han, m.toi_da, m.da_dung, m.thu_hoi, m.gd,
+      (SELECT COUNT(*) FROM may WHERE may.gd = m.gd) AS so_may,
+      (SELECT MAX(lan_cuoi) FROM may WHERE may.gd = m.gd) AS lan_cuoi,
+      (SELECT pin_bam IS NOT NULL FROM gia_dinh WHERE id = m.gd) AS da_ghep
+    FROM ma_moi m ORDER BY m.tao_luc DESC LIMIT 100`).all();
+  return json({ moi: results, now: Date.now() });
+}
+async function taoMoi(req, env) {
+  const { ten } = await docBody(req);
+  const t = String(ten || '').trim().slice(0, 60);
+  if (!t) return loi('Ghi tên người nhận để sau này biết mã nào của ai');
+  const now = Date.now();
+  let ma = '';
+  for (let i = 0; i < 5 && !ma; i++) {
+    const thu = taoMaMoi();
+    const r = await env.DB.prepare('INSERT OR IGNORE INTO ma_moi(ma,ten,tao_luc,het_han,toi_da) VALUES(?,?,?,?,?)').bind(thu, t, now, now + HAN_MOI_MS, TOI_DA_MAY_MOI).run();
+    if (r.meta.changes) ma = thu;
+  }
+  if (!ma) return loi('Không tạo được mã, thử lại', 500);
+  await ghiNhatKy(env, 1, null, 'moi', `Tạo mã mời ${ma} cho ${t}`);
+  return dsMoi(env);
+}
+async function thuHoiMoi(req, env) {
+  const { ma } = await docBody(req);
+  const m = chuanHoaMaMoi(ma);
+  const r = await env.DB.prepare('UPDATE ma_moi SET thu_hoi=1 WHERE ma=?').bind(m).run();
+  if (!r.meta.changes) return loi('Không thấy mã', 404);
+  await ghiNhatKy(env, 1, null, 'moi', `Thu hồi mã mời ${m}`);
+  return dsMoi(env);
 }
 
 // ---------- Yeu cau ----------
@@ -107,13 +262,13 @@ async function donHetHan(env, now) {
   ]);
 }
 
-async function docQuyTac(env) {
-  const { results } = await env.DB.prepare('SELECT id,ts,loai,gia_tri,ten,cho_phep FROM quy_tac ORDER BY id DESC').all();
+async function docQuyTac(env, gd) {
+  const { results } = await env.DB.prepare('SELECT id,ts,loai,gia_tri,ten,cho_phep FROM quy_tac WHERE gd=? ORDER BY id DESC').bind(gd).all();
   return results;
 }
 
 // ---------- Ban gui xuong may con ----------
-async function banChoMay(env, ch, now) {
+async function banChoMay(env, gd, g, ch, now) {
   const mien = new Set();
   const url = new Set();
   const exe = new Set();
@@ -127,13 +282,14 @@ async function banChoMay(env, ch, now) {
     const host = w.split('/')[0];
     if (!w.includes('/')) { mien.add(host); if (!host.startsWith('www.')) mien.add('www.' + host); }
   }
-  const qt = await docQuyTac(env);
+  const qt = await docQuyTac(env, gd);
   // YouTube theo kenh: may con chi noi YouTube cho trinh duyet co extension dang chay (xem agent/kenhyt.go).
   const yt = DANH_MUC.find((n) => n.ma === 'youtube');
   const coYT = !!yt && ch.nen_tang.includes('youtube');
-  const kenh = coYT ? await dsKenh(env) : [];
+  const kenh = coYT ? await dsKenh(env, gd) : [];
   const { results: qd } = await env.DB.prepare(
-    "SELECT id,loai,trang_thai,xu_ly_phut AS phut FROM yeu_cau WHERE trang_thai!='cho' AND xu_ly_luc > ?").bind(now - 15 * 60e3).all();
+    "SELECT id,loai,trang_thai,xu_ly_phut AS phut FROM yeu_cau WHERE gd=? AND trang_thai!='cho' AND xu_ly_luc > ?").bind(gd, now - 15 * 60e3).all();
+  const choChup = !!g.cho_chup;
   return {
     now,
     bat: ch.bat,
@@ -145,8 +301,10 @@ async function banChoMay(env, ch, now) {
     mo_tam_den: ch.mo_tam_den,
     khoa_luc: ch.khoa_luc,
     khoa_cai: ch.khoa_cai,
-    chup_phut: ch.chup_phut,
-    chup_luc: ch.chup_luc,
+    // cho_chup=0: chu server tat chup rieng nha nay. Agent >= 1.5 doc tat_chup.
+    chup_phut: choChup ? ch.chup_phut : 0,
+    chup_luc: choChup ? ch.chup_luc : 0,
+    tat_chup: !choChup,
     cho_thu_muc: qt.filter((q) => q.cho_phep && q.loai === 'thu_muc').map((q) => q.gia_tri),
     cho_hash: qt.filter((q) => q.cho_phep && q.loai === 'hash').map((q) => q.gia_tri),
     cam_hash: qt.filter((q) => !q.cho_phep && q.loai === 'hash').map((q) => q.gia_tri),
@@ -161,9 +319,9 @@ async function banChoMay(env, ch, now) {
 
 // ---------- Kenh YouTube duoc xem trong gio chan ----------
 const TOI_DA_KENH = 100;
-async function dsKenh(env) {
+async function dsKenh(env, gd) {
   try {
-    const { results } = await env.DB.prepare('SELECT id,ten,handle,ts FROM kenh_yt ORDER BY ts').all();
+    const { results } = await env.DB.prepare('SELECT id,ten,handle,ts FROM kenh_yt WHERE gd=? ORDER BY ts').bind(gd).all();
     return results;
   } catch (e) {
     // Quen chay migration 0005 khi deploy => khong lam hong ca trang (YouTube van chan han).
@@ -172,46 +330,52 @@ async function dsKenh(env) {
   }
 }
 
-async function themKenh(req, env) {
+async function themKenh(req, env, gd) {
   const { link } = await docBody(req);
   const k = await traKenh(String(link || '').slice(0, 500));
   if (k.loi) return loi(k.loi);
-  const dem = await env.DB.prepare('SELECT COUNT(*) n FROM kenh_yt').first();
-  const cu = await env.DB.prepare('SELECT id FROM kenh_yt WHERE id=?').bind(k.id).first();
+  const dem = await env.DB.prepare('SELECT COUNT(*) n FROM kenh_yt WHERE gd=?').bind(gd).first();
+  const cu = await env.DB.prepare('SELECT id FROM kenh_yt WHERE gd=? AND id=?').bind(gd, k.id).first();
   if (!cu && dem.n >= TOI_DA_KENH) return loi(`Tối đa ${TOI_DA_KENH} kênh`);
-  await env.DB.prepare(`INSERT INTO kenh_yt(id,ten,handle,ts) VALUES(?,?,?,?)
-    ON CONFLICT(id) DO UPDATE SET ten=excluded.ten, handle=excluded.handle`).bind(k.id, k.ten, k.handle, Date.now()).run();
-  if (!cu) await ghiNhatKy(env, null, 'kenh', `Bố mẹ cho xem kênh YouTube ${k.ten || k.handle || k.id}`);
-  return trangThai(env);
+  await env.DB.prepare(`INSERT INTO kenh_yt(gd,id,ten,handle,ts) VALUES(?,?,?,?,?)
+    ON CONFLICT(gd,id) DO UPDATE SET ten=excluded.ten, handle=excluded.handle`).bind(gd, k.id, k.ten, k.handle, Date.now()).run();
+  if (!cu) await ghiNhatKy(env, gd, null, 'kenh', `Bố mẹ cho xem kênh YouTube ${k.ten || k.handle || k.id}`);
+  return trangThai(env, gd);
 }
 
-async function xoaKenh(req, env) {
+async function xoaKenh(req, env, gd) {
   const { id } = await docBody(req);
-  const r = await env.DB.prepare('SELECT ten,handle FROM kenh_yt WHERE id=?').bind(String(id || '')).first();
+  const r = await env.DB.prepare('SELECT ten,handle FROM kenh_yt WHERE gd=? AND id=?').bind(gd, String(id || '')).first();
   if (!r) return loi('Không thấy kênh', 404);
-  await env.DB.prepare('DELETE FROM kenh_yt WHERE id=?').bind(String(id)).run();
-  await ghiNhatKy(env, null, 'kenh', `Bố mẹ bỏ kênh YouTube ${r.ten || r.handle || id}`);
-  return trangThai(env);
+  await env.DB.prepare('DELETE FROM kenh_yt WHERE gd=? AND id=?').bind(gd, String(id)).run();
+  await ghiNhatKy(env, gd, null, 'kenh', `Bố mẹ bỏ kênh YouTube ${r.ten || r.handle || id}`);
+  return trangThai(env, gd);
 }
 
-function laMay(req, env) {
+// Tra ve { gd, may } (may = null voi secret AGENT_TOKEN cu: lay id may tu than yeu cau) hoac null.
+async function xacThucMay(req, env) {
   const auth = req.headers.get('authorization') || '';
-  return !!env.AGENT_TOKEN && bang(auth, 'Bearer ' + env.AGENT_TOKEN);
+  if (env.AGENT_TOKEN && bang(auth, 'Bearer ' + env.AGENT_TOKEN)) return { gd: 1, may: null };
+  const m = /^Bearer ([0-9a-f]{64})$/.exec(auth);
+  if (!m) return null;
+  return env.DB.prepare('SELECT gd, may FROM khoa_may WHERE bam=?').bind(await bam(m[1])).first();
 }
 
-async function mayHoi(req, env, ctx) {
+async function mayHoi(req, env, ctx, xt) {
   const body = await docBody(req);
-  const id = String(body.id || 'may-con').slice(0, 64);
+  const gd = xt.gd;
+  const id = xt.may || String(body.id || 'may-con').slice(0, 64);
   const now = Date.now();
   await donHetHan(env, now);
-  const ch = await docCauHinh(env);
+  const [ch, g] = await Promise.all([docCauHinh(env, gd), docGiaDinh(env, gd)]);
   const chanNay = dangChan(ch, now);
 
   const lenh = [
-    env.DB.prepare(`INSERT INTO may(id,ten,phien_ban,lan_cuoi,dang_chan,ghi_chu) VALUES(?,?,?,?,?,?)
+    // WHERE gd: may cua nha nay khong ghi de duoc dong may cua nha khac.
+    env.DB.prepare(`INSERT INTO may(id,gd,ten,phien_ban,lan_cuoi,dang_chan,ghi_chu) VALUES(?,?,?,?,?,?,?)
       ON CONFLICT(id) DO UPDATE SET ten=excluded.ten, phien_ban=excluded.phien_ban, lan_cuoi=excluded.lan_cuoi,
-      dang_chan=excluded.dang_chan, ghi_chu=excluded.ghi_chu`)
-      .bind(id, String(body.ten || '').slice(0, 64), String(body.phien_ban || '').slice(0, 32), now, chanNay ? 1 : 0,
+      dang_chan=excluded.dang_chan, ghi_chu=excluded.ghi_chu WHERE may.gd=excluded.gd`)
+      .bind(id, gd, String(body.ten || '').slice(0, 64), String(body.phien_ban || '').slice(0, 32), now, chanNay ? 1 : 0,
         String(body.ghi_chu || '').slice(0, 300)),
   ];
   const suKien = Array.isArray(body.su_kien) ? body.su_kien.slice(0, 50) : [];
@@ -219,73 +383,74 @@ async function mayHoi(req, env, ctx) {
     const ts = Number(s.ts);
     const loai = String(s.loai || 'khac').slice(0, 32);
     const nd = String(s.noi_dung || '').slice(0, 300);
-    lenh.push(env.DB.prepare('INSERT INTO nhat_ky(ts,may,loai,noi_dung) VALUES(?,?,?,?)')
-      .bind(Number.isFinite(ts) && Math.abs(ts - now) < 7 * 864e5 ? ts : now, id, loai, nd));
+    lenh.push(env.DB.prepare('INSERT INTO nhat_ky(gd,ts,may,loai,noi_dung) VALUES(?,?,?,?,?)')
+      .bind(gd, Number.isFinite(ts) && Math.abs(ts - now) < 7 * 864e5 ? ts : now, id, loai, nd));
     // Chi bao Sep nhung su kien can Sep lam gi do (xem memory "canh bao phai chi ra viec").
-    if (loai === 'dung_tay') baoSep(env, ctx, { tieu_de: '⚠️ Phần mềm trên máy con bị dừng', noi_dung: nd + ' — không phải do tắt máy. Nếu không phải bố mẹ làm thì kiểm tra máy.', the: 'dung' });
+    if (loai === 'dung_tay') baoSep(env, ctx, gd, { tieu_de: '⚠️ Phần mềm trên máy con bị dừng', noi_dung: nd + ' — không phải do tắt máy. Nếu không phải bố mẹ làm thì kiểm tra máy.', the: 'dung' });
   }
   const hd = Array.isArray(body.hoat_dong) ? body.hoat_dong.slice(0, 200) : [];
   for (const h of hd) {
     const ts = Number(h.ts);
     if (!Number.isFinite(ts) || Math.abs(ts - now) > 7 * 864e5) continue;
-    lenh.push(env.DB.prepare('INSERT INTO hoat_dong(ts,may,exe,tieu_de,ranh) VALUES(?,?,?,?,?)')
-      .bind(ts, id, String(h.exe || '').slice(0, 80), String(h.tieu_de || '').slice(0, 300), Number(h.ranh) || 0));
+    lenh.push(env.DB.prepare('INSERT INTO hoat_dong(gd,ts,may,exe,tieu_de,ranh) VALUES(?,?,?,?,?,?)')
+      .bind(gd, ts, id, String(h.exe || '').slice(0, 80), String(h.tieu_de || '').slice(0, 300), Number(h.ranh) || 0));
   }
   if (Math.random() < 0.02) lenh.push(env.DB.prepare('DELETE FROM hoat_dong WHERE ts < ?').bind(now - 30 * 864e5));
   await env.DB.batch(lenh);
-  return json(await banChoMay(env, ch, now));
+  return json(await banChoMay(env, gd, g, ch, now));
 }
 
 // May con gui yeu cau: { loai:'gio', phut, ly_do } | { loai:'chay', ten, duong_dan, sha256, kich_thuoc }
-async function mayXin(req, env, ctx) {
+async function mayXin(req, env, ctx, xt) {
   const b = await docBody(req);
   const now = Date.now();
-  const may = String(b.may || 'may-con').slice(0, 64);
+  const gd = xt.gd;
+  const may = xt.may || String(b.may || 'may-con').slice(0, 64);
   await donHetHan(env, now);
   if (b.loai === 'gio') {
     const phut = Number(b.phut);
     if (![15, 30, 60].includes(phut)) return loi('Chỉ xin 15, 30 hoặc 60 phút');
-    const dangCho = await env.DB.prepare("SELECT id FROM yeu_cau WHERE loai='gio' AND trang_thai='cho'").first();
+    const dangCho = await env.DB.prepare("SELECT id FROM yeu_cau WHERE gd=? AND loai='gio' AND trang_thai='cho'").bind(gd).first();
     if (dangCho) return json({ id: dangCho.id, trang_thai: 'cho', ghi_chu: 'Đã có một yêu cầu đang chờ bố mẹ trả lời' });
-    const dem = await env.DB.prepare("SELECT COUNT(*) n FROM yeu_cau WHERE loai='gio' AND ts > ?").bind(now - 864e5).first();
+    const dem = await env.DB.prepare("SELECT COUNT(*) n FROM yeu_cau WHERE gd=? AND loai='gio' AND ts > ?").bind(gd, now - 864e5).first();
     if (dem.n >= TOI_DA_XIN_GIO_NGAY) return loi(`Hôm nay đã xin ${dem.n} lần rồi`, 429);
     const id = crypto.randomUUID();
     const lyDo = String(b.ly_do || '').trim().slice(0, 200);
-    await env.DB.prepare("INSERT INTO yeu_cau(id,ts,may,loai,phut,ly_do) VALUES(?,?,?,'gio',?,?)").bind(id, now, may, phut, lyDo).run();
-    await ghiNhatKy(env, may, 'xin_gio', `Con xin thêm ${phut} phút${lyDo ? ': ' + lyDo : ''}`);
-    baoSep(env, ctx, { tieu_de: `Con xin thêm ${phut} phút`, noi_dung: lyDo || '(không ghi lý do)', the: 'gio' });
+    await env.DB.prepare("INSERT INTO yeu_cau(id,gd,ts,may,loai,phut,ly_do) VALUES(?,?,?,?,'gio',?,?)").bind(id, gd, now, may, phut, lyDo).run();
+    await ghiNhatKy(env, gd, may, 'xin_gio', `Con xin thêm ${phut} phút${lyDo ? ': ' + lyDo : ''}`);
+    baoSep(env, ctx, gd, { tieu_de: `Con xin thêm ${phut} phút`, noi_dung: lyDo || '(không ghi lý do)', the: 'gio' });
     return json({ id, trang_thai: 'cho' });
   }
   if (b.loai === 'chay') {
     const sha = String(b.sha256 || '').toLowerCase();
     if (!/^[0-9a-f]{64}$/.test(sha)) return loi('Thiếu sha256');
-    const cu = await env.DB.prepare("SELECT id FROM yeu_cau WHERE loai='chay' AND trang_thai='cho' AND sha256=?").bind(sha).first();
+    const cu = await env.DB.prepare("SELECT id FROM yeu_cau WHERE gd=? AND loai='chay' AND trang_thai='cho' AND sha256=?").bind(gd, sha).first();
     if (cu) return json({ id: cu.id, trang_thai: 'cho' }); // cung file dang cho => khong bao lai
     const id = crypto.randomUUID();
     const ten = String(b.ten || '').slice(0, 120);
     const dd = String(b.duong_dan || '').slice(0, 400);
     const kt = Number(b.kich_thuoc) || 0;
-    await env.DB.prepare("INSERT INTO yeu_cau(id,ts,may,loai,ten,duong_dan,sha256,kich_thuoc) VALUES(?,?,?,'chay',?,?,?,?)")
-      .bind(id, now, may, ten, dd, sha, kt).run();
-    await ghiNhatKy(env, may, 'xin_chay', `Con mở phần mềm lạ ${ten} (${(kt / 1048576).toFixed(1)} MB), đang chờ duyệt`);
-    baoSep(env, ctx, { tieu_de: `Con mở phần mềm lạ: ${ten}`, noi_dung: `${dd}\nChờ duyệt tối đa 2 phút, quá hạn tự huỷ.`, the: 'chay-' + id });
+    await env.DB.prepare("INSERT INTO yeu_cau(id,gd,ts,may,loai,ten,duong_dan,sha256,kich_thuoc) VALUES(?,?,?,?,'chay',?,?,?,?)")
+      .bind(id, gd, now, may, ten, dd, sha, kt).run();
+    await ghiNhatKy(env, gd, may, 'xin_chay', `Con mở phần mềm lạ ${ten} (${(kt / 1048576).toFixed(1)} MB), đang chờ duyệt`);
+    baoSep(env, ctx, gd, { tieu_de: `Con mở phần mềm lạ: ${ten}`, noi_dung: `${dd}\nChờ duyệt tối đa 2 phút, quá hạn tự huỷ.`, the: 'chay-' + id });
     return json({ id, trang_thai: 'cho' });
   }
   return loi('Loại yêu cầu không hợp lệ');
 }
 
 // ---------- API dien thoai ----------
-async function trangThai(env) {
+async function trangThai(env, gd) {
   const now = Date.now();
   await donHetHan(env, now);
-  const ch = await docCauHinh(env);
+  const [ch, g] = await Promise.all([docCauHinh(env, gd), docGiaDinh(env, gd)]);
   const [may, nk, yc, qt, sub, kenh] = await Promise.all([
-    env.DB.prepare('SELECT * FROM may ORDER BY lan_cuoi DESC').all(),
-    env.DB.prepare('SELECT ts,may,loai,noi_dung FROM nhat_ky ORDER BY id DESC LIMIT 80').all(),
-    env.DB.prepare("SELECT id,ts,loai,phut,ly_do,ten,duong_dan,kich_thuoc FROM yeu_cau WHERE trang_thai='cho' ORDER BY ts").all(),
-    docQuyTac(env),
-    env.DB.prepare('SELECT COUNT(*) n FROM push_sub').first(),
-    dsKenh(env),
+    env.DB.prepare('SELECT id,ten,phien_ban,lan_cuoi,dang_chan,ghi_chu FROM may WHERE gd=? ORDER BY lan_cuoi DESC').bind(gd).all(),
+    env.DB.prepare('SELECT ts,may,loai,noi_dung FROM nhat_ky WHERE gd=? ORDER BY id DESC LIMIT 80').bind(gd).all(),
+    env.DB.prepare("SELECT id,ts,loai,phut,ly_do,ten,duong_dan,kich_thuoc FROM yeu_cau WHERE gd=? AND trang_thai='cho' ORDER BY ts").bind(gd).all(),
+    docQuyTac(env, gd),
+    env.DB.prepare('SELECT COUNT(*) n FROM push_sub WHERE gd=?').bind(gd).first(),
+    dsKenh(env, gd),
   ]);
   return json({
     now, cau_hinh: ch, dang_chan: dangChan(ch, now),
@@ -295,44 +460,45 @@ async function trangThai(env) {
     push_khoa: env.VAPID_JWK ? khoaCongKhai(JSON.parse(env.VAPID_JWK)) : null,
     so_thiet_bi_bao: sub.n,
     kenh, co_extension: !!(env.EXT_CHROME || env.EXT_EDGE),
+    gia_dinh: { ma: g.ma, ten: g.ten, la_chu: !!g.la_chu, cho_chup: !!g.cho_chup },
   });
 }
 
-async function luuCauHinh(req, env) {
+async function luuCauHinh(req, env, gd) {
   const body = await docBody(req);
-  const cu = await docCauHinh(env);
+  const cu = await docCauHinh(env, gd);
   const { cau_hinh, loi: l } = chuanHoaCauHinh({ ...cu, ...body, mo_tam_den: cu.mo_tam_den, khoa_luc: cu.khoa_luc, chup_luc: cu.chup_luc }, MA_HOP_LE);
   if (l) return loi(l);
-  await ghiCauHinh(env, cau_hinh);
-  await ghiNhatKy(env, null, 'cau_hinh', `Bố mẹ lưu cài đặt: chặn ${cau_hinh.nen_tang.length} nền tảng, ${cau_hinh.web_khac.length} web khác, ${cau_hinh.giai_lao.length} khung giải lao, khoá cài ${cau_hinh.khoa_cai ? 'BẬT' : 'tắt'}${cau_hinh.bat ? '' : ' — ĐÃ TẮT chặn'}`);
-  return trangThai(env);
+  await ghiCauHinh(env, gd, cau_hinh);
+  await ghiNhatKy(env, gd, null, 'cau_hinh', `Bố mẹ lưu cài đặt: chặn ${cau_hinh.nen_tang.length} nền tảng, ${cau_hinh.web_khac.length} web khác, ${cau_hinh.giai_lao.length} khung giải lao, khoá cài ${cau_hinh.khoa_cai ? 'BẬT' : 'tắt'}${cau_hinh.bat ? '' : ' — ĐÃ TẮT chặn'}`);
+  return trangThai(env, gd);
 }
 
-async function moTam(req, env) {
+async function moTam(req, env, gd) {
   const { phut } = await docBody(req);
   const p = Number(phut);
   if (!Number.isInteger(p) || p < 0 || p > 240) return loi('Số phút 0–240');
-  const ch = await docCauHinh(env);
+  const ch = await docCauHinh(env, gd);
   ch.mo_tam_den = p === 0 ? 0 : Date.now() + p * 60e3;
-  await ghiCauHinh(env, ch);
-  await ghiNhatKy(env, null, 'mo_tam', p === 0 ? 'Bố mẹ chặn lại ngay' : `Bố mẹ mở tạm ${p} phút`);
-  return trangThai(env);
+  await ghiCauHinh(env, gd, ch);
+  await ghiNhatKy(env, gd, null, 'mo_tam', p === 0 ? 'Bố mẹ chặn lại ngay' : `Bố mẹ mở tạm ${p} phút`);
+  return trangThai(env, gd);
 }
 
-async function khoaNgay(env) {
-  const ch = await docCauHinh(env);
+async function khoaNgay(env, gd) {
+  const ch = await docCauHinh(env, gd);
   ch.khoa_luc = Date.now();
-  await ghiCauHinh(env, ch);
-  await ghiNhatKy(env, null, 'khoa', 'Bố mẹ bấm khoá màn hình');
-  return trangThai(env);
+  await ghiCauHinh(env, gd, ch);
+  await ghiNhatKy(env, gd, null, 'khoa', 'Bố mẹ bấm khoá màn hình');
+  return trangThai(env, gd);
 }
 
 // { quyet: 'dong_y'|'tu_choi', phut?, luon?: bool }
-async function xuLyYeuCau(req, env, id) {
+async function xuLyYeuCau(req, env, gd, id) {
   const b = await docBody(req);
   const now = Date.now();
   await donHetHan(env, now);
-  const yc = await env.DB.prepare('SELECT * FROM yeu_cau WHERE id=?').bind(id).first();
+  const yc = await env.DB.prepare('SELECT * FROM yeu_cau WHERE id=? AND gd=?').bind(id, gd).first();
   if (!yc) return loi('Không thấy yêu cầu', 404);
   if (yc.trang_thai !== 'cho') return loi(yc.trang_thai === 'het_han' ? 'Yêu cầu đã quá hạn' : 'Yêu cầu đã được trả lời', 409);
   const dongY = b.quyet === 'dong_y';
@@ -343,9 +509,9 @@ async function xuLyYeuCau(req, env, id) {
     if (dongY) {
       phut = Number(b.phut) || yc.phut;
       if (!Number.isInteger(phut) || phut < 5 || phut > 240) return loi('Số phút 5–240');
-      const ch = await docCauHinh(env);
+      const ch = await docCauHinh(env, gd);
       ch.mo_tam_den = Math.max(now, ch.mo_tam_den || 0) + phut * 60e3;
-      await ghiCauHinh(env, ch);
+      await ghiCauHinh(env, gd, ch);
       ghi = `Bố mẹ cho thêm ${phut} phút`;
     } else ghi = 'Bố mẹ không cho thêm giờ';
   } else {
@@ -353,34 +519,35 @@ async function xuLyYeuCau(req, env, id) {
     if (luon) {
       const qt = dongY ? quyTacTuDuongDan(yc.duong_dan, yc.sha256) : { loai: 'hash', gia_tri: yc.sha256 };
       if (qt) {
-        await env.DB.prepare(`INSERT INTO quy_tac(ts,loai,gia_tri,ten,cho_phep) VALUES(?,?,?,?,?)
-          ON CONFLICT(loai,gia_tri) DO UPDATE SET cho_phep=excluded.cho_phep, ten=excluded.ten, ts=excluded.ts`)
-          .bind(now, qt.loai, qt.gia_tri, yc.ten, dongY ? 1 : 0).run();
+        await env.DB.prepare(`INSERT INTO quy_tac(gd,ts,loai,gia_tri,ten,cho_phep) VALUES(?,?,?,?,?,?)
+          ON CONFLICT(gd,loai,gia_tri) DO UPDATE SET cho_phep=excluded.cho_phep, ten=excluded.ten, ts=excluded.ts`)
+          .bind(gd, now, qt.loai, qt.gia_tri, yc.ten, dongY ? 1 : 0).run();
       }
     }
     ghi = `Bố mẹ ${dongY ? 'cho' : 'không cho'} chạy ${yc.ten}${luon ? (dongY ? ' (luôn cho phép)' : ' (cấm luôn)') : ' (lần này)'}`;
   }
-  await env.DB.prepare('UPDATE yeu_cau SET trang_thai=?, xu_ly_luc=?, xu_ly_phut=? WHERE id=?')
-    .bind(dongY ? 'dong_y' : 'tu_choi', now, phut, id).run();
-  await ghiNhatKy(env, yc.may, 'tra_loi', ghi);
-  return trangThai(env);
+  await env.DB.prepare('UPDATE yeu_cau SET trang_thai=?, xu_ly_luc=?, xu_ly_phut=? WHERE id=? AND gd=?')
+    .bind(dongY ? 'dong_y' : 'tu_choi', now, phut, id, gd).run();
+  await ghiNhatKy(env, gd, yc.may, 'tra_loi', ghi);
+  return trangThai(env, gd);
 }
 
-async function xoaQuyTac(req, env) {
+async function xoaQuyTac(req, env, gd) {
   const { id } = await docBody(req);
-  const r = await env.DB.prepare('SELECT ten,loai,cho_phep FROM quy_tac WHERE id=?').bind(Number(id)).first();
+  const r = await env.DB.prepare('SELECT ten,loai,cho_phep FROM quy_tac WHERE id=? AND gd=?').bind(Number(id), gd).first();
   if (!r) return loi('Không thấy', 404);
-  await env.DB.prepare('DELETE FROM quy_tac WHERE id=?').bind(Number(id)).run();
-  await ghiNhatKy(env, null, 'quy_tac', `Bố mẹ bỏ quy tắc ${r.cho_phep ? 'cho phép' : 'cấm'} ${r.ten || ''}`);
-  return trangThai(env);
+  await env.DB.prepare('DELETE FROM quy_tac WHERE id=? AND gd=?').bind(Number(id), gd).run();
+  await ghiNhatKy(env, gd, null, 'quy_tac', `Bố mẹ bỏ quy tắc ${r.cho_phep ? 'cho phép' : 'cấm'} ${r.ten || ''}`);
+  return trangThai(env, gd);
 }
 
-async function dangKyPush(req, env) {
+async function dangKyPush(req, env, gd) {
   const { subscription: s, ten } = await docBody(req);
   if (!s || typeof s.endpoint !== 'string' || !/^https:\/\//.test(s.endpoint) || !s.keys?.p256dh || !s.keys?.auth) return loi('Đăng ký không hợp lệ');
-  await env.DB.prepare(`INSERT INTO push_sub(endpoint,p256dh,auth,ts,ten) VALUES(?,?,?,?,?)
-    ON CONFLICT(endpoint) DO UPDATE SET p256dh=excluded.p256dh, auth=excluded.auth, ts=excluded.ts`)
-    .bind(s.endpoint, s.keys.p256dh, s.keys.auth, Date.now(), String(ten || '').slice(0, 80)).run();
+  // Mot dien thoai chi nhan thong bao cua gia dinh dang dang nhap gan nhat.
+  await env.DB.prepare(`INSERT INTO push_sub(endpoint,p256dh,auth,ts,ten,gd) VALUES(?,?,?,?,?,?)
+    ON CONFLICT(endpoint) DO UPDATE SET p256dh=excluded.p256dh, auth=excluded.auth, ts=excluded.ts, gd=excluded.gd`)
+    .bind(s.endpoint, s.keys.p256dh, s.keys.auth, Date.now(), String(ten || '').slice(0, 80), gd).run();
   return json({ ok: true });
 }
 
@@ -396,7 +563,9 @@ function khoangNgay(url) {
   return [tu, tu + 864e5];
 }
 
-async function mayGuiAnh(req, env, url) {
+async function mayGuiAnh(req, env, url, xt) {
+  const g = await docGiaDinh(env, xt.gd);
+  if (!g || !g.cho_chup) return loi('Server này không nhận ảnh chụp màn hình của gia đình bạn', 403);
   let buf = new Uint8Array(await req.arrayBuffer());
   // Agent >= 1.3: than = [anh nho][anh goc], header x-nho-len = do dai anh nho.
   let nho = null;
@@ -411,38 +580,40 @@ async function mayGuiAnh(req, env, url) {
   let ts = Number(url.searchParams.get('ts'));
   if (!Number.isFinite(ts) || Math.abs(ts - now) > 864e5) ts = now;
   await env.DB.batch([
-    env.DB.prepare('INSERT INTO anh(ts,may,ly_do,kich_thuoc,cua_so,jpeg,nho) VALUES(?,?,?,?,?,?,?)')
-      .bind(ts, String(url.searchParams.get('may') || '').slice(0, 64), String(url.searchParams.get('ly_do') || '').slice(0, 120),
+    env.DB.prepare('INSERT INTO anh(gd,ts,may,ly_do,kich_thuoc,cua_so,jpeg,nho) VALUES(?,?,?,?,?,?,?,?)')
+      .bind(xt.gd, ts, xt.may || String(url.searchParams.get('may') || '').slice(0, 64), String(url.searchParams.get('ly_do') || '').slice(0, 120),
         buf.length, String(url.searchParams.get('cua_so') || '').slice(0, 300), buf, nho),
     env.DB.prepare('DELETE FROM anh WHERE ts < ?').bind(now - GIU_ANH_MS),
   ]);
   return json({ ok: true });
 }
 
-async function chupNgay(env) {
-  const ch = await docCauHinh(env);
+async function chupNgay(env, gd) {
+  const g = await docGiaDinh(env, gd);
+  if (!g.cho_chup) return loi('Chụp màn hình không bật cho gia đình này', 403);
+  const ch = await docCauHinh(env, gd);
   ch.chup_luc = Date.now();
-  await ghiCauHinh(env, ch);
+  await ghiCauHinh(env, gd, ch);
   return json({ ok: true });
 }
 
-async function dsAnh(env, url) {
+async function dsAnh(env, gd, url) {
   const [tu, den] = khoangNgay(url);
-  const { results } = await env.DB.prepare('SELECT id,ts,ly_do,kich_thuoc,cua_so FROM anh WHERE ts>=? AND ts<? ORDER BY ts DESC').bind(tu, den).all();
+  const { results } = await env.DB.prepare('SELECT id,ts,ly_do,kich_thuoc,cua_so FROM anh WHERE gd=? AND ts>=? AND ts<? ORDER BY ts DESC').bind(gd, tu, den).all();
   return json({ anh: results });
 }
 
 // ?nho => anh thu nho (anh cu chua co thi tra anh goc).
-async function xemAnh(env, id, nho) {
-  const r = await env.DB.prepare(nho ? 'SELECT COALESCE(nho, jpeg) AS jpeg FROM anh WHERE id=?' : 'SELECT jpeg FROM anh WHERE id=?').bind(id).first();
+async function xemAnh(env, gd, id, nho) {
+  const r = await env.DB.prepare(nho ? 'SELECT COALESCE(nho, jpeg) AS jpeg FROM anh WHERE id=? AND gd=?' : 'SELECT jpeg FROM anh WHERE id=? AND gd=?').bind(id, gd).first();
   if (!r) return loi('Không thấy ảnh', 404);
   const b = r.jpeg instanceof ArrayBuffer ? new Uint8Array(r.jpeg) : Uint8Array.from(r.jpeg);
   return new Response(b, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=604800' } });
 }
 
-async function dsHoatDong(env, url) {
+async function dsHoatDong(env, gd, url) {
   const [tu, den] = khoangNgay(url);
-  const { results } = await env.DB.prepare('SELECT ts,exe,tieu_de,ranh FROM hoat_dong WHERE ts>=? AND ts<? ORDER BY ts').bind(tu, den).all();
+  const { results } = await env.DB.prepare('SELECT ts,exe,tieu_de,ranh FROM hoat_dong WHERE gd=? AND ts>=? AND ts<? ORDER BY ts').bind(gd, tu, den).all();
   return json({ hoat_dong: results });
 }
 
@@ -452,32 +623,47 @@ export default {
     const p = url.pathname;
     try {
       if (p.startsWith('/api/may/')) {
-        if (!laMay(req, env)) return loi('Sai khoá máy', 401);
-        if (p === '/api/may/hoi' && req.method === 'POST') return await mayHoi(req, env, ctx);
-        if (p === '/api/may/xin' && req.method === 'POST') return await mayXin(req, env, ctx);
-        if (p === '/api/may/anh' && req.method === 'POST') return await mayGuiAnh(req, env, url);
+        const xt = await xacThucMay(req, env);
+        if (!xt) return loi('Sai khoá máy', 401);
+        if (p === '/api/may/hoi' && req.method === 'POST') return await mayHoi(req, env, ctx, xt);
+        if (p === '/api/may/xin' && req.method === 'POST') return await mayXin(req, env, ctx, xt);
+        if (p === '/api/may/anh' && req.method === 'POST') return await mayGuiAnh(req, env, url, xt);
+        // Ma QR ghep dien thoai: chi ai doc duoc khoa may (SYSTEM/Admin tren may con) moi lay duoc.
+        if (p === '/api/may/ma-ghep' && req.method === 'POST') return json({ ma_ghep: await taoGhep(env, xt.gd) });
         return loi('Không có API này', 404);
       }
       if (p === '/api/dang-nhap' && req.method === 'POST') return await dangNhap(req, env);
+      if (p === '/api/dang-xuat' && req.method === 'POST') return await dangXuat(req, env);
+      if (p === '/api/dang-ky' && req.method === 'POST') return await dangKy(req, env, ctx);
+      if (p === '/api/ghep/xem' && req.method === 'POST') return await xemGhep(req, env);
+      if (p === '/api/ghep' && req.method === 'POST') return await ghep(req, env);
       if (p.startsWith('/api/')) {
-        if (!(await duocVao(req, env))) return loi('Chưa đăng nhập', 401);
-        if (p === '/api/trang-thai' && req.method === 'GET') return await trangThai(env);
-        if (p === '/api/cau-hinh' && req.method === 'POST') return await luuCauHinh(req, env);
-        if (p === '/api/mo-tam' && req.method === 'POST') return await moTam(req, env);
-        if (p === '/api/khoa' && req.method === 'POST') return await khoaNgay(env);
+        const gd = await duocVao(req, env);
+        if (!gd) return loi('Chưa đăng nhập', 401);
+        if (p === '/api/trang-thai' && req.method === 'GET') return await trangThai(env, gd);
+        if (p === '/api/cau-hinh' && req.method === 'POST') return await luuCauHinh(req, env, gd);
+        if (p === '/api/mo-tam' && req.method === 'POST') return await moTam(req, env, gd);
+        if (p === '/api/khoa' && req.method === 'POST') return await khoaNgay(env, gd);
         const m = /^\/api\/yeu-cau\/([0-9a-f-]{36})$/.exec(p);
-        if (m && req.method === 'POST') return await xuLyYeuCau(req, env, m[1]);
-        if (p === '/api/quy-tac/xoa' && req.method === 'POST') return await xoaQuyTac(req, env);
-        if (p === '/api/kenh/them' && req.method === 'POST') return await themKenh(req, env);
-        if (p === '/api/kenh/xoa' && req.method === 'POST') return await xoaKenh(req, env);
-        if (p === '/api/chup' && req.method === 'POST') return await chupNgay(env);
-        if (p === '/api/anh' && req.method === 'GET') return await dsAnh(env, url);
+        if (m && req.method === 'POST') return await xuLyYeuCau(req, env, gd, m[1]);
+        if (p === '/api/quy-tac/xoa' && req.method === 'POST') return await xoaQuyTac(req, env, gd);
+        if (p === '/api/kenh/them' && req.method === 'POST') return await themKenh(req, env, gd);
+        if (p === '/api/kenh/xoa' && req.method === 'POST') return await xoaKenh(req, env, gd);
+        if (p === '/api/chup' && req.method === 'POST') return await chupNgay(env, gd);
+        if (p === '/api/anh' && req.method === 'GET') return await dsAnh(env, gd, url);
         const ma = /^\/api\/anh\/(\d+)$/.exec(p);
-        if (ma && req.method === 'GET') return await xemAnh(env, Number(ma[1]), url.searchParams.has('nho'));
-        if (p === '/api/hoat-dong' && req.method === 'GET') return await dsHoatDong(env, url);
-        if (p === '/api/push/dang-ky' && req.method === 'POST') return await dangKyPush(req, env);
+        if (ma && req.method === 'GET') return await xemAnh(env, gd, Number(ma[1]), url.searchParams.has('nho'));
+        if (p === '/api/hoat-dong' && req.method === 'GET') return await dsHoatDong(env, gd, url);
+        if (p === '/api/push/dang-ky' && req.method === 'POST') return await dangKyPush(req, env, gd);
         if (p === '/api/push/thu' && req.method === 'POST')
-          return json({ kq: await guiPush(env, { tieu_de: 'Thử thông báo', noi_dung: 'Điện thoại này sẽ nhận yêu cầu từ máy con.', the: 'thu' }) });
+          return json({ kq: await guiPush(env, { tieu_de: 'Thử thông báo', noi_dung: 'Điện thoại này sẽ nhận yêu cầu từ máy con.', the: 'thu' }, gd) });
+        if (p.startsWith('/api/moi')) {
+          const g = await docGiaDinh(env, gd);
+          if (!g || !g.la_chu) return loi('Chỉ chủ server được tạo mã mời', 403);
+          if (p === '/api/moi' && req.method === 'GET') return await dsMoi(env);
+          if (p === '/api/moi' && req.method === 'POST') return await taoMoi(req, env);
+          if (p === '/api/moi/thu-hoi' && req.method === 'POST') return await thuHoiMoi(req, env);
+        }
         return loi('Không có API này', 404);
       }
       return env.ASSETS.fetch(req);

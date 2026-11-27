@@ -61,12 +61,12 @@ async function vapidJWT(jwk, aud, sub) {
   return dau + '.' + than + '.' + b64u.enc(ky);
 }
 
-// Gui toi moi thue bao. Thue bao chet (404/410) thi xoa. Tra ve [{endpoint, status}].
-export async function guiPush(env, tin) {
+// Gui toi moi thue bao cua gia dinh gd (mac dinh 1). Thue bao chet (404/410) thi xoa. Tra ve [{endpoint, status}].
+export async function guiPush(env, tin, gd = 1) {
   if (!env.VAPID_JWK) return [];
   const jwk = JSON.parse(env.VAPID_JWK);
   const pub = khoaCongKhai(jwk);
-  const { results } = await env.DB.prepare('SELECT endpoint,p256dh,auth FROM push_sub').all();
+  const { results } = await env.DB.prepare('SELECT endpoint,p256dh,auth FROM push_sub WHERE gd=?').bind(gd).all();
   const kq = [];
   for (const s of results) {
     try {

@@ -142,6 +142,12 @@ func (g *GiamSat) Chup(lyDo string, giuNhip bool) {
 
 // Goi khi da giu g.mu.
 func (g *GiamSat) chupKhoa(lyDo string) {
+	g.t.mu.Lock()
+	choChup := g.t.ban != nil && !g.t.ban.TatChup
+	g.t.mu.Unlock()
+	if !choChup { // chua co cau hinh hoac server tat chup => khong chup
+		return
+	}
 	g.lanChup = time.Now()
 	raw, err := chayTrongPhien("nhin anh", 30*time.Second)
 	if err != nil {

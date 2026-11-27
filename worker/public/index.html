@@ -97,6 +97,13 @@ label.ck small{display:block;color:var(--mo)}
 #hopXN>div{background:var(--the);color:var(--chu);border-radius:14px;padding:18px;max-width:380px;width:100%;border-top:6px solid var(--do)}
 #hopXN h3{margin:0 0 8px;font-size:17px;color:var(--do)}
 #hopXN p{margin:0 0 14px;font-size:14px}
+#ghep{max-width:360px;margin:50px auto;padding:0 16px}
+#ghep button{width:100%;margin-top:10px}
+#ghep input{margin-top:8px}
+.moi{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--vien);font-size:13px}
+.moi code{font-size:16px;font-weight:700;letter-spacing:.06em}
+.moi small{display:block;color:var(--mo)}
+.moi button{padding:6px 10px;font-size:13px;flex:none}
 .toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--toi);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;box-shadow:0 4px 16px #0004}
 </style>
 </head>
@@ -104,9 +111,23 @@ label.ck small{display:block;color:var(--mo)}
 <div id="dangnhap" class="an">
   <h1 style="font-size:22px">Máy của con</h1>
   <p style="color:var(--mo)">Nhập PIN để điều khiển máy tính của con.</p>
+  <input id="maGd" type="text" autocomplete="username" autocapitalize="off" placeholder="Mã gia đình (nhà chủ server để trống)" style="margin-bottom:8px">
   <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN">
+  <p style="color:var(--mo);font-size:13px">Lần đầu? Quét mã QR hiện trên máy con lúc cài đặt bằng camera điện thoại.</p>
   <button class="nut-cam" id="nutVao">Vào</button>
   <div class="loi" id="loiVao"></div>
+</div>
+
+<div id="ghep" class="an">
+  <h1 style="font-size:22px">Ghép điện thoại</h1>
+  <p style="color:var(--mo)" id="ghepGhi">Đang kiểm tra mã…</p>
+  <div id="ghepPin" class="an">
+    <input id="pin1" type="password" inputmode="numeric" autocomplete="new-password" placeholder="Đặt PIN (6–12 số)">
+    <input id="pin2" type="password" inputmode="numeric" autocomplete="new-password" placeholder="Nhập lại PIN">
+    <p style="color:var(--mo);font-size:13px">PIN dùng để đăng nhập trên điện thoại khác. Đừng cho con biết.</p>
+  </div>
+  <button class="nut-cam an" id="nutGhep">Ghép điện thoại này</button>
+  <div class="loi" id="loiGhep"></div>
 </div>
 
 <div id="app" class="an">
@@ -177,19 +198,19 @@ label.ck small{display:block;color:var(--mo)}
     <h2>Màn hình &amp; hoạt động</h2>
     <div class="nut-hang" style="margin-bottom:10px">
       <input type="date" id="ngayXem" style="font:inherit;color:var(--chu);background:var(--nen);border:1px solid var(--vien);border-radius:10px;padding:9px">
-      <button class="nut-cam" id="nutChup">📸 Chụp ngay</button>
+      <button class="nut-cam chup" id="nutChup">📸 Chụp ngay</button>
     </div>
-    <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:6px">
+    <label class="chup" style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:6px">
       Tự chụp khi con đang dùng máy
       <select id="chupPhut" style="font:inherit;color:var(--chu);background:var(--nen);border:1px solid var(--vien);border-radius:10px;padding:8px">
         <option value="0">Tắt</option><option value="5">5 phút/lần</option><option value="10">10 phút/lần</option><option value="15">15 phút/lần</option><option value="30">30 phút/lần</option>
       </select>
     </label>
-    <div style="font-size:12px;color:var(--mo);margin-bottom:10px">Máy cũng tự chụp khi con mở app/game đang bị chặn hoặc mở phần mềm lạ. Ảnh giữ 7 ngày, nhật ký giữ 30 ngày.</div>
+    <div class="chup" style="font-size:12px;color:var(--mo);margin-bottom:10px">Máy cũng tự chụp khi con mở app/game đang bị chặn hoặc mở phần mềm lạ. Ảnh giữ 7 ngày, nhật ký giữ 30 ngày.</div>
     <div class="nhom-dau">Dấu hiệu cần xem <span style="font-weight:400" id="demCanh"></span></div>
     <div id="dsCanh"></div>
-    <div class="nhom-dau">Ảnh màn hình <span style="font-weight:400" id="demAnh"></span></div>
-    <div id="dsAnh" class="luoi-anh"></div>
+    <div class="nhom-dau chup">Ảnh màn hình <span style="font-weight:400" id="demAnh"></span></div>
+    <div id="dsAnh" class="luoi-anh chup"></div>
     <div class="nhom-dau">Dùng app gì, bao lâu</div>
     <div id="dsApp"></div>
     <div class="nhom-dau">Từng cửa sổ đã mở <a href="#" id="moDong">Xem hết</a></div>
@@ -202,6 +223,24 @@ label.ck small{display:block;color:var(--mo)}
       <span>Hỏi bố mẹ trước khi chạy phần mềm lạ<small>Con mở file .exe từ Downloads, Desktop, USB, file tải về, game portable, Microsoft Store… → chương trình bị tạm dừng, điện thoại này nhận thông báo để duyệt. Quá 2 phút không trả lời thì tự huỷ. App đã có sẵn trên máy lúc bật khoá vẫn chạy bình thường.</small></span></label>
     <div class="nhom-dau" style="margin-top:14px">Đã duyệt</div>
     <div id="dsQT"></div>
+  </section>
+
+  <section class="the an" id="theMoi">
+    <h2>Mã mời gia đình khác</h2>
+    <p style="margin:0 0 10px;color:var(--mo);font-size:13px">Mỗi mã dùng trong 7 ngày, cài được 2 máy. Mỗi gia đình chỉ xem được ảnh và nhật ký máy của nhà mình.</p>
+    <div class="nut-hang" style="grid-template-columns:1fr auto">
+      <input type="text" id="tenMoi" placeholder="Tên người nhận, vd: anh Nam" autocomplete="off">
+      <button class="nut-cam" id="nutTaoMoi">Tạo mã</button>
+    </div>
+    <div class="loi" id="loiMoi"></div>
+    <div id="dsMoi"></div>
+  </section>
+
+  <section class="the">
+    <h2>Gia đình</h2>
+    <div style="font-size:14px">Mã gia đình: <code id="maGdHien" style="font-size:16px;font-weight:700"></code></div>
+    <p style="margin:6px 0 10px;color:var(--mo);font-size:13px">Đăng nhập trên điện thoại khác: nhập mã này + PIN. Hoặc trên máy con chạy <code>quanlycon.exe ghep</code> (quyền Admin) để lấy mã QR mới.</p>
+    <button class="nut-phu" id="nutDangXuat" style="width:100%">Đăng xuất điện thoại này</button>
   </section>
 
   <section class="the">
@@ -230,17 +269,49 @@ async function api(duong, body) {
   if (DEMO) return window.DEMO_API(duong, body);
   const r = await fetch('/api/' + duong, body === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({ loi: 'Lỗi mạng' }));
-  if (r.status === 401 && duong !== 'dang-nhap') { hienDangNhap(); throw new Error('chua-dang-nhap'); }
+  if (r.status === 401 && duong !== 'dang-nhap' && !duong.startsWith('ghep')) { hienDangNhap(); throw new Error('chua-dang-nhap'); }
   if (!r.ok) throw new Error(j.loi || 'Lỗi');
   return j;
 }
-function hienDangNhap() { $('app').classList.add('an'); $('dangnhap').classList.remove('an'); $('pin').focus(); }
+const nho = { doc(k) { try { return localStorage.getItem(k) || ''; } catch { return ''; } }, ghi(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+function hienDangNhap() {
+  $('app').classList.add('an'); $('dangnhap').classList.remove('an');
+  if (!$('maGd').value) $('maGd').value = nho.doc('qlc_ma_gd');
+  $('pin').focus();
+}
 
 $('nutVao').onclick = async () => {
   $('loiVao').textContent = '';
-  try { await api('dang-nhap', { pin: $('pin').value }); $('dangnhap').classList.add('an'); await tai(); batBao(); }
-  catch (e) { $('loiVao').textContent = e.message; }
+  try {
+    const r = await api('dang-nhap', { pin: $('pin').value, ma_gd: $('maGd').value.trim() });
+    if (r.ma_gd) nho.ghi('qlc_ma_gd', r.ma_gd);
+    $('pin').value = ''; $('dangnhap').classList.add('an'); await tai(); batBao();
+  } catch (e) { $('loiVao').textContent = e.message; }
 };
+
+// ---------- Ghep dien thoai bang ma QR (#ghep=...) ----------
+async function moGhep(ma) {
+  history.replaceState(null, '', location.pathname); // khong de ma nam tren thanh dia chi / lich su
+  $('ghep').classList.remove('an');
+  let can;
+  try { can = (await api('ghep/xem', { ma })).can_dat_pin; }
+  catch (e) { $('ghepGhi').textContent = e.message; return false; }
+  $('ghepGhi').textContent = can
+    ? 'Máy con đã cài xong. Đặt PIN cho gia đình để điều khiển máy con từ điện thoại này.'
+    : 'Mã hợp lệ. Bấm để điều khiển máy con từ điện thoại này.';
+  $('ghepPin').classList.toggle('an', !can); $('nutGhep').classList.remove('an');
+  return new Promise((xong) => {
+    $('nutGhep').onclick = async () => {
+      $('loiGhep').textContent = '';
+      if (can && $('pin1').value !== $('pin2').value) { $('loiGhep').textContent = 'Hai lần nhập PIN không giống nhau'; return; }
+      try {
+        const r = await api('ghep', { ma, pin: can ? $('pin1').value : undefined });
+        nho.ghi('qlc_ma_gd', r.ma_gd);
+        $('ghep').classList.add('an'); toast('Đã ghép — điện thoại này điều khiển được máy con'); xong(true);
+      } catch (e) { $('loiGhep').textContent = e.message; }
+    };
+  });
+}
 $('pin').onkeydown = (e) => { if (e.key === 'Enter') $('nutVao').click(); };
 
 function suaDoi() { ban = true; $('chuaLuu').classList.remove('an'); demChon(); }
@@ -336,7 +407,56 @@ function veTrangThai() {
   veYeuCau();
   veTat();
   veKenh();
+  veGiaDinh();
 }
+
+// ---------- Gia dinh + ma moi ----------
+function veGiaDinh() {
+  const g = S.gia_dinh || { ma: '', la_chu: false, cho_chup: true };
+  if (g.ma) { $('maGdHien').textContent = g.ma; nho.ghi('qlc_ma_gd', g.ma); }
+  document.querySelectorAll('.chup').forEach((e) => e.classList.toggle('an', !g.cho_chup));
+  $('theMoi').classList.toggle('an', !g.la_chu);
+  if (g.la_chu && !DEMO && !daTaiMoi) { daTaiMoi = true; taiMoi(); }
+}
+let daTaiMoi = false;
+async function taiMoi(kq) {
+  try { kq = kq || await api('moi'); } catch (e) { if (e.message !== 'chua-dang-nhap') $('loiMoi').textContent = e.message; return; }
+  const box = $('dsMoi'); box.innerHTML = '';
+  for (const m of kq.moi) {
+    const d = document.createElement('div'); d.className = 'moi';
+    const s = document.createElement('span');
+    const c = document.createElement('code'); c.textContent = m.ma; s.appendChild(c);
+    const sm = document.createElement('small');
+    let tt;
+    if (m.thu_hoi) tt = 'đã thu hồi';
+    else if (m.het_han < kq.now) tt = 'hết hạn ' + ngayGio(m.het_han);
+    else tt = 'còn hạn đến ' + ngayGio(m.het_han);
+    sm.textContent = `${m.ten || ''} · đã cài ${m.da_dung}/${m.toi_da} máy · ${tt}` +
+      (m.gd ? ` · ${m.da_ghep ? 'đã ghép điện thoại' : 'chưa ghép điện thoại'}${m.lan_cuoi ? ', máy báo lúc ' + ngayGio(m.lan_cuoi) : ''}` : '');
+    s.appendChild(sm); d.appendChild(s);
+    if (!m.thu_hoi && m.het_han >= kq.now && m.da_dung < m.toi_da) {
+      d.appendChild(nut('Thu hồi', 'nut-phu', async () => {
+        try { taiMoi(await api('moi/thu-hoi', { ma: m.ma })); toast('Đã thu hồi ' + m.ma); } catch (e) { toast(e.message); }
+      }));
+    }
+    box.appendChild(d);
+  }
+  if (!kq.moi.length) box.innerHTML = '<div style="color:var(--mo);font-size:13px">Chưa tạo mã nào</div>';
+}
+$('nutTaoMoi').onclick = async () => {
+  $('loiMoi').textContent = '';
+  if (DEMO) { toast('Bản xem thử'); return; }
+  try {
+    const kq = await api('moi', { ten: $('tenMoi').value });
+    $('tenMoi').value = ''; taiMoi(kq);
+    toast('Mã mới: ' + kq.moi[0].ma + ' — gửi cho người nhận');
+  } catch (e) { if (e.message !== 'chua-dang-nhap') $('loiMoi').textContent = e.message; }
+};
+$('nutDangXuat').onclick = async () => {
+  if (DEMO) return;
+  try { await api('dang-xuat', {}); } catch {}
+  S = null; daTaiMoi = false; hienDangNhap();
+};
 
 // ---------- Kenh YouTube duoc xem trong gio hoc (luu ngay, khong can bam Luu) ----------
 function veKenh() {
@@ -403,7 +523,8 @@ let xemHet = false;
 async function taiGiamSat() {
   const ngay = $('ngayXem').value || homNay();
   let a, h;
-  try { [a, h] = await Promise.all([api('anh?ngay=' + ngay), api('hoat-dong?ngay=' + ngay)]); }
+  const coChup = !S || !S.gia_dinh || S.gia_dinh.cho_chup;
+  try { [a, h] = await Promise.all([coChup ? api('anh?ngay=' + ngay) : { anh: [] }, api('hoat-dong?ngay=' + ngay)]); }
   catch (e) { if (e.message !== 'chua-dang-nhap') toast(e.message); return; }
   // Anh
   const box = $('dsAnh'); box.innerHTML = '';
@@ -614,16 +735,21 @@ $('nutKhoa').onclick = async () => {
 setInterval(() => { if (!document.hidden && S && $('ngayXem').value === homNay()) taiGiamSat(); }, 60000);
 function batBao() { if (S) taiGiamSat(); if (S) veBao().catch((e) => { $('theBao').classList.remove('an'); $('ttBao').textContent = 'Lỗi thông báo: ' + e.message; }); }
 if (DEMO) $('bangDemo').classList.remove('an');
-tai().then(batBao);
+(async () => {
+  const m = /^#ghep=([A-Za-z0-9_-]{16,64})$/.exec(location.hash);
+  if (m && !DEMO && !(await moGhep(m[1]))) return;
+  await tai(); batBao();
+})();
 // Co yeu cau dang cho thi lam moi nhanh (phan mem la chi cho 2 phut).
 let lanCuoi = 0;
+const dangDung = () => S && $('ghep').classList.contains('an') && $('dangnhap').classList.contains('an');
 setInterval(() => {
-  if (document.hidden) return;
+  if (document.hidden || !dangDung()) return;
   const nhanh = S && S.yeu_cau && S.yeu_cau.length;
   if (Date.now() - lanCuoi >= (nhanh ? 4000 : 20000)) { lanCuoi = Date.now(); tai(true); }
   else if (nhanh) veYeuCau();
 }, 1000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { lanCuoi = Date.now(); tai(true); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && dangDung()) { lanCuoi = Date.now(); tai(true); } });
 </script>
 </body>
 </html>

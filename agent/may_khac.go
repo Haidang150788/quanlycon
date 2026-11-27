@@ -35,9 +35,27 @@ func baoNguoiDung(tieuDe, noiDung string)       { log.Printf("(gia) BAO: %s — 
 func khoaManHinh() error                        { log.Print("(gia) KHOA MAN HINH"); return nil }
 func laDichVu() bool                            { return false }
 func chayDichVu(f func(<-chan struct{}))        {}
-func caiDat(token, server string) error         { return fmt.Errorf("chỉ cài được trên Windows") }
-func caiTay()                                   { caiTayDaAdmin() }
-func goCaiDat() error                           { return fmt.Errorf("chỉ gỡ được trên Windows") }
+
+// Tren Mac: chi ghi du-lieu-thu/may.json + thu ket noi (de chay `cai <ma moi> <server>` roi `thu`), khong cai dich vu.
+func caiDat(token, server, id string) error {
+	if id == "" {
+		id, _ = os.Hostname()
+		id = strings.ToLower(id)
+	}
+	ch := CauHinhMay{Server: server, Token: token, ID: id}
+	_ = os.MkdirAll(thuMucDuLieu(), 0700)
+	if err := ghiJSON(thuMucDuLieu()+"/may.json", ch); err != nil {
+		return err
+	}
+	t := &TacNhan{ch: ch}
+	if err := t.hoiServer(); err != nil {
+		return fmt.Errorf("không kết nối được server: %w", err)
+	}
+	fmt.Println("(Mac) Đã ghi", thuMucDuLieu()+"/may.json, không cài dịch vụ")
+	return nil
+}
+func caiTay()         { caiTayDaAdmin() }
+func goCaiDat() error { return fmt.Errorf("chỉ gỡ được trên Windows") }
 func choCtrlC(dung chan struct{}) {
 	c := make(chan os.Signal, 1)
 	signal.Notify(c, os.Interrupt)

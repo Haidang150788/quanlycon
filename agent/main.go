@@ -7,7 +7,8 @@
 //
 // Lenh (chay bang quyen Administrator):
 //
-//	quanlycon.exe cai <AGENT_TOKEN> [server]   cai dich vu chay nen
+//	quanlycon.exe cai <AGENT_TOKEN|ma moi> [server]   cai dich vu chay nen
+//	quanlycon.exe ghep                          in ma QR moi de ghep dien thoai bo me
 //	quanlycon.exe go                            go dich vu + tra hosts/chinh sach ve nhu cu
 //	quanlycon.exe thu                           chay o cua so (go loi), Ctrl+C de dung
 //	quanlycon.exe xem                           in trang thai dang ap dung
@@ -30,7 +31,8 @@ import (
 	"time"
 )
 
-const PhienBan = "1.4.0"
+const PhienBan = "1.5.0"
+
 // Gan luc build (scripts/build-exe.sh): -X main.ServerMacDinh=https://... -X main.CauHoiBo=...
 // Bo trong thi luc cai se hoi dia chi server.
 var ServerMacDinh = ""
@@ -567,7 +569,7 @@ func main() {
 	switch lenh {
 	case "cai":
 		if len(os.Args) < 3 {
-			fmt.Println("Cách dùng: quanlycon.exe cai <AGENT_TOKEN> [server]")
+			fmt.Println("Cách dùng: quanlycon.exe cai <AGENT_TOKEN hoặc mã mời> [server]")
 			os.Exit(2)
 		}
 		server := ServerMacDinh
@@ -575,10 +577,13 @@ func main() {
 			server = os.Args[3]
 		}
 		if server == "" {
-			fmt.Println("Cách dùng: quanlycon.exe cai <AGENT_TOKEN> <https://địa-chỉ-server>")
+			fmt.Println("Cách dùng: quanlycon.exe cai <AGENT_TOKEN hoặc mã mời> <https://địa-chỉ-server>")
 			os.Exit(2)
 		}
-		ketThuc(caiDat(os.Args[2], server))
+		ketThucNeuLoi(caiVaGhep(os.Args[2], server))
+		fmt.Println("Xong.")
+	case "ghep":
+		ketThucNeuLoi(ghepLai())
 	case "go":
 		ketThuc(goCaiDat())
 	case "thu":
@@ -609,7 +614,8 @@ func main() {
 		caiTayDaAdmin()
 	default:
 		fmt.Println("Quản lý máy tính của con", PhienBan)
-		fmt.Println("  cai <token> [server]   cài dịch vụ (chạy bằng quyền Administrator)")
+		fmt.Println("  cai <token|mã mời> [server]   cài dịch vụ (chạy bằng quyền Administrator)")
+		fmt.Println("  ghep                   in mã QR mới để ghép điện thoại bố mẹ (quyền Administrator)")
 		fmt.Println("  go                     gỡ dịch vụ, trả máy về như cũ")
 		fmt.Println("  thu                    chạy thử trong cửa sổ này")
 		fmt.Println("  xem                    xem trạng thái")
@@ -653,7 +659,7 @@ func xoaTokenTrongFile(p string) error {
 	return os.WriteFile(p, bytes.ReplaceAll(b, k, make([]byte, len(k))), 0755)
 }
 
-// Cai bang tay (da co quyen Admin): lay token nhung san, khong co thi hoi.
+// Cai bang tay (da co quyen Admin): token nhung san > may da cai truoc day (cai lai/nang cap) > hoi ma moi/token.
 func caiTayDaAdmin() {
 	fmt.Println("=== Cài phần mềm Quản lý máy tính của con", PhienBan, "===")
 	doc := bufio.NewReader(os.Stdin)
@@ -663,25 +669,77 @@ func caiTayDaAdmin() {
 		return strings.TrimSpace(dong)
 	}
 	server := ServerMacDinh
+	nhap := layTokenNhung()
+	if nhap == "" {
+		// Cai lai / nang cap: giu khoa cu, khong ton them luot ma moi.
+		if cu, err := napCauHinh(); err == nil && (server == "" || strings.EqualFold(strings.TrimRight(cu.Server, "/"), strings.TrimRight(server, "/"))) {
+			fmt.Println("Máy này đã cài trước đây — cài lại / nâng cấp, giữ nguyên kết nối với", cu.Server)
+			err := caiDat(cu.Token, cu.Server, cu.ID)
+			if err == nil {
+				err = inGhepMoi(cu)
+			}
+			baoKetQua(err, cu.Server)
+			return
+		}
+	}
 	if server == "" {
 		server = strings.TrimRight(hoi("Địa chỉ server (vd https://quanlycon.ten-ban.workers.dev): "), "/")
 		if server != "" && !strings.HasPrefix(server, "http") {
 			server = "https://" + server
 		}
 	}
-	token := layTokenNhung()
-	if token == "" {
-		token = hoi("Dán mã AGENT_TOKEN rồi bấm Enter: ")
+	if nhap == "" {
+		nhap = hoi("Nhập MÃ MỜI (vd K7Q2-9XPA) hoặc dán AGENT_TOKEN rồi bấm Enter: ")
 	}
-	if token == "" || server == "" {
-		fmt.Println("LỖI: thiếu địa chỉ server hoặc mã AGENT_TOKEN.")
-	} else if err := caiDat(token, server); err != nil {
+	if nhap == "" || server == "" {
+		fmt.Println("LỖI: thiếu địa chỉ server hoặc mã mời.")
+		dungCho()
+		return
+	}
+	baoKetQua(caiVaGhep(nhap, server), server)
+}
+
+func baoKetQua(err error, server string) {
+	if err != nil {
 		fmt.Println("LỖI:", err)
 	} else {
 		fmt.Println()
-		fmt.Println("CÀI XONG. Mở", server, "trên điện thoại để điều khiển.")
+		fmt.Println("CÀI XONG. Điện thoại đã ghép mở", server, "để điều khiển.")
 	}
 	dungCho()
+}
+
+// nhap = ma moi (dang XXXX-XXXX) hoac AGENT_TOKEN. Cai xong in QR ghep dien thoai.
+func caiVaGhep(nhap, server string) error {
+	if ma := chuanHoaMaMoi(nhap); ma != "" {
+		ten, _ := os.Hostname()
+		fmt.Println("Đang đăng ký máy bằng mã mời", ma, "...")
+		kq, err := dangKyBangMaMoi(server, ma, ten)
+		if err != nil {
+			return err
+		}
+		if err := caiDat(kq.Token, server, kq.May); err != nil {
+			return err
+		}
+		fmt.Println("Mã gia đình:", kq.MaGd, "(dùng cùng PIN để đăng nhập trên điện thoại khác)")
+		inGhep(server, kq.MaGhep)
+		return nil
+	}
+	if err := caiDat(nhap, server, ""); err != nil {
+		return err
+	}
+	return inGhepMoi(CauHinhMay{Server: server, Token: nhap})
+}
+
+func inGhepMoi(ch CauHinhMay) error {
+	ma, err := layMaGhep(ch)
+	if err != nil {
+		// Server cu chua co ghep QR: van cai xong, chi khong in QR.
+		fmt.Println("(Không lấy được mã QR ghép điện thoại:", err, ")")
+		return nil
+	}
+	inGhep(ch.Server, ma)
+	return nil
 }
 
 func dungCho() {

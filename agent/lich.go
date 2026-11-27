@@ -34,6 +34,7 @@ type Ban struct {
 	// Ban 4 — chup man hinh
 	ChupPhut int   `json:"chup_phut"` // 0 = tat
 	ChupLuc  int64 `json:"chup_luc"`  // Sep bam "Chup ngay"
+	TatChup  bool  `json:"tat_chup"`  // server khong nhan anh cua gia dinh nay => khong chup gi ca
 	// Ban 5 — YouTube theo kenh (kenhyt.go)
 	MienTheoKenh []string `json:"mien_theo_kenh"` // ten mien YouTube duoc noi khi extension dang chay
 	KenhCho      []KenhYT `json:"kenh_cho"`

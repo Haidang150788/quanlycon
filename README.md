@@ -53,8 +53,24 @@ Chỉ hiện nút Yes mà không hỏi mật khẩu ⇒ tài khoản con đang l
 
 Cài xong, mở lại web: dòng "Chưa có máy nào kết nối" phải biến mất. Thử mở Facebook trên máy con để chắc là bị chặn.
 
-Lệnh khác (cmd chạy *Run as administrator*): `quanlycon.exe cai <token> <server>` (cài lại / nâng cấp),
+Lệnh khác (cmd chạy *Run as administrator*): `quanlycon.exe cai <token hoặc mã mời> <server>` (cài lại / nâng cấp),
+`quanlycon.exe ghep` (in mã QR mới để ghép điện thoại),
 `quanlycon.exe go` (gỡ sạch, trả máy về như cũ), `quanlycon.exe xem` (xem trạng thái).
+
+## Mời gia đình khác dùng chung server (tuỳ chọn)
+
+Từ bản 1.5, một server phục vụ được nhiều gia đình, dữ liệu tách riêng từng nhà.
+1. Trên web, mục **Mã mời gia đình khác**: ghi tên người nhận → **Tạo mã** (dạng `K7Q2-9XPA`,
+   dùng trong 7 ngày, cài được 2 máy). Thu hồi được khi chưa dùng hết.
+2. Gửi họ mã mời + file `QuanLyCon-MoiBan.exe` (dựng ở Bước 3, đã gắn sẵn địa chỉ server).
+3. Họ bấm đúp file trên máy con → nhập mã mời → cửa sổ cài hiện **mã QR** → quét bằng camera điện
+   thoại → đặt PIN (6–12 số). Mã QR dùng một lần, sống 15 phút; cần mã mới thì chạy
+   `quanlycon.exe ghep` bằng quyền Administrator trên máy con.
+4. Điện thoại khác của họ đăng nhập bằng **mã gia đình** (hiện ở mục Gia đình) + PIN.
+
+Gia đình được mời dùng đủ tính năng, kể cả chụp màn hình. Mỗi nhà chỉ thấy máy, ảnh và nhật ký
+của nhà mình (mọi truy vấn lọc theo gia đình). Lưu ý: ảnh nằm trên D1 của người chạy server, giữ 7 ngày,
+khoảng 100–150MB mỗi máy — D1 tối đa 10GB. Muốn tắt chụp cho một nhà: đặt `cho_chup=0` trong bảng `gia_dinh`.
 
 ## Bước 3 (tuỳ chọn) — Tự dựng file cài
 

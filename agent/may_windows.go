@@ -360,7 +360,7 @@ func dungVaXoaDichVu(m *mgr.Mgr) {
 	_ = s.Delete()
 }
 
-func caiDat(token, server string) error {
+func caiDat(token, server, id string) error {
 	if err := canAdmin(); err != nil {
 		return err
 	}
@@ -400,8 +400,11 @@ func caiDat(token, server string) error {
 	if out, err := exec.Command("icacls", dl, "/inheritance:r", "/grant:r", "*S-1-5-18:(OI)(CI)F", "*S-1-5-32-544:(OI)(CI)F").CombinedOutput(); err != nil {
 		return fmt.Errorf("icacls: %v %s", err, out)
 	}
-	ten, _ := os.Hostname()
-	ch := CauHinhMay{Server: server, Token: token, ID: strings.ToLower(ten)}
+	if id == "" { // khoa chung AGENT_TOKEN (nha chu server): id = ten may
+		ten, _ := os.Hostname()
+		id = strings.ToLower(ten)
+	}
+	ch := CauHinhMay{Server: server, Token: token, ID: id}
 	if err := ghiJSON(filepath.Join(dl, "may.json"), ch); err != nil {
 		return err
 	}
