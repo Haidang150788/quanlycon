@@ -52,7 +52,12 @@ export const DANH_MUC = [
     mien: ['store.steampowered.com', 'steamcommunity.com', 'epicgames.com', 'store.epicgames.com'],
     exe: ['steam.exe', 'steamwebhelper.exe', 'EpicGamesLauncher.exe'] },
   { ma: 'gameweb', ten: 'Game trên web', nhom: 'game', mau: '#7b4fd6', chu: 'Gw',
-    mien: ['poki.com', 'www.poki.com', 'crazygames.com', 'www.crazygames.com', 'y8.com', 'www.y8.com', 'friv.com', 'www.friv.com', 'gamevui.vn', 'game24h.vn', 'miniclip.com', 'coolmathgames.com', 'now.gg', 'krunker.io', 'agar.io', 'slither.io'],
+    mien: ['poki.com', 'www.poki.com', 'crazygames.com', 'www.crazygames.com', 'y8.com', 'www.y8.com', 'friv.com', 'www.friv.com', 'gamevui.vn', 'game24h.vn', 'miniclip.com', 'coolmathgames.com', 'now.gg', 'krunker.io', 'agar.io', 'slither.io',
+      // Game web choi trong trinh duyet (khong co .exe de dong): them ten mien vao day.
+      'bloxd.io', 'www.bloxd.io', 'bloxdhop.io', 'www.bloxdhop.io', 'miniblox.io', 'www.miniblox.io',
+      'voxiom.io', 'shellshock.io', 'kour.io', 'ev.io', 'venge.io', 'smashkarts.io', 'zombsroyale.io',
+      '1v1.lol', 'diep.io', 'moomoo.io', 'taming.io', 'lagged.com', 'www.lagged.com', 'kizi.com', 'www.kizi.com',
+      'iogames.space'],
     exe: [] },
 ];
 
