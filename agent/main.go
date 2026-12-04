@@ -31,7 +31,7 @@ import (
 	"time"
 )
 
-const PhienBan = "1.5.0"
+const PhienBan = "1.5.1"
 
 // Gan luc build (scripts/build-exe.sh): -X main.ServerMacDinh=https://... -X main.CauHoiBo=...
 // Bo trong thi luc cai se hoi dia chi server.
@@ -75,6 +75,7 @@ type TacNhan struct {
 
 	daApDung   string // khoa cua bo hosts/chinh sach dang ap
 	chanTruoc  bool
+	mienDaChan []string // danh sach ten mien server gui o nhip chan truoc (nil = chua co moc)
 	daBao      map[int]bool
 	lanBaoDong map[string]time.Time
 
@@ -351,7 +352,15 @@ func (t *TacNhan) nhip() {
 				ds[e] = true
 			}
 		}
-		if !t.chanTruoc && b.DongTrinhDuyet {
+		// Them ten mien giua gio chan (vd. bo me them game web moi): tab dang mo trang do khong tu
+		// chet vi URLBlocklist chi chan lan mo trang moi => dong trinh duyet mot lan (04/12/2026).
+		themMoi := false
+		if moi := mienMoiThem(t.mienDaChan, b.TenMien); len(moi) > 0 && b.DongTrinhDuyet {
+			themMoi = true
+			t.suKien("ap_dung", fmt.Sprintf("Thêm %d tên miền chặn giữa giờ chặn (%s) — đóng trình duyệt để tab đang mở cũng bị chặn", len(moi), strings.Join(moi, ", ")))
+		}
+		t.mienDaChan = append([]string{}, b.TenMien...)
+		if (!t.chanTruoc || themMoi) && b.DongTrinhDuyet {
 			for _, e := range trinhDuyet {
 				ds[e] = true
 			}
@@ -369,7 +378,10 @@ func (t *TacNhan) nhip() {
 			}
 		}
 		t.daBao = map[int]bool{}
-	} else if b.DongTrinhDuyet {
+	} else {
+		t.mienDaChan = nil
+	}
+	if !biChan && b.DongTrinhDuyet {
 		con := ConBaoLauThiChan(b, now)
 		for _, moc := range []int{5, 1} {
 			if con > 0 && con <= int64(moc)*60000 && !t.daBao[moc] {
@@ -757,4 +769,24 @@ func ketThucNeuLoi(err error) {
 func ketThuc(err error) {
 	ketThucNeuLoi(err)
 	fmt.Println("Xong.")
+}
+
+// mienMoiThem: ten mien co trong `nay` ma chua co trong `truoc`. truoc == nil nghia la chua co moc
+// (vua khoi dong dich vu / vua vao gio chan) => khong tinh la them.
+func mienMoiThem(truoc, nay []string) []string {
+	if truoc == nil {
+		return nil
+	}
+	cu := map[string]bool{}
+	for _, m := range truoc {
+		cu[m] = true
+	}
+	var moi []string
+	for _, m := range nay {
+		if !cu[m] {
+			moi = append(moi, m)
+		}
+	}
+	sort.Strings(moi)
+	return moi
 }
