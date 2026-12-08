@@ -112,6 +112,22 @@ func (g *GiamSat) ghiCuaSo() {
 		g.cuoi = hd
 		g.lanGhi = time.Now()
 	}
+	// Trang game trong gio chan (08/12/2026: trang nhai poki.co.in, "PES 2013 Web" lot qua chan ten mien):
+	// tab dang xem co tieu de khop tu khoa => chup lam bang chung roi dong trinh duyet do.
+	g.t.mu.Lock()
+	bc := g.t.ban
+	g.t.mu.Unlock()
+	if exe := strings.ToLower(n.Exe); err == nil && bc != nil && laTrinhDuyet(exe) && DangChan(bc, g.t.gioHienTai()) {
+		if k := KhopTieuDe(n.TieuDe, bc.TieuDeChan); k != "" {
+			if time.Since(g.lanSuKien) >= 2*time.Minute {
+				g.lanSuKien = time.Now()
+				g.chupKhoa("Trang game trong giờ chặn (khớp \"" + k + "\")")
+			}
+			dongTienTrinh(map[string]bool{exe: true})
+			g.t.suKien("dong", fmt.Sprintf("Đã đóng %s: tab \"%s\" khớp \"%s\" trong giờ chặn", exe, n.TieuDe, k))
+			return
+		}
+	}
 	// Chup dinh ky ngay trong cung nhip (dung lai thong tin "ranh" vua lay).
 	g.t.mu.Lock()
 	b := g.t.ban

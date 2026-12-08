@@ -90,3 +90,12 @@ export function quyTacTuDuongDan(duongDan, sha256) {
   if (!/^[0-9a-f]{64}$/.test(String(sha256 || ''))) return null;
   return { loai: 'hash', gia_tri: sha256 };
 }
+
+// Tieu de cua so khop tu khoa nao (chu thuong, chuoi con) => tra tu khoa, khong khop => ''.
+// Ban sao: agent/lich.go KhopTieuDe.
+export function khopTieuDe(tieuDe, tuKhoa) {
+  const t = String(tieuDe || '').toLowerCase();
+  if (!t) return '';
+  for (const k of tuKhoa || []) if (k && t.includes(k.toLowerCase())) return k;
+  return '';
+}

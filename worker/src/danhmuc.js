@@ -57,7 +57,12 @@ export const DANH_MUC = [
       'bloxd.io', 'www.bloxd.io', 'bloxdhop.io', 'www.bloxdhop.io', 'miniblox.io', 'www.miniblox.io',
       'voxiom.io', 'shellshock.io', 'kour.io', 'ev.io', 'venge.io', 'smashkarts.io', 'zombsroyale.io',
       '1v1.lol', 'diep.io', 'moomoo.io', 'taming.io', 'lagged.com', 'www.lagged.com', 'kizi.com', 'www.kizi.com',
-      'iogames.space'],
+      'iogames.space',
+      // Trang nhai Poki doi ten mien lien tuc (08/12/2026: poki.co.in) => them ca lop bat theo tieu de (tu_khoa).
+      'poki.co.in', 'www.poki.co.in', 'poki.io', 'poki.pl', 'poki.de', 'poki.nl', 'poki.it', 'poki.fr', 'poki.cz', 'poki.com.br', 'pokigames.io', 'poki2.online'],
+    // Tieu de tab (chu thuong, khop chuoi con): may con >= 1.5.2 dong trinh duyet khi tab dang xem khop trong gio chan.
+    // Ca kiem: agent/testdata/tieu_de_20261208.json (sua o day thi sua ca agent/tieude_test.go).
+    tu_khoa: ['poki', 'crazygames', 'play online games', 'pes 2013', 'bloxd', 'friv', 'miniclip', 'coolmath', 'krunker', 'slither.io', 'agar.io', '1v1.lol', 'unblocked games', 'kizi', 'lagged.com'],
     exe: [] },
 ];
 

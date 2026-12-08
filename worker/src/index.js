@@ -332,8 +332,10 @@ async function banChoMay(env, gd, g, ch, now) {
   const mien = new Set();
   const url = new Set();
   const exe = new Set();
+  const tieuDe = new Set();
   for (const n of DANH_MUC) {
     if (!ch.nen_tang.includes(n.ma)) continue;
+    (n.tu_khoa || []).forEach((k) => tieuDe.add(k.toLowerCase()));
     n.mien.forEach((m) => { mien.add(m); url.add(m); });
     n.exe.forEach((e) => exe.add(e.toLowerCase()));
   }
@@ -356,6 +358,7 @@ async function banChoMay(env, gd, g, ch, now) {
     ten_mien: [...mien].sort(),
     url_chan: [...url].sort(),
     tien_trinh: [...exe].sort(),
+    tieu_de_chan: [...tieuDe].sort(), // agent >= 1.5.2: tab co tieu de khop trong gio chan => dong trinh duyet
     giai_lao: ch.giai_lao,
     dong_trinh_duyet: ch.dong_trinh_duyet,
     mo_tam_den: ch.mo_tam_den,

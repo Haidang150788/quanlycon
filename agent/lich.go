@@ -21,6 +21,7 @@ type Ban struct {
 	TenMien        []string `json:"ten_mien"`
 	UrlChan        []string `json:"url_chan"`
 	TienTrinh      []string `json:"tien_trinh"`
+	TieuDeChan     []string `json:"tieu_de_chan"` // tu khoa tieu de tab (chu thuong); server >= 08/12/2026
 	GiaiLao        []Khung  `json:"giai_lao"`
 	DongTrinhDuyet bool     `json:"dong_trinh_duyet"`
 	MoTamDen       int64    `json:"mo_tam_den"`
@@ -127,4 +128,19 @@ func ConBaoLauThiChan(b *Ban, nowMs int64) int64 {
 		return -1
 	}
 	return tot - nowMs
+}
+
+// KhopTieuDe: tieu de cua so khop tu khoa nao (chu thuong, chuoi con) => tra tu khoa, khong khop => "".
+// Ban sao cua worker/src/luat.js khopTieuDe (cung bo ca testdata/tieu_de_20261208.json).
+func KhopTieuDe(tieuDe string, tuKhoa []string) string {
+	t := strings.ToLower(tieuDe)
+	if t == "" {
+		return ""
+	}
+	for _, k := range tuKhoa {
+		if k != "" && strings.Contains(t, strings.ToLower(k)) {
+			return k
+		}
+	}
+	return ""
 }
