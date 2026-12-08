@@ -61,7 +61,9 @@ export const DANH_MUC = [
       // Trang nhai Poki doi ten mien lien tuc (08/12/2026: poki.co.in) => them ca lop bat theo tieu de (tu_khoa).
       'poki.co.in', 'www.poki.co.in', 'poki.io', 'poki.pl', 'poki.de', 'poki.nl', 'poki.it', 'poki.fr', 'poki.cz', 'poki.com.br', 'pokigames.io', 'poki2.online',
       // Game PS2/PSP gia lap tren web (PES 2013 Web, 08/12/2026)
-      'optijuegos.net', 'www.optijuegos.net', 'pes13.optijuegos.net', 'pes6.optijuegos.net', 'pes.optijuegos.net'],
+      'optijuegos.net', 'www.optijuegos.net', 'pes13.optijuegos.net', 'pes6.optijuegos.net', 'pes.optijuegos.net',
+      // Ban qua proxy dich trang cua Google (ten mien doi dau cham thanh gach ngang)
+      'pes13-optijuegos-net.translate.goog', 'optijuegos-net.translate.goog', 'www-optijuegos-net.translate.goog', 'pes6-optijuegos-net.translate.goog', 'www-poki-co-in.translate.goog', 'poki-co-in.translate.goog'],
     // Tieu de tab (chu thuong, khop chuoi con): may con >= 1.5.2 dong trinh duyet khi tab dang xem khop trong gio chan.
     // Ca kiem: agent/testdata/tieu_de_20261208.json (sua o day thi sua ca agent/tieude_test.go).
     tu_khoa: ['poki', 'crazygames', 'play online games', 'pes 2013', 'bloxd', 'friv', 'miniclip', 'coolmath', 'krunker', 'slither.io', 'agar.io', '1v1.lol', 'unblocked games', 'kizi', 'lagged.com', 'optijuegos', 'optiprojects'],
