@@ -63,10 +63,15 @@ export const DANH_MUC = [
       // Game PS2/PSP gia lap tren web (PES 2013 Web, 08/12/2026)
       'optijuegos.net', 'www.optijuegos.net', 'pes13.optijuegos.net', 'pes6.optijuegos.net', 'pes.optijuegos.net',
       // Ban qua proxy dich trang cua Google (ten mien doi dau cham thanh gach ngang)
-      'pes13-optijuegos-net.translate.goog', 'optijuegos-net.translate.goog', 'www-optijuegos-net.translate.goog', 'pes6-optijuegos-net.translate.goog', 'www-poki-co-in.translate.goog', 'poki-co-in.translate.goog'],
+      'pes13-optijuegos-net.translate.goog', 'optijuegos-net.translate.goog', 'www-optijuegos-net.translate.goog', 'pes6-optijuegos-net.translate.goog', 'www-poki-co-in.translate.goog', 'poki-co-in.translate.goog',
+      // Trang PES/PS2 gia lap tren web con tim ra 09/12/2026 (doi trang lien tuc)
+      'pes14.online', 'www.pes14.online', 'gamingretro.online', 'www.gamingretro.online', 'pes14.gamingretro.online', 'pes13.gamingretro.online',
+      'bitrunlog.com', 'www.bitrunlog.com', 'bitrunlog.net', 'www.bitrunlog.net', 'cyberszone.org', 'www.cyberszone.org',
+      'gameaz.net', 'www.gameaz.net', 'pcgamesonbrowser.com', 'www.pcgamesonbrowser.com', 'retrario.com', 'www.retrario.com',
+      'browserkicks.com', 'www.browserkicks.com', 'retrogames.cc', 'www.retrogames.cc', 'werefilledwit.org', 'www.werefilledwit.org'],
     // Tieu de tab (chu thuong, khop chuoi con): may con >= 1.5.2 dong trinh duyet khi tab dang xem khop trong gio chan.
     // Ca kiem: agent/testdata/tieu_de_20261208.json (sua o day thi sua ca agent/tieude_test.go).
-    tu_khoa: ['poki', 'crazygames', 'play online games', 'pes 2013', 'bloxd', 'friv', 'miniclip', 'coolmath', 'krunker', 'slither.io', 'agar.io', '1v1.lol', 'unblocked games', 'kizi', 'lagged.com', 'optijuegos', 'optiprojects'],
+    tu_khoa: ['poki', 'crazygames', 'play online games', 'pes 2013', 'bloxd', 'friv', 'miniclip', 'coolmath', 'krunker', 'slither.io', 'agar.io', '1v1.lol', 'unblocked games', 'kizi', 'lagged.com', 'optijuegos', 'optiprojects', 'pes 20', 'in your browser', 'in the browser', 'on browser', 'en el navegador', 'browserkicks', 'retrario', 'bitrunlog', 'emulator'],
     exe: [] },
 ];
 

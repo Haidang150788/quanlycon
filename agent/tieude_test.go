@@ -7,7 +7,7 @@ import (
 )
 
 // Cung bo ca voi worker/tests/tieude.test.js (tu khoa chep tu danhmuc.js gameweb.tu_khoa).
-var tuKhoaGameWeb = []string{"poki", "crazygames", "play online games", "pes 2013", "bloxd", "friv", "miniclip", "coolmath", "krunker", "slither.io", "agar.io", "1v1.lol", "unblocked games", "kizi", "lagged.com", "optijuegos", "optiprojects"}
+var tuKhoaGameWeb = []string{"poki", "crazygames", "play online games", "pes 2013", "bloxd", "friv", "miniclip", "coolmath", "krunker", "slither.io", "agar.io", "1v1.lol", "unblocked games", "kizi", "lagged.com", "optijuegos", "optiprojects", "pes 20", "in your browser", "in the browser", "on browser", "en el navegador", "browserkicks", "retrario", "bitrunlog", "emulator"}
 
 func TestKhopTieuDe(t *testing.T) {
 	raw, err := os.ReadFile("testdata/tieu_de_20261208.json")

@@ -1,39 +1,193 @@
 {
-  "_ghi_chu": "Tieu de cua so that tren may con ngay 08/12/2026 (da bo ten, email). game=true: trang game phai dong trong gio chan; game=false: trang hoc/khac, KHONG duoc dong. Dung chung cho worker/tests/tieude.test.js va agent/tieude_test.go.",
-  "ca": [
-    {"game": true,  "tieu_de": "🎮 Stickman Clash 🕹️ Chơi trên CrazyGames - Google Chrome"},
-    {"game": true,  "tieu_de": "CrazyGames - Trò chơi trực tuyến miễn phí trên CrazyGames.com - Google Chrome"},
-    {"game": true,  "tieu_de": "2026 - Poki Games - Ten Con - Microsoft​ Edge"},
-    {"game": true,  "tieu_de": "Penalty Nations - Play Poki Penalty Nations Online - Ten Con - Microsoft​ Edge"},
-    {"game": true,  "tieu_de": "Rodeo Stampede - Play Poki Rodeo Stampede Online - Ten Con - Microsoft​ Edge"},
-    {"game": true,  "tieu_de": "Monkey Mart - Play Poki Monkey Mart Online - Ten Con - Microsoft​ Edge"},
-    {"game": true,  "tieu_de": "PES 2013 in Your Browser: Play Pro Evolution Soccer 2013 and 1 more page - Ten Con - Microsoft​ Edge"},
-    {"game": true,  "tieu_de": "PES 2013 Web and 2 more pages - Ten Con - Microsoft​ Edge"},
-    {"game": true,  "tieu_de": "PES 2013 Web - Ten Con - Microsoft​ Edge"},
-    {"game": true,  "tieu_de": "BloxdHop.io - Play Online Games Free - Ten Con - Microsoft​ Edge"},
-    {"game": false, "tieu_de": "LMS Canvas - Google Chrome"},
-    {"game": false, "tieu_de": "Kiểm Tra: [QUIZ CỦNG CỐ]_BÀI 4.3_NHỮNG KẺ XÂM NHẬP TRONG HỆ SINH THÁI - Google Chrome"},
-    {"game": false, "tieu_de": "Danh sách bài dự thi | Gửi Tương Lai Xanh 2050 - Google Chrome"},
-    {"game": false, "tieu_de": "Thư trường - Google Chrome"},
-    {"game": false, "tieu_de": "chat gpt - Tìm trên Google - Google Chrome"},
-    {"game": false, "tieu_de": "Tưng bừng lễ hội Katê Chăm Ninh Thuận - YouTube - Google Chrome"},
-    {"game": false, "tieu_de": "Dreamina: All-in-One AI Video & Image Generator - Google Chrome"},
-    {"game": false, "tieu_de": "ChatGPT: Chat, Work, Create & Code with AI - Google Chrome"},
-    {"game": false, "tieu_de": "Đáp án độ tan - Google Chrome"},
-    {"game": false, "tieu_de": "Earn – Microsoft Rewards and 1 more page - Ten Con - Microsoft​ Edge"},
-    {"game": false, "tieu_de": "Cristiano Ronaldo - Cristiano Ronaldo best goals wallpaper - Cửa hàng Chrome trực tuyến and 6 more pages - Ten Con - Microsoft​ Edge"},
-    {"game": false, "tieu_de": "📝Quiz bài 9 (Lấy điểm hệ sô 1): LOP-CÔNG NGHỆ-7-2026 - 2027 and 4 more pages - Ten Con - Microsoft​ Edge"},
-    {"game": false, "tieu_de": "HKI_Kiểm tra HKI: LOP-CÔNG NGHỆ-7-2026 - 2027 - Google Chrome"},
-    {"game": false, "tieu_de": "How to grow your own herbs - Search and 1 more page - Ten Con - Microsoft​ Edge"},
-    {"game": false, "tieu_de": "Learn to play piano online - Search and 1 more page - Ten Con - Microsoft​ Edge"},
-    {"game": false, "tieu_de": "Thiết kế poster AI and 1 more page - Ten Con - Microsoft​ Edge"},
-    {"game": false, "tieu_de": "TỔNG HỢP TRUY VẤN CÁ NHÂN.xlsx - Google Trang tính and 2 more pages - Ten Con - Microsoft​ Edge"},
-    {"game": false, "tieu_de": "Chess Variants - Play Chess Variants Online - Chess.com and 2 more pages - Ten Con - Microsoft​ Edge"},
-    {"game": false, "tieu_de": "Bảng xếp hạng Blox Fruits Devil Fruit: Danh sách đầy đủ 2026 and 4 more pages - Ten Con - Microsoft​ Edge"},
-    {"game": false, "tieu_de": "Wheel of Names | Công cụ chọn tên ngẫu nhiên and 4 more pages - Ten Con - Microsoft​ Edge"},
-    {"game": false, "tieu_de": "Trang chủ - Canva and 4 more pages - Ten Con - Microsoft​ Edge"},
-    {"game": false, "tieu_de": "Truy vấn cá nhân - Bài thuyết trình and 2 more pages - Ten Con - Microsoft​ Edge"},
-    {"game": false, "tieu_de": "Phân tích dữ liệu sách and 3 more pages - Ten Con - Microsoft​ Edge"},
-    {"game": false, "tieu_de": "Sản phẩm - Google Trang tính - Ten Con - Microsoft​ Edge"}
-  ]
+ "_ghi_chu": "Tieu de cua so that tren may con ngay 08/12/2026 (da bo ten, email). game=true: trang game phai dong trong gio chan; game=false: trang hoc/khac, KHONG duoc dong. Dung chung cho worker/tests/tieude.test.js va agent/tieude_test.go. | 09/12/2026: thêm 13 tiêu đề thật (trang PES giả lập con tìm ra).",
+ "ca": [
+  {
+   "game": true,
+   "tieu_de": "🎮 Stickman Clash 🕹️ Chơi trên CrazyGames - Google Chrome"
+  },
+  {
+   "game": true,
+   "tieu_de": "CrazyGames - Trò chơi trực tuyến miễn phí trên CrazyGames.com - Google Chrome"
+  },
+  {
+   "game": true,
+   "tieu_de": "2026 - Poki Games - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": true,
+   "tieu_de": "Penalty Nations - Play Poki Penalty Nations Online - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": true,
+   "tieu_de": "Rodeo Stampede - Play Poki Rodeo Stampede Online - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": true,
+   "tieu_de": "Monkey Mart - Play Poki Monkey Mart Online - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": true,
+   "tieu_de": "PES 2013 in Your Browser: Play Pro Evolution Soccer 2013 and 1 more page - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": true,
+   "tieu_de": "PES 2013 Web and 2 more pages - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": true,
+   "tieu_de": "PES 2013 Web - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": true,
+   "tieu_de": "BloxdHop.io - Play Online Games Free - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": false,
+   "tieu_de": "LMS Canvas - Google Chrome"
+  },
+  {
+   "game": false,
+   "tieu_de": "Kiểm Tra: [QUIZ CỦNG CỐ]_BÀI 4.3_NHỮNG KẺ XÂM NHẬP TRONG HỆ SINH THÁI - Google Chrome"
+  },
+  {
+   "game": false,
+   "tieu_de": "Danh sách bài dự thi | Gửi Tương Lai Xanh 2050 - Google Chrome"
+  },
+  {
+   "game": false,
+   "tieu_de": "Thư trường - Google Chrome"
+  },
+  {
+   "game": false,
+   "tieu_de": "chat gpt - Tìm trên Google - Google Chrome"
+  },
+  {
+   "game": false,
+   "tieu_de": "Tưng bừng lễ hội Katê Chăm Ninh Thuận - YouTube - Google Chrome"
+  },
+  {
+   "game": false,
+   "tieu_de": "Dreamina: All-in-One AI Video & Image Generator - Google Chrome"
+  },
+  {
+   "game": false,
+   "tieu_de": "ChatGPT: Chat, Work, Create & Code with AI - Google Chrome"
+  },
+  {
+   "game": false,
+   "tieu_de": "Đáp án độ tan - Google Chrome"
+  },
+  {
+   "game": false,
+   "tieu_de": "Earn – Microsoft Rewards and 1 more page - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": false,
+   "tieu_de": "Cristiano Ronaldo - Cristiano Ronaldo best goals wallpaper - Cửa hàng Chrome trực tuyến and 6 more pages - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": false,
+   "tieu_de": "📝Quiz bài 9 (Lấy điểm hệ sô 1): LOP-CÔNG NGHỆ-7-2026 - 2027 and 4 more pages - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": false,
+   "tieu_de": "HKI_Kiểm tra HKI: LOP-CÔNG NGHỆ-7-2026 - 2027 - Google Chrome"
+  },
+  {
+   "game": false,
+   "tieu_de": "How to grow your own herbs - Search and 1 more page - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": false,
+   "tieu_de": "Learn to play piano online - Search and 1 more page - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": false,
+   "tieu_de": "Thiết kế poster AI and 1 more page - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": false,
+   "tieu_de": "TỔNG HỢP TRUY VẤN CÁ NHÂN.xlsx - Google Trang tính and 2 more pages - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": false,
+   "tieu_de": "Chess Variants - Play Chess Variants Online - Chess.com and 2 more pages - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": false,
+   "tieu_de": "Bảng xếp hạng Blox Fruits Devil Fruit: Danh sách đầy đủ 2026 and 4 more pages - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": false,
+   "tieu_de": "Wheel of Names | Công cụ chọn tên ngẫu nhiên and 4 more pages - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": false,
+   "tieu_de": "Trang chủ - Canva and 4 more pages - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": false,
+   "tieu_de": "Truy vấn cá nhân - Bài thuyết trình and 2 more pages - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": false,
+   "tieu_de": "Phân tích dữ liệu sách and 3 more pages - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": false,
+   "tieu_de": "Sản phẩm - Google Trang tính - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": true,
+   "tieu_de": "Retrario: Classic Console Games in Your Browser - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": true,
+   "tieu_de": "Play PES 2013 on Browser for Free | Soccer Gaming and 1 more page - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": true,
+   "tieu_de": "Play PES Online Free – PES 6, 2011 & 2014 | BrowserKicks and 2 more pages - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": true,
+   "tieu_de": "PES 2014 Web Online | Juega gratis en el navegador and 5 more pages - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": true,
+   "tieu_de": "PES 2014 Online Web | Play for free in the browser and 2 more pages - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": false,
+   "tieu_de": "Earn – Microsoft Rewards and 2 more pages - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": false,
+   "tieu_de": "Thư trường and 2 more pages - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": false,
+   "tieu_de": "LMS Canvas and 2 more pages - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": false,
+   "tieu_de": "Custom Variants Chess - Play Chess Variants Online - Chess.com - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": false,
+   "tieu_de": "ChatGPT and 2 more pages - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": false,
+   "tieu_de": "store.steampowered.com and 3 more pages - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": false,
+   "tieu_de": "Google Docs - Online Document Editor - Ten Con - Microsoft​ Edge"
+  },
+  {
+   "game": false,
+   "tieu_de": "Chrome Web Store - Extensions - Ten Con - Microsoft​ Edge"
+  }
+ ]
 }
