@@ -174,6 +174,7 @@ func datExtension(chrome, edge string) error {
 func boChinhSach() {
 	for _, k := range khoaTrinhDuyet {
 		_ = registry.DeleteKey(registry.LOCAL_MACHINE, k.duong+`\URLBlocklist`)
+		_ = registry.DeleteKey(registry.LOCAL_MACHINE, k.duong+`\URLAllowlist`)
 		_ = registry.DeleteKey(registry.LOCAL_MACHINE, k.duong+`\ExtensionInstallForcelist`)
 		if key, err := registry.OpenKey(registry.LOCAL_MACHINE, k.duong, registry.ALL_ACCESS); err == nil {
 			_ = key.DeleteValue("DnsOverHttpsMode")
@@ -188,7 +189,17 @@ func boChinhSach() {
 
 func apDungChan(d DanhSachChan) error {
 	e1 := ghiHosts(d.Mien)
+	// Cho phep ghi TRUOC chan "*": thu tu nguoc lai co mot nhip trinh duyet chan sach moi trang.
+	var e3 error
+	for _, k := range khoaTrinhDuyet {
+		if err := ghiDanhSachSo(k.duong, "URLAllowlist", d.UrlCho); err != nil && e3 == nil {
+			e3 = err
+		}
+	}
 	e2 := ghiDanhSachChan(d.UrlChrome, d.UrlEdge)
+	if e2 == nil {
+		e2 = e3
+	}
 	if e1 != nil {
 		return fmt.Errorf("hosts: %w", e1)
 	}

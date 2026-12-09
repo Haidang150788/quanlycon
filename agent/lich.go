@@ -21,6 +21,7 @@ type Ban struct {
 	TenMien        []string `json:"ten_mien"`
 	UrlChan        []string `json:"url_chan"`
 	TienTrinh      []string `json:"tien_trinh"`
+	UrlCho         []string `json:"url_cho"`      // gio hoc chi mo trang nay (URLAllowlist); rong = tat che do
 	TieuDeChan     []string `json:"tieu_de_chan"` // tu khoa tieu de tab (chu thuong); server >= 08/12/2026
 	GiaiLao        []Khung  `json:"giai_lao"`
 	DongTrinhDuyet bool     `json:"dong_trinh_duyet"`

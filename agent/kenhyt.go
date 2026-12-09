@@ -36,6 +36,7 @@ type DanhSachChan struct {
 	Mien      []string // file hosts (moi ung dung)
 	UrlChrome []string
 	UrlEdge   []string
+	UrlCho    []string // URLAllowlist ca Chrome lan Edge; co gia tri => URLBlocklist them "*"
 	// Da bo YouTube khoi hosts => trinh duyet khac (khong co extension, khong doc URLBlocklist cua Chrome/Edge)
 	// xem YouTube tu do duoc => dong chung trong gio chan.
 	DongTrinhDuyetKhac bool
@@ -60,6 +61,13 @@ func TinhDanhSachChan(b *Ban, biChan, chromeSong, edgeSong bool) DanhSachChan {
 		return DanhSachChan{}
 	}
 	d := DanhSachChan{Mien: b.TenMien, UrlChrome: b.UrlChan, UrlEdge: b.UrlChan}
+	if len(b.UrlCho) > 0 {
+		// Gio hoc chi mo trang trong danh sach: chan het roi cho rieng danh sach (YouTube theo kenh khong ap).
+		d.UrlChrome = append(append([]string{}, b.UrlChan...), "*")
+		d.UrlEdge = d.UrlChrome
+		d.UrlCho = b.UrlCho
+		return d
+	}
 	if len(b.KenhCho) == 0 || len(b.MienTheoKenh) == 0 {
 		return d
 	}

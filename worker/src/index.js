@@ -7,7 +7,7 @@
 // Moi quyet dinh "luc nay co chan khong" agent tu tinh theo GIO SERVER gui kem (khong tin dong ho may con).
 // Cung mot luat duoc viet lai o agent/lich.go — sua mot ben phai sua ben kia (co test o ca hai).
 import { DANH_MUC, NHOM, MA_HOP_LE } from './danhmuc.js';
-import { dangChan, chuanHoaCauHinh, quyTacTuDuongDan } from './luat.js';
+import { dangChan, chuanHoaCauHinh, quyTacTuDuongDan, danhSachCho } from './luat.js';
 import { guiPush, khoaCongKhai } from './push.js';
 import { traKenh } from './kenh.js';
 import {
@@ -33,6 +33,8 @@ const MAC_DINH = {
   bat: true,
   nen_tang: [...MA_HOP_LE],
   web_khac: [],
+  chi_cho_phep: false,
+  web_cho: [],
   giai_lao: [],
   dong_trinh_duyet: true,
   khoa_cai: true,
@@ -358,6 +360,7 @@ async function banChoMay(env, gd, g, ch, now) {
     ten_mien: [...mien].sort(),
     url_chan: [...url].sort(),
     tien_trinh: [...exe].sort(),
+    url_cho: danhSachCho(ch), // agent >= 1.5.3: chan "*" + URLAllowlist trong gio chan
     tieu_de_chan: [...tieuDe].sort(), // agent >= 1.5.2: tab co tieu de khop trong gio chan => dong trinh duyet
     giai_lao: ch.giai_lao,
     dong_trinh_duyet: ch.dong_trinh_duyet,

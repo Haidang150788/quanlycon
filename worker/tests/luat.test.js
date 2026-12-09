@@ -48,3 +48,19 @@ test('cau hinh: bo dong trong, bao loi gio sai, loai nen tang la', () => {
   assert.deepEqual(r.cau_hinh.giai_lao, [{ tu: '11:30', den: '12:59' }]);
   assert.match(chuanHoaCauHinh({ giai_lao: [{ tu: '11:30', den: '' }] }, ma).loi, /không hợp lệ/);
 });
+
+test('che do chi cho phep danh sach trang (09/12/2026)', async () => {
+  const { danhSachCho } = await import('../src/luat.js');
+  const ma = new Set(['gameweb']);
+  const r = chuanHoaCauHinh({ chi_cho_phep: true, web_cho: ['https://LMS.Truong.edu.vn/', '', 'google.com', 'google.com'] }, ma);
+  assert.equal(r.cau_hinh.chi_cho_phep, true);
+  assert.deepEqual(r.cau_hinh.web_cho, ['lms.truong.edu.vn', 'google.com']);
+  assert.deepEqual(danhSachCho(r.cau_hinh), ['lms.truong.edu.vn', 'google.com', 'chrome://*', 'edge://*', 'file://*']);
+  // tat che do => khong gui gi (giu danh sach de bat lai)
+  const tat = chuanHoaCauHinh({ chi_cho_phep: false, web_cho: ['google.com'] }, ma).cau_hinh;
+  assert.deepEqual(tat.web_cho, ['google.com']);
+  assert.deepEqual(danhSachCho(tat), []);
+  // bat ma danh sach rong => tu choi (khong thi chan sach moi trang)
+  assert.match(chuanHoaCauHinh({ chi_cho_phep: true, web_cho: [] }, ma).loi, /danh sách/);
+  assert.match(chuanHoaCauHinh({ chi_cho_phep: true, web_cho: ['khong hop le'] }, ma).loi, /không hợp lệ/);
+});

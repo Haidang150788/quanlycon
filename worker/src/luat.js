@@ -57,7 +57,19 @@ export function chuanHoaCauHinh(v, maHopLe) {
     chup_luc: Number(v.chup_luc) || 0,
     mo_tam_den: Number(v.mo_tam_den) || 0,
     khoa_luc: Number(v.khoa_luc) || 0,
+    chi_cho_phep: v.chi_cho_phep === true,
+    web_cho: [],
   };
+  // Che do gio hoc: chi mo trang trong danh sach (09/12/2026). Giu danh sach ca khi tat de bat lai.
+  const cho = Array.isArray(v.web_cho) ? v.web_cho : [];
+  if (cho.length > 300) return { loi: 'Tối đa 300 trang được phép' };
+  for (const w of cho) {
+    if (String(w).trim() === '') continue;
+    const c = chuanHoaWeb(w);
+    if (!c) return { loi: `Trang được phép không hợp lệ: "${w}"` };
+    if (!ch.web_cho.includes(c)) ch.web_cho.push(c);
+  }
+  if (ch.chi_cho_phep && !ch.web_cho.length) return { loi: 'Bật "chỉ mở trang được phép" thì phải có danh sách trang' };
   const webs = Array.isArray(v.web_khac) ? v.web_khac : [];
   if (webs.length > 200) return { loi: 'Tối đa 200 website khác' };
   for (const w of webs) {
@@ -98,4 +110,11 @@ export function khopTieuDe(tieuDe, tuKhoa) {
   if (!t) return '';
   for (const k of tuKhoa || []) if (k && t.includes(k.toLowerCase())) return k;
   return '';
+}
+
+// URLAllowlist gui xuong may con (agent >= 1.5.3 chan "*" roi cho rieng danh sach nay). Tat che do => [].
+// chrome:// / edge:// (cai dat, tab moi) va file:// (PDF tai tu LMS mo bang trinh duyet) van mo duoc.
+export function danhSachCho(ch) {
+  if (!ch.chi_cho_phep || !(ch.web_cho || []).length) return [];
+  return [...ch.web_cho, 'chrome://*', 'edge://*', 'file://*'];
 }

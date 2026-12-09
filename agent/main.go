@@ -31,7 +31,7 @@ import (
 	"time"
 )
 
-const PhienBan = "1.5.2"
+const PhienBan = "1.5.3"
 
 // Gan luc build (scripts/build-exe.sh): -X main.ServerMacDinh=https://... -X main.CauHoiBo=...
 // Bo trong thi luc cai se hoi dia chi server.
@@ -312,7 +312,7 @@ func (t *TacNhan) nhip() {
 	extChrome, extEdge := t.extDangSong()
 	d := TinhDanhSachChan(b, biChan, extChrome, extEdge)
 	mien := d.Mien
-	k := khoaDanhSach(mien, d.UrlChrome) + "|" + khoaDanhSach(nil, d.UrlEdge)
+	k := khoaDanhSach(mien, d.UrlChrome) + "|" + khoaDanhSach(nil, d.UrlEdge) + "|" + khoaDanhSach(nil, d.UrlCho)
 	if k != t.daApDung {
 		if err := apDungChan(d); err != nil {
 			t.suKien("loi", "Không áp dụng được danh sách chặn: "+err.Error())
@@ -320,7 +320,15 @@ func (t *TacNhan) nhip() {
 			t.daApDung = k
 			if biChan {
 				ghi := ""
-				if len(b.KenhCho) > 0 && len(b.MienTheoKenh) > 0 {
+				if len(d.UrlCho) > 0 {
+					n := 0
+					for _, u := range d.UrlCho {
+						if !strings.Contains(u, "://") {
+							n++
+						}
+					}
+					ghi = fmt.Sprintf(" · CHỈ mở %d trang được phép", n)
+				} else if len(b.KenhCho) > 0 && len(b.MienTheoKenh) > 0 {
 					ghi = fmt.Sprintf(" · YouTube theo %d kênh: Chrome %s, Edge %s", len(b.KenhCho), coKhong(len(d.UrlChrome) < len(b.UrlChan)), coKhong(len(d.UrlEdge) < len(b.UrlChan)))
 				}
 				t.suKien("ap_dung", fmt.Sprintf("Bắt đầu chặn %d tên miền, %d ứng dụng%s", len(mien), len(b.TienTrinh), ghi))
@@ -355,11 +363,12 @@ func (t *TacNhan) nhip() {
 		// Them ten mien giua gio chan (vd. bo me them game web moi): tab dang mo trang do khong tu
 		// chet vi URLBlocklist chi chan lan mo trang moi => dong trinh duyet mot lan (04/12/2026).
 		themMoi := false
-		if moi := mienMoiThem(t.mienDaChan, b.TenMien); len(moi) > 0 && b.DongTrinhDuyet {
+		theoDoi := danhSachTheoDoi(b)
+		if moi := mienMoiThem(t.mienDaChan, theoDoi); len(moi) > 0 && b.DongTrinhDuyet {
 			themMoi = true
-			t.suKien("ap_dung", fmt.Sprintf("Thêm %d tên miền chặn giữa giờ chặn (%s) — đóng trình duyệt để tab đang mở cũng bị chặn", len(moi), strings.Join(moi, ", ")))
+			t.suKien("ap_dung", fmt.Sprintf("Thêm %d mục chặn giữa giờ chặn (%s) — đóng trình duyệt để tab đang mở cũng bị chặn", len(moi), strings.Join(moi, ", ")))
 		}
-		t.mienDaChan = append([]string{}, b.TenMien...)
+		t.mienDaChan = theoDoi
 		if (!t.chanTruoc || themMoi) && b.DongTrinhDuyet {
 			for _, e := range trinhDuyet {
 				ds[e] = true
@@ -789,4 +798,13 @@ func mienMoiThem(truoc, nay []string) []string {
 	}
 	sort.Strings(moi)
 	return moi
+}
+
+// Danh sach de so "co gi moi bi chan giua gio chan": ten mien + dau hieu bat che do chi cho phep.
+func danhSachTheoDoi(b *Ban) []string {
+	ds := append([]string{}, b.TenMien...)
+	if len(b.UrlCho) > 0 {
+		ds = append(ds, "chế độ chỉ mở trang được phép")
+	}
+	return ds
 }

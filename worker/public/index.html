@@ -175,6 +175,15 @@ label.ck small{display:block;color:var(--mo)}
     <textarea id="webKhac" placeholder="vd: shopee.vn"></textarea>
   </section>
 
+  <section class="the" id="theChiCho">
+    <div class="cong-tac">
+      <div><b>Giờ chặn: chỉ mở trang được phép</b><small>Trong giờ chặn, Chrome/Edge chỉ mở được các trang dưới đây — trang game mới, trang nhái đều bị chặn. Cần phần mềm trên máy con từ bản 1.5.3.</small></div>
+      <label class="sw"><input type="checkbox" id="chiCho"><span></span></label>
+    </div>
+    <div class="nhom-dau">Trang được phép <span style="font-weight:400">mỗi dòng một tên miền (gồm cả tên miền con)</span></div>
+    <textarea id="webCho" rows="10" placeholder="vd: google.com"></textarea>
+  </section>
+
   <section class="the" id="theKenh">
     <h2>YouTube: kênh được xem trong giờ học</h2>
     <p style="margin:0 0 10px;color:var(--mo);font-size:13px" id="ghiKenh"></p>
@@ -360,6 +369,8 @@ function veCauHinh() {
   $('khoaCai').checked = ch.khoa_cai;
   $('chupPhut').value = String(ch.chup_phut ?? 10);
   $('webKhac').value = ch.web_khac.join('\n');
+  $('chiCho').checked = !!ch.chi_cho_phep;
+  $('webCho').value = (ch.web_cho || []).join('\n');
   const box = $('dsNhom'); box.innerHTML = '';
   for (const nh of S.nhom) {
     const dau = document.createElement('div'); dau.className = 'nhom-dau';
@@ -564,7 +575,7 @@ async function tai(giuSua) {
   } catch (e) { if (e.message !== 'chua-dang-nhap') toast(e.message); }
 }
 
-$('bat').onchange = suaDoi; $('dongTD').onchange = suaDoi; $('webKhac').oninput = suaDoi; $('khoaCai').onchange = suaDoi;
+$('bat').onchange = suaDoi; $('dongTD').onchange = suaDoi; $('webKhac').oninput = suaDoi; $('chiCho').onchange = suaDoi; $('webCho').oninput = suaDoi; $('khoaCai').onchange = suaDoi;
 
 $('chupPhut').onchange = suaDoi;
 
@@ -773,6 +784,8 @@ $('nutLuu').onclick = async () => {
     bat: $('bat').checked,
     nen_tang: [...document.querySelectorAll('.nt.chon')].map((o) => o.dataset.ma),
     web_khac: $('webKhac').value.split('\n'),
+    chi_cho_phep: $('chiCho').checked,
+    web_cho: $('webCho').value.split('\n'),
     giai_lao: [...document.querySelectorAll('.kh')].map((d) => { const [a, b] = d.querySelectorAll('input'); return { tu: a.value, den: b.value }; }),
     dong_trinh_duyet: $('dongTD').checked,
     khoa_cai: $('khoaCai').checked,

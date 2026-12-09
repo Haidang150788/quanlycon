@@ -19,7 +19,7 @@ import (
 func thuMucDuLieu() string { return "./du-lieu-thu" }
 
 func apDungChan(d DanhSachChan) error {
-	log.Printf("(gia) ap dung %d ten mien, Chrome %d url, Edge %d url", len(d.Mien), len(d.UrlChrome), len(d.UrlEdge))
+	log.Printf("(gia) ap dung %d ten mien, Chrome %d url, Edge %d url, cho phep %d", len(d.Mien), len(d.UrlChrome), len(d.UrlEdge), len(d.UrlCho))
 	return nil
 }
 
