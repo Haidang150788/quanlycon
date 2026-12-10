@@ -40,9 +40,9 @@ export const DANH_MUC = [
 
   { ma: 'roblox', ten: 'Roblox', nhom: 'game', mau: '#393b3d', chu: 'Rb',
     mien: ['roblox.com', 'www.roblox.com', 'web.roblox.com'],
-    exe: ['RobloxPlayerBeta.exe', 'RobloxPlayerLauncher.exe', 'RobloxStudioBeta.exe', 'RobloxPlayerInstaller.exe', 'Windows10Universal.exe'] },
+    exe: ['RobloxPlayerBeta.exe', 'RobloxPlayerLauncher.exe', 'RobloxStudioBeta.exe', 'RobloxPlayerInstaller.exe', 'Windows10Universal.exe', 'RobloxPlayer', 'RobloxStudio'] },
   { ma: 'minecraft', ten: 'Minecraft', nhom: 'game', mau: '#5b8731', chu: 'Mc',
-    mien: [], exe: ['Minecraft.exe', 'MinecraftLauncher.exe', 'Minecraft.Windows.exe', 'TLauncher.exe'] },
+    mien: [], exe: ['Minecraft.exe', 'MinecraftLauncher.exe', 'Minecraft.Windows.exe', 'TLauncher.exe', 'PrismLauncher', 'Lunar Client', 'Badlion Client'] },
   { ma: 'garena', ten: 'Garena', nhom: 'game', mau: '#ee4d2d', chu: 'G',
     mien: ['garena.com', 'garena.vn', 'www.garena.vn'], exe: ['Garena.exe', 'GarenaMessenger.exe', 'gxxcef.exe'] },
   { ma: 'riot', ten: 'Riot (LMHT, Valorant)', nhom: 'game', mau: '#d13639', chu: 'R',
@@ -50,7 +50,7 @@ export const DANH_MUC = [
     exe: ['RiotClientServices.exe', 'RiotClientUx.exe', 'Riot Client.exe', 'LeagueClient.exe', 'LeagueClientUx.exe', 'League of Legends.exe', 'VALORANT.exe', 'VALORANT-Win64-Shipping.exe'] },
   { ma: 'steam', ten: 'Steam / Epic', nhom: 'game', mau: '#1b2838', chu: 'St',
     mien: ['store.steampowered.com', 'steamcommunity.com', 'epicgames.com', 'store.epicgames.com'],
-    exe: ['steam.exe', 'steamwebhelper.exe', 'EpicGamesLauncher.exe'] },
+    exe: ['steam.exe', 'steamwebhelper.exe', 'EpicGamesLauncher.exe', 'steam_osx', 'Heroic'] },
   { ma: 'gameweb', ten: 'Game trên web', nhom: 'game', mau: '#7b4fd6', chu: 'Gw',
     mien: ['poki.com', 'www.poki.com', 'crazygames.com', 'www.crazygames.com', 'y8.com', 'www.y8.com', 'friv.com', 'www.friv.com', 'gamevui.vn', 'game24h.vn', 'miniclip.com', 'coolmathgames.com', 'now.gg', 'krunker.io', 'agar.io', 'slither.io',
       // Game web choi trong trinh duyet (khong co .exe de dong): them ten mien vao day.

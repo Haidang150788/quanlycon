@@ -31,7 +31,7 @@ import (
 	"time"
 )
 
-const PhienBan = "1.5.3"
+const PhienBan = "1.6.0"
 
 // Gan luc build (scripts/build-exe.sh): -X main.ServerMacDinh=https://... -X main.CauHoiBo=...
 // Bo trong thi luc cai se hoi dia chi server.
@@ -40,8 +40,15 @@ var ServerMacDinh = ""
 // Hien cho con moi khi mo game/app bi chan (toi da 1 lan/5 phut moi app).
 var CauHoiBo = "Hỏi bố mẹ nếu muốn chơi."
 
-// Trinh duyet bi dong khi het gio giai lao (neu Sep bat "tu dong trinh duyet").
-var trinhDuyet = []string{"chrome.exe", "msedge.exe", "firefox.exe", "opera.exe", "brave.exe", "browser.exe", "coccoc.exe"}
+// Trinh duyet bi dong khi het gio giai lao (neu bo me bat "tu dong trinh duyet").
+var trinhDuyet = []string{
+	// Windows
+	"chrome.exe", "msedge.exe", "firefox.exe", "opera.exe", "brave.exe", "browser.exe", "coccoc.exe",
+	// macOS
+	"google chrome", "microsoft edge", "safari", "firefox", "brave browser", "arc", "opera", "vivaldi",
+	"orion", "duckduckgo", "tor browser", "zen", "chromium", "waterfox", "librewolf", "floorp", "thorium",
+	"yandex", "coccoc", "dia", "comet",
+}
 
 type CauHinhMay struct {
 	Server string `json:"server"`
@@ -351,6 +358,7 @@ func (t *TacNhan) nhip() {
 	t.mu.Unlock()
 
 	if biChan {
+		baoVeChinhSach()
 		ds := map[string]bool{}
 		for _, e := range b.TienTrinh {
 			ds[strings.ToLower(e)] = true
@@ -588,6 +596,29 @@ func main() {
 		lenh = os.Args[1]
 	}
 	switch lenh {
+	case "--version", "-v", "version":
+		fmt.Printf("quanlycon %s\n", PhienBan)
+		return
+	case "dichvu":
+		moNhatKy()
+		chayDichVu(func(dung <-chan struct{}) {
+			ch, err := napCauHinh()
+			if err != nil {
+				log.Printf("khong doc duoc cau hinh: %v", err)
+				<-dung
+				return
+			}
+			(&TacNhan{ch: ch}).chay(dung)
+		})
+		return
+	case "troly":
+		dung := make(chan struct{})
+		choCtrlC(dung)
+		ketThucNeuLoi(chayTroLy(dung))
+		return
+	case "mobileconfig":
+		ketThucNeuLoi(inMobileConfig())
+		return
 	case "cai":
 		if len(os.Args) < 3 {
 			fmt.Println("Cách dùng: quanlycon.exe cai <AGENT_TOKEN hoặc mã mời> [server]")
@@ -644,8 +675,9 @@ func main() {
 }
 
 func laTrinhDuyet(ten string) bool {
+	t := strings.ToLower(strings.TrimSpace(ten))
 	for _, e := range trinhDuyet {
-		if e == ten {
+		if e == t {
 			return true
 		}
 	}

@@ -229,7 +229,7 @@ label.ck small{display:block;color:var(--mo)}
   <section class="the">
     <h2>Khoá cài phần mềm</h2>
     <label class="ck"><input type="checkbox" id="khoaCai">
-      <span>Hỏi bố mẹ trước khi chạy phần mềm lạ<small>Con mở file .exe từ Downloads, Desktop, USB, file tải về, game portable, Microsoft Store… → chương trình bị tạm dừng, điện thoại này nhận thông báo để duyệt. Quá 2 phút không trả lời thì tự huỷ. App đã có sẵn trên máy lúc bật khoá vẫn chạy bình thường.</small></span></label>
+      <span>Hỏi bố mẹ trước khi chạy phần mềm lạ<small>Con mở ứng dụng/file lạ từ Downloads, Desktop, USB, file tải về, game portable, Store… → chương trình bị tạm dừng, điện thoại này nhận thông báo để duyệt. Quá 2 phút không trả lời thì tự huỷ. App đã có sẵn trên máy lúc bật khoá vẫn chạy bình thường.</small></span></label>
     <div class="nhom-dau" style="margin-top:14px">Đã duyệt</div>
     <div id="dsQT"></div>
   </section>
@@ -254,7 +254,7 @@ label.ck small{display:block;color:var(--mo)}
   <section class="the">
     <h2>Gia đình</h2>
     <div style="font-size:14px">Mã gia đình: <code id="maGdHien" style="font-size:16px;font-weight:700"></code></div>
-    <p style="margin:6px 0 10px;color:var(--mo);font-size:13px">Đăng nhập trên điện thoại khác: nhập mã này + PIN. Hoặc trên máy con chạy <code>quanlycon.exe ghep</code> (quyền Admin) để lấy mã QR mới.</p>
+    <p style="margin:6px 0 10px;color:var(--mo);font-size:13px">Đăng nhập trên điện thoại khác: nhập mã này + PIN. Hoặc trên máy con chạy <code>quanlycon ghep</code> (Windows: <code>quanlycon.exe ghep</code>, quyền Admin/sudo) để lấy mã QR mới.</p>
     <details id="khoiDoiPin" style="margin-bottom:10px">
       <summary style="cursor:pointer;font-weight:600;font-size:14px;padding:6px 0">Đổi PIN</summary>
       <input id="pinCu" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN đang dùng" style="margin-top:8px">
@@ -583,9 +583,9 @@ $('chupPhut').onchange = suaDoi;
 const homNay = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
 $('ngayXem').value = homNay();
 // Tieu de cua so co chu nay => co the con dang tim cach vuot chan.
-const TU_NGHI = ['vpn', 'proxy', 'unblock', 'bypass', 'vượt', 'vuot', 'hack', 'bẻ khoá', 'be khoa', 'gỡ chặn', 'go chan', 'tor browser', 'psiphon', '1.1.1.1', 'warp', 'cmd.exe', 'powershell', 'regedit', 'task manager', 'quản lý tác vụ', 'hosts', 'safe mode', 'chế độ an toàn', 'mật khẩu admin', 'mat khau admin'];
+const TU_NGHI = ['vpn', 'proxy', 'unblock', 'bypass', 'vượt', 'vuot', 'hack', 'bẻ khoá', 'be khoa', 'gỡ chặn', 'go chan', 'tor browser', 'psiphon', '1.1.1.1', 'warp', 'cmd.exe', 'powershell', 'regedit', 'task manager', 'quản lý tác vụ', 'terminal', 'iterm', 'activity monitor', 'giám sát hoạt động', 'defaults write', 'hosts', 'safe mode', 'chế độ an toàn', 'mật khẩu admin', 'mat khau admin'];
 const nghi = (s) => { const t = (s || '').toLowerCase(); return TU_NGHI.find((k) => t.includes(k)); };
-const tenApp = (exe) => ({ 'chrome.exe': 'Chrome', 'msedge.exe': 'Edge', 'explorer.exe': 'File Explorer / Desktop', 'zalo.exe': 'Zalo', 'winword.exe': 'Word', 'excel.exe': 'Excel', 'powerpnt.exe': 'PowerPoint', 'zoom.exe': 'Zoom', 'teams.exe': 'Teams', 'ms-teams.exe': 'Teams' }[(exe || '').toLowerCase()] || exe || '(khoá màn hình / chưa đăng nhập)');
+const tenApp = (exe) => ({ 'chrome.exe': 'Chrome', 'google chrome': 'Chrome', 'msedge.exe': 'Edge', 'microsoft edge': 'Edge', 'safari': 'Safari', 'explorer.exe': 'File Explorer / Desktop', 'finder': 'Finder', 'zalo.exe': 'Zalo', 'zalo': 'Zalo', 'winword.exe': 'Word', 'microsoft word': 'Word', 'excel.exe': 'Excel', 'microsoft excel': 'Excel', 'powerpnt.exe': 'PowerPoint', 'microsoft powerpoint': 'PowerPoint', 'zoom.exe': 'Zoom', 'zoom.us': 'Zoom', 'teams.exe': 'Teams', 'ms-teams.exe': 'Teams', 'microsoft teams': 'Teams', 'terminal': 'Terminal' }[(exe || '').toLowerCase()] || exe || '(khoá màn hình / chưa đăng nhập)');
 const thoiLuong = (ms) => { const p = Math.round(ms / 60000); return p >= 60 ? `${Math.floor(p / 60)}g${String(p % 60).padStart(2, '0')}` : `${p} phút`; };
 let xemHet = false;
 
@@ -799,7 +799,7 @@ document.querySelectorAll('[data-mo]').forEach((b) => b.onclick = async () => {
   catch (e) { if (e.message !== 'chua-dang-nhap') toast(e.message); }
 });
 $('nutKhoa').onclick = async () => {
-  if (!confirm('Khoá màn hình máy con ngay? Con phải nhập mật khẩu Windows để vào lại.')) return;
+  if (!confirm('Khoá màn hình máy con ngay? Con phải nhập mật khẩu máy để vào lại.')) return;
   try { S = await api('khoa', {}); veTrangThai(); toast('Đã gửi lệnh khoá'); }
   catch (e) { if (e.message !== 'chua-dang-nhap') toast(e.message); }
 };

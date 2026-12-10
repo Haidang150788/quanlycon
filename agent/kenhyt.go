@@ -42,8 +42,15 @@ type DanhSachChan struct {
 	DongTrinhDuyetKhac bool
 }
 
-var trinhDuyetKhongExt = []string{"firefox.exe", "opera.exe", "brave.exe", "browser.exe", "coccoc.exe", "vivaldi.exe",
-	"chromium.exe", "waterfox.exe", "librewolf.exe", "floorp.exe", "thorium.exe", "yandex.exe"}
+var trinhDuyetKhongExt = []string{
+	// Windows
+	"firefox.exe", "opera.exe", "brave.exe", "browser.exe", "coccoc.exe", "vivaldi.exe",
+	"chromium.exe", "waterfox.exe", "librewolf.exe", "floorp.exe", "thorium.exe", "yandex.exe",
+	// macOS (Safari cai san + trinh duyet phu khong doc chinh sach Chrome/Edge)
+	"safari", "firefox", "brave browser", "arc", "opera", "vivaldi", "orion", "duckduckgo",
+	"tor browser", "zen", "chromium", "waterfox", "librewolf", "floorp", "thorium", "yandex",
+	"coccoc", "dia", "comet",
+}
 
 func boKhoi(ds []string, bo map[string]bool) []string {
 	out := []string{}
@@ -63,9 +70,11 @@ func TinhDanhSachChan(b *Ban, biChan, chromeSong, edgeSong bool) DanhSachChan {
 	d := DanhSachChan{Mien: b.TenMien, UrlChrome: b.UrlChan, UrlEdge: b.UrlChan}
 	if len(b.UrlCho) > 0 {
 		// Gio hoc chi mo trang trong danh sach: chan het roi cho rieng danh sach (YouTube theo kenh khong ap).
+		// Dong luon trinh duyet khong quan ly (Safari, Firefox, Brave, Arc...) de khong lach qua allowlist.
 		d.UrlChrome = append(append([]string{}, b.UrlChan...), "*")
 		d.UrlEdge = d.UrlChrome
 		d.UrlCho = b.UrlCho
+		d.DongTrinhDuyetKhac = true
 		return d
 	}
 	if len(b.KenhCho) == 0 || len(b.MienTheoKenh) == 0 {

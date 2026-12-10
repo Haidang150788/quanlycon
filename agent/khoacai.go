@@ -181,7 +181,7 @@ func (k *KhoaCai) xet(tt TienTrinh, b *Ban, phien uint32, now time.Time) {
 	}
 	p := strings.ToLower(ct.DuongDan)
 	ten := filepath.Base(ct.DuongDan)
-	laStore := strings.EqualFold(ten, "WinStore.App.exe")
+	laStore := strings.EqualFold(ten, "WinStore.App.exe") || strings.EqualFold(ten, "App Store")
 	if !laStore && coTienTo(p, k.heThong) {
 		return
 	}
@@ -285,6 +285,19 @@ func thuMucApp(p string) string {
 			return ""
 		}
 		return strings.Join(phan[:n], `\`) + `\`
+	}
+	// macOS: /Users/<u>/Applications/<App>.app/... hoac /Users/<u>/Library/Application Support/<App>/...
+	// Downloads, Desktop, /tmp, /Volumes... => tra "" (chi cho dung hash file do).
+	if strings.HasPrefix(p, "/users/") {
+		s := strings.Split(p, "/")
+		// "" "users" "<u>" "applications" "<app>.app" ...
+		if len(s) >= 6 && s[3] == "applications" && strings.HasSuffix(s[4], ".app") {
+			return strings.Join(s[:5], "/") + "/"
+		}
+		// "" "users" "<u>" "library" "application support" "<app>" ...
+		if len(s) >= 7 && s[3] == "library" && s[4] == "application support" && s[5] != "" {
+			return strings.Join(s[:6], "/") + "/"
+		}
 	}
 	return ""
 }

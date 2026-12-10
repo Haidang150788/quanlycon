@@ -53,3 +53,10 @@ test('luon cho phep: Downloads/Temp/USB/thu muc qua rong => chi file do', () => 
   }
   assert.equal(quyTacTuDuongDan('E:\\x.exe', 'sai'), null);
 });
+test('luon cho phep (macOS): ~/Applications/*.app va ~/Library/Application Support => ca thu muc; Downloads/Desktop/Volumes => chi file do', () => {
+  assert.deepEqual(quyTacTuDuongDan('/Users/con/Applications/Zoom.app/Contents/MacOS/zoom.us', H), { loai: 'thu_muc', gia_tri: '/users/con/applications/zoom.app/' });
+  assert.deepEqual(quyTacTuDuongDan('/Users/con/Library/Application Support/Scratch 3/bin/scratch', H), { loai: 'thu_muc', gia_tri: '/users/con/library/application support/scratch 3/' });
+  for (const p of ['/Users/con/Downloads/Roblox.app/Contents/MacOS/RobloxPlayer', '/Users/con/Desktop/game', '/tmp/setup', '/Volumes/USB/Game.app/Contents/MacOS/Game']) {
+    assert.deepEqual(quyTacTuDuongDan(p, H), { loai: 'hash', gia_tri: H }, p);
+  }
+});

@@ -1,0 +1,1041 @@
+//go:build darwin
+
+package main
+
+// Phan he dieu hanh macOS (LaunchDaemon root + chinh sach Chrome/Edge + /etc/hosts + dong tien trinh + khoa man hinh).
+// Kien truc chuan macOS:
+//   - LaunchDaemon (root, /Library/LaunchDaemons/vn.quanlycon.agent.plist): chay `quanlycon dichvu`,
+//     giu may.json (chmod 600 root:wheel), ghi /etc/hosts, ghi chinh sach Chrome/Edge, dong game/trinh duyet phu, khoa cai.
+//   - LaunchAgent (Aqua GUI session, /Library/LaunchAgents/vn.quanlycon.helper.plist, root:wheel 644):
+//     chay `/Applications/QuanLyCon.app/Contents/MacOS/quanlycon troly` de chup man hinh, doc tieu de cua so,
+//     thong bao va khoa man hinh ngay trong phien do hoa cua con (cap quyen Screen Recording 1 lan cho QuanLyCon.app).
+
+import (
+	"bytes"
+	"encoding/json"
+	"encoding/xml"
+	"fmt"
+	"io"
+	"log"
+	"os"
+	"os/exec"
+	"os/signal"
+	"path/filepath"
+	"strings"
+	"sync"
+	"syscall"
+	"time"
+)
+
+const (
+	nhanLaunchDaemon = "vn.quanlycon.agent"
+	nhanLaunchAgent  = "vn.quanlycon.helper"
+	thuMucCaiMac     = "/Library/Application Support/QuanLyCon"
+	duongAppHelper   = "/Applications/QuanLyCon.app"
+	duongHostsMac    = "/etc/hosts"
+	duongLoiTatMac   = "/Users/Shared/Xin thêm giờ.webloc"
+	dauKhoiMac       = "# >>> QUANLYCON (tu dong, dung sua tay) >>>"
+	cuoiKhoiMac      = "# <<< QUANLYCON <<<"
+)
+
+// Danh sach khoa chinh sach do QuanLyCon quan ly tren Chrome/Edge.
+var khoaQuanLyTrinhDuyet = []string{
+	"DnsOverHttpsMode",
+	"IncognitoModeAvailability",
+	"InPrivateModeAvailability",
+	"BrowserGuestModeEnabled",
+	"URLAllowlist",
+	"URLBlocklist",
+	"ExtensionInstallForcelist",
+	"DeveloperToolsAvailability",
+	"ExtensionDeveloperModeSettings",
+}
+
+type trinhDuyetMac struct {
+	bundleID  string
+	anDanhKey string
+}
+
+var dsTrinhDuyetMac = []trinhDuyetMac{
+	{bundleID: "com.google.Chrome", anDanhKey: "IncognitoModeAvailability"},
+	{bundleID: "com.microsoft.edgemac", anDanhKey: "InPrivateModeAvailability"},
+}
+
+type chinhSachTrinhDuyet struct {
+	AnDanhKey    string
+	ChongLach    bool
+	UrlAllowlist []string
+	UrlBlocklist []string
+	ExtForcelist []string
+}
+
+var (
+	macChinhSachMu sync.Mutex
+	macExtChrome   []string
+	macExtEdge     []string
+	lanKiemGhiDe   time.Time
+)
+
+func thuMucDuLieu() string {
+	if v := os.Getenv("QUANLYCON_DATA_DIR"); v != "" {
+		return v
+	}
+	if os.Geteuid() == 0 {
+		return thuMucCaiMac
+	}
+	return "./du-lieu-thu"
+}
+
+// ---------- /etc/hosts ----------
+
+func boKhoiCuMac(s string) string {
+	for {
+		a := strings.Index(s, dauKhoiMac)
+		if a < 0 {
+			return s
+		}
+		b := strings.Index(s[a:], cuoiKhoiMac)
+		if b < 0 {
+			return s[:a]
+		}
+		s = s[:a] + strings.TrimLeft(s[a+b+len(cuoiKhoiMac):], "\r\n")
+	}
+}
+
+func noiDungHostsMac(cu string, mien []string) string {
+	s := strings.ReplaceAll(cu, "\r\n", "\n")
+	s = strings.TrimRight(boKhoiCuMac(s), "\n \t")
+	if len(mien) > 0 {
+		var b strings.Builder
+		b.WriteString(s)
+		b.WriteString("\n\n" + dauKhoiMac + "\n")
+		for _, m := range mien {
+			m = strings.TrimSpace(m)
+			if m == "" {
+				continue
+			}
+			b.WriteString("0.0.0.0 " + m + "\n")
+			b.WriteString(":: " + m + "\n")
+		}
+		b.WriteString(cuoiKhoiMac + "\n")
+		return b.String()
+	}
+	return s + "\n"
+}
+
+func ghiHosts(mien []string) error {
+	if os.Geteuid() != 0 {
+		log.Printf("(khong phai root) bo qua ghi %s (%d ten mien)", duongHostsMac, len(mien))
+		return nil
+	}
+	cu, err := os.ReadFile(duongHostsMac)
+	if err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	moi := noiDungHostsMac(string(cu), mien)
+	if moi == string(cu) {
+		return nil
+	}
+	tmp := duongHostsMac + ".quanlycon.tmp"
+	if err := os.WriteFile(tmp, []byte(moi), 0644); err != nil {
+		return err
+	}
+	if err := os.Rename(tmp, duongHostsMac); err != nil {
+		_ = os.Remove(tmp)
+		return err
+	}
+	_ = exec.Command("/usr/bin/dscacheutil", "-flushcache").Run()
+	_ = exec.Command("/usr/bin/killall", "-HUP", "mDNSResponder").Run()
+	return nil
+}
+
+// ---------- XML plist & chinh sach Chrome / Edge ----------
+
+func xmlEscape(s string) string {
+	var b bytes.Buffer
+	_ = xml.EscapeText(&b, []byte(s))
+	return b.String()
+}
+
+func vietMangXML(b *strings.Builder, key string, items []string) {
+	b.WriteString("\t<key>" + xmlEscape(key) + "</key>\n\t<array>\n")
+	for _, it := range items {
+		b.WriteString("\t\t<string>" + xmlEscape(it) + "</string>\n")
+	}
+	b.WriteString("\t</array>\n")
+}
+
+// Tao noi dung Apple XML plist cho mot trinh duyet (URLAllowlist luon ghi truoc URLBlocklist).
+func taoPlistChinhSach(p chinhSachTrinhDuyet) ([]byte, error) {
+	var b strings.Builder
+	b.WriteString(`<?xml version="1.0" encoding="UTF-8"?>` + "\n")
+	b.WriteString(`<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">` + "\n")
+	b.WriteString(`<plist version="1.0">` + "\n<dict>\n")
+	if p.ChongLach {
+		b.WriteString("\t<key>DnsOverHttpsMode</key>\n\t<string>off</string>\n")
+		if p.AnDanhKey != "" {
+			b.WriteString("\t<key>" + xmlEscape(p.AnDanhKey) + "</key>\n\t<integer>1</integer>\n")
+		}
+		b.WriteString("\t<key>BrowserGuestModeEnabled</key>\n\t<false/>\n")
+	}
+	if len(p.UrlAllowlist) > 0 {
+		vietMangXML(&b, "URLAllowlist", p.UrlAllowlist)
+	}
+	if len(p.UrlBlocklist) > 0 {
+		vietMangXML(&b, "URLBlocklist", p.UrlBlocklist)
+	}
+	if len(p.ExtForcelist) > 0 {
+		vietMangXML(&b, "ExtensionInstallForcelist", p.ExtForcelist)
+		b.WriteString("\t<key>DeveloperToolsAvailability</key>\n\t<integer>2</integer>\n")
+		b.WriteString("\t<key>ExtensionDeveloperModeSettings</key>\n\t<integer>1</integer>\n")
+	}
+	b.WriteString("</dict>\n</plist>\n")
+	return []byte(b.String()), nil
+}
+
+func mangXMLFragment(items []string) string {
+	var b strings.Builder
+	b.WriteString("<array>")
+	for _, it := range items {
+		b.WriteString("<string>" + xmlEscape(it) + "</string>")
+	}
+	b.WriteString("</array>")
+	return b.String()
+}
+
+// Ghi chinh sach vao file plist, giu nguyen cac khoa khong lien quan neu file da ton tai.
+func ghiChinhSachVaoFile(path string, p chinhSachTrinhDuyet) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+		return err
+	}
+	tmp := path + ".quanlycon.tmp"
+	defer os.Remove(tmp)
+
+	if _, err := os.Stat(path); err != nil {
+		data, err := taoPlistChinhSach(p)
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(tmp, data, 0644); err != nil {
+			return err
+		}
+		return os.Rename(tmp, path)
+	}
+
+	// File da ton tai (co the dang binary1/xml1 va co khoa khac): chep ra file tam roi cap nhat bang plutil.
+	if err := chepFile(path, tmp); err != nil {
+		return err
+	}
+	if err := os.Chmod(tmp, 0644); err != nil {
+		return err
+	}
+	setXML := func(k, frag string) error {
+		out, err := exec.Command("/usr/bin/plutil", "-replace", k, "-xml", frag, tmp).CombinedOutput()
+		if err != nil {
+			return fmt.Errorf("plutil -replace %s: %v %s", k, err, strings.TrimSpace(string(out)))
+		}
+		return nil
+	}
+	delKey := func(k string) {
+		_ = exec.Command("/usr/bin/plutil", "-remove", k, tmp).Run()
+	}
+
+	if p.ChongLach {
+		if err := setXML("DnsOverHttpsMode", "<string>off</string>"); err != nil {
+			return err
+		}
+		if p.AnDanhKey != "" {
+			if err := setXML(p.AnDanhKey, "<integer>1</integer>"); err != nil {
+				return err
+			}
+		}
+		if err := setXML("BrowserGuestModeEnabled", "<false/>"); err != nil {
+			return err
+		}
+	} else {
+		delKey("DnsOverHttpsMode")
+		if p.AnDanhKey != "" {
+			delKey(p.AnDanhKey)
+		}
+		delKey("BrowserGuestModeEnabled")
+	}
+
+	// Ghi URLAllowlist TRUOC URLBlocklist.
+	if len(p.UrlAllowlist) > 0 {
+		if err := setXML("URLAllowlist", mangXMLFragment(p.UrlAllowlist)); err != nil {
+			return err
+		}
+	} else {
+		delKey("URLAllowlist")
+	}
+	if len(p.UrlBlocklist) > 0 {
+		if err := setXML("URLBlocklist", mangXMLFragment(p.UrlBlocklist)); err != nil {
+			return err
+		}
+	} else {
+		delKey("URLBlocklist")
+	}
+	if len(p.ExtForcelist) > 0 {
+		if err := setXML("ExtensionInstallForcelist", mangXMLFragment(p.ExtForcelist)); err != nil {
+			return err
+		}
+		if err := setXML("DeveloperToolsAvailability", "<integer>2</integer>"); err != nil {
+			return err
+		}
+		if err := setXML("ExtensionDeveloperModeSettings", "<integer>1</integer>"); err != nil {
+			return err
+		}
+	} else {
+		delKey("ExtensionInstallForcelist")
+		delKey("DeveloperToolsAvailability")
+		delKey("ExtensionDeveloperModeSettings")
+	}
+	return os.Rename(tmp, path)
+}
+
+// Xoa cac khoa do QuanLyCon quan ly trong mot file plist (giu nguyen cac khoa khac).
+// Tra ve true neu co it nhat mot khoa bi xoa.
+func xoaKhoaQuanLyTrongFile(path string) (bool, error) {
+	if _, err := os.Stat(path); err != nil {
+		if os.IsNotExist(err) {
+			return false, nil
+		}
+		return false, err
+	}
+	var canXoa []string
+	for _, k := range khoaQuanLyTrinhDuyet {
+		if exec.Command("/usr/bin/plutil", "-extract", k, "raw", "-o", "/dev/null", path).Run() == nil {
+			canXoa = append(canXoa, k)
+		}
+	}
+	if len(canXoa) == 0 {
+		return false, nil
+	}
+	tmp := path + ".quanlycon.tmp"
+	defer os.Remove(tmp)
+	if err := chepFile(path, tmp); err != nil {
+		return false, err
+	}
+	st, _ := os.Stat(path)
+	if st != nil {
+		_ = os.Chmod(tmp, st.Mode().Perm())
+	}
+	for _, k := range canXoa {
+		_ = exec.Command("/usr/bin/plutil", "-remove", k, tmp).Run()
+	}
+	if err := os.Rename(tmp, path); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+// Ho so .mobileconfig tuy chon (cai 1 lan) de ep 3 khoa chong lach thanh Mandatory trong Chrome/Edge.
+func inMobileConfig() error {
+	_, err := os.Stdout.Write(taoMobileConfigChongLach())
+	return err
+}
+
+func taoMobileConfigChongLach() []byte {
+	return []byte(`<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadContent</key>
+			<dict>
+				<key>com.google.Chrome</key>
+				<dict>
+					<key>Forced</key>
+					<array>
+						<dict>
+							<key>mcx_preference_settings</key>
+							<dict>
+								<key>DnsOverHttpsMode</key>
+								<string>off</string>
+								<key>IncognitoModeAvailability</key>
+								<integer>1</integer>
+								<key>BrowserGuestModeEnabled</key>
+								<false/>
+							</dict>
+						</dict>
+					</array>
+				</dict>
+				<key>com.microsoft.edgemac</key>
+				<dict>
+					<key>Forced</key>
+					<array>
+						<dict>
+							<key>mcx_preference_settings</key>
+							<dict>
+								<key>DnsOverHttpsMode</key>
+								<string>off</string>
+								<key>InPrivateModeAvailability</key>
+								<integer>1</integer>
+								<key>BrowserGuestModeEnabled</key>
+								<false/>
+							</dict>
+						</dict>
+					</array>
+				</dict>
+			</dict>
+			<key>PayloadDisplayName</key>
+			<string>QuanLyCon — Chống lách trình duyệt</string>
+			<key>PayloadIdentifier</key>
+			<string>vn.quanlycon.chonglach.prefs</string>
+			<key>PayloadType</key>
+			<string>com.apple.ManagedClient.preferences</string>
+			<key>PayloadUUID</key>
+			<string>5D9A4C2B-7E18-4F62-9B3C-1A8E5F042C11</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+		</dict>
+	</array>
+	<key>PayloadDescription</key>
+	<string>Tắt DNS-over-HTTPS, cửa sổ ẩn danh và chế độ Khách trên Google Chrome và Microsoft Edge.</string>
+	<key>PayloadDisplayName</key>
+	<string>Quản lý học tập — Chống lách trình duyệt</string>
+	<key>PayloadIdentifier</key>
+	<string>vn.quanlycon.chonglach</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>8C4F2A19-3B7D-4E55-A2C8-9D71E6B3F402</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+</dict>
+</plist>
+`)
+}
+
+// Ap dung chinh sach cho Chrome + Edge:
+//   1. Ghi /Library/Preferences/<bundleID>.plist (doc boi CFPreferences cho moi user, Standard user khong sua duoc)
+//   2. Ghi /Library/Managed Preferences/<consoleUser>/<bundleID>.plist (kich hoat PolicyLoaderMac FilePathWatcher de Chrome nap lai ngay)
+//   3. Xoa ghi de (neu co) trong /Users/<consoleUser>/Library/Preferences/<bundleID>.plist (chong con chay defaults write)
+//   4. Dong bo cfprefsd
+func apDungChinhSachTrinhDuyet(td trinhDuyetMac, p chinhSachTrinhDuyet) error {
+	if os.Geteuid() != 0 {
+		log.Printf("(khong phai root) bo qua ghi chinh sach %s (block=%d allow=%d)", td.bundleID, len(p.UrlBlocklist), len(p.UrlAllowlist))
+		return nil
+	}
+	sysPlist := filepath.Join("/Library/Preferences", td.bundleID+".plist")
+	if err := ghiChinhSachVaoFile(sysPlist, p); err != nil {
+		return err
+	}
+	_ = os.Chown(sysPlist, 0, 0)
+	_ = os.Chmod(sysPlist, 0644)
+
+	user, _ := nguoiDungManHinh()
+	if user != "" && user != "root" && user != "loginwindow" {
+		mpDir := filepath.Join("/Library/Managed Preferences", user)
+		mpPlist := filepath.Join(mpDir, td.bundleID+".plist")
+		if err := ghiChinhSachVaoFile(mpPlist, p); err == nil {
+			_ = os.Chown(mpPlist, 0, 0)
+			_ = os.Chmod(mpPlist, 0644)
+		}
+		xoaGhiDeNguoiDung(user, td.bundleID)
+	}
+	// Lam moi bo dem cfprefsd de Chrome doc ban moi ngay lap tuc.
+	_ = exec.Command("/usr/bin/defaults", "read", "/Library/Preferences/"+td.bundleID).Run()
+	return nil
+}
+
+func xoaGhiDeNguoiDung(user, bundleID string) {
+	if user == "" || user == "root" || user == "loginwindow" {
+		return
+	}
+	userPlist := filepath.Join("/Users", user, "Library/Preferences", bundleID+".plist")
+	daXoa, err := xoaKhoaQuanLyTrongFile(userPlist)
+	if err == nil && daXoa {
+		log.Printf("da xoa khoa ghi de chinh sach trong %s", userPlist)
+		_ = exec.Command("/usr/bin/killall", "-HUP", "cfprefsd").Run()
+	}
+}
+
+func baoVeChinhSach() {
+	if os.Geteuid() != 0 || time.Since(lanKiemGhiDe) < 15*time.Second {
+		return
+	}
+	lanKiemGhiDe = time.Now()
+	user, _ := nguoiDungManHinh()
+	if user == "" || user == "root" || user == "loginwindow" {
+		return
+	}
+	for _, td := range dsTrinhDuyetMac {
+		xoaGhiDeNguoiDung(user, td.bundleID)
+	}
+}
+
+func datChongLach() error {
+	macChinhSachMu.Lock()
+	extC := append([]string{}, macExtChrome...)
+	extE := append([]string{}, macExtEdge...)
+	macChinhSachMu.Unlock()
+	if err := apDungChinhSachTrinhDuyet(dsTrinhDuyetMac[0], chinhSachTrinhDuyet{
+		AnDanhKey: dsTrinhDuyetMac[0].anDanhKey, ChongLach: true, ExtForcelist: extC,
+	}); err != nil {
+		return err
+	}
+	return apDungChinhSachTrinhDuyet(dsTrinhDuyetMac[1], chinhSachTrinhDuyet{
+		AnDanhKey: dsTrinhDuyetMac[1].anDanhKey, ChongLach: true, ExtForcelist: extE,
+	})
+}
+
+func apDungChan(d DanhSachChan) error {
+	e1 := ghiHosts(d.Mien)
+	macChinhSachMu.Lock()
+	extC := append([]string{}, macExtChrome...)
+	extE := append([]string{}, macExtEdge...)
+	macChinhSachMu.Unlock()
+
+	e2 := apDungChinhSachTrinhDuyet(dsTrinhDuyetMac[0], chinhSachTrinhDuyet{
+		AnDanhKey:    dsTrinhDuyetMac[0].anDanhKey,
+		ChongLach:    true,
+		UrlAllowlist: d.UrlCho,
+		UrlBlocklist: d.UrlChrome,
+		ExtForcelist: extC,
+	})
+	if err := apDungChinhSachTrinhDuyet(dsTrinhDuyetMac[1], chinhSachTrinhDuyet{
+		AnDanhKey:    dsTrinhDuyetMac[1].anDanhKey,
+		ChongLach:    true,
+		UrlAllowlist: d.UrlCho,
+		UrlBlocklist: d.UrlEdge,
+		ExtForcelist: extE,
+	}); err != nil && e2 == nil {
+		e2 = err
+	}
+	if e1 != nil {
+		return fmt.Errorf("hosts: %w", e1)
+	}
+	return e2
+}
+
+func datExtension(chrome, edge string) error {
+	macChinhSachMu.Lock()
+	macExtChrome = nil
+	if chrome != "" {
+		macExtChrome = []string{chrome}
+	}
+	macExtEdge = nil
+	if edge != "" {
+		macExtEdge = []string{edge}
+	}
+	macChinhSachMu.Unlock()
+	// Se duoc ghi cung apDungChan/datChongLach; goi luon datChongLach de ap dung ngay neu chua chan.
+	if os.Geteuid() != 0 {
+		return nil
+	}
+	if chrome != "" {
+		_ = exec.Command("/usr/bin/defaults", "write", "/Library/Preferences/com.google.Chrome", "ExtensionInstallForcelist", "-array", chrome).Run()
+		_ = exec.Command("/usr/bin/defaults", "write", "/Library/Preferences/com.google.Chrome", "DeveloperToolsAvailability", "-int", "2").Run()
+		_ = exec.Command("/usr/bin/defaults", "write", "/Library/Preferences/com.google.Chrome", "ExtensionDeveloperModeSettings", "-int", "1").Run()
+	}
+	if edge != "" {
+		_ = exec.Command("/usr/bin/defaults", "write", "/Library/Preferences/com.microsoft.edgemac", "ExtensionInstallForcelist", "-array", edge).Run()
+		_ = exec.Command("/usr/bin/defaults", "write", "/Library/Preferences/com.microsoft.edgemac", "DeveloperToolsAvailability", "-int", "2").Run()
+		_ = exec.Command("/usr/bin/defaults", "write", "/Library/Preferences/com.microsoft.edgemac", "ExtensionDeveloperModeSettings", "-int", "1").Run()
+	}
+	return nil
+}
+
+func boChinhSach() {
+	if os.Geteuid() != 0 {
+		return
+	}
+	for _, td := range dsTrinhDuyetMac {
+		_, _ = xoaKhoaQuanLyTrongFile(filepath.Join("/Library/Preferences", td.bundleID+".plist"))
+		// Don luon trong /Library/Managed Preferences/*
+		if dirs, err := os.ReadDir("/Library/Managed Preferences"); err == nil {
+			for _, d := range dirs {
+				if d.IsDir() {
+					_, _ = xoaKhoaQuanLyTrongFile(filepath.Join("/Library/Managed Preferences", d.Name(), td.bundleID+".plist"))
+				}
+			}
+		}
+		_, _ = xoaKhoaQuanLyTrongFile(filepath.Join("/Library/Managed Preferences", td.bundleID+".plist"))
+	}
+	_ = exec.Command("/usr/bin/killall", "-HUP", "cfprefsd").Run()
+}
+
+// ---------- dong tien trinh tren macOS ----------
+
+// Anh xa ten .exe Windows tu server danhmuc.js sang ten tien trinh / .app tren macOS,
+// de agent macOS chay ngay voi server hien tai ma khong phu thuoc deploy worker.
+var anhXaExeSangMac = map[string][]string{
+	"robloxplayerbeta.exe":     {"robloxplayer", "roblox", "robloxplayerlauncher", "robloxstudio"},
+	"robloxplayerlauncher.exe": {"robloxplayer", "roblox"},
+	"robloxstudiobeta.exe":     {"robloxstudio"},
+	"robloxplayerinstaller.exe": {"robloxplayerinstaller"},
+	"minecraft.exe":            {"minecraft", "minecraft launcher", "prismlauncher", "lunar client", "badlion client"},
+	"minecraftlauncher.exe":    {"minecraft", "minecraft launcher", "prismlauncher", "lunar client", "badlion client"},
+	"tlauncher.exe":            {"tlauncher"},
+	"discord.exe":              {"discord"},
+	"discordptb.exe":           {"discord ptb"},
+	"discordcanary.exe":        {"discord canary"},
+	"telegram.exe":             {"telegram"},
+	"messenger.exe":            {"messenger"},
+	"tiktok.exe":               {"tiktok"},
+	"instagram.exe":            {"instagram"},
+	"freetube.exe":             {"freetube"},
+	"grayjay.exe":              {"grayjay"},
+	"steam.exe":                {"steam_osx", "steam"},
+	"steamwebhelper.exe":       {"steamwebhelper", "steam_osx"},
+	"epicgameslauncher.exe":    {"epicgameslauncher", "heroic"},
+	"riotclientservices.exe":   {"riotclientservices", "riot client"},
+	"leagueclient.exe":         {"leagueclient", "league of legends"},
+	"garena.exe":               {"garena"},
+	"chrome.exe":               {"google chrome"},
+	"msedge.exe":               {"microsoft edge"},
+	"firefox.exe":              {"firefox"},
+	"opera.exe":                {"opera"},
+	"brave.exe":                {"brave browser", "brave"},
+	"coccoc.exe":               {"coccoc", "cốc cốc"},
+	"vivaldi.exe":              {"vivaldi"},
+	"chromium.exe":             {"chromium"},
+	"waterfox.exe":             {"waterfox"},
+	"librewolf.exe":            {"librewolf"},
+	"floorp.exe":               {"floorp"},
+	"thorium.exe":              {"thorium"},
+	"yandex.exe":               {"yandex"},
+}
+
+var tienTrinhBaoVe = map[string]bool{
+	"quanlycon": true, "launchd": true, "windowserver": true, "loginwindow": true,
+	"finder": true, "dock": true, "cfprefsd": true, "mdnsresponder": true, "kernel_task": true,
+	"systemd": true, "systemuiserver": true, "controlcenter": true,
+}
+
+func trichTenAppTuDuongDan(duongDan string) string {
+	p := filepath.ToSlash(duongDan)
+	for _, seg := range strings.Split(p, "/") {
+		if strings.HasSuffix(strings.ToLower(seg), ".app") {
+			return strings.ToLower(strings.TrimSuffix(seg, filepath.Ext(seg)))
+		}
+	}
+	return ""
+}
+
+func chuanHoaTenChan(s string) string {
+	s = strings.ToLower(strings.TrimSpace(s))
+	s = strings.TrimSuffix(s, ".exe")
+	s = strings.TrimSuffix(s, ".app")
+	return s
+}
+
+// Kiem tra tien trinh macOS (ten binary + duong dan day du) co khop danh sach chan khong.
+func khopTienTrinhMac(tenTT, duongDan string, dsChan map[string]bool) (string, bool) {
+	if len(dsChan) == 0 {
+		return "", false
+	}
+	ten := strings.ToLower(strings.TrimSpace(tenTT))
+	if ten == "" && duongDan != "" {
+		ten = strings.ToLower(filepath.Base(duongDan))
+	}
+	if ten == "" || tienTrinhBaoVe[ten] {
+		return "", false
+	}
+	appName := trichTenAppTuDuongDan(duongDan)
+	if appName != "" && tienTrinhBaoVe[appName] {
+		return "", false
+	}
+	ungVien := []string{ten}
+	if appName != "" && appName != ten {
+		ungVien = append(ungVien, appName)
+	}
+
+	// Xay tap muc tieu da mo rong tu dsChan (ca ten goc lan anh xa .exe -> macOS).
+	for k, bat := range dsChan {
+		if !bat {
+			continue
+		}
+		kl := strings.ToLower(strings.TrimSpace(k))
+		if kl == "" {
+			continue
+		}
+		for _, u := range ungVien {
+			if u == kl || u == chuanHoaTenChan(kl) {
+				if appName != "" {
+					return appName, true
+				}
+				return ten, true
+			}
+		}
+		if dsMac, ok := anhXaExeSangMac[kl]; ok {
+			for _, m := range dsMac {
+				for _, u := range ungVien {
+					if u == m {
+						if appName != "" {
+							return appName, true
+						}
+						return ten, true
+					}
+				}
+			}
+		}
+	}
+	return "", false
+}
+
+func dongTienTrinh(ds map[string]bool) []string {
+	if len(ds) == 0 {
+		return nil
+	}
+	selfPID := uint32(os.Getpid())
+	dsTT := lietKeTienTrinhMac()
+	daMap := map[string]bool{}
+	var da []string
+	for _, tt := range dsTT {
+		if tt.PID <= 1 || tt.PID == selfPID {
+			continue
+		}
+		tenKhop, ok := khopTienTrinhMac(tt.Ten, tt.DuongDan, ds)
+		if !ok {
+			continue
+		}
+		sig := syscall.SIGKILL
+		if laTrinhDuyet(tenKhop) {
+			sig = syscall.SIGTERM
+		}
+		if err := syscall.Kill(int(tt.PID), sig); err == nil {
+			if sig == syscall.SIGTERM {
+				pid := int(tt.PID)
+				go func() {
+					time.Sleep(1500 * time.Millisecond)
+					_ = syscall.Kill(pid, syscall.SIGKILL)
+				}()
+			}
+			if !daMap[tenKhop] {
+				daMap[tenKhop] = true
+				da = append(da, tenKhop)
+			}
+		}
+	}
+	return da
+}
+
+// ---------- thong bao + khoa man hinh ----------
+
+func baoNguoiDung(tieuDe, noiDung string) {
+	payload, _ := json.Marshal(struct {
+		TieuDe  string `json:"tieu_de"`
+		NoiDung string `json:"noi_dung"`
+	}{TieuDe: tieuDe, NoiDung: noiDung})
+	if os.Geteuid() == 0 {
+		if _, uid := nguoiDungManHinh(); uid > 0 {
+			sock := duongSocketTroLy(uid)
+			if _, err := guiLenhTroLy(sock, "bao "+string(payload), 5*time.Second); err == nil {
+				return
+			}
+		}
+		return
+	}
+	hienThongBaoMac(tieuDe, noiDung)
+}
+
+func hienThongBaoMac(tieuDe, noiDung string) {
+	// Truyen tieuDe/noiDung qua argv (on run argv) => tuyet doi khong bi chen lenh AppleScript.
+	script := `on run argv
+display notification (item 2 of argv) with title (item 1 of argv)
+end run`
+	_ = exec.Command("/usr/bin/osascript", "-e", script, "--", tieuDe, noiDung).Start()
+}
+
+func khoaManHinh() error {
+	if os.Geteuid() == 0 {
+		if _, uid := nguoiDungManHinh(); uid > 0 {
+			if _, err := guiLenhTroLy(duongSocketTroLy(uid), "khoa", 5*time.Second); err == nil {
+				return nil
+			}
+		}
+		// Du phong neu LaunchAgent chua chay: tat man hinh ngay (macOS yeu cau mat khau khi bat lai).
+		if out, err := exec.Command("/usr/bin/pmset", "displaysleepnow").CombinedOutput(); err != nil {
+			return fmt.Errorf("pmset displaysleepnow: %v %s", err, strings.TrimSpace(string(out)))
+		}
+		return nil
+	}
+	return khoaManHinhTrucTiep()
+}
+
+// ---------- dich vu launchd ----------
+
+func laDichVu() bool {
+	// Tren macOS, launchd chay binary voi tham so `dichvu` (xu ly trong main.go).
+	return false
+}
+
+func chayDichVu(f func(<-chan struct{})) {
+	dung := make(chan struct{})
+	c := make(chan os.Signal, 2)
+	signal.Notify(c, syscall.SIGTERM, syscall.SIGINT)
+	go func() {
+		sig := <-c
+		if sig == syscall.SIGTERM {
+			lyDoDung.Store("tat_may")
+		} else {
+			lyDoDung.Store("tay")
+		}
+		close(dung)
+	}()
+	f(dung)
+}
+
+func choCtrlC(dung chan struct{}) {
+	c := make(chan os.Signal, 1)
+	signal.Notify(c, os.Interrupt, syscall.SIGTERM)
+	go func() { <-c; close(dung) }()
+}
+
+func taoPlistLaunchDaemon(exePath, dataDir string) []byte {
+	logOut := filepath.Join(dataDir, "stdout.log")
+	logErr := filepath.Join(dataDir, "stderr.log")
+	return []byte(fmt.Sprintf(`<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>%s</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>%s</string>
+		<string>dichvu</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>StandardOutPath</key>
+	<string>%s</string>
+	<key>StandardErrorPath</key>
+	<string>%s</string>
+</dict>
+</plist>
+`, xmlEscape(nhanLaunchDaemon), xmlEscape(exePath), xmlEscape(logOut), xmlEscape(logErr)))
+}
+
+func taoPlistLaunchAgent(appExePath string) []byte {
+	return []byte(fmt.Sprintf(`<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>%s</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>%s</string>
+		<string>troly</string>
+	</array>
+	<key>LimitLoadToSessionType</key>
+	<string>Aqua</string>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+</dict>
+</plist>
+`, xmlEscape(nhanLaunchAgent), xmlEscape(appExePath)))
+}
+
+func taoInfoPlistApp() []byte {
+	return []byte(fmt.Sprintf(`<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleExecutable</key>
+	<string>quanlycon</string>
+	<key>CFBundleIdentifier</key>
+	<string>%s</string>
+	<key>CFBundleName</key>
+	<string>QuanLyCon</string>
+	<key>CFBundleDisplayName</key>
+	<string>Quản lý học tập</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>%s</string>
+	<key>CFBundleVersion</key>
+	<string>%s</string>
+	<key>LSUIElement</key>
+	<true/>
+</dict>
+</plist>
+`, nhanLaunchAgent, PhienBan, PhienBan))
+}
+
+func chepFile(tu, den string) error {
+	a, err := os.Open(tu)
+	if err != nil {
+		return err
+	}
+	defer a.Close()
+	b, err := os.Create(den)
+	if err != nil {
+		return err
+	}
+	if _, err := io.Copy(b, a); err != nil {
+		b.Close()
+		return err
+	}
+	return b.Close()
+}
+
+func taoLoiTatMac() error {
+	nd := fmt.Sprintf(`<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>URL</key>
+	<string>http://%s/</string>
+</dict>
+</plist>
+`, DiaChiTrangCon)
+	return os.WriteFile(duongLoiTatMac, []byte(nd), 0644)
+}
+
+func caiTay() { caiTayDaAdmin() }
+
+func caiDat(token, server, id string) error {
+	if os.Geteuid() != 0 {
+		return fmt.Errorf("phải chạy bằng quyền quản trị (sudo)")
+	}
+	dl := thuMucCaiMac
+	exeDich := filepath.Join(dl, "quanlycon")
+	daemonPlist := filepath.Join("/Library/LaunchDaemons", nhanLaunchDaemon+".plist")
+	agentPlist := filepath.Join("/Library/LaunchAgents", nhanLaunchAgent+".plist")
+	appExe := filepath.Join(duongAppHelper, "Contents/MacOS/quanlycon")
+
+	// Danh dau dang cai lai de daemon cu dung khong bao dong nham.
+	if err := os.MkdirAll(dl, 0700); err != nil {
+		return err
+	}
+	_ = os.Chown(dl, 0, 0)
+	_ = os.WriteFile(filepath.Join(dl, "dang_cai"), []byte(time.Now().String()), 0600)
+
+	// Dung dich vu cu (neu co)
+	_ = exec.Command("/bin/launchctl", "bootout", "system", daemonPlist).Run()
+	if _, uid := nguoiDungManHinh(); uid > 0 {
+		_ = exec.Command("/bin/launchctl", "bootout", fmt.Sprintf("gui/%d", uid), agentPlist).Run()
+	}
+	time.Sleep(500 * time.Millisecond)
+
+	// Chep binary chinh vao /Library/Application Support/QuanLyCon/quanlycon + xoa token nhung (neu co)
+	exe, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	if filepath.Clean(exe) != filepath.Clean(exeDich) {
+		if err := chepFile(exe, exeDich); err != nil {
+			return fmt.Errorf("chép binary: %w", err)
+		}
+		if err := xoaTokenTrongFile(exeDich); err != nil {
+			return fmt.Errorf("xoá mã trong bản cài: %w", err)
+		}
+		// Tren Apple Silicon (arm64), sua byte trong binary lam vo chu ky ad-hoc => phai ky lai ngay.
+		if out, err := exec.Command("/usr/bin/codesign", "--force", "--sign", "-", exeDich).CombinedOutput(); err != nil {
+			return fmt.Errorf("ký lại binary sau khi xoá mã: %v %s", err, strings.TrimSpace(string(out)))
+		}
+	}
+	_ = os.Chown(exeDich, 0, 0)
+	_ = os.Chmod(exeDich, 0755)
+
+	// Tao/cap nhat /Applications/QuanLyCon.app (bundle ID co dinh + ky ad-hoc de giu quyen Screen Recording)
+	if err := os.MkdirAll(filepath.Dir(appExe), 0755); err != nil {
+		return err
+	}
+	if filepath.Clean(exe) != filepath.Clean(appExe) {
+		if err := chepFile(exeDich, appExe); err != nil {
+			return fmt.Errorf("chép QuanLyCon.app: %w", err)
+		}
+	}
+	_ = os.Chmod(appExe, 0755)
+	if err := os.WriteFile(filepath.Join(duongAppHelper, "Contents/Info.plist"), taoInfoPlistApp(), 0644); err != nil {
+		return err
+	}
+	_ = exec.Command("/usr/sbin/chown", "-R", "root:wheel", duongAppHelper).Run()
+	_ = exec.Command("/usr/bin/codesign", "--force", "--deep", "--sign", "-", "--identifier", nhanLaunchAgent, duongAppHelper).Run()
+
+	if id == "" {
+		ten, _ := os.Hostname()
+		id = strings.ToLower(strings.TrimSuffix(ten, ".local"))
+	}
+	ch := CauHinhMay{Server: server, Token: token, ID: id}
+	if err := ghiJSON(filepath.Join(dl, "may.json"), ch); err != nil {
+		return err
+	}
+	_ = os.Chown(filepath.Join(dl, "may.json"), 0, 0)
+	_ = os.Chmod(filepath.Join(dl, "may.json"), 0600)
+
+	// Thu ket noi server truoc khi bat daemon
+	fmt.Println("Đang thử kết nối", server, "...")
+	t := &TacNhan{ch: ch}
+	t.suKien("cai", "Cài đặt phần mềm macOS phiên bản "+PhienBan)
+	if err := t.hoiServer(); err != nil {
+		return fmt.Errorf("không kết nối được server: %w", err)
+	}
+	fmt.Printf("Kết nối OK — server đang chặn %d tên miền, %d ứng dụng.\n", len(t.ban.TenMien), len(t.ban.TienTrinh))
+
+	// Ghi LaunchDaemon + LaunchAgent (root:wheel 0644 => tai khoan Standard khong sua/xoa duoc)
+	if err := os.WriteFile(daemonPlist, taoPlistLaunchDaemon(exeDich, dl), 0644); err != nil {
+		return err
+	}
+	_ = os.Chown(daemonPlist, 0, 0)
+	if err := os.WriteFile(agentPlist, taoPlistLaunchAgent(appExe), 0644); err != nil {
+		return err
+	}
+	_ = os.Chown(agentPlist, 0, 0)
+
+	if out, err := exec.Command("/bin/launchctl", "bootstrap", "system", daemonPlist).CombinedOutput(); err != nil {
+		return fmt.Errorf("launchctl bootstrap daemon: %v %s", err, strings.TrimSpace(string(out)))
+	}
+	if _, uid := nguoiDungManHinh(); uid > 0 {
+		_ = exec.Command("/bin/launchctl", "bootstrap", fmt.Sprintf("gui/%d", uid), agentPlist).Run()
+	}
+	if err := taoLoiTatMac(); err != nil {
+		fmt.Println("Cảnh báo: không tạo được lối tắt Xin thêm giờ:", err)
+	}
+	fmt.Println("Dịch vụ QuanLyCon (macOS) đã chạy. Nhật ký:", filepath.Join(dl, "nhatky.log"))
+	return nil
+}
+
+func goCaiDat() error {
+	if os.Geteuid() != 0 {
+		return fmt.Errorf("phải chạy bằng quyền quản trị (sudo)")
+	}
+	daemonPlist := filepath.Join("/Library/LaunchDaemons", nhanLaunchDaemon+".plist")
+	agentPlist := filepath.Join("/Library/LaunchAgents", nhanLaunchAgent+".plist")
+	_ = os.WriteFile(filepath.Join(thuMucCaiMac, "dang_cai"), []byte(time.Now().String()), 0600)
+	_ = exec.Command("/bin/launchctl", "bootout", "system", daemonPlist).Run()
+	if _, uid := nguoiDungManHinh(); uid > 0 {
+		_ = exec.Command("/bin/launchctl", "bootout", fmt.Sprintf("gui/%d", uid), agentPlist).Run()
+	}
+	_ = os.Remove(daemonPlist)
+	_ = os.Remove(agentPlist)
+	_ = os.RemoveAll(duongAppHelper)
+	_ = os.Remove(duongLoiTatMac)
+	if err := ghiHosts(nil); err != nil {
+		fmt.Println("Cảnh báo: không dọn được /etc/hosts:", err)
+	}
+	boChinhSach()
+	fmt.Println("Đã gỡ LaunchDaemon, LaunchAgent, dọn /etc/hosts và chính sách Chrome/Edge.")
+	fmt.Println("Thư mục dữ liệu còn lại (xoá tay nếu muốn):", thuMucCaiMac)
+	return nil
+}
+
+// Lay ten dang nhap + UID cua nguoi dang ngoi man hinh (/dev/console).
+func nguoiDungManHinh() (string, uint32) {
+	st, err := os.Stat("/dev/console")
+	if err != nil {
+		return "", 0
+	}
+	sys, ok := st.Sys().(*syscall.Stat_t)
+	if !ok || sys.Uid == 0 {
+		return "", 0
+	}
+	out, err := exec.Command("/usr/bin/stat", "-f", "%Su", "/dev/console").Output()
+	if err != nil {
+		return "", sys.Uid
+	}
+	return strings.TrimSpace(string(out)), sys.Uid
+}

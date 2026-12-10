@@ -15,6 +15,9 @@ func TestChiChoPhep(t *testing.T) {
 	if !reflect.DeepEqual(d.UrlCho, b.UrlCho) {
 		t.Fatalf("URLAllowlist sai: %v", d.UrlCho)
 	}
+	if !d.DongTrinhDuyetKhac {
+		t.Fatal("che do chi_cho_phep phai dong trinh duyet khong quan ly (Safari/Firefox/Brave/Arc...)")
+	}
 	if !reflect.DeepEqual(d.Mien, b.TenMien) {
 		t.Fatalf("hosts giu nguyen danh sach game: %v", d.Mien)
 	}

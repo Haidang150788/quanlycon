@@ -1,0 +1,191 @@
+#!/usr/bin/env bash
+# Dung bo cai macOS (Universal arm64 + amd64) cho may Mac cua con. Can macOS + Xcode CLT + Go >= 1.22.
+# Doc cau hinh tu ./cau-hinh.env (gitignored), vd:
+#   SERVER=https://quanlycon.ten-ban.workers.dev
+#   CAU_HOI="Hỏi bố mẹ nếu muốn chơi."
+#   TOKEN=<AGENT_TOKEN>   # neu co => dung them goi dist/QuanLyCon-Mac-NhaMinh (CHUA MA - KHONG chia se)
+#
+# Ra:
+#   dist/QuanLyCon-Mac/ (+ .zip)          — khong chua ma (nhap ma moi / token luc cai)
+#   dist/QuanLyCon-Mac-NhaMinh/ (+ .zip)  — co nhung TOKEN, cai 1 buoc (chi dung cho may nha minh)
+set -euo pipefail
+
+if [ "$(uname -s)" != "Darwin" ]; then
+  echo "LOI: scripts/build-mac.sh can chay tren macOS (de lien ket CoreGraphics/IOKit/libproc + lipo + codesign)." >&2
+  exit 1
+fi
+
+GOC="$(cd "$(dirname "$0")/.." && pwd)"
+[ -f "$GOC/cau-hinh.env" ] && set -a && . "$GOC/cau-hinh.env" && set +a
+SERVER="${SERVER:-}"
+CAU_HOI="${CAU_HOI:-}"
+TOKEN="${TOKEN:-}"
+
+mkdir -p "$GOC/dist"
+cd "$GOC/agent"
+
+echo "==> Chay go test + go vet..."
+go test ./...
+go vet ./...
+GOOS=windows GOARCH=amd64 go vet ./...
+
+PHIEN_BAN="$(sed -n 's/^const PhienBan = "\(.*\)"/\1/p' main.go | head -n 1)"
+PHIEN_BAN="${PHIEN_BAN:-1.6.0}"
+
+build_universal() {
+  local out_bin="$1"
+  local ldflags="$2"
+  local tmpd
+  tmpd="$(mktemp -d)"
+  CGO_ENABLED=1 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "$ldflags" -o "$tmpd/quanlycon-arm64" .
+  CGO_ENABLED=1 GOOS=darwin GOARCH=amd64 go build -trimpath -ldflags "$ldflags" -o "$tmpd/quanlycon-amd64" .
+  lipo -create -output "$out_bin" "$tmpd/quanlycon-arm64" "$tmpd/quanlycon-amd64"
+  chmod 755 "$out_bin"
+  rm -rf "$tmpd"
+}
+
+tao_goi() {
+  local thu_muc="$1"
+  local ldflags="$2"
+  local co_token="$3"
+  local app_bin_sach="${4:-}"
+
+  rm -rf "$thu_muc"
+  mkdir -p "$thu_muc/QuanLyCon.app/Contents/MacOS"
+
+  build_universal "$thu_muc/quanlycon" "$ldflags"
+
+  # Tao QuanLyCon.app helper (bundle ID co dinh + ky ad-hoc de giu quyen Screen Recording on dinh)
+  if [ -n "$app_bin_sach" ] && [ -f "$app_bin_sach" ]; then
+    cp "$app_bin_sach" "$thu_muc/QuanLyCon.app/Contents/MacOS/quanlycon"
+  else
+    cp "$thu_muc/quanlycon" "$thu_muc/QuanLyCon.app/Contents/MacOS/quanlycon"
+  fi
+  chmod 755 "$thu_muc/QuanLyCon.app/Contents/MacOS/quanlycon"
+  cat > "$thu_muc/QuanLyCon.app/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleExecutable</key>
+	<string>quanlycon</string>
+	<key>CFBundleIdentifier</key>
+	<string>vn.quanlycon.helper</string>
+	<key>CFBundleName</key>
+	<string>QuanLyCon</string>
+	<key>CFBundleDisplayName</key>
+	<string>Quản lý học tập</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>${PHIEN_BAN}</string>
+	<key>CFBundleVersion</key>
+	<string>${PHIEN_BAN}</string>
+	<key>LSUIElement</key>
+	<true/>
+</dict>
+</plist>
+PLIST
+  codesign --force --deep --sign - --identifier vn.quanlycon.helper "$thu_muc/QuanLyCon.app" >/dev/null 2>&1
+
+  # Xuat ho so .mobileconfig chong lach tuy chon (tu chinh binary da kiem thu)
+  "$thu_muc/quanlycon" mobileconfig > "$thu_muc/QuanLyCon-ChongLach.mobileconfig"
+
+  # Script cai dat 1 buoc
+  cat > "$thu_muc/cai-dat.sh" <<'INSTALLSH'
+#!/usr/bin/env bash
+set -euo pipefail
+DIR="$(cd "$(dirname "$0")" && pwd)"
+if [ "$(id -u)" -ne 0 ]; then
+  echo "Cần quyền quản trị (Admin) để cài đặt — nhập mật khẩu tài khoản Admin:"
+  exec sudo bash "$0" "$@"
+fi
+if [ $# -ge 1 ]; then
+  "$DIR/quanlycon" cai "$@"
+else
+  "$DIR/quanlycon" caitay
+fi
+echo ""
+echo "=== BƯỚC CẤP QUYỀN CHỤP MÀN HÌNH (chỉ làm 1 lần) ==="
+echo "1. Mở Cài đặt hệ thống (System Settings) → Quyền riêng tư & Bảo mật → Ghi màn hình & âm thanh hệ thống (Screen & System Audio Recording)."
+echo "2. Bấm dấu '+' và chọn /Applications/QuanLyCon.app, sau đó gạt BẬT."
+echo "3. (Tuỳ chọn tăng cường chống lách) Nhấp đúp file QuanLyCon-ChongLach.mobileconfig rồi vào Cài đặt hệ thống → Hồ sơ (Profiles) để cài."
+echo "4. Mở Google Chrome gõ chrome://policy để xác nhận URLBlocklist/URLAllowlist đã hiện."
+INSTALLSH
+  chmod 755 "$thu_muc/cai-dat.sh"
+
+  # Script go cai dat sach se
+  cat > "$thu_muc/go-cai-dat.sh" <<'UNINSTALLSH'
+#!/usr/bin/env bash
+set -euo pipefail
+DIR="$(cd "$(dirname "$0")" && pwd)"
+if [ "$(id -u)" -ne 0 ]; then
+  echo "Cần quyền quản trị (Admin) để gỡ cài đặt — nhập mật khẩu tài khoản Admin:"
+  exec sudo bash "$0" "$@"
+fi
+if [ -x "/Library/Application Support/QuanLyCon/quanlycon" ]; then
+  "/Library/Application Support/QuanLyCon/quanlycon" go
+else
+  "$DIR/quanlycon" go
+fi
+UNINSTALLSH
+  chmod 755 "$thu_muc/go-cai-dat.sh"
+
+  if [ "$co_token" = "1" ]; then
+    cat > "$thu_muc/CaiDat-Nhanh.command" <<'CMDFILE'
+#!/usr/bin/env bash
+cd "$(dirname "$0")"
+./cai-dat.sh
+CMDFILE
+    chmod 755 "$thu_muc/CaiDat-Nhanh.command"
+  fi
+
+  cat > "$thu_muc/HUONG-DAN-CAI-MAC.txt" <<GUIDE
+=== HƯỚNG DẪN CÀI QUẢN LÝ HỌC TẬP TRÊN MACOS (bản ${PHIEN_BAN}) ===
+
+ĐIỀU KIỆN BẮT BUỘC (để con không tự gỡ được):
+1. Tạo 1 tài khoản Standard (Tiêu chuẩn — KHÔNG phải Admin) cho con:
+   System Settings → Users & Groups → Add User → chọn "Standard".
+2. Cài đặt Google Chrome trong /Applications/Google Chrome.app.
+3. Trong System Settings → Lock Screen: bật yêu cầu mật khẩu ngay khi màn hình tắt/nghỉ ("Require password after screen saver begins or display is turned off" → Immediately).
+
+CÁCH CÀI ĐẶT (đăng nhập bằng tài khoản Admin):
+- Cách 1 (Terminal): mở Terminal vào thư mục này, chạy:
+    sudo ./cai-dat.sh
+  (Nếu chưa nhúng sẵn mã: nhập mã mời XXXX-XXXX hoặc dán AGENT_TOKEN khi được hỏi.)
+- Cách 2 (bản có nhúng mã): nhấp đúp file CaiDat-Nhanh.command, nhập mật khẩu Admin.
+
+SAU KHI CÀI XONG (làm 1 lần duy nhất):
+1. Cấp quyền chụp màn hình & đọc tiêu đề cửa sổ:
+   System Settings → Privacy & Security → Screen & System Audio Recording
+   → bấm "+" → chọn /Applications/QuanLyCon.app → gạt BẬT.
+2. (Tuỳ chọn chống lách mạnh nhất cho Chrome/Edge):
+   Nhấp đúp file QuanLyCon-ChongLach.mobileconfig → vào System Settings → Device Management / Profiles → bấm Cài đặt (Install).
+   (Khóa cứng tắt DoH, tắt ẩn danh, tắt chế độ Khách ở mức Mandatory.)
+3. Chuyển sang tài khoản Standard của con, mở Google Chrome:
+   - Gõ chrome://policy để kiểm tra URLBlocklist / URLAllowlist / DnsOverHttpsMode.
+   - Mở trang web điều khiển trên điện thoại để kiểm tra máy đã báo về, bấm "Chụp ngay" để xác nhận ảnh màn hình.
+   - Biểu tượng "Xin thêm giờ" nằm tại /Users/Shared/Xin thêm giờ.webloc (kéo vào Dock/Desktop của con nếu muốn).
+
+KIỂM TRA / GỠ CÀI ĐẶT (bằng tài khoản Admin):
+- Xem trạng thái:  sudo "/Library/Application Support/QuanLyCon/quanlycon" xem
+- In mã QR ghép:   sudo "/Library/Application Support/QuanLyCon/quanlycon" ghep
+- Gỡ sạch hoàn toàn: sudo ./go-cai-dat.sh
+GUIDE
+}
+
+LD="-s -w"
+[ -n "$SERVER" ] && LD="$LD -X 'main.ServerMacDinh=$SERVER'"
+[ -n "$CAU_HOI" ] && LD="$LD -X 'main.CauHoiBo=$CAU_HOI'"
+
+echo "==> Dung goi chuan (khong chua ma): dist/QuanLyCon-Mac"
+tao_goi "$GOC/dist/QuanLyCon-Mac" "$LD" "0"
+(cd "$GOC/dist" && rm -f QuanLyCon-Mac.zip && zip -rq QuanLyCon-Mac.zip QuanLyCon-Mac)
+echo "Đã dựng dist/QuanLyCon-Mac/ và dist/QuanLyCon-Mac.zip"
+
+if [ -n "$TOKEN" ]; then
+  echo "==> Dung goi cai 1 buoc (co nhung ma): dist/QuanLyCon-Mac-NhaMinh"
+  tao_goi "$GOC/dist/QuanLyCon-Mac-NhaMinh" "$LD -X main.tokenNhung=QLCTOKEN=$TOKEN" "1" "$GOC/dist/QuanLyCon-Mac/quanlycon"
+  (cd "$GOC/dist" && rm -f QuanLyCon-Mac-NhaMinh.zip && zip -rq QuanLyCon-Mac-NhaMinh.zip QuanLyCon-Mac-NhaMinh)
+  echo "Đã dựng dist/QuanLyCon-Mac-NhaMinh/ và dist/QuanLyCon-Mac-NhaMinh.zip (CHỨA MÃ — không chia sẻ công khai, cài xong thì xoá)"
+fi

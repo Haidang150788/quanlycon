@@ -89,11 +89,20 @@ export function chuanHoaCauHinh(v, maHopLe) {
   return { cau_hinh: ch };
 }
 
-// "Luon cho phep" mot file .exe: neu nam trong thu muc app cua nguoi dung (AppData\Local\Zoom\...,
-// AppData\Local\Programs\X\...) hoac ProgramData\X\ thi cho ca thu muc app do (app tu cap nhat
-// sang file moi van chay duoc). Con lai (Downloads, Desktop, Temp, USB...) thi chi cho dung file do (sha256).
+// "Luon cho phep" mot file/ung dung:
+//   - Windows: AppData\Local\Zoom\..., AppData\Local\Programs\X\..., ProgramData\X\ => ca thu muc app
+//   - macOS: /Users/<u>/Applications/<App>.app/... hoac /Users/<u>/Library/Application Support/<App>/... => ca thu muc app
+//   - Con lai (Downloads, Desktop, Temp, /tmp, /Volumes, USB...) => chi cho dung file do (sha256).
 export function quyTacTuDuongDan(duongDan, sha256) {
-  const p = String(duongDan || '').toLowerCase().replace(/\//g, '\\');
+  const goc = String(duongDan || '').trim();
+  const gocLower = goc.toLowerCase();
+  if (gocLower.startsWith('/users/')) {
+    const mMacApp = /^(\/users\/[^/]+\/applications\/[^/]+\.app\/)[^/]/.exec(gocLower);
+    if (mMacApp) return { loai: 'thu_muc', gia_tri: mMacApp[1] };
+    const mMacSup = /^(\/users\/[^/]+\/library\/application support\/[^/]+\/)[^/]/.exec(gocLower);
+    if (mMacSup) return { loai: 'thu_muc', gia_tri: mMacSup[1] };
+  }
+  const p = gocLower.replace(/\//g, '\\');
   if (!/\\temp\\/.test(p)) {
     let m = /^([a-z]:\\users\\[^\\]+\\appdata\\(?:local|roaming|locallow)\\(?:programs\\)?[^\\]+\\)[^\\]/.exec(p);
     if (!m) m = /^([a-z]:\\programdata\\[^\\]+\\)[^\\]/.exec(p);
