@@ -31,17 +31,37 @@ GOOS=windows GOARCH=amd64 go vet ./...
 
 PHIEN_BAN="$(sed -n 's/^const PhienBan = "\(.*\)"/\1/p' main.go | head -n 1)"
 PHIEN_BAN="${PHIEN_BAN:-1.6.0}"
+MACOS_MIN="14.0"
+
+# Kiem tra minos cua ca 2 lat arm64 va x86_64 khop chinh xac MACOS_MIN (tranh bi gan theo OS may build).
+kiem_tra_minos() {
+  local bin="$1"
+  local arch got
+  for arch in arm64 x86_64; do
+    got="$(vtool -arch "$arch" -show-build "$bin" | awk '$1=="minos"{print $2; exit}')"
+    if [ "$got" != "$MACOS_MIN" ]; then
+      echo "LOI: $bin ($arch) co minos='$got', yeu cau '$MACOS_MIN'" >&2
+      vtool -show-build "$bin" >&2
+      exit 1
+    fi
+  done
+}
 
 build_universal() {
   local out_bin="$1"
   local ldflags="$2"
   local tmpd
   tmpd="$(mktemp -d)"
-  CGO_ENABLED=1 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "$ldflags" -o "$tmpd/quanlycon-arm64" .
-  CGO_ENABLED=1 GOOS=darwin GOARCH=amd64 go build -trimpath -ldflags "$ldflags" -o "$tmpd/quanlycon-amd64" .
+  local cflags="${CGO_CFLAGS:+$CGO_CFLAGS }-mmacosx-version-min=$MACOS_MIN"
+  local cldflags="${CGO_LDFLAGS:+$CGO_LDFLAGS }-mmacosx-version-min=$MACOS_MIN"
+  MACOSX_DEPLOYMENT_TARGET="$MACOS_MIN" CGO_ENABLED=1 CGO_CFLAGS="$cflags" CGO_LDFLAGS="$cldflags" \
+    GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "$ldflags" -o "$tmpd/quanlycon-arm64" .
+  MACOSX_DEPLOYMENT_TARGET="$MACOS_MIN" CGO_ENABLED=1 CGO_CFLAGS="$cflags" CGO_LDFLAGS="$cldflags" \
+    GOOS=darwin GOARCH=amd64 go build -trimpath -ldflags "$ldflags" -o "$tmpd/quanlycon-amd64" .
   lipo -create -output "$out_bin" "$tmpd/quanlycon-arm64" "$tmpd/quanlycon-amd64"
   chmod 755 "$out_bin"
   rm -rf "$tmpd"
+  kiem_tra_minos "$out_bin"
 }
 
 tao_goi() {
@@ -81,11 +101,14 @@ tao_goi() {
 	<string>${PHIEN_BAN}</string>
 	<key>CFBundleVersion</key>
 	<string>${PHIEN_BAN}</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>${MACOS_MIN}</string>
 	<key>LSUIElement</key>
 	<true/>
 </dict>
 </plist>
 PLIST
+  kiem_tra_minos "$thu_muc/QuanLyCon.app/Contents/MacOS/quanlycon"
   codesign --force --deep --sign - --identifier vn.quanlycon.helper "$thu_muc/QuanLyCon.app" >/dev/null 2>&1
 
   # Xuat ho so .mobileconfig chong lach tuy chon (tu chinh binary da kiem thu)

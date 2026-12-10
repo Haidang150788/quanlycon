@@ -307,6 +307,10 @@ func TestPlistLaunchd(t *testing.T) {
 	if ag["Label"] != nhanLaunchAgent || ag["KeepAlive"] != true || ag["RunAtLoad"] != true || ag["LimitLoadToSessionType"] != "Aqua" {
 		t.Fatalf("LaunchAgent plist sai: %v", ag)
 	}
+	info := kiemTraPlutil(t, taoInfoPlistApp())
+	if info["CFBundleIdentifier"] != nhanLaunchAgent || info["LSUIElement"] != true || info["LSMinimumSystemVersion"] != "14.0" {
+		t.Fatalf("Info.plist sai: %v", info)
+	}
 }
 
 func TestThuMucAppMac(t *testing.T) {

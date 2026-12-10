@@ -857,6 +857,8 @@ func taoInfoPlistApp() []byte {
 	<string>%s</string>
 	<key>CFBundleVersion</key>
 	<string>%s</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
 	<key>LSUIElement</key>
 	<true/>
 </dict>
