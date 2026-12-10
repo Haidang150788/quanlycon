@@ -43,7 +43,9 @@ static int docCuaSoTrenCungMac(char *ownerBuf, int ownerCap, char *titleBuf, int
 			strcmp(tmpOwner, "Dock") == 0 ||
 			strcmp(tmpOwner, "Control Center") == 0 ||
 			strcmp(tmpOwner, "Notification Center") == 0 ||
-			strcmp(tmpOwner, "SystemUIServer") == 0) {
+			strcmp(tmpOwner, "SystemUIServer") == 0 ||
+			strcmp(tmpOwner, "QuanLyCon") == 0 ||
+			strcmp(tmpOwner, "Quản lý học tập") == 0) {
 			continue;
 		}
 		strncpy(ownerBuf, tmpOwner, (size_t)ownerCap - 1);
@@ -188,6 +190,13 @@ func duongSocketTroLy(uid uint32) string {
 	return fmt.Sprintf("/tmp/quanlycon-gui-%d.sock", uid)
 }
 
+func duongSocketDaemon() string {
+	if v := os.Getenv("QUANLYCON_DAEMON_SOCK"); v != "" {
+		return v
+	}
+	return "/tmp/quanlycon-daemon.sock"
+}
+
 func kiemQuyenKetNoiUnix(c *net.UnixConn) bool {
 	raw, err := c.SyscallConn()
 	if err != nil {
@@ -204,33 +213,114 @@ func kiemQuyenKetNoiUnix(c *net.UnixConn) bool {
 	return ok
 }
 
-func chayTroLy(dung <-chan struct{}) error {
-	sock := duongSocketTroLy(uint32(os.Getuid()))
-	return chayTroLyTai(sock, dung, func(lenh string) ([]byte, error) {
-		switch {
-		case lenh == "nhin":
-			return nhinTrucTiepMac(false)
-		case lenh == "nhin anh":
-			return nhinTrucTiepMac(true)
-		case lenh == "khoa":
-			if err := khoaManHinhTrucTiep(); err != nil {
-				return nil, err
-			}
-			return []byte("OK\n"), nil
-		case strings.HasPrefix(lenh, "bao "):
-			var p struct {
-				TieuDe  string `json:"tieu_de"`
-				NoiDung string `json:"noi_dung"`
-			}
-			if err := json.Unmarshal([]byte(strings.TrimPrefix(lenh, "bao ")), &p); err != nil {
-				return nil, err
-			}
-			hienThongBaoMac(p.TieuDe, p.NoiDung)
-			return []byte("OK\n"), nil
-		default:
-			return nil, fmt.Errorf("lệnh không hợp lệ: %q", lenh)
+// Kiem LOCAL_PEERCRED cho socket cua LaunchDaemon: chi nhan ket noi tu root, chinh minh,
+// hoac tai khoan dang ngoi man hinh (console user dang chay QuanLyCon.app).
+func kiemQuyenKetNoiDaemonUnix(c *net.UnixConn) bool {
+	raw, err := c.SyscallConn()
+	if err != nil {
+		return false
+	}
+	ok := false
+	myUID := uint32(os.Getuid())
+	_, consoleUID := nguoiDungManHinh()
+	_ = raw.Control(func(fd uintptr) {
+		cred, err := unix.GetsockoptXucred(int(fd), unix.SOL_LOCAL, unix.LOCAL_PEERCRED)
+		if err == nil && (cred.Uid == 0 || cred.Uid == myUID || (consoleUID > 0 && cred.Uid == consoleUID)) {
+			ok = true
 		}
 	})
+	return ok
+}
+
+func (t *TacNhan) moSocketDaemon(dung <-chan struct{}) {
+	go func() {
+		if err := t.chaySocketDaemonTai(duongSocketDaemon(), dung); err != nil {
+			t.suKien("loi", "Không mở được socket quỹ chơi: "+err.Error())
+		}
+	}()
+}
+
+func (t *TacNhan) chaySocketDaemonTai(sockPath string, dung <-chan struct{}) error {
+	_ = os.Remove(sockPath)
+	ln, err := net.Listen("unix", sockPath)
+	if err != nil {
+		return err
+	}
+	// Khi chay duoi root: cho phep user man hinh mo ket noi (quyen that su duoc kiem chat bang LOCAL_PEERCRED).
+	if os.Geteuid() == 0 {
+		_ = os.Chmod(sockPath, 0666)
+	} else {
+		_ = os.Chmod(sockPath, 0600)
+	}
+	defer func() {
+		ln.Close()
+		_ = os.Remove(sockPath)
+	}()
+
+	go func() {
+		<-dung
+		ln.Close()
+	}()
+
+	for {
+		conn, err := ln.Accept()
+		if err != nil {
+			select {
+			case <-dung:
+				return nil
+			default:
+				return err
+			}
+		}
+		go func(c net.Conn) {
+			defer c.Close()
+			_ = c.SetDeadline(time.Now().Add(10 * time.Second))
+			uc, ok := c.(*net.UnixConn)
+			if !ok || !kiemQuyenKetNoiDaemonUnix(uc) {
+				return
+			}
+			dong, err := bufio.NewReader(io.LimitReader(c, 4096)).ReadString('\n')
+			if err != nil && len(dong) == 0 {
+				return
+			}
+			kq, err := t.xuLyLenhDaemon(strings.TrimSpace(dong))
+			if err != nil {
+				_, _ = fmt.Fprintf(c, "LOI: %v\n", err)
+				return
+			}
+			_, _ = c.Write(kq)
+		}(conn)
+	}
+}
+
+func xuLyLenhTroLyMac(lenh string) ([]byte, error) {
+	switch {
+	case lenh == "nhin":
+		return nhinTrucTiepMac(false)
+	case lenh == "nhin anh":
+		return nhinTrucTiepMac(true)
+	case lenh == "khoa":
+		if err := khoaManHinhTrucTiep(); err != nil {
+			return nil, err
+		}
+		return []byte("OK\n"), nil
+	case strings.HasPrefix(lenh, "bao "):
+		var p struct {
+			TieuDe  string `json:"tieu_de"`
+			NoiDung string `json:"noi_dung"`
+		}
+		if err := json.Unmarshal([]byte(strings.TrimPrefix(lenh, "bao ")), &p); err != nil {
+			return nil, err
+		}
+		hienThongBaoMac(p.TieuDe, p.NoiDung)
+		return []byte("OK\n"), nil
+	default:
+		return nil, fmt.Errorf("lệnh không hợp lệ: %q", lenh)
+	}
+}
+
+func chayTroLy(dung <-chan struct{}) error {
+	return chayTroLyCoHUD(dung)
 }
 
 func chayTroLyTai(sockPath string, dung <-chan struct{}, xuLy func(string) ([]byte, error)) error {

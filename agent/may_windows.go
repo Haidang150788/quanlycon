@@ -114,8 +114,9 @@ func datChongLach() error {
 	return nil
 }
 
-func baoVeChinhSach()                      {}
-func chayTroLy(dung <-chan struct{}) error { return fmt.Errorf("chỉ chạy trên macOS") }
+func baoVeChinhSach()                           {}
+func (t *TacNhan) moSocketDaemon(<-chan struct{}) {}
+func chayTroLy(dung <-chan struct{}) error      { return fmt.Errorf("chỉ chạy trên macOS") }
 func inMobileConfig() error                { return fmt.Errorf("chỉ hỗ trợ trên macOS") }
 
 // Ghi danh sach dang so 1,2,3... vao <goc>\<ten>; ds rong => xoa khoa.

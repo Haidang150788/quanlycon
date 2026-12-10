@@ -6,6 +6,7 @@
   const S = {
     cau_hinh: { bat: true, nen_tang: dm.map((x) => x.ma).filter((m) => m !== 'minecraft'), web_khac: ['shopee.vn'],
       giai_lao: [{ tu: '11:30', den: '12:30' }, { tu: '19:30', den: '20:30' }], dong_trinh_duyet: true, khoa_cai: true, chup_phut: 10, chup_luc: 0, mo_tam_den: 0, khoa_luc: 0 },
+    quy_choi: { bat: true, phut_ngay: 10, tran_phut: 0, giay_con: 600, ngay_cong: new Date(now + 7 * 3600e3).toISOString().slice(0, 10), dang_choi: false, het_luc: 0, cap_nhat_luc: now },
     dang_chan: true, danh_muc: dm, nhom: [{"ma":"mxh","ten":"Mạng xã hội"},{"ma":"game","ten":"Game"}],
     may: [{ id: 'may-cua-con', ten: 'MAY-CUA-CON', phien_ban: '1.4.0', lan_cuoi: now - 12000, dang_chan: 1, ghi_chu: 'Extension YouTube: Chrome ✓, Edge ✗' }],
     yeu_cau: [
@@ -53,6 +54,31 @@
     if (duong.startsWith('yeu-cau/')) { S.yeu_cau = S.yeu_cau.filter((y) => !duong.endsWith(y.id)); return S; }
     if (duong === 'cau-hinh') { Object.assign(S.cau_hinh, body); return S; }
     if (duong === 'mo-tam') { S.cau_hinh.mo_tam_den = body.phut ? Date.now() + body.phut * p : 0; S.dang_chan = !body.phut; return S; }
+    if (duong === 'quy-choi/cai-dat') {
+      Object.assign(S.quy_choi, { bat: !!body.bat, phut_ngay: Number(body.phut_ngay) || 0, tran_phut: Number(body.tran_phut) || 0 });
+      if (!S.quy_choi.bat && S.quy_choi.dang_choi) { S.quy_choi.giay_con = Math.max(0, Math.floor((S.quy_choi.het_luc - Date.now()) / 1000)); S.quy_choi.dang_choi = false; S.quy_choi.het_luc = 0; }
+      return S;
+    }
+    if (duong === 'quy-choi/bat-dau') {
+      if (S.quy_choi.bat && S.quy_choi.giay_con > 0) { S.quy_choi.dang_choi = true; S.quy_choi.het_luc = Date.now() + S.quy_choi.giay_con * 1000; S.dang_chan = false; }
+      return S;
+    }
+    if (duong === 'quy-choi/tam-dung') {
+      if (S.quy_choi.dang_choi) { S.quy_choi.giay_con = Math.max(0, Math.floor((S.quy_choi.het_luc - Date.now()) / 1000)); S.quy_choi.dang_choi = false; S.quy_choi.het_luc = 0; S.dang_chan = true; }
+      return S;
+    }
+    if (duong === 'quy-choi/dieu-chinh') {
+      const q = S.quy_choi;
+      if (body.dat_phut !== undefined) {
+        const g = Math.max(0, Number(body.dat_phut) * 60);
+        q.giay_con = g; if (q.dang_choi) { if (g > 0) q.het_luc = Date.now() + g * 1000; else { q.dang_choi = false; q.het_luc = 0; } }
+      } else {
+        const d = Number(body.them_phut || 0) * 60;
+        if (q.dang_choi) { const c = (q.het_luc - Date.now()) + d * 1000; if (c > 0) { q.het_luc = Date.now() + c; q.giay_con = Math.ceil(c / 1000); } else { q.dang_choi = false; q.het_luc = 0; q.giay_con = 0; } }
+        else q.giay_con = Math.max(0, q.giay_con + d);
+      }
+      return S;
+    }
     if (duong === 'kenh/xoa') { S.kenh = S.kenh.filter((k) => k.id !== body.id); return S; }
     if (duong === 'kenh/them') {
       // Ban that hoi YouTube; ban xem thu chi lay chu sau @ trong link.

@@ -7,7 +7,11 @@
 // Moi quyet dinh "luc nay co chan khong" agent tu tinh theo GIO SERVER gui kem (khong tin dong ho may con).
 // Cung mot luat duoc viet lai o agent/lich.go — sua mot ben phai sua ben kia (co test o ca hai).
 import { DANH_MUC, NHOM, MA_HOP_LE } from './danhmuc.js';
-import { dangChan, chuanHoaCauHinh, quyTacTuDuongDan, danhSachCho } from './luat.js';
+import {
+  dangChan, dangGioKhoa, chuanHoaCauHinh, quyTacTuDuongDan, danhSachCho,
+  QUY_CHOI_MAC_DINH, chuanHoaQuyChoi, capNhatQuyChoi, giayConLive, dinhDangGiay,
+  batDauQuyChoi, tamDungQuyChoi, dieuChinhQuyChoi, caiDatQuyChoi,
+} from './luat.js';
 import { guiPush, khoaCongKhai } from './push.js';
 import { traKenh } from './kenh.js';
 import {
@@ -36,6 +40,7 @@ const MAC_DINH = {
   chi_cho_phep: false,
   web_cho: [],
   giai_lao: [],
+  gio_khoa: [],
   dong_trinh_duyet: true,
   khoa_cai: true,
   chup_phut: 10, // chup man hinh dinh ky (phut), 0 = tat
@@ -52,6 +57,21 @@ async function docCauHinh(env, gd) {
 async function ghiCauHinh(env, gd, ch) {
   await env.DB.prepare('INSERT INTO cai_dat(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v')
     .bind(khoaCaiDat(gd, 'cau_hinh'), JSON.stringify(ch)).run();
+}
+async function docQuyChoi(env, gd) {
+  const r = await env.DB.prepare('SELECT v FROM cai_dat WHERE k=?').bind(khoaCaiDat(gd, 'quy_choi')).first();
+  if (!r) return { ...QUY_CHOI_MAC_DINH };
+  try { return chuanHoaQuyChoi(JSON.parse(r.v)); } catch { return { ...QUY_CHOI_MAC_DINH }; }
+}
+async function ghiQuyChoi(env, gd, q) {
+  await env.DB.prepare('INSERT INTO cai_dat(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v')
+    .bind(khoaCaiDat(gd, 'quy_choi'), JSON.stringify(q)).run();
+}
+async function docVaCapNhatQuyChoi(env, gd, ch, now) {
+  const q0 = await docQuyChoi(env, gd);
+  const { quy, doi } = capNhatQuyChoi(q0, now, dangGioKhoa(ch, now));
+  if (doi) await ghiQuyChoi(env, gd, quy);
+  return quy;
 }
 async function ghiNhatKy(env, gd, may, loai, noiDung, ts = Date.now()) {
   await env.DB.prepare('INSERT INTO nhat_ky(gd,ts,may,loai,noi_dung) VALUES(?,?,?,?,?)').bind(gd, ts, may, loai, noiDung).run();
@@ -330,7 +350,7 @@ async function docQuyTac(env, gd) {
 }
 
 // ---------- Ban gui xuong may con ----------
-async function banChoMay(env, gd, g, ch, now) {
+async function banChoMay(env, gd, g, ch, q, now) {
   const mien = new Set();
   const url = new Set();
   const exe = new Set();
@@ -363,9 +383,11 @@ async function banChoMay(env, gd, g, ch, now) {
     url_cho: danhSachCho(ch), // agent >= 1.5.3: chan "*" + URLAllowlist trong gio chan
     tieu_de_chan: [...tieuDe].sort(), // agent >= 1.5.2: tab co tieu de khop trong gio chan => dong trinh duyet
     giai_lao: ch.giai_lao,
+    gio_khoa: ch.gio_khoa || [],
     dong_trinh_duyet: ch.dong_trinh_duyet,
     mo_tam_den: ch.mo_tam_den,
     khoa_luc: ch.khoa_luc,
+    quy_choi: q,
     khoa_cai: ch.khoa_cai,
     // cho_chup=0: chu server tat chup rieng nha nay. Agent >= 1.5 doc tat_chup.
     chup_phut: choChup ? ch.chup_phut : 0,
@@ -434,7 +456,8 @@ async function mayHoi(req, env, ctx, xt) {
   const now = Date.now();
   await donHetHan(env, now);
   const [ch, g] = await Promise.all([docCauHinh(env, gd), docGiaDinh(env, gd)]);
-  const chanNay = dangChan(ch, now);
+  const q = await docVaCapNhatQuyChoi(env, gd, ch, now);
+  const chanNay = dangChan({ ...ch, quy_choi: q }, now);
 
   const lenh = [
     // WHERE gd: may cua nha nay khong ghi de duoc dong may cua nha khac.
@@ -463,7 +486,68 @@ async function mayHoi(req, env, ctx, xt) {
   }
   if (Math.random() < 0.02) lenh.push(env.DB.prepare('DELETE FROM hoat_dong WHERE ts < ?').bind(now - 30 * 864e5));
   await env.DB.batch(lenh);
-  return json(await banChoMay(env, gd, g, ch, now));
+  return json(await banChoMay(env, gd, g, ch, q, now));
+}
+
+// Agent bao bat_dau / tam_dung / dong_bo quy phut choi.
+async function mayQuyChoi(req, env, xt) {
+  const b = await docBody(req);
+  const gd = xt.gd;
+  const may = xt.may || String(b.may || 'may-con').slice(0, 64);
+  const now = Date.now();
+  const ch = await docCauHinh(env, gd);
+  const dangKhoa = dangGioKhoa(ch, now);
+  const q0 = await docVaCapNhatQuyChoi(env, gd, ch, now);
+  const hd = String(b.hanh_dong || '');
+
+  if (hd === 'bat_dau') {
+    const r = batDauQuyChoi(q0, now, dangKhoa);
+    if (r.loi) return json({ loi: r.loi, quy_choi: r.quy, now }, 400);
+    if (r.doi) {
+      await ghiQuyChoi(env, gd, r.quy);
+      await ghiNhatKy(env, gd, may, 'quy_choi', `Con bắt đầu dùng quỹ chơi (còn ${dinhDangGiay(r.quy.giay_con)})`, now);
+    }
+    return json({ ok: true, quy_choi: r.quy, now });
+  }
+  if (hd === 'tam_dung') {
+    const r = tamDungQuyChoi(q0, now);
+    if (r.doi) {
+      await ghiQuyChoi(env, gd, r.quy);
+      const lyDo = String(b.ly_do || '').trim().slice(0, 120);
+      const nd = lyDo
+        ? `${lyDo} (giữ lại ${dinhDangGiay(r.quy.giay_con)})`
+        : `Con tạm dừng quỹ chơi (giữ lại ${dinhDangGiay(r.quy.giay_con)})`;
+      await ghiNhatKy(env, gd, may, 'quy_choi', nd, now);
+    }
+    return json({ ok: true, quy_choi: r.quy, now });
+  }
+  if (hd === 'dong_bo') {
+    const capNhatMay = Number(b.cap_nhat_luc) || 0;
+    let q = q0;
+    // Chi nhan trang thai offline moi hon server; khong bao gio cho may con tu tang so giay vuot qua server.
+    if (q.bat && capNhatMay > q.cap_nhat_luc) {
+      const svCon = giayConLive(q, now);
+      if (b.dang_choi === true && !dangKhoa) {
+        const hetMay = Number(b.het_luc) || 0;
+        const conMay = hetMay > now ? Math.ceil((hetMay - now) / 1000) : Math.max(0, Math.trunc(Number(b.giay_con) || 0));
+        const rem = Math.min(svCon, Math.max(0, conMay));
+        if (rem > 0) {
+          q = { ...q, dang_choi: true, giay_con: rem, het_luc: now + rem * 1000, cap_nhat_luc: now };
+        } else {
+          q = { ...q, dang_choi: false, giay_con: 0, het_luc: 0, cap_nhat_luc: now };
+        }
+      } else {
+        const giayMay = Math.max(0, Math.trunc(Number(b.giay_con) || 0));
+        const rem = Math.min(svCon, giayMay);
+        q = { ...q, dang_choi: false, giay_con: rem, het_luc: 0, cap_nhat_luc: now };
+      }
+      await ghiQuyChoi(env, gd, q);
+      const lyDo = String(b.ly_do || '').trim().slice(0, 120);
+      await ghiNhatKy(env, gd, may, 'quy_choi', lyDo ? `${lyDo} (còn ${dinhDangGiay(giayConLive(q, now))})` : `Đồng bộ quỹ chơi từ máy con (còn ${dinhDangGiay(giayConLive(q, now))})`, now);
+    }
+    return json({ ok: true, quy_choi: q, now });
+  }
+  return loi('Hành động quỹ chơi không hợp lệ');
 }
 
 // May con gui yeu cau: { loai:'gio', phut, ly_do } | { loai:'chay', ten, duong_dan, sha256, kich_thuoc }
@@ -510,6 +594,7 @@ async function trangThai(env, gd) {
   const now = Date.now();
   await donHetHan(env, now);
   const [ch, g] = await Promise.all([docCauHinh(env, gd), docGiaDinh(env, gd)]);
+  const q = await docVaCapNhatQuyChoi(env, gd, ch, now);
   const [may, nk, yc, qt, sub, kenh] = await Promise.all([
     env.DB.prepare('SELECT id,ten,phien_ban,lan_cuoi,dang_chan,ghi_chu FROM may WHERE gd=? ORDER BY lan_cuoi DESC').bind(gd).all(),
     env.DB.prepare('SELECT ts,may,loai,noi_dung FROM nhat_ky WHERE gd=? ORDER BY id DESC LIMIT 80').bind(gd).all(),
@@ -519,7 +604,8 @@ async function trangThai(env, gd) {
     dsKenh(env, gd),
   ]);
   return json({
-    now, cau_hinh: ch, dang_chan: dangChan(ch, now),
+    now, cau_hinh: ch, quy_choi: q, dang_chan: dangChan({ ...ch, quy_choi: q }, now),
+    dang_gio_khoa: dangGioKhoa(ch, now),
     danh_muc: DANH_MUC.map(({ ma, ten, nhom, mau, chu }) => ({ ma, ten, nhom, mau, chu })), nhom: NHOM,
     may: may.results, nhat_ky: nk.results, yeu_cau: yc.results, quy_tac: qt,
     han_chay_ms: HAN_CHAY_MS,
@@ -552,10 +638,78 @@ async function moTam(req, env, gd) {
 }
 
 async function khoaNgay(env, gd) {
+  const now = Date.now();
   const ch = await docCauHinh(env, gd);
-  ch.khoa_luc = Date.now();
+  ch.khoa_luc = now;
   await ghiCauHinh(env, gd, ch);
+  // Neu con dang dung quy choi => tu tam dung de bao luu so giay con du.
+  const q0 = await docVaCapNhatQuyChoi(env, gd, ch, now);
+  if (q0.dang_choi) {
+    const r = tamDungQuyChoi(q0, now);
+    if (r.doi) await ghiQuyChoi(env, gd, r.quy);
+  }
   await ghiNhatKy(env, gd, null, 'khoa', 'Bố mẹ bấm khoá màn hình');
+  return trangThai(env, gd);
+}
+
+// ---------- Quy phut choi (dien thoai bo me) ----------
+async function luuCaiDatQuyChoi(req, env, gd) {
+  const b = await docBody(req);
+  const now = Date.now();
+  const ch = await docCauHinh(env, gd);
+  const q0 = await docVaCapNhatQuyChoi(env, gd, ch, now);
+  const r = caiDatQuyChoi(q0, { bat: b.bat, phut_ngay: b.phut_ngay, tran_phut: b.tran_phut }, now);
+  if (r.loi) return loi(r.loi);
+  await ghiQuyChoi(env, gd, r.quy);
+  const tran = r.quy.tran_phut > 0 ? `trần ${r.quy.tran_phut}p` : 'không giới hạn';
+  await ghiNhatKy(env, gd, null, 'quy_choi', `Bố mẹ lưu quỹ chơi: ${r.quy.bat ? 'BẬT' : 'tắt'}, +${r.quy.phut_ngay}p/ngày, ${tran} (còn ${dinhDangGiay(giayConLive(r.quy, now))})`, now);
+  return trangThai(env, gd);
+}
+
+async function boBatDauQuyChoi(env, gd) {
+  const now = Date.now();
+  const ch = await docCauHinh(env, gd);
+  const q0 = await docVaCapNhatQuyChoi(env, gd, ch, now);
+  const r = batDauQuyChoi(q0, now, dangGioKhoa(ch, now));
+  if (r.loi) return loi(r.loi);
+  if (r.doi) {
+    await ghiQuyChoi(env, gd, r.quy);
+    await ghiNhatKy(env, gd, null, 'quy_choi', `Bố mẹ bắt đầu quỹ chơi cho con (còn ${dinhDangGiay(r.quy.giay_con)})`, now);
+  }
+  return trangThai(env, gd);
+}
+
+async function boTamDungQuyChoi(env, gd) {
+  const now = Date.now();
+  const ch = await docCauHinh(env, gd);
+  const q0 = await docVaCapNhatQuyChoi(env, gd, ch, now);
+  const r = tamDungQuyChoi(q0, now);
+  if (r.doi) {
+    await ghiQuyChoi(env, gd, r.quy);
+    await ghiNhatKy(env, gd, null, 'quy_choi', `Bố mẹ dừng quỹ chơi ngay (giữ lại ${dinhDangGiay(r.quy.giay_con)})`, now);
+  }
+  return trangThai(env, gd);
+}
+
+async function boDieuChinhQuyChoi(req, env, gd) {
+  const b = await docBody(req);
+  const now = Date.now();
+  const ch = await docCauHinh(env, gd);
+  const q0 = await docVaCapNhatQuyChoi(env, gd, ch, now);
+  let r, moTa;
+  if (b.dat_phut !== undefined && b.dat_phut !== null && b.dat_phut !== '') {
+    const p = Number(b.dat_phut);
+    if (!Number.isInteger(p) || p < 0 || p > 100000) return loi('Số phút đặt không hợp lệ');
+    r = dieuChinhQuyChoi(q0, 0, p * 60, now);
+    moTa = `đặt ${p} phút`;
+  } else {
+    const p = Number(b.them_phut);
+    if (!Number.isInteger(p) || p === 0 || p < -600 || p > 600) return loi('Số phút điều chỉnh phải từ -600 đến +600');
+    r = dieuChinhQuyChoi(q0, p * 60, null, now);
+    moTa = `${p > 0 ? '+' : ''}${p} phút`;
+  }
+  await ghiQuyChoi(env, gd, r.quy);
+  await ghiNhatKy(env, gd, null, 'quy_choi', `Bố mẹ điều chỉnh quỹ chơi: ${moTa} (còn ${dinhDangGiay(giayConLive(r.quy, now))})`, now);
   return trangThai(env, gd);
 }
 
@@ -692,6 +846,7 @@ export default {
         const xt = await xacThucMay(req, env);
         if (!xt) return loi('Sai khoá máy', 401);
         if (p === '/api/may/hoi' && req.method === 'POST') return await mayHoi(req, env, ctx, xt);
+        if (p === '/api/may/quy-choi' && req.method === 'POST') return await mayQuyChoi(req, env, xt);
         if (p === '/api/may/xin' && req.method === 'POST') return await mayXin(req, env, ctx, xt);
         if (p === '/api/may/anh' && req.method === 'POST') return await mayGuiAnh(req, env, url, xt);
         // Ma QR ghep dien thoai: chi ai doc duoc khoa may (SYSTEM/Admin tren may con) moi lay duoc.
@@ -710,6 +865,10 @@ export default {
         if (p === '/api/cau-hinh' && req.method === 'POST') return await luuCauHinh(req, env, gd);
         if (p === '/api/mo-tam' && req.method === 'POST') return await moTam(req, env, gd);
         if (p === '/api/khoa' && req.method === 'POST') return await khoaNgay(env, gd);
+        if (p === '/api/quy-choi/cai-dat' && req.method === 'POST') return await luuCaiDatQuyChoi(req, env, gd);
+        if (p === '/api/quy-choi/bat-dau' && req.method === 'POST') return await boBatDauQuyChoi(env, gd);
+        if (p === '/api/quy-choi/tam-dung' && req.method === 'POST') return await boTamDungQuyChoi(env, gd);
+        if (p === '/api/quy-choi/dieu-chinh' && req.method === 'POST') return await boDieuChinhQuyChoi(req, env, gd);
         const m = /^\/api\/yeu-cau\/([0-9a-f-]{36})$/.exec(p);
         if (m && req.method === 'POST') return await xuLyYeuCau(req, env, gd, m[1]);
         if (p === '/api/quy-tac/xoa' && req.method === 'POST') return await xoaQuyTac(req, env, gd);

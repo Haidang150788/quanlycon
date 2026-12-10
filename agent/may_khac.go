@@ -30,8 +30,9 @@ func datExtension(chrome, edge string) error {
 	return nil
 }
 func datChongLach() error                       { return nil }
-func baoVeChinhSach()                           {}
-func chayTroLy(dung <-chan struct{}) error      { return fmt.Errorf("chỉ chạy trên macOS") }
+func baoVeChinhSach()                             {}
+func (t *TacNhan) moSocketDaemon(<-chan struct{}) {}
+func chayTroLy(dung <-chan struct{}) error        { return fmt.Errorf("chỉ chạy trên macOS") }
 func inMobileConfig() error                     { return fmt.Errorf("chỉ hỗ trợ trên macOS") }
 func dongTienTrinh(ds map[string]bool) []string { return nil }
 func baoNguoiDung(tieuDe, noiDung string)       { log.Printf("(gia) BAO: %s — %s", tieuDe, noiDung) }

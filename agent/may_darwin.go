@@ -993,6 +993,7 @@ func caiDat(token, server, id string) error {
 	}
 	if _, uid := nguoiDungManHinh(); uid > 0 {
 		_ = exec.Command("/bin/launchctl", "bootstrap", fmt.Sprintf("gui/%d", uid), agentPlist).Run()
+		_ = exec.Command("/bin/launchctl", "kickstart", "-k", fmt.Sprintf("gui/%d/%s", uid, nhanLaunchAgent)).Run()
 	}
 	if err := taoLoiTatMac(); err != nil {
 		fmt.Println("Cảnh báo: không tạo được lối tắt Xin thêm giờ:", err)

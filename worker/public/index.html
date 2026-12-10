@@ -104,6 +104,19 @@ label.ck small{display:block;color:var(--mo)}
 .moi code{font-size:16px;font-weight:700;letter-spacing:.06em}
 .moi small{display:block;color:var(--mo)}
 .moi button{padding:6px 10px;font-size:13px;flex:none}
+.quy-dau{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.quy-so{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1.1}
+.quy-so.choi{color:var(--xanh)}.quy-so.sap-het{color:var(--do)}
+.quy-tt{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--nen);border:1px solid var(--vien);color:var(--mo)}
+.quy-tt.choi{color:var(--xanh);border-color:var(--xanh)}
+.quy-tt.sap-het{color:var(--do);border-color:var(--do)}
+.quy-nut3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.quy-dat{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
+.quy-cd{margin-top:12px;padding-top:12px;border-top:1px solid var(--vien)}
+.quy-o{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.quy-o label{font-size:12px;color:var(--mo);display:block}
+.quy-o input{width:100%;margin-top:4px;font:inherit;color:var(--chu);background:var(--nen);border:1px solid var(--vien);border-radius:10px;padding:9px}
+.nut-xanh{background:var(--xanh);color:#fff}
 .toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--toi);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;box-shadow:0 4px 16px #0004}
 </style>
 </head>
@@ -157,6 +170,38 @@ label.ck small{display:block;color:var(--mo)}
       <button class="nut-phu" data-mo="60">Cho chơi 1 tiếng</button>
       <button class="nut-cam" data-mo="0">Chặn lại ngay</button>
       <button class="nut-do" id="nutKhoa">Khoá màn hình</button>
+    </div>
+  </section>
+
+  <section class="the" id="theQuy">
+    <h2>Quỹ phút chơi tích luỹ</h2>
+    <div class="quy-dau">
+      <div>
+        <div class="quy-so" id="quySo">00:00</div>
+        <div style="font-size:12px;color:var(--mo);margin-top:2px" id="quyMoTa">…</div>
+      </div>
+      <span class="quy-tt" id="quyTT">Đang dừng</span>
+    </div>
+    <button class="nut-xanh" id="nutQuyChay" style="width:100%">▶ Bắt đầu chơi</button>
+    <div class="quy-nut3">
+      <button class="nut-phu" data-quy-them="5">+5p</button>
+      <button class="nut-phu" data-quy-them="10">+10p</button>
+      <button class="nut-phu" data-quy-them="-5">-5p</button>
+    </div>
+    <div class="quy-dat">
+      <input type="number" id="quyDatPhut" min="0" max="100000" inputmode="numeric" placeholder="Đặt số phút tuỳ ý (vd: 15)" style="width:100%;font:inherit;color:var(--chu);background:var(--nen);border:1px solid var(--vien);border-radius:10px;padding:9px">
+      <button class="nut-phu" id="nutQuyDat">Đặt phút</button>
+    </div>
+    <div class="quy-cd">
+      <div class="cong-tac">
+        <div><b>Bật quỹ phút chơi</b><small>Tự cộng mỗi ngày lúc 00:00, không chơi sẽ tích luỹ.</small></div>
+        <label class="sw"><input type="checkbox" id="quyBat"><span></span></label>
+      </div>
+      <div class="quy-o">
+        <label>Phút cộng mỗi ngày<input type="number" id="quyPhutNgay" min="0" max="600" inputmode="numeric" value="10"></label>
+        <label>Trần cộng dồn (phút, 0 = không giới hạn)<input type="number" id="quyTranPhut" min="0" max="100000" inputmode="numeric" value="0"></label>
+      </div>
+      <button class="nut-cam" id="nutQuyLuu" style="width:100%">Lưu cài đặt quỹ</button>
     </div>
   </section>
 
@@ -282,7 +327,18 @@ label.ck small{display:block;color:var(--mo)}
 
 <script>
 const $ = (id) => document.getElementById(id);
-let S = null, ban = false;
+let S = null, ban = false, quyBan = false, lechGio = 0;
+const nowSv = () => Date.now() + lechGio;
+const dinhDangGiay = (s) => {
+  const n = Math.max(0, Math.trunc(Number(s) || 0));
+  const h = Math.floor(n / 3600), m = Math.floor((n % 3600) / 60), g = n % 60;
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(g).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(g).padStart(2, '0')}`;
+};
+const quyGiayLive = (q) => {
+  if (!q) return 0;
+  if (q.dang_choi) { const r = q.het_luc - nowSv(); return r > 0 ? Math.ceil(r / 1000) : 0; }
+  return Math.max(0, Math.trunc(q.giay_con || 0));
+};
 const gio = (ms) => new Date(ms).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' });
 const ngayGio = (ms) => new Date(ms).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' });
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
@@ -416,9 +472,12 @@ function veTrangThai() {
     $('ttMay').textContent = `${may.ten || may.id}: ` + (song ? 'đang bật' : `mất kết nối từ ${ngayGio(may.lan_cuoi)}`) + (may.ghi_chu ? ` · ${may.ghi_chu}` : '');
   }
   const ch = S.cau_hinh;
+  const q = S.quy_choi;
+  const quyMo = q && q.bat && q.dang_choi && q.het_luc > nowSv();
   let t, c;
   if (!ch.bat) { t = 'Đã tắt chặn'; c = 'do'; }
-  else if (ch.mo_tam_den > now) { t = `Đang cho chơi tạm đến ${gio(ch.mo_tam_den)}`; c = 'cam'; }
+  else if (quyMo) { t = `Đang dùng quỹ chơi (còn ${dinhDangGiay(quyGiayLive(q))})`; c = 'cam'; }
+  else if (ch.mo_tam_den > nowSv()) { t = `Đang cho chơi tạm đến ${gio(ch.mo_tam_den)}`; c = 'cam'; }
   else if (!S.dang_chan) { t = 'Đang giờ giải lao'; c = 'cam'; }
   else { t = 'Đang chặn theo cài đặt'; c = 'xanh'; }
   $('chamChan').className = 'cham ' + c; $('ttChan').textContent = t;
@@ -430,11 +489,96 @@ function veTrangThai() {
     nk.appendChild(li);
   }
   if (!S.nhat_ky.length) nk.innerHTML = '<li style="color:var(--mo)">Chưa có gì</li>';
+  veQuyChoi(false);
   veYeuCau();
   veTat();
   veKenh();
   veGiaDinh();
 }
+
+// ---------- Quy phut choi tich luy ----------
+function veQuyChoi(chiDongHo) {
+  if (!S) return;
+  const q = S.quy_choi || { bat: false, phut_ngay: 10, tran_phut: 0, giay_con: 0, dang_choi: false, het_luc: 0 };
+  const con = quyGiayLive(q);
+  const dangChoi = !!(q.bat && q.dang_choi && con > 0);
+  const sapHet = dangChoi && con <= 60;
+  $('quySo').textContent = dinhDangGiay(con);
+  $('quySo').className = 'quy-so' + (sapHet ? ' sap-het' : dangChoi ? ' choi' : '');
+  const tt = $('quyTT');
+  if (!q.bat) { tt.textContent = 'Đang tắt'; tt.className = 'quy-tt'; }
+  else if (sapHet) { tt.textContent = '⚠ Sắp hết giờ'; tt.className = 'quy-tt sap-het'; }
+  else if (dangChoi) { tt.textContent = '● Đang chơi'; tt.className = 'quy-tt choi'; }
+  else { tt.textContent = '⏸ Đang dừng'; tt.className = 'quy-tt'; }
+
+  const tran = q.tran_phut > 0 ? `trần ${q.tran_phut}p` : 'cộng dồn không giới hạn';
+  $('quyMoTa').textContent = q.bat ? `+${q.phut_ngay}p/ngày · ${tran}` : 'Bật bên dưới để tự cộng phút chơi mỗi ngày';
+
+  const nut = $('nutQuyChay');
+  if (dangChoi) {
+    nut.textContent = '⏸ Dừng ngay';
+    nut.className = 'nut-do';
+    nut.disabled = false;
+  } else {
+    nut.textContent = '▶ Bắt đầu chơi';
+    nut.className = 'nut-xanh';
+    nut.disabled = !q.bat || con <= 0 || !!S.dang_gio_khoa;
+  }
+  if (!chiDongHo && !quyBan) {
+    $('quyBat').checked = !!q.bat;
+    $('quyPhutNgay').value = String(q.phut_ngay ?? 10);
+    $('quyTranPhut').value = String(q.tran_phut ?? 0);
+  }
+  if (dangChoi && S.cau_hinh && S.cau_hinh.bat) {
+    $('chamChan').className = 'cham cam';
+    $('ttChan').textContent = `Đang dùng quỹ chơi (còn ${dinhDangGiay(con)})`;
+  }
+}
+$('quyDatPhut').onkeydown = (e) => { if (e.key === 'Enter') $('nutQuyDat').click(); };
+$('quyBat').onchange = $('quyPhutNgay').oninput = $('quyTranPhut').oninput = () => { quyBan = true; };
+$('nutQuyChay').onclick = async () => {
+  const q = S && S.quy_choi;
+  const dangChoi = q && q.bat && q.dang_choi && quyGiayLive(q) > 0;
+  try {
+    S = await api(dangChoi ? 'quy-choi/tam-dung' : 'quy-choi/bat-dau', {});
+    if (S.now) lechGio = S.now - Date.now();
+    veTrangThai();
+    toast(dangChoi ? 'Đã dừng quỹ chơi — máy con bật chặn ngay' : 'Đã bắt đầu quỹ chơi cho con');
+  } catch (e) { if (e.message !== 'chua-dang-nhap') toast(e.message); }
+};
+document.querySelectorAll('[data-quy-them]').forEach((b) => b.onclick = async () => {
+  const p = Number(b.dataset.quyThem);
+  try {
+    S = await api('quy-choi/dieu-chinh', { them_phut: p });
+    if (S.now) lechGio = S.now - Date.now();
+    veTrangThai();
+    toast(`Đã điều chỉnh quỹ ${p > 0 ? '+' : ''}${p} phút`);
+  } catch (e) { if (e.message !== 'chua-dang-nhap') toast(e.message); }
+});
+$('nutQuyDat').onclick = async () => {
+  const v = $('quyDatPhut').value.trim();
+  if (v === '') { toast('Nhập số phút muốn đặt'); return; }
+  try {
+    S = await api('quy-choi/dieu-chinh', { dat_phut: Number(v) });
+    if (S.now) lechGio = S.now - Date.now();
+    $('quyDatPhut').value = '';
+    veTrangThai();
+    toast(`Đã đặt quỹ còn ${v} phút`);
+  } catch (e) { if (e.message !== 'chua-dang-nhap') toast(e.message); }
+};
+$('nutQuyLuu').onclick = async () => {
+  try {
+    S = await api('quy-choi/cai-dat', {
+      bat: $('quyBat').checked,
+      phut_ngay: Number($('quyPhutNgay').value),
+      tran_phut: Number($('quyTranPhut').value),
+    });
+    if (S.now) lechGio = S.now - Date.now();
+    quyBan = false;
+    veTrangThai();
+    toast('Đã lưu cài đặt quỹ phút chơi');
+  } catch (e) { if (e.message !== 'chua-dang-nhap') toast(e.message); }
+};
 
 // ---------- Gia dinh + ma moi ----------
 function veGiaDinh() {
@@ -569,6 +713,7 @@ $('linkKenh').onkeydown = (e) => { if (e.key === 'Enter') $('nutThemKenh').click
 async function tai(giuSua) {
   try {
     S = await api('trang-thai');
+    if (S && S.now) lechGio = S.now - Date.now();
     $('app').classList.remove('an');
     if (!giuSua || !ban) veCauHinh();
     veTrangThai();
@@ -817,7 +962,13 @@ const dangDung = () => S && $('ghep').classList.contains('an') && $('dangnhap').
 setInterval(() => {
   if (document.hidden || !dangDung()) return;
   const nhanh = S && S.yeu_cau && S.yeu_cau.length;
-  if (Date.now() - lanCuoi >= (nhanh ? 4000 : 20000)) { lanCuoi = Date.now(); tai(true); }
+  const dangChoi = S && S.quy_choi && S.quy_choi.bat && S.quy_choi.dang_choi;
+  if (dangChoi) {
+    veQuyChoi(true);
+    if (quyGiayLive(S.quy_choi) <= 0) { lanCuoi = Date.now(); tai(true); return; }
+  }
+  const chuKy = nhanh ? 4000 : dangChoi ? 10000 : 20000;
+  if (Date.now() - lanCuoi >= chuKy) { lanCuoi = Date.now(); tai(true); }
   else if (nhanh) veYeuCau();
 }, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && dangDung()) { lanCuoi = Date.now(); tai(true); } });

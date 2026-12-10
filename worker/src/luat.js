@@ -8,6 +8,19 @@ export function phutTrongNgayVN(ms) {
   return d.getUTCHours() * 60 + d.getUTCMinutes();
 }
 
+export function ngayVN(ms) {
+  return new Date(ms + LECH_VN_MS).toISOString().slice(0, 10);
+}
+
+function soNgayGiua(ngayCu, ngayMoi) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ngayCu) || !/^\d{4}-\d{2}-\d{2}$/.test(ngayMoi)) return 0;
+  if (ngayMoi <= ngayCu) return 0;
+  const a = Date.parse(ngayCu + 'T00:00:00Z');
+  const b = Date.parse(ngayMoi + 'T00:00:00Z');
+  if (!Number.isFinite(a) || !Number.isFinite(b) || b <= a) return 0;
+  return Math.floor((b - a) / 86400e3);
+}
+
 // "11:30", "11h30", "11h", "7:05" => "11:30"; sai => null
 export function chuanHoaGio(s) {
   const m = /^\s*(\d{1,2})\s*[:hH.]\s*(\d{0,2})\s*$/.exec(String(s ?? ''));
@@ -26,11 +39,26 @@ export function trongKhung(m, khung) {
   return a <= b ? m >= a && m <= b : m >= a || m <= b;
 }
 
-export function dangChan(ch, nowMs) {
-  if (!ch.bat) return false;
-  if (ch.mo_tam_den && ch.mo_tam_den > nowMs) return false;
+export function dangGioKhoa(ch, nowMs) {
+  if (!ch || !ch.bat) return false;
+  const ds = Array.isArray(ch.gio_khoa) ? ch.gio_khoa : [];
+  if (!ds.length) return false;
   const m = phutTrongNgayVN(nowMs);
-  return !ch.giai_lao.some((k) => trongKhung(m, k));
+  return ds.some((k) => trongKhung(m, k));
+}
+
+export function quyChoiDangMo(q, nowMs, dangKhoa = false) {
+  if (!q || !q.bat || dangKhoa) return false;
+  return !!(q.dang_choi && q.het_luc > nowMs);
+}
+
+export function dangChan(ch, nowMs) {
+  if (!ch || !ch.bat) return false;
+  if (dangGioKhoa(ch, nowMs)) return true;
+  if (ch.mo_tam_den && ch.mo_tam_den > nowMs) return false;
+  if (quyChoiDangMo(ch.quy_choi, nowMs, false)) return false;
+  const m = phutTrongNgayVN(nowMs);
+  return !(ch.giai_lao || []).some((k) => trongKhung(m, k));
 }
 
 // "https://Shopee.vn/abc/" => "shopee.vn/abc"; sai => null
@@ -59,6 +87,7 @@ export function chuanHoaCauHinh(v, maHopLe) {
     khoa_luc: Number(v.khoa_luc) || 0,
     chi_cho_phep: v.chi_cho_phep === true,
     web_cho: [],
+    gio_khoa: [],
   };
   // Che do gio hoc: chi mo trang trong danh sach (09/12/2026). Giu danh sach ca khi tat de bat lai.
   const cho = Array.isArray(v.web_cho) ? v.web_cho : [];
@@ -86,7 +115,203 @@ export function chuanHoaCauHinh(v, maHopLe) {
     ch.giai_lao.push({ tu, den });
   }
   if (ch.giai_lao.length > 5) return { loi: 'Tối đa 5 khung giải lao' };
+  const gk = Array.isArray(v.gio_khoa) ? v.gio_khoa : [];
+  for (const k of gk) {
+    if (!k || (String(k.tu ?? '').trim() === '' && String(k.den ?? '').trim() === '')) continue;
+    const tu = chuanHoaGio(k.tu), den = chuanHoaGio(k.den);
+    if (!tu || !den) return { loi: `Giờ khoá màn hình không hợp lệ: "${k.tu ?? ''}" đến "${k.den ?? ''}"` };
+    ch.gio_khoa.push({ tu, den });
+  }
+  if (ch.gio_khoa.length > 5) return { loi: 'Tối đa 5 khung giờ khoá màn hình' };
   return { cau_hinh: ch };
+}
+
+// ---------- Quy phut choi tich luy (BAN SAO cua agent/lich.go) ----------
+export const QUY_CHOI_MAC_DINH = {
+  bat: false,
+  phut_ngay: 10,
+  tran_phut: 0, // 0 = cong don khong gioi han
+  giay_con: 0,
+  ngay_cong: '',
+  dang_choi: false,
+  het_luc: 0,
+  cap_nhat_luc: 0,
+};
+
+export function chuanHoaQuyChoi(v) {
+  const s = v && typeof v === 'object' ? v : {};
+  const pn = Number.isInteger(Number(s.phut_ngay)) && Number(s.phut_ngay) >= 0 && Number(s.phut_ngay) <= 600
+    ? Number(s.phut_ngay) : 10;
+  const tp = Number.isInteger(Number(s.tran_phut)) && Number(s.tran_phut) >= 0 && Number(s.tran_phut) <= 100000
+    ? Number(s.tran_phut) : 0;
+  const gc = Number.isFinite(Number(s.giay_con)) ? Math.max(0, Math.trunc(Number(s.giay_con))) : 0;
+  const nc = typeof s.ngay_cong === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.ngay_cong) ? s.ngay_cong : '';
+  const dc = s.dang_choi === true;
+  const hl = dc && Number.isFinite(Number(s.het_luc)) && Number(s.het_luc) > 0 ? Math.trunc(Number(s.het_luc)) : 0;
+  const cn = Number.isFinite(Number(s.cap_nhat_luc)) && Number(s.cap_nhat_luc) > 0 ? Math.trunc(Number(s.cap_nhat_luc)) : 0;
+  return {
+    bat: s.bat === true,
+    phut_ngay: pn,
+    tran_phut: tp,
+    giay_con: gc,
+    ngay_cong: nc,
+    dang_choi: dc && hl > 0,
+    het_luc: dc && hl > 0 ? hl : 0,
+    cap_nhat_luc: cn,
+  };
+}
+
+export function giayConLive(q, nowMs) {
+  if (!q) return 0;
+  if (q.dang_choi) {
+    if (nowMs >= q.het_luc) return 0;
+    return Math.ceil((q.het_luc - nowMs) / 1000);
+  }
+  return Math.max(0, Math.trunc(Number(q.giay_con) || 0));
+}
+
+export function dinhDangGiay(s) {
+  const n = Math.max(0, Math.trunc(Number(s) || 0));
+  const h = Math.floor(n / 3600);
+  const m = Math.floor((n % 3600) / 60);
+  const g = n % 60;
+  if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(g).padStart(2, '0')}`;
+  return `${String(m).padStart(2, '0')}:${String(g).padStart(2, '0')}`;
+}
+
+// Tinh trang thai quy tai thoi diem nowMs: xu ly het gio / gio khoa man hinh + cong quy tu dong qua 00:00 (+07:00).
+export function capNhatQuyChoi(qIn, nowMs, dangKhoa = false) {
+  const q = chuanHoaQuyChoi(qIn);
+  let doi = false;
+  let vuaHetGio = false;
+
+  if (q.dang_choi) {
+    if (!q.bat) {
+      q.giay_con = Math.max(0, Math.floor((q.het_luc - nowMs) / 1000));
+      q.dang_choi = false;
+      q.het_luc = 0;
+      doi = true;
+    } else if (nowMs >= q.het_luc) {
+      q.giay_con = 0;
+      q.dang_choi = false;
+      q.het_luc = 0;
+      vuaHetGio = true;
+      doi = true;
+    } else if (dangKhoa) {
+      q.giay_con = Math.max(0, Math.floor((q.het_luc - nowMs) / 1000));
+      q.dang_choi = false;
+      q.het_luc = 0;
+      doi = true;
+    }
+  }
+
+  if (q.bat) {
+    const homNay = ngayVN(nowMs);
+    let soNgay = 0;
+    if (!q.ngay_cong) soNgay = 1;
+    else if (homNay > q.ngay_cong) soNgay = soNgayGiua(q.ngay_cong, homNay);
+
+    if (soNgay > 0) {
+      const themGiay = soNgay * q.phut_ngay * 60;
+      q.ngay_cong = homNay;
+      doi = true;
+      if (q.dang_choi) {
+        let hetMoi = q.het_luc + themGiay * 1000;
+        if (q.tran_phut > 0) {
+          const tranLuc = nowMs + q.tran_phut * 60 * 1000;
+          if (hetMoi > tranLuc) hetMoi = tranLuc;
+        }
+        q.het_luc = hetMoi;
+        q.giay_con = Math.max(0, Math.ceil((q.het_luc - nowMs) / 1000));
+      } else {
+        let giayMoi = q.giay_con + themGiay;
+        if (q.tran_phut > 0 && giayMoi > q.tran_phut * 60) giayMoi = q.tran_phut * 60;
+        q.giay_con = giayMoi;
+      }
+    }
+  }
+
+  return { quy: q, doi, vuaHetGio };
+}
+
+export function batDauQuyChoi(qIn, nowMs, dangKhoa = false) {
+  const { quy: q } = capNhatQuyChoi(qIn, nowMs, dangKhoa);
+  if (!q.bat) return { quy: q, doi: false, loi: 'Quỹ phút chơi đang tắt' };
+  if (dangKhoa) return { quy: q, doi: false, loi: 'Đang trong giờ khoá màn hình, không thể bắt đầu chơi' };
+  if (q.dang_choi) return { quy: q, doi: false };
+  if (q.giay_con <= 0) return { quy: q, doi: false, loi: 'Quỹ phút chơi đã hết (00:00)' };
+  q.dang_choi = true;
+  q.het_luc = nowMs + q.giay_con * 1000;
+  q.cap_nhat_luc = nowMs;
+  return { quy: q, doi: true };
+}
+
+export function tamDungQuyChoi(qIn, nowMs) {
+  const { quy: q } = capNhatQuyChoi(qIn, nowMs, false);
+  if (!q.dang_choi) return { quy: q, doi: false };
+  q.giay_con = Math.max(0, Math.floor((q.het_luc - nowMs) / 1000));
+  q.dang_choi = false;
+  q.het_luc = 0;
+  q.cap_nhat_luc = nowMs;
+  return { quy: q, doi: true };
+}
+
+export function dieuChinhQuyChoi(qIn, deltaGiay, datGiay, nowMs) {
+  const { quy: q } = capNhatQuyChoi(qIn, nowMs, false);
+  if (datGiay !== null && datGiay !== undefined) {
+    const moi = Math.max(0, Math.trunc(Number(datGiay) || 0));
+    if (q.dang_choi) {
+      if (moi <= 0) {
+        q.giay_con = 0;
+        q.dang_choi = false;
+        q.het_luc = 0;
+      } else {
+        q.het_luc = nowMs + moi * 1000;
+        q.giay_con = moi;
+      }
+    } else {
+      q.giay_con = moi;
+    }
+  } else {
+    const d = Math.trunc(Number(deltaGiay) || 0);
+    if (q.dang_choi) {
+      const conMs = (q.het_luc - nowMs) + d * 1000;
+      if (conMs <= 0) {
+        q.giay_con = 0;
+        q.dang_choi = false;
+        q.het_luc = 0;
+      } else {
+        q.het_luc = nowMs + conMs;
+        q.giay_con = Math.ceil(conMs / 1000);
+      }
+    } else {
+      q.giay_con = Math.max(0, q.giay_con + d);
+    }
+  }
+  q.cap_nhat_luc = nowMs;
+  return { quy: q, doi: true };
+}
+
+export function caiDatQuyChoi(qIn, opts, nowMs) {
+  const o = opts && typeof opts === 'object' ? opts : {};
+  const pn = Number(o.phut_ngay);
+  if (!Number.isInteger(pn) || pn < 0 || pn > 600) return { loi: 'Phút cộng mỗi ngày phải từ 0 đến 600' };
+  const tp = Number(o.tran_phut);
+  if (!Number.isInteger(tp) || tp < 0 || tp > 100000) return { loi: 'Trần cộng dồn không hợp lệ (0 = không giới hạn)' };
+  let { quy: q } = capNhatQuyChoi(qIn, nowMs, false);
+  q.bat = o.bat === true;
+  q.phut_ngay = pn;
+  q.tran_phut = tp;
+  if (!q.bat && q.dang_choi) {
+    q.giay_con = Math.max(0, Math.floor((q.het_luc - nowMs) / 1000));
+    q.dang_choi = false;
+    q.het_luc = 0;
+  }
+  if (q.bat) {
+    q = capNhatQuyChoi(q, nowMs, false).quy;
+  }
+  q.cap_nhat_luc = nowMs;
+  return { quy: q, doi: true };
 }
 
 // "Luon cho phep" mot file/ung dung:

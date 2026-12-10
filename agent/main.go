@@ -31,7 +31,7 @@ import (
 	"time"
 )
 
-const PhienBan = "1.6.0"
+const PhienBan = "1.7.0"
 
 // Gan luc build (scripts/build-exe.sh): -X main.ServerMacDinh=https://... -X main.CauHoiBo=...
 // Bo trong thi luc cai se hoi dia chi server.
@@ -101,6 +101,12 @@ type TacNhan struct {
 	// Ban 5
 	extLuc map[string]time.Time // "chrome"|"edge" => lan cuoi extension bao ve
 	daExt  string
+
+	// Ban 9 — quy phut choi tich luy
+	kichNhip      chan struct{}
+	quyChoDongBo  bool
+	quyLyDoDongBo string
+	lanKhoaGio    time.Time
 }
 
 type trangXin struct {
@@ -210,6 +216,7 @@ func (t *TacNhan) hoiServer() error {
 	}
 	// Gio server o giua luc gui va luc nhan.
 	tre := time.Since(gocGui) / 2
+	t.hopNhatQuyChoiTuServer(&b, b.Now)
 	t.mu.Lock()
 	t.ban = &b
 	t.gioSv = b.Now
@@ -218,6 +225,7 @@ func (t *TacNhan) hoiServer() error {
 	t.lanHoiOK = time.Now()
 	t.mu.Unlock()
 	t.luuBoNho()
+	t.kichHoatNhip()
 	t.xuLyQuyetDinh(b.QuyetDinh)
 	return nil
 }
@@ -314,6 +322,43 @@ func (t *TacNhan) nhip() {
 	if b == nil {
 		return // chua tung nhan cau hinh => khong lam gi (khong doan)
 	}
+
+	// Cap nhat trang thai quy phut choi theo dong ho server (het gio -> chan lai ngay; cham gio khoa -> tu tam dung & khoa man hinh).
+	dangKhoa := DangGioKhoa(b, now)
+	if b.QuyChoi != nil {
+		t.mu.Lock()
+		qTruoc := *b.QuyChoi
+		qMoi, doi, vuaHetGio := CapNhatQuyChoi(qTruoc, now, dangKhoa)
+		if doi {
+			qMoi.CapNhatLuc = now
+			qCopy := qMoi
+			b.QuyChoi = &qCopy
+			if vuaHetGio || (dangKhoa && qTruoc.DangChoi && !qMoi.DangChoi) {
+				t.quyChoDongBo = true
+			}
+		}
+		t.mu.Unlock()
+		if doi {
+			t.luuQuyChoi(&qMoi)
+			if vuaHetGio {
+				t.suKien("quy_choi", "Hết quỹ phút chơi (00:00) — bật chặn lại ngay")
+				baoNguoiDung("Hết giờ chơi rồi!", "Quỹ phút chơi đã về 00:00. Chế độ chặn đã bật lại.")
+				go func(q QuyChoi) { _ = t.guiQuyChoiServer("dong_bo", "Hết quỹ phút chơi (00:00)", q) }(qMoi)
+			} else if dangKhoa && qTruoc.DangChoi && !qMoi.DangChoi {
+				t.suKien("quy_choi", fmt.Sprintf("Chạm giờ khoá màn hình — tự tạm dừng quỹ chơi (giữ lại %s)", DinhDangGiay(qMoi.GiayCon)))
+				go func(q QuyChoi) {
+					_ = t.guiQuyChoiServer("tam_dung", "Chạm giờ khoá màn hình — tự tạm dừng quỹ chơi", q)
+				}(qMoi)
+				t.lanKhoaGio = time.Now()
+				_ = khoaManHinh()
+			}
+		}
+	}
+	if dangKhoa && time.Since(t.lanKhoaGio) >= time.Minute {
+		t.lanKhoaGio = time.Now()
+		_ = khoaManHinh()
+	}
+
 	biChan := DangChan(b, now)
 
 	extChrome, extEdge := t.extDangSong()
@@ -400,10 +445,17 @@ func (t *TacNhan) nhip() {
 	}
 	if !biChan && b.DongTrinhDuyet {
 		con := ConBaoLauThiChan(b, now)
+		dangQuy := QuyChoiDangMo(b.QuyChoi, now, dangKhoa)
 		for _, moc := range []int{5, 1} {
 			if con > 0 && con <= int64(moc)*60000 && !t.daBao[moc] {
 				t.daBao[moc] = true
-				baoNguoiDung("Sắp hết giờ giải lao", fmt.Sprintf("Còn %d phút nữa là hết giờ giải lao. Con lưu bài lại nhé — trình duyệt và game sẽ tự đóng.\n\nMuốn xin thêm giờ: bấm biểu tượng \"Xin thêm giờ\" ngoài màn hình.", moc))
+				if dangQuy {
+					if moc == 1 {
+						baoNguoiDung("Sắp hết giờ chơi!", "Còn 1 phút nữa là hết quỹ phút chơi. Con lưu lại nhé — trình duyệt và game sẽ tự đóng khi về 00:00.")
+					}
+				} else {
+					baoNguoiDung("Sắp hết giờ giải lao", fmt.Sprintf("Còn %d phút nữa là hết giờ giải lao. Con lưu bài lại nhé — trình duyệt và game sẽ tự đóng.\n\nMuốn xin thêm giờ: bấm biểu tượng \"Xin thêm giờ\" ngoài màn hình.", moc))
+				}
 			}
 		}
 	}
@@ -453,6 +505,7 @@ func (t *TacNhan) nhip() {
 func (t *TacNhan) chay(dung <-chan struct{}) {
 	t.daBao = map[int]bool{}
 	t.lanBaoDong = map[string]time.Time{}
+	t.kichNhip = make(chan struct{}, 1)
 	// Coi nhu "vua chan" luc khoi dong: khoi dong lai dich vu giua gio chan khong duoc dong trinh duyet cua con.
 	t.chanTruoc = true
 	var bn BoNho
@@ -461,10 +514,16 @@ func (t *TacNhan) chay(dung <-chan struct{}) {
 		t.daKhoa = bn.DaKhoa
 		t.daChup = bn.DaChup
 	}
+	if qFile := t.napQuyChoi(); qFile != nil && t.ban != nil {
+		if t.ban.QuyChoi == nil || qFile.CapNhatLuc > t.ban.QuyChoi.CapNhatLuc {
+			t.ban.QuyChoi = qFile
+		}
+	}
 	if err := datChongLach(); err != nil {
 		t.suKien("loi", "Không đặt được chính sách trình duyệt: "+err.Error())
 	}
 	t.suKien("khoi_dong", "Phần mềm khởi động, phiên bản "+PhienBan)
+	t.moSocketDaemon(dung)
 
 	if nt := nenTangThat(); nt != nil {
 		var nen DanhSachNen
@@ -506,6 +565,7 @@ func (t *TacNhan) chay(dung <-chan struct{}) {
 			_ = t.hoiServer() // co gang bao len lan cuoi
 			return
 		case <-nhip.C:
+		case <-t.kichNhip:
 		case <-hoiLai.C:
 			go t.hoiNgay()
 		case <-nhinTick.C:
@@ -513,8 +573,9 @@ func (t *TacNhan) chay(dung <-chan struct{}) {
 		case <-nhanh.C:
 			t.mu.Lock()
 			cho := t.xinGio.TrangThai == "cho"
+			dangChoiQuy := t.ban != nil && t.ban.QuyChoi != nil && t.ban.QuyChoi.Bat && t.ban.QuyChoi.DangChoi
 			t.mu.Unlock()
-			if cho || (t.kc != nil && t.kc.ConCho() > 0) {
+			if cho || dangChoiQuy || (t.kc != nil && t.kc.ConCho() > 0) {
 				go t.hoiNgay()
 			}
 		}
@@ -659,6 +720,12 @@ func main() {
 		}
 		fmt.Printf("Theo giờ máy: %s\n", map[bool]string{true: "ĐANG CHẶN", false: "đang mở"}[DangChan(bn.Ban, now)])
 		fmt.Printf("%d tên miền, %d ứng dụng, giải lao %v\n", len(bn.Ban.TenMien), len(bn.Ban.TienTrinh), bn.Ban.GiaiLao)
+		if bn.Ban.QuyChoi != nil {
+			q, _, _ := CapNhatQuyChoi(*bn.Ban.QuyChoi, now, DangGioKhoa(bn.Ban, now))
+			fmt.Printf("Quỹ phút chơi: %s, số dư %s (+%dp/ngày, trần %dp), %s\n",
+				map[bool]string{true: "BẬT", false: "tắt"}[q.Bat], DinhDangGiay(GiayConLive(&q, now)),
+				q.PhutNgay, q.TranPhut, map[bool]string{true: "ĐANG CHƠI", false: "đang dừng"}[q.DangChoi])
+		}
 	case "":
 		// Bam dup vao file .exe: tu xin quyen Admin roi cai, giu cua so cho doc ket qua.
 		caiTay()
@@ -723,17 +790,15 @@ func caiTayDaAdmin() {
 	}
 	server := ServerMacDinh
 	nhap := layTokenNhung()
-	if nhap == "" {
-		// Cai lai / nang cap: giu khoa cu, khong ton them luot ma moi.
-		if cu, err := napCauHinh(); err == nil && (server == "" || strings.EqualFold(strings.TrimRight(cu.Server, "/"), strings.TrimRight(server, "/"))) {
-			fmt.Println("Máy này đã cài trước đây — cài lại / nâng cấp, giữ nguyên kết nối với", cu.Server)
-			err := caiDat(cu.Token, cu.Server, cu.ID)
-			if err == nil {
-				err = inGhepMoi(cu)
-			}
-			baoKetQua(err, cu.Server)
-			return
+	// Cai lai / nang cap: giu may.json cu (token + server + ID), khong ton them luot ma moi va khong doi ID may.
+	if cu, err := napCauHinh(); err == nil && (server == "" || strings.EqualFold(strings.TrimRight(cu.Server, "/"), strings.TrimRight(server, "/"))) {
+		fmt.Println("Máy này đã cài trước đây — nâng cấp mượt lên bản", PhienBan, ", giữ nguyên kết nối với", cu.Server)
+		err := caiDat(cu.Token, cu.Server, cu.ID)
+		if err == nil && nhap == "" {
+			err = inGhepMoi(cu)
 		}
+		baoKetQua(err, cu.Server)
+		return
 	}
 	if server == "" {
 		server = strings.TrimRight(hoi("Địa chỉ server (vd https://quanlycon.ten-ban.workers.dev): "), "/")

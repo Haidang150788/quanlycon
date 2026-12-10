@@ -5,13 +5,27 @@ package main
 // khong phai dong ho may con, de con doi gio Windows khong lach duoc.
 
 import (
+	"fmt"
 	"strconv"
 	"strings"
+	"time"
 )
 
 type Khung struct {
 	Tu  string `json:"tu"`
 	Den string `json:"den"`
+}
+
+// QuyChoi = trang thai quy phut choi tich luy (BAN SAO cua worker/src/luat.js).
+type QuyChoi struct {
+	Bat        bool   `json:"bat"`
+	PhutNgay   int    `json:"phut_ngay"`
+	TranPhut   int    `json:"tran_phut"`    // 0 = khong gioi han
+	GiayCon    int    `json:"giay_con"`     // so giay dang tich luy khi tam dung
+	NgayCong   string `json:"ngay_cong"`    // YYYY-MM-DD (+07:00)
+	DangChoi   bool   `json:"dang_choi"`
+	HetLuc     int64  `json:"het_luc"`      // ms UTC khi het phien dang chay (0 khi tam dung)
+	CapNhatLuc int64  `json:"cap_nhat_luc"` // ms UTC
 }
 
 // Ban = dung khuon JSON cua POST /api/may/hoi (worker/src/index.js banChoMay).
@@ -24,9 +38,11 @@ type Ban struct {
 	UrlCho         []string `json:"url_cho"`      // gio hoc chi mo trang nay (URLAllowlist); rong = tat che do
 	TieuDeChan     []string `json:"tieu_de_chan"` // tu khoa tieu de tab (chu thuong); server >= 08/12/2026
 	GiaiLao        []Khung  `json:"giai_lao"`
+	GioKhoa        []Khung  `json:"gio_khoa"` // gio ngu / tu khoa man hinh (uu tien hon quy choi)
 	DongTrinhDuyet bool     `json:"dong_trinh_duyet"`
 	MoTamDen       int64    `json:"mo_tam_den"`
 	KhoaLuc        int64    `json:"khoa_luc"`
+	QuyChoi        *QuyChoi `json:"quy_choi"`
 	// Ban 3 — khoa cai phan mem
 	KhoaCai   bool        `json:"khoa_cai"`
 	ChoThuMuc []string    `json:"cho_thu_muc"` // tien to duong dan, chu thuong
@@ -61,6 +77,196 @@ func phutTrongNgayVN(ms int64) int {
 	return int(m)
 }
 
+func NgayVN(ms int64) string {
+	return time.UnixMilli(ms + lechVN).UTC().Format("2006-01-02")
+}
+
+func soNgayGiua(ngayCu, ngayMoi string) int {
+	if len(ngayCu) != 10 || len(ngayMoi) != 10 || ngayMoi <= ngayCu {
+		return 0
+	}
+	a, e1 := time.Parse("2006-01-02", ngayCu)
+	b, e2 := time.Parse("2006-01-02", ngayMoi)
+	if e1 != nil || e2 != nil || !b.After(a) {
+		return 0
+	}
+	return int(b.Sub(a) / (24 * time.Hour))
+}
+
+func DangGioKhoa(b *Ban, nowMs int64) bool {
+	if b == nil || !b.Bat || len(b.GioKhoa) == 0 {
+		return false
+	}
+	m := phutTrongNgayVN(nowMs)
+	for _, k := range b.GioKhoa {
+		if trongKhung(m, k) {
+			return true
+		}
+	}
+	return false
+}
+
+func QuyChoiDangMo(q *QuyChoi, nowMs int64, dangKhoa bool) bool {
+	if q == nil || !q.Bat || dangKhoa {
+		return false
+	}
+	return q.DangChoi && q.HetLuc > nowMs
+}
+
+func ChuanHoaQuyChoi(q QuyChoi) QuyChoi {
+	if q.PhutNgay < 0 || q.PhutNgay > 600 {
+		q.PhutNgay = 10
+	}
+	if q.TranPhut < 0 || q.TranPhut > 100000 {
+		q.TranPhut = 0
+	}
+	if q.GiayCon < 0 {
+		q.GiayCon = 0
+	}
+	if len(q.NgayCong) != 10 {
+		q.NgayCong = ""
+	} else if _, err := time.Parse("2006-01-02", q.NgayCong); err != nil {
+		q.NgayCong = ""
+	}
+	if !q.DangChoi || q.HetLuc <= 0 {
+		q.DangChoi = false
+		q.HetLuc = 0
+	}
+	if q.CapNhatLuc < 0 {
+		q.CapNhatLuc = 0
+	}
+	return q
+}
+
+func GiayConLive(q *QuyChoi, nowMs int64) int {
+	if q == nil {
+		return 0
+	}
+	if q.DangChoi {
+		if nowMs >= q.HetLuc {
+			return 0
+		}
+		return int((q.HetLuc - nowMs + 999) / 1000)
+	}
+	if q.GiayCon < 0 {
+		return 0
+	}
+	return q.GiayCon
+}
+
+func DinhDangGiay(s int) string {
+	if s < 0 {
+		s = 0
+	}
+	h := s / 3600
+	m := (s % 3600) / 60
+	g := s % 60
+	if h > 0 {
+		return fmt.Sprintf("%d:%02d:%02d", h, m, g)
+	}
+	return fmt.Sprintf("%02d:%02d", m, g)
+}
+
+func CapNhatQuyChoi(qIn QuyChoi, nowMs int64, dangKhoa bool) (q QuyChoi, doi bool, vuaHetGio bool) {
+	q = ChuanHoaQuyChoi(qIn)
+	if q.DangChoi {
+		if !q.Bat {
+			rem := (q.HetLuc - nowMs) / 1000
+			if rem < 0 {
+				rem = 0
+			}
+			q.GiayCon = int(rem)
+			q.DangChoi = false
+			q.HetLuc = 0
+			doi = true
+		} else if nowMs >= q.HetLuc {
+			q.GiayCon = 0
+			q.DangChoi = false
+			q.HetLuc = 0
+			vuaHetGio = true
+			doi = true
+		} else if dangKhoa {
+			rem := (q.HetLuc - nowMs) / 1000
+			if rem < 0 {
+				rem = 0
+			}
+			q.GiayCon = int(rem)
+			q.DangChoi = false
+			q.HetLuc = 0
+			doi = true
+		}
+	}
+
+	if q.Bat {
+		homNay := NgayVN(nowMs)
+		soNgay := 0
+		if q.NgayCong == "" {
+			soNgay = 1
+		} else if homNay > q.NgayCong {
+			soNgay = soNgayGiua(q.NgayCong, homNay)
+		}
+		if soNgay > 0 {
+			themGiay := soNgay * q.PhutNgay * 60
+			q.NgayCong = homNay
+			doi = true
+			if q.DangChoi {
+				hetMoi := q.HetLuc + int64(themGiay)*1000
+				if q.TranPhut > 0 {
+					tranLuc := nowMs + int64(q.TranPhut)*60*1000
+					if hetMoi > tranLuc {
+						hetMoi = tranLuc
+					}
+				}
+				q.HetLuc = hetMoi
+				q.GiayCon = GiayConLive(&q, nowMs)
+			} else {
+				giayMoi := q.GiayCon + themGiay
+				if q.TranPhut > 0 && giayMoi > q.TranPhut*60 {
+					giayMoi = q.TranPhut * 60
+				}
+				q.GiayCon = giayMoi
+			}
+		}
+	}
+	return q, doi, vuaHetGio
+}
+
+func BatDauQuyChoi(qIn QuyChoi, nowMs int64, dangKhoa bool) (QuyChoi, error) {
+	q, _, _ := CapNhatQuyChoi(qIn, nowMs, dangKhoa)
+	if !q.Bat {
+		return q, fmt.Errorf("Quỹ phút chơi đang tắt")
+	}
+	if dangKhoa {
+		return q, fmt.Errorf("Đang trong giờ khoá màn hình, không thể bắt đầu chơi")
+	}
+	if q.DangChoi {
+		return q, nil
+	}
+	if q.GiayCon <= 0 {
+		return q, fmt.Errorf("Quỹ phút chơi đã hết (00:00)")
+	}
+	q.DangChoi = true
+	q.HetLuc = nowMs + int64(q.GiayCon)*1000
+	q.CapNhatLuc = nowMs
+	return q, nil
+}
+
+func TamDungQuyChoi(qIn QuyChoi, nowMs int64) (QuyChoi, bool) {
+	q, _, _ := CapNhatQuyChoi(qIn, nowMs, false)
+	if !q.DangChoi {
+		return q, false
+	}
+	rem := (q.HetLuc - nowMs) / 1000
+	if rem < 0 {
+		rem = 0
+	}
+	q.GiayCon = int(rem)
+	q.DangChoi = false
+	q.HetLuc = 0
+	q.CapNhatLuc = nowMs
+	return q, true
+}
+
 func phutCua(hhmm string) (int, bool) {
 	p := strings.SplitN(hhmm, ":", 2)
 	if len(p) != 2 {
@@ -91,7 +297,13 @@ func DangChan(b *Ban, nowMs int64) bool {
 	if b == nil || !b.Bat {
 		return false
 	}
+	if DangGioKhoa(b, nowMs) {
+		return true
+	}
 	if b.MoTamDen > nowMs {
+		return false
+	}
+	if QuyChoiDangMo(b.QuyChoi, nowMs, false) {
 		return false
 	}
 	m := phutTrongNgayVN(nowMs)
@@ -114,6 +326,9 @@ func ConBaoLauThiChan(b *Ban, nowMs int64) int64 {
 	ung := []int64{}
 	if b.MoTamDen > nowMs {
 		ung = append(ung, b.MoTamDen)
+	}
+	if b.QuyChoi != nil && b.QuyChoi.Bat && b.QuyChoi.DangChoi && b.QuyChoi.HetLuc > nowMs {
+		ung = append(ung, b.QuyChoi.HetLuc)
 	}
 	dauPhut := (nowMs/60000 + 1) * 60000
 	for t := dauPhut; t <= nowMs+24*3600*1000; t += 60000 {

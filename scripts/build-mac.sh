@@ -30,7 +30,7 @@ go vet ./...
 GOOS=windows GOARCH=amd64 go vet ./...
 
 PHIEN_BAN="$(sed -n 's/^const PhienBan = "\(.*\)"/\1/p' main.go | head -n 1)"
-PHIEN_BAN="${PHIEN_BAN:-1.6.0}"
+PHIEN_BAN="${PHIEN_BAN:-1.7.0}"
 MACOS_MIN="14.0"
 
 # Kiem tra minos cua ca 2 lat arm64 va x86_64 khop chinh xac MACOS_MIN (tranh bi gan theo OS may build).
@@ -123,17 +123,29 @@ if [ "$(id -u)" -ne 0 ]; then
   echo "Cần quyền quản trị (Admin) để cài đặt — nhập mật khẩu tài khoản Admin:"
   exec sudo bash "$0" "$@"
 fi
+NANG_CAP=0
+if [ -f "/Library/Application Support/QuanLyCon/may.json" ]; then
+  NANG_CAP=1
+  echo "Đã phát hiện bản cài cũ — nâng cấp giữ nguyên kết nối (may.json) và Bundle ID (không mất quyền Screen Recording)."
+fi
 if [ $# -ge 1 ]; then
   "$DIR/quanlycon" cai "$@"
 else
   "$DIR/quanlycon" caitay
 fi
 echo ""
-echo "=== BƯỚC CẤP QUYỀN CHỤP MÀN HÌNH (chỉ làm 1 lần) ==="
-echo "1. Mở Cài đặt hệ thống (System Settings) → Quyền riêng tư & Bảo mật → Ghi màn hình & âm thanh hệ thống (Screen & System Audio Recording)."
-echo "2. Bấm dấu '+' và chọn /Applications/QuanLyCon.app, sau đó gạt BẬT."
-echo "3. (Tuỳ chọn tăng cường chống lách) Nhấp đúp file QuanLyCon-ChongLach.mobileconfig rồi vào Cài đặt hệ thống → Hồ sơ (Profiles) để cài."
-echo "4. Mở Google Chrome gõ chrome://policy để xác nhận URLBlocklist/URLAllowlist đã hiện."
+if [ "$NANG_CAP" -eq 1 ]; then
+  echo "=== NÂNG CẤP HOÀN TẤT ==="
+  echo "- Đã giữ nguyên kết nối server và tải lại LaunchDaemon + LaunchAgent (Menu Bar + Nhãn đếm ngược)."
+  echo "- Nếu trước đây đã cấp quyền Screen Recording cho /Applications/QuanLyCon.app thì không cần cấp lại."
+  echo "- Đăng nhập tài khoản của con để thấy đồng hồ quỹ chơi trên thanh Menu Bar (khi bật trên web điện thoại)."
+else
+  echo "=== BƯỚC CẤP QUYỀN CHỤP MÀN HÌNH (chỉ làm 1 lần) ==="
+  echo "1. Mở Cài đặt hệ thống (System Settings) → Quyền riêng tư & Bảo mật → Ghi màn hình & âm thanh hệ thống (Screen & System Audio Recording)."
+  echo "2. Bấm dấu '+' và chọn /Applications/QuanLyCon.app, sau đó gạt BẬT."
+  echo "3. (Tuỳ chọn tăng cường chống lách) Nhấp đúp file QuanLyCon-ChongLach.mobileconfig rồi vào Cài đặt hệ thống → Hồ sơ (Profiles) để cài."
+  echo "4. Mở Google Chrome gõ chrome://policy để xác nhận URLBlocklist/URLAllowlist đã hiện."
+fi
 INSTALLSH
   chmod 755 "$thu_muc/cai-dat.sh"
 
@@ -175,8 +187,13 @@ CMDFILE
 CÁCH CÀI ĐẶT (đăng nhập bằng tài khoản Admin):
 - Cách 1 (Terminal): mở Terminal vào thư mục này, chạy:
     sudo ./cai-dat.sh
-  (Nếu chưa nhúng sẵn mã: nhập mã mời XXXX-XXXX hoặc dán AGENT_TOKEN khi được hỏi.)
+  (Nếu chưa nhúng sẵn mã: nhập mã mời XXXX-XXXX hoặc dán AGENT_TOKEN khi được hỏi. Nếu máy đã cài bản cũ, lệnh này tự nâng cấp mượt và giữ nguyên may.json.)
 - Cách 2 (bản có nhúng mã): nhấp đúp file CaiDat-Nhanh.command, nhập mật khẩu Admin.
+
+QUỸ PHÚT CHƠI TÍCH LUỸ (từ bản 1.7.0):
+- Bật mục "Quỹ phút chơi tích luỹ" trên web điện thoại (vd: +10 phút/ngày, trần 0 = cộng dồn không giới hạn).
+- Trên thanh Menu Bar của máy Mac sẽ hiện 🎮 10:00 → con tự bấm "▶ Bắt đầu chơi" / "⏸ Tạm dừng", lúc đang chơi sẽ có nhãn đếm ngược nổi ở góc phải trên màn hình (đổi màu cam-đỏ cảnh báo khi còn ≤ 60 giây).
+- Khi gập máy hoặc khoá màn hình, quỹ tự động tạm dừng để bảo lưu số giây còn dư.
 
 SAU KHI CÀI XONG (làm 1 lần duy nhất):
 1. Cấp quyền chụp màn hình & đọc tiêu đề cửa sổ:
