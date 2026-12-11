@@ -18,6 +18,15 @@ import (
 	"unsafe"
 )
 
+// AppKit (NSApplication / NSStatusItem) bat buoc chay tren OS main thread (m=0).
+// Phai goi runtime.LockOSThread() ngay trong init() truoc khi runtime.main() tha lock OS thread
+// va truoc khi main() goi signal.Notify (co the chuyen goroutine 1 sang m!=0 gay SIGTRAP).
+func init() {
+	if len(os.Args) > 1 && os.Args[1] == "troly" {
+		runtime.LockOSThread()
+	}
+}
+
 func capNhatHUDTuTrangThai(tt TrangThaiQuyIPC) {
 	bat := C.int(0)
 	if tt.Bat {

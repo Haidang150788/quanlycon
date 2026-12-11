@@ -187,6 +187,9 @@ func chayNhin(coAnh bool) error {
 // ---------- IPC LaunchDaemon (root) <-> LaunchAgent (GUI session) ----------
 
 func duongSocketTroLy(uid uint32) string {
+	if v := os.Getenv("QUANLYCON_GUI_SOCK"); v != "" {
+		return v
+	}
 	return fmt.Sprintf("/tmp/quanlycon-gui-%d.sock", uid)
 }
 

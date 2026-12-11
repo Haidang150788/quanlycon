@@ -21,6 +21,8 @@ import (
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"syscall"
@@ -872,15 +874,26 @@ func chepFile(tu, den string) error {
 		return err
 	}
 	defer a.Close()
-	b, err := os.Create(den)
+	// Ghi ra file tam roi rename de luon tao inode moi (tranh vo CS_BLOB tren Apple Silicon khi ghi de binary dang chay).
+	tmp, err := os.CreateTemp(filepath.Dir(den), ".qlc-copy-*")
 	if err != nil {
 		return err
 	}
-	if _, err := io.Copy(b, a); err != nil {
-		b.Close()
+	tmpPath := tmp.Name()
+	if _, err := io.Copy(tmp, a); err != nil {
+		tmp.Close()
+		_ = os.Remove(tmpPath)
 		return err
 	}
-	return b.Close()
+	if err := tmp.Close(); err != nil {
+		_ = os.Remove(tmpPath)
+		return err
+	}
+	if err := os.Rename(tmpPath, den); err != nil {
+		_ = os.Remove(tmpPath)
+		return err
+	}
+	return nil
 }
 
 func taoLoiTatMac() error {
@@ -915,11 +928,9 @@ func caiDat(token, server, id string) error {
 	_ = os.Chown(dl, 0, 0)
 	_ = os.WriteFile(filepath.Join(dl, "dang_cai"), []byte(time.Now().String()), 0600)
 
-	// Dung dich vu cu (neu co)
+	// Dung dich vu cu (neu co) tren system va TAT CA cac phien GUI dang mo (ke ca Fast User Switching).
 	_ = exec.Command("/bin/launchctl", "bootout", "system", daemonPlist).Run()
-	if _, uid := nguoiDungManHinh(); uid > 0 {
-		_ = exec.Command("/bin/launchctl", "bootout", fmt.Sprintf("gui/%d", uid), agentPlist).Run()
-	}
+	dungTroLyTatCaPhien(agentPlist)
 	time.Sleep(500 * time.Millisecond)
 
 	// Chep binary chinh vao /Library/Application Support/QuanLyCon/quanlycon + xoa token nhung (neu co)
@@ -995,10 +1006,7 @@ func caiDat(token, server, id string) error {
 	if out, err := exec.Command("/bin/launchctl", "bootstrap", "system", daemonPlist).CombinedOutput(); err != nil {
 		return fmt.Errorf("launchctl bootstrap daemon: %v %s", err, strings.TrimSpace(string(out)))
 	}
-	if _, uid := nguoiDungManHinh(); uid > 0 {
-		_ = exec.Command("/bin/launchctl", "bootstrap", fmt.Sprintf("gui/%d", uid), agentPlist).Run()
-		_ = exec.Command("/bin/launchctl", "kickstart", "-k", fmt.Sprintf("gui/%d/%s", uid, nhanLaunchAgent)).Run()
-	}
+	khoiDongTroLyTatCaPhien(agentPlist)
 	if err := taoLoiTatMac(); err != nil {
 		fmt.Println("Cảnh báo: không tạo được lối tắt Xin thêm giờ:", err)
 	}
@@ -1014,9 +1022,7 @@ func goCaiDat() error {
 	agentPlist := filepath.Join("/Library/LaunchAgents", nhanLaunchAgent+".plist")
 	_ = os.WriteFile(filepath.Join(thuMucCaiMac, "dang_cai"), []byte(time.Now().String()), 0600)
 	_ = exec.Command("/bin/launchctl", "bootout", "system", daemonPlist).Run()
-	if _, uid := nguoiDungManHinh(); uid > 0 {
-		_ = exec.Command("/bin/launchctl", "bootout", fmt.Sprintf("gui/%d", uid), agentPlist).Run()
-	}
+	dungTroLyTatCaPhien(agentPlist)
 	_ = os.Remove(daemonPlist)
 	_ = os.Remove(agentPlist)
 	_ = os.RemoveAll(duongAppHelper)
@@ -1045,4 +1051,57 @@ func nguoiDungManHinh() (string, uint32) {
 		return "", sys.Uid
 	}
 	return strings.TrimSpace(string(out)), sys.Uid
+}
+
+// Phan tich ket qua `ps -axo uid=,comm=` de tim tat ca UID nguoi dung (>= 500) dang co phien GUI
+// (loginwindow / Dock / Finder), gom ca user dang o nen qua Fast User Switching.
+func phanTichUIDPhienGUI(psOut string, consoleUID uint32) []uint32 {
+	thay := map[uint32]bool{}
+	if consoleUID >= 500 {
+		thay[consoleUID] = true
+	}
+	for _, dong := range strings.Split(psOut, "\n") {
+		dong = strings.TrimSpace(dong)
+		if dong == "" {
+			continue
+		}
+		parts := strings.Fields(dong)
+		if len(parts) < 2 {
+			continue
+		}
+		uid64, err := strconv.ParseUint(parts[0], 10, 32)
+		if err != nil || uid64 < 500 {
+			continue
+		}
+		comm := filepath.Base(strings.Join(parts[1:], " "))
+		switch comm {
+		case "loginwindow", "Dock", "Finder":
+			thay[uint32(uid64)] = true
+		}
+	}
+	ds := make([]uint32, 0, len(thay))
+	for uid := range thay {
+		ds = append(ds, uid)
+	}
+	sort.Slice(ds, func(i, j int) bool { return ds[i] < ds[j] })
+	return ds
+}
+
+func cacUIDPhienGUI() []uint32 {
+	_, consoleUID := nguoiDungManHinh()
+	out, _ := exec.Command("/bin/ps", "-axo", "uid=,comm=").Output()
+	return phanTichUIDPhienGUI(string(out), consoleUID)
+}
+
+func dungTroLyTatCaPhien(agentPlist string) {
+	for _, uid := range cacUIDPhienGUI() {
+		_ = exec.Command("/bin/launchctl", "bootout", fmt.Sprintf("gui/%d", uid), agentPlist).Run()
+	}
+}
+
+func khoiDongTroLyTatCaPhien(agentPlist string) {
+	for _, uid := range cacUIDPhienGUI() {
+		_ = exec.Command("/bin/launchctl", "bootstrap", fmt.Sprintf("gui/%d", uid), agentPlist).Run()
+		_ = exec.Command("/bin/launchctl", "kickstart", "-k", fmt.Sprintf("gui/%d/%s", uid, nhanLaunchAgent)).Run()
+	}
 }

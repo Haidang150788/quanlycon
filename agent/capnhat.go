@@ -23,7 +23,7 @@ import (
 
 const (
 	// PhienBanHelper chi tang khi QuanLyCon.app (troly / HUD / chup man hinh) thuc su thay doi.
-	PhienBanHelper = "1.8.0"
+	PhienBanHelper = "1.8.1"
 
 	MaxKichThuocTai         int64 = 100 << 20 // 100 MB
 	MaxKichThuocGiaiNen     int64 = 250 << 20 // 250 MB

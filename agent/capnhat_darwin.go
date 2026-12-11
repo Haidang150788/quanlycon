@@ -64,13 +64,10 @@ func kiemTraPreFlightAppMac(appPath, expectedVersion string) error {
 }
 
 func reloadLaunchAgentMac() {
-	if _, uid := nguoiDungManHinh(); uid > 0 {
-		agentPlist := filepath.Join("/Library/LaunchAgents", nhanLaunchAgent+".plist")
-		_ = exec.Command("/bin/launchctl", "bootout", fmt.Sprintf("gui/%d", uid), agentPlist).Run()
-		time.Sleep(300 * time.Millisecond)
-		_ = exec.Command("/bin/launchctl", "bootstrap", fmt.Sprintf("gui/%d", uid), agentPlist).Run()
-		_ = exec.Command("/bin/launchctl", "kickstart", "-k", fmt.Sprintf("gui/%d/%s", uid, nhanLaunchAgent)).Run()
-	}
+	agentPlist := filepath.Join("/Library/LaunchAgents", nhanLaunchAgent+".plist")
+	dungTroLyTatCaPhien(agentPlist)
+	time.Sleep(300 * time.Millisecond)
+	khoiDongTroLyTatCaPhien(agentPlist)
 }
 
 // Ghi helper-info.json khi cai dat / nang cap tay qua cai-dat.sh (de OTA sau biet hash hien tai cua .app).

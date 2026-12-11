@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -420,4 +421,63 @@ func toStrings(v any) []string {
 		}
 	}
 	return out
+}
+
+func TestPhanTichUIDPhienGUI(t *testing.T) {
+	psOut := strings.Join([]string{
+		"    0 /sbin/launchd",
+		"   88 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+		"    0 /System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow",
+		"  501 /System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow",
+		"  501 /System/Library/CoreServices/Dock.app/Contents/MacOS/Dock",
+		"  502 /System/Library/CoreServices/Finder.app/Contents/MacOS/Finder",
+		"  502 /System/Library/CoreServices/Dock.app/Contents/MacOS/Dock",
+		"  503 /usr/bin/sleep",
+	}, "\n")
+
+	// Admin (501) dang o console, Con (502) dang dang nhap nen qua Fast User Switching => phai gom ca [501, 502], bo 0/88/503.
+	got := phanTichUIDPhienGUI(psOut, 501)
+	want := []uint32{501, 502}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("phanTichUIDPhienGUI(501) = %v, muon %v", got, want)
+	}
+
+	// Luc dang o man hinh khoa / loginwindow (consoleUID=0), van tim duoc cac phien GUI nen [501, 502].
+	got2 := phanTichUIDPhienGUI(psOut, 0)
+	if !reflect.DeepEqual(got2, want) {
+		t.Fatalf("phanTichUIDPhienGUI(0) = %v, muon %v", got2, want)
+	}
+}
+
+func TestChepFileAtomicInodeMoi(t *testing.T) {
+	dir := t.TempDir()
+	src := filepath.Join(dir, "src")
+	dst := filepath.Join(dir, "dst")
+	if err := os.WriteFile(src, []byte("ban-moi"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(dst, []byte("ban-cu"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	stCu, err := os.Stat(dst)
+	if err != nil {
+		t.Fatal(err)
+	}
+	inoCu := stCu.Sys().(*syscall.Stat_t).Ino
+
+	if err := chepFile(src, dst); err != nil {
+		t.Fatalf("chepFile loi: %v", err)
+	}
+	stMoi, err := os.Stat(dst)
+	if err != nil {
+		t.Fatal(err)
+	}
+	inoMoi := stMoi.Sys().(*syscall.Stat_t).Ino
+	if inoMoi == inoCu {
+		t.Fatalf("chepFile ghi de in-place cung inode (%d); phai thay the atomic bang inode moi cho Apple Silicon", inoMoi)
+	}
+	raw, _ := os.ReadFile(dst)
+	if string(raw) != "ban-moi" {
+		t.Fatalf("noi dung dst = %q, muon ban-moi", string(raw))
+	}
 }

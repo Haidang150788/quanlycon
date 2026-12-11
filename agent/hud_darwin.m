@@ -245,7 +245,6 @@ static QLCAppController *gController = nil;
         return;
     }
 
-    _statusItem.visible = YES;
     BOOL sapHet = (_dangChoiHienTai && giayCon <= 60);
 
     if (_dangChoiHienTai) {
@@ -264,6 +263,9 @@ static QLCAppController *gController = nil;
         _itemKhoa.hidden = !dangKhoa;
         _itemAction.title = @"▶ Bắt đầu chơi";
         _itemAction.enabled = (giayCon > 0 && !dangKhoa);
+    }
+    if (!_statusItem.visible) {
+        _statusItem.visible = YES;
     }
 
     if (loi && loi.length > 0) {
@@ -331,7 +333,20 @@ void qlcChayUI(void) {
 
 void qlcDungUI(void) {
     dispatch_async(dispatch_get_main_queue(), ^{
-        [NSApp terminate:nil];
+        [NSApp stop:nil];
+        // Gui 1 su kien rong de [NSApp run] thoat ngay vong lap su kien ve Go cho defer don socket.
+        NSEvent *ev = [NSEvent otherEventWithType:NSEventTypeApplicationDefined
+                                         location:NSZeroPoint
+                                    modifierFlags:0
+                                        timestamp:0
+                                     windowNumber:0
+                                          context:nil
+                                          subtype:0
+                                            data1:0
+                                            data2:0];
+        if (ev) {
+            [NSApp postEvent:ev atStart:YES];
+        }
     });
 }
 

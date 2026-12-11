@@ -31,7 +31,7 @@ import (
 	"time"
 )
 
-const PhienBan = "1.8.0"
+const PhienBan = "1.8.1"
 
 // Gan luc build (scripts/build-exe.sh): -X main.ServerMacDinh=https://... -X main.CauHoiBo=...
 // Bo trong thi luc cai se hoi dia chi server.
@@ -796,7 +796,15 @@ func xoaTokenTrongFile(p string) error {
 	if !bytes.Contains(b, k) {
 		return nil
 	}
-	return os.WriteFile(p, bytes.ReplaceAll(b, k, make([]byte, len(k))), 0755)
+	tmp := p + ".notoken.tmp"
+	if err := os.WriteFile(tmp, bytes.ReplaceAll(b, k, make([]byte, len(k))), 0755); err != nil {
+		return err
+	}
+	if err := os.Rename(tmp, p); err != nil {
+		_ = os.Remove(tmp)
+		return err
+	}
+	return nil
 }
 
 // Cai bang tay (da co quyen Admin): token nhung san > may da cai truoc day (cai lai/nang cap) > hoi ma moi/token.
