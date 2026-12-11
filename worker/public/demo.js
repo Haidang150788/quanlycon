@@ -46,6 +46,38 @@
       { id: 'UCsooa4yRKGN_zEE8iknghZA', ten: 'TED-Ed', handle: '@TEDEd', ts: now - 864e5 },
     ],
   };
+  const HOC_CD = [
+    { ma: 'so_huu_ti', ten: 'Số hữu tỉ & lũy thừa', hoc_ky: 1 },
+    { ma: 'so_thuc', ten: 'Số thực, căn bậc hai & |x|', hoc_ky: 1 },
+    { ma: 'goc_song_song', ten: 'Góc & đường thẳng song song', hoc_ky: 1 },
+    { ma: 'tam_giac', ten: 'Tam giác & tam giác bằng nhau', hoc_ky: 1 },
+    { ma: 'thong_ke', ten: 'Biểu đồ & thống kê', hoc_ky: 1 },
+    { ma: 'ti_le', ten: 'Tỉ lệ thức & đại lượng tỉ lệ', hoc_ky: 2 },
+    { ma: 'da_thuc', ten: 'Đa thức một biến', hoc_ky: 2 },
+    { ma: 'xac_suat', ten: 'Xác suất biến cố', hoc_ky: 2 },
+    { ma: 'hinh_khoi', ten: 'Hình khối trong thực tiễn', hoc_ky: 2 },
+  ];
+  const HOC = {
+    cau_hinh: {
+      bat: true, ma_hoc: 'DEMO7A', chuyen_de: ['so_huu_ti', 'so_thuc', 'goc_song_song', 'tam_giac', 'thong_ke'],
+      do_kho: 'hon_hop', thuong_khong_goi_y: 120, thuong_goi_y_1: 60, thuong_goi_y_2: 30, tran_ngay_giay: 1200, bat_ai: true,
+    },
+    link_hoc: location.origin + '/hoc?ma=DEMO7A',
+    co_gemini_key: false,
+    gemini_model: 'gemini-2.5-flash',
+    ai_hom_nay: { dem: 0, toi_da: 60 },
+    hom_nay: { giay_kiem: 360, tran_ngay_giay: 1200, so_bai_dung: 3, so_bai_sai_het: 0, tu_lam: 2, dung_goi_y_1: 1, dung_goi_y_2: 0, chuoi_dung: 3, chuoi_max: 3 },
+    bay_ngay: [],
+    theo_chuyen_de: HOC_CD.map((c) => ({
+      ...c,
+      dung: c.ma === 'so_huu_ti' ? 4 : c.ma === 'goc_song_song' ? 1 : 0,
+      sai: c.ma === 'goc_song_song' ? 1 : 0,
+      tu_lam: c.ma === 'so_huu_ti' ? 3 : 0,
+      dung_goi_y: 1,
+      ti_le_dung: c.ma === 'so_huu_ti' ? 100 : c.ma === 'goc_song_song' ? 50 : null,
+    })),
+    danh_sach_chuyen_de: HOC_CD,
+  };
   const anh = [
     { id: 1, ts: now - 18 * p, ly_do: 'định kỳ', kich_thuoc: 78456, cua_so: 'chrome.exe — cách vượt chặn web trên máy tính - Tìm trên Google - Google Chrome' },
     { id: 3, ts: now - 25 * p, ly_do: 'Con mở robloxplayerbeta.exe (đang bị chặn)', kich_thuoc: 68628, cua_so: 'RobloxPlayerBeta.exe — Roblox' },
@@ -111,6 +143,12 @@
     if (duong === 'cap-nhat/phat-hanh') {
       Object.assign(S.cap_nhat.phat_hanh, { manifest_url: body.manifest_url || S.cap_nhat.phat_hanh.manifest_url, phien_ban: body.phien_ban || S.cap_nhat.phat_hanh.phien_ban, ngay: body.ngay || '', ghi_chu: body.ghi_chu || '' });
       return S;
+    }
+    if (duong === 'hoc-bo/tong-quan') return HOC;
+    if (duong === 'hoc-bo/cai-dat') {
+      Object.assign(HOC.cau_hinh, body);
+      if (body.doi_ma_hoc) { HOC.cau_hinh.ma_hoc = 'DM' + String(Math.floor(1000 + Math.random() * 8999)); HOC.link_hoc = location.origin + '/hoc?ma=' + HOC.cau_hinh.ma_hoc; }
+      return HOC;
     }
     return S;
   };

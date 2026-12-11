@@ -18,6 +18,8 @@ VAPID_SUB = "https://quanlycon.ten-tai-khoan.workers.dev"
 # Edge dung luon ban tren Chrome Web Store thi ghi: EXT_EDGE = "<ma>;https://clients2.google.com/service/update2/crx"
 EXT_CHROME = ""
 EXT_EDGE = ""
+# Gia su AI Toan 7 (tuy chon — neu chua dat GEMINI_API_KEY thi tu dong fallback 100% ve code):
+GEMINI_MODEL = "gemini-2.5-flash"
 
 [[d1_databases]]
 binding = "DB"
@@ -30,5 +32,7 @@ directory = "./public"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
 
-# Ba secret (scripts/tao-bi-mat.mjs in san lenh):
+# Cac secret (scripts/tao-bi-mat.mjs in san lenh):
 #   npx wrangler secret put PIN | AGENT_TOKEN | VAPID_JWK
+# Tuy chon (Gia su AI Toan 7):
+#   npx wrangler secret put GEMINI_API_KEY

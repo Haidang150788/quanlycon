@@ -8,7 +8,7 @@
 // Cung mot luat duoc viet lai o agent/lich.go — sua mot ben phai sua ben kia (co test o ca hai).
 import { DANH_MUC, NHOM, MA_HOP_LE } from './danhmuc.js';
 import {
-  dangChan, dangGioKhoa, chuanHoaCauHinh, quyTacTuDuongDan, danhSachCho,
+  dangChan, dangGioKhoa, chuanHoaCauHinh, quyTacTuDuongDan, danhSachCho, ngayVN,
   QUY_CHOI_MAC_DINH, chuanHoaQuyChoi, capNhatQuyChoi, giayConLive, dinhDangGiay,
   batDauQuyChoi, tamDungQuyChoi, dieuChinhQuyChoi, caiDatQuyChoi,
   MANIFEST_URL_MAC_DINH, PHIEN_BAN_OTA_TOI_THIEU, soSanhSemVer, chuanHoaPhatHanh,
@@ -17,8 +17,14 @@ import { guiPush, khoaCongKhai } from './push.js';
 import { traKenh } from './kenh.js';
 import {
   HAN_MOI_MS, TOI_DA_MAY_MOI, HAN_GHEP_MS, taoMaMoi, chuanHoaMaMoi, lyDoMaMoiHong, taoKhoaMay, taoPhien, taoMaGhep,
-  taoMaGiaDinh, taoIdMay, bam, bamPin, pinHopLe, khoaCaiDat,
+  taoMaGiaDinh, taoIdMay, bam, bamPin, pinHopLe, khoaCaiDat, taoMaHoc, chuanHoaMaHoc,
 } from './giadinh.js';
+import {
+  CHUYEN_DE_TOAN7, HOC_CAU_HINH_MAC_DINH, chuanHoaHocCauHinh, sinhBaiToan7, chamDapAn, giaiThichLoiSaiCode,
+} from './toan7.js';
+import {
+  GEMINI_MODEL_MAC_DINH, TOI_DA_AI_NGAY, docLuotAIHomNay, giaiThichLoiSaiAI, bienTauLoiVanAI,
+} from './gia_su_ai.js';
 
 const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), {
@@ -73,6 +79,440 @@ async function docVaCapNhatQuyChoi(env, gd, ch, now) {
   const { quy, doi } = capNhatQuyChoi(q0, now, dangGioKhoa(ch, now));
   if (doi) await ghiQuyChoi(env, gd, quy);
   return quy;
+}
+
+// ---------- Bai tap Toan 7 doi phut thuong (luu bang KV cai_dat, khong can migration D1) ----------
+async function docHocCauHinhKhongTao(env, gd) {
+  const r = await env.DB.prepare('SELECT v FROM cai_dat WHERE k=?').bind(khoaCaiDat(gd, 'hoc_cau_hinh')).first();
+  if (!r) return { ...HOC_CAU_HINH_MAC_DINH };
+  try {
+    const parsed = JSON.parse(r.v);
+    const res = chuanHoaHocCauHinh(parsed, parsed);
+    return res.cau_hinh || { ...HOC_CAU_HINH_MAC_DINH };
+  } catch {
+    return { ...HOC_CAU_HINH_MAC_DINH };
+  }
+}
+
+async function capMaHocMoi(env) {
+  for (let i = 0; i < 8; i++) {
+    const ma = taoMaHoc();
+    const ton = await env.DB.prepare('SELECT v FROM cai_dat WHERE k=?').bind('hoc_ma:' + ma).first();
+    if (!ton) return ma;
+  }
+  return taoMaHoc();
+}
+
+async function ghiHocCauHinh(env, gd, cfg, maCu = '') {
+  const lenh = [
+    env.DB.prepare('INSERT INTO cai_dat(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v')
+      .bind(khoaCaiDat(gd, 'hoc_cau_hinh'), JSON.stringify(cfg)),
+  ];
+  if (maCu && maCu !== cfg.ma_hoc) {
+    lenh.push(env.DB.prepare('DELETE FROM cai_dat WHERE k=?').bind('hoc_ma:' + maCu));
+  }
+  if (cfg.ma_hoc) {
+    lenh.push(env.DB.prepare('INSERT INTO cai_dat(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v')
+      .bind('hoc_ma:' + cfg.ma_hoc, String(gd)));
+  }
+  await env.DB.batch(lenh);
+}
+
+async function docHocCauHinh(env, gd) {
+  const cfg = await docHocCauHinhKhongTao(env, gd);
+  if (!cfg.ma_hoc) {
+    cfg.ma_hoc = await capMaHocMoi(env);
+    await ghiHocCauHinh(env, gd, cfg);
+  }
+  return cfg;
+}
+
+async function docHocPhien(env, gd) {
+  const r = await env.DB.prepare('SELECT v FROM cai_dat WHERE k=?').bind(khoaCaiDat(gd, 'hoc_phien')).first();
+  if (!r) return null;
+  try { return JSON.parse(r.v); } catch { return null; }
+}
+
+async function ghiHocPhien(env, gd, phien) {
+  await env.DB.prepare('INSERT INTO cai_dat(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v')
+    .bind(khoaCaiDat(gd, 'hoc_phien'), JSON.stringify(phien)).run();
+}
+
+const THONG_KE_NGAY_MAC_DINH = () => ({
+  giay_kiem: 0, so_bai_dung: 0, so_bai_sai_het: 0, tu_lam: 0, dung_goi_y_1: 0, dung_goi_y_2: 0, chuoi_dung: 0, chuoi_max: 0,
+});
+
+async function docHocThongKe(env, gd) {
+  const r = await env.DB.prepare('SELECT v FROM cai_dat WHERE k=?').bind(khoaCaiDat(gd, 'hoc_thong_ke')).first();
+  if (!r) return { ngay: {}, theo_chuyen_de: {} };
+  try {
+    const o = JSON.parse(r.v);
+    return {
+      ngay: o && typeof o.ngay === 'object' && o.ngay ? o.ngay : {},
+      theo_chuyen_de: o && typeof o.theo_chuyen_de === 'object' && o.theo_chuyen_de ? o.theo_chuyen_de : {},
+    };
+  } catch {
+    return { ngay: {}, theo_chuyen_de: {} };
+  }
+}
+
+async function ghiHocThongKe(env, gd, tk) {
+  // Giu toi da 14 ngay gan nhat de KV gon nhe.
+  const ngayKeys = Object.keys(tk.ngay || {}).sort();
+  while (ngayKeys.length > 14) {
+    delete tk.ngay[ngayKeys.shift()];
+  }
+  await env.DB.prepare('INSERT INTO cai_dat(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v')
+    .bind(khoaCaiDat(gd, 'hoc_thong_ke'), JSON.stringify(tk)).run();
+}
+
+function thuongTheoMuc(cfg, mucGoiY) {
+  if (mucGoiY >= 2) return cfg.thuong_goi_y_2;
+  if (mucGoiY === 1) return cfg.thuong_goi_y_1;
+  return cfg.thuong_khong_goi_y;
+}
+
+// CHONG GIAN LAN F12: tuyet doi KHONG gui dap_an, dap_an_hien_thi, loi_giai hay goi y chua mo xuong client!
+function baiChoCon(p, cfg) {
+  if (!p) return null;
+  const muc = Number(p.muc_goi_y) || 0;
+  const sai = Number(p.so_lan_sai) || 0;
+  const daXong = p.trang_thai === 'da_xong';
+  const out = {
+    bai_id: p.bai_id,
+    chuyen_de: p.chuyen_de,
+    ten_chuyen_de: p.ten_chuyen_de,
+    hoc_ky: p.hoc_ky,
+    do_kho: p.do_kho,
+    dang_bai: p.dang_bai,
+    de_bai: p.de_bai,
+    svg: p.svg || '',
+    don_vi: p.don_vi || '',
+    kieu_dap_an: p.kieu_dap_an || 'so',
+    muc_goi_y: muc,
+    so_lan_sai: sai,
+    con_luot: Math.max(0, 3 - sai),
+    trang_thai: p.trang_thai,
+    thuong_du_kien: thuongTheoMuc(cfg, muc),
+  };
+  if (muc >= 1) out.goi_y_1 = p.goi_y_1;
+  if (muc >= 2) out.goi_y_2 = p.goi_y_2;
+  if (daXong) {
+    out.dap_an_hien_thi = p.dap_an_hien_thi;
+    out.loi_giai = p.loi_giai;
+    out.giay_thuong = p.giay_thuong || 0;
+  }
+  return out;
+}
+
+function chonChuyenDeUuTien(dsBat, tk) {
+  if (dsBat.length <= 1) return dsBat[0];
+  const theo = (tk && tk.theo_chuyen_de) || {};
+  // Uu tien nhe cac chuyen de con hay sai hoac chua luyen nhieu.
+  const trongSo = dsBat.map((ma) => {
+    const s = theo[ma] || { dung: 0, sai: 0 };
+    const tong = s.dung + s.sai;
+    if (tong === 0) return 1.5;
+    const tiLeSai = s.sai / tong;
+    return 1 + tiLeSai * 2;
+  });
+  const tongW = trongSo.reduce((a, b) => a + b, 0);
+  const u = new Uint32Array(1);
+  crypto.getRandomValues(u);
+  let r = (u[0] / 4294967296) * tongW;
+  for (let i = 0; i < dsBat.length; i++) {
+    r -= trongSo[i];
+    if (r <= 0) return dsBat[i];
+  }
+  return dsBat[dsBat.length - 1];
+}
+
+async function xacThucMaHoc(req, env, url, body = null) {
+  const raw = req.headers.get('x-ma-hoc') || url.searchParams.get('ma') || (body && body.ma) || '';
+  const ma = chuanHoaMaHoc(raw);
+  if (!ma) return null;
+  const r = await env.DB.prepare('SELECT v FROM cai_dat WHERE k=?').bind('hoc_ma:' + ma).first();
+  if (!r) return null;
+  const gd = Number(r.v);
+  if (!Number.isInteger(gd) || gd < 1) return null;
+  const cfg = await docHocCauHinhKhongTao(env, gd);
+  if (!cfg.ma_hoc || !bang(cfg.ma_hoc, ma)) return null;
+  return { gd, cfg };
+}
+
+function tomTatHomNay(tk, cfg, now) {
+  const homNay = ngayVN(now);
+  const h = (tk.ngay && tk.ngay[homNay]) || THONG_KE_NGAY_MAC_DINH();
+  return {
+    ngay: homNay,
+    giay_kiem: h.giay_kiem || 0,
+    tran_ngay_giay: cfg.tran_ngay_giay,
+    so_bai_dung: h.so_bai_dung || 0,
+    so_bai_sai_het: h.so_bai_sai_het || 0,
+    tu_lam: h.tu_lam || 0,
+    dung_goi_y_1: h.dung_goi_y_1 || 0,
+    dung_goi_y_2: h.dung_goi_y_2 || 0,
+    chuoi_dung: h.chuoi_dung || 0,
+    chuoi_max: h.chuoi_max || 0,
+  };
+}
+
+async function hocTrangThai(env, gd, cfg) {
+  const now = Date.now();
+  const [ch, tk, phien] = await Promise.all([docCauHinh(env, gd), docHocThongKe(env, gd), docHocPhien(env, gd)]);
+  const q = await docVaCapNhatQuyChoi(env, gd, ch, now);
+  return json({
+    now,
+    bat: cfg.bat,
+    chuyen_de_bat: cfg.chuyen_de,
+    do_kho: cfg.do_kho,
+    muc_thuong: {
+      khong_goi_y: cfg.thuong_khong_goi_y,
+      goi_y_1: cfg.thuong_goi_y_1,
+      goi_y_2: cfg.thuong_goi_y_2,
+    },
+    quy_choi_bat: q.bat,
+    quy_choi_dang_choi: q.dang_choi,
+    quy_choi_giay: giayConLive(q, now),
+    hom_nay: tomTatHomNay(tk, cfg, now),
+    bai_hien_tai: phien && phien.trang_thai === 'dang_lam' ? baiChoCon(phien, cfg) : null,
+    danh_sach_chuyen_de: CHUYEN_DE_TOAN7.filter((c) => cfg.chuyen_de.includes(c.ma)),
+  });
+}
+
+async function hocBaiMoi(env, gd, cfg, body) {
+  if (!cfg.bat) return loi('Bố mẹ đang tạm tắt mục bài tập Toán', 403);
+  const now = Date.now();
+  const [tk, phienCu] = await Promise.all([docHocThongKe(env, gd), docHocPhien(env, gd)]);
+  let cd = '';
+  let dangBai = '';
+  if (body && body.giong_bai_truoc && phienCu) {
+    cd = cfg.chuyen_de.includes(phienCu.chuyen_de) ? phienCu.chuyen_de : chonChuyenDeUuTien(cfg.chuyen_de, tk);
+    dangBai = phienCu.dang_bai || '';
+  } else if (body && body.chuyen_de && cfg.chuyen_de.includes(body.chuyen_de)) {
+    cd = body.chuyen_de;
+  } else {
+    cd = chonChuyenDeUuTien(cfg.chuyen_de, tk);
+  }
+
+  const bai = sinhBaiToan7({ chuyen_de: cd, do_kho: cfg.do_kho, dang_bai: dangBai });
+  let deBai = bai.de_bai;
+  if (cfg.bat_ai && bai.bai_loi_van && bai.du_kien_ai) {
+    const bt = await bienTauLoiVanAI(env, gd, bai, now);
+    if (bt && bt.de_bai) deBai = bt.de_bai;
+  }
+
+  const phien = {
+    bai_id: crypto.randomUUID(),
+    chuyen_de: bai.chuyen_de,
+    ten_chuyen_de: bai.ten_chuyen_de,
+    hoc_ky: bai.hoc_ky,
+    do_kho: bai.do_kho,
+    dang_bai: bai.dang_bai,
+    de_bai: deBai,
+    svg: bai.svg,
+    don_vi: bai.don_vi,
+    kieu_dap_an: bai.kieu_dap_an,
+    dap_an: bai.dap_an,
+    dap_an_hien_thi: bai.dap_an_hien_thi,
+    goi_y_1: bai.goi_y_1,
+    goi_y_2: bai.goi_y_2,
+    loi_giai: bai.loi_giai,
+    muc_goi_y: 0,
+    so_lan_sai: 0,
+    trang_thai: 'dang_lam',
+    da_thuong: false,
+    giay_thuong: 0,
+    tao_luc: now,
+  };
+  await ghiHocPhien(env, gd, phien);
+  return json({
+    bai: baiChoCon(phien, cfg),
+    hom_nay: tomTatHomNay(tk, cfg, now),
+  });
+}
+
+async function hocGoiY(env, gd, cfg, body) {
+  if (!cfg.bat) return loi('Bố mẹ đang tạm tắt mục bài tập Toán', 403);
+  const phien = await docHocPhien(env, gd);
+  if (!phien || phien.bai_id !== body.bai_id) return loi('Không tìm thấy bài tập đang làm', 404);
+  if (phien.trang_thai !== 'dang_lam') return loi('Bài này đã hoàn thành rồi', 409);
+
+  const mucMoi = Math.min(2, (Number(phien.muc_goi_y) || 0) + 1);
+  phien.muc_goi_y = mucMoi;
+  await ghiHocPhien(env, gd, phien);
+
+  const res = {
+    bai_id: phien.bai_id,
+    muc_goi_y: mucMoi,
+    goi_y_1: phien.goi_y_1,
+    thuong_du_kien: thuongTheoMuc(cfg, mucMoi),
+  };
+  if (mucMoi >= 2) res.goi_y_2 = phien.goi_y_2;
+  return json(res);
+}
+
+async function hocNop(env, gd, cfg, body) {
+  if (!cfg.bat) return loi('Bố mẹ đang tạm tắt mục bài tập Toán', 403);
+  const now = Date.now();
+  const phien = await docHocPhien(env, gd);
+  if (!phien || phien.bai_id !== body.bai_id) return loi('Không tìm thấy bài tập đang làm', 404);
+  if (phien.trang_thai !== 'dang_lam' || phien.da_thuong) return loi('Bài này đã được chấm xong rồi', 409);
+
+  const traLoi = String(body.tra_loi ?? '').trim().slice(0, 120);
+  const kq = chamDapAn(traLoi, phien.dap_an, phien.kieu_dap_an);
+  if (!kq.hop_le) {
+    return json({ dung: false, hop_le: false, loi_dinh_dang: kq.ly_do || 'Đáp số không đúng định dạng', so_lan_sai: phien.so_lan_sai, con_luot: Math.max(0, 3 - phien.so_lan_sai) });
+  }
+
+  const tk = await docHocThongKe(env, gd);
+  const homNay = ngayVN(now);
+  if (!tk.ngay[homNay]) tk.ngay[homNay] = THONG_KE_NGAY_MAC_DINH();
+  const h = tk.ngay[homNay];
+  if (!tk.theo_chuyen_de[phien.chuyen_de]) tk.theo_chuyen_de[phien.chuyen_de] = { dung: 0, sai: 0, tu_lam: 0, dung_goi_y: 0 };
+  const stCd = tk.theo_chuyen_de[phien.chuyen_de];
+
+  if (kq.dung) {
+    const muc = Number(phien.muc_goi_y) || 0;
+    const thuongGoc = thuongTheoMuc(cfg, muc);
+    const conTran = Math.max(0, cfg.tran_ngay_giay - (h.giay_kiem || 0));
+    const giayThuong = Math.min(thuongGoc, conTran);
+    const chamTran = thuongGoc > 0 && giayThuong < thuongGoc;
+
+    phien.trang_thai = 'da_xong';
+    phien.da_thuong = true;
+    phien.giay_thuong = giayThuong;
+
+    h.giay_kiem = (h.giay_kiem || 0) + giayThuong;
+    h.so_bai_dung = (h.so_bai_dung || 0) + 1;
+    if (muc === 0) h.tu_lam = (h.tu_lam || 0) + 1;
+    else if (muc === 1) h.dung_goi_y_1 = (h.dung_goi_y_1 || 0) + 1;
+    else h.dung_goi_y_2 = (h.dung_goi_y_2 || 0) + 1;
+    h.chuoi_dung = (h.chuoi_dung || 0) + 1;
+    if (h.chuoi_dung > (h.chuoi_max || 0)) h.chuoi_max = h.chuoi_dung;
+
+    stCd.dung = (stCd.dung || 0) + 1;
+    if (muc === 0) stCd.tu_lam = (stCd.tu_lam || 0) + 1;
+    else stCd.dung_goi_y = (stCd.dung_goi_y || 0) + 1;
+
+    // Cong thang vao quy_choi bang ham chuan (ton trong dang_choi / het_luc).
+    const ch = await docCauHinh(env, gd);
+    let q = await docVaCapNhatQuyChoi(env, gd, ch, now);
+    if (giayThuong > 0) {
+      q = dieuChinhQuyChoi(q, giayThuong, null, now).quy;
+      await ghiQuyChoi(env, gd, q);
+      const nhanGoiY = muc === 0 ? 'tự làm' : `gợi ý ${muc}`;
+      await ghiNhatKy(env, gd, null, 'hoc_toan', `Con làm đúng Toán 7 (${phien.ten_chuyen_de}, ${nhanGoiY}) → +${dinhDangGiay(giayThuong)} vào quỹ chơi (còn ${dinhDangGiay(giayConLive(q, now))})`, now);
+    }
+    await Promise.all([ghiHocPhien(env, gd, phien), ghiHocThongKe(env, gd, tk)]);
+
+    return json({
+      dung: true,
+      giay_thuong: giayThuong,
+      cham_tran: chamTran,
+      dap_an_hien_thi: phien.dap_an_hien_thi,
+      loi_giai: phien.loi_giai,
+      quy_choi_giay: giayConLive(q, now),
+      hom_nay: tomTatHomNay(tk, cfg, now),
+    });
+  }
+
+  // TRA LOI SAI
+  phien.so_lan_sai = (Number(phien.so_lan_sai) || 0) + 1;
+  if (phien.so_lan_sai >= 3) {
+    phien.trang_thai = 'da_xong';
+    phien.da_thuong = true;
+    phien.giay_thuong = 0;
+    h.so_bai_sai_het = (h.so_bai_sai_het || 0) + 1;
+    h.chuoi_dung = 0;
+    stCd.sai = (stCd.sai || 0) + 1;
+    await Promise.all([ghiHocPhien(env, gd, phien), ghiHocThongKe(env, gd, tk)]);
+    return json({
+      dung: false,
+      het_luot: true,
+      so_lan_sai: phien.so_lan_sai,
+      con_luot: 0,
+      dap_an_hien_thi: phien.dap_an_hien_thi,
+      loi_giai: phien.loi_giai,
+      cho_lam_tuong_tu: true,
+      hom_nay: tomTatHomNay(tk, cfg, now),
+    });
+  }
+
+  await ghiHocPhien(env, gd, phien);
+  let giaiThich = giaiThichLoiSaiCode(phien, traLoi);
+  let nguon = 'code';
+  if (cfg.bat_ai) {
+    const rAi = await giaiThichLoiSaiAI(env, gd, phien, traLoi, now);
+    giaiThich = rAi.text;
+    nguon = rAi.nguon;
+  }
+  return json({
+    dung: false,
+    het_luot: false,
+    so_lan_sai: phien.so_lan_sai,
+    con_luot: 3 - phien.so_lan_sai,
+    giai_thich: giaiThich,
+    nguon_giai_thich: nguon,
+  });
+}
+
+async function hocBoTongQuan(env, gd, url) {
+  const now = Date.now();
+  const [cfg, tk, luotAi] = await Promise.all([
+    docHocCauHinh(env, gd),
+    docHocThongKe(env, gd),
+    docLuotAIHomNay(env, gd, now),
+  ]);
+  const homNay = tomTatHomNay(tk, cfg, now);
+  // 7 ngay gan nhat
+  const bayNgay = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = ngayVN(now - i * 864e5);
+    const r = (tk.ngay && tk.ngay[d]) || THONG_KE_NGAY_MAC_DINH();
+    bayNgay.push({ ngay: d, giay_kiem: r.giay_kiem || 0, so_bai_dung: r.so_bai_dung || 0, tu_lam: r.tu_lam || 0, so_bai_sai_het: r.so_bai_sai_het || 0 });
+  }
+  const theoCd = CHUYEN_DE_TOAN7.map((c) => {
+    const s = (tk.theo_chuyen_de && tk.theo_chuyen_de[c.ma]) || { dung: 0, sai: 0, tu_lam: 0, dung_goi_y: 0 };
+    const tong = (s.dung || 0) + (s.sai || 0);
+    return {
+      ma: c.ma,
+      ten: c.ten,
+      hoc_ky: c.hoc_ky,
+      dung: s.dung || 0,
+      sai: s.sai || 0,
+      tu_lam: s.tu_lam || 0,
+      dung_goi_y: s.dung_goi_y || 0,
+      ti_le_dung: tong > 0 ? Math.round(((s.dung || 0) * 100) / tong) : null,
+    };
+  });
+  return json({
+    now,
+    cau_hinh: cfg,
+    link_hoc: `${url.origin}/hoc?ma=${cfg.ma_hoc}`,
+    co_gemini_key: !!String(env.GEMINI_API_KEY || '').trim(),
+    gemini_model: String(env.GEMINI_MODEL || GEMINI_MODEL_MAC_DINH),
+    ai_hom_nay: { dem: luotAi.dem, toi_da: TOI_DA_AI_NGAY },
+    hom_nay: homNay,
+    bay_ngay: bayNgay,
+    theo_chuyen_de: theoCd,
+    danh_sach_chuyen_de: CHUYEN_DE_TOAN7,
+  });
+}
+
+async function hocBoCaiDat(req, env, gd, url) {
+  const b = await docBody(req);
+  const cu = await docHocCauHinh(env, gd);
+  const r = chuanHoaHocCauHinh(b, cu);
+  if (r.loi) return loi(r.loi);
+  const cfg = r.cau_hinh;
+  const maCu = cu.ma_hoc;
+  if (b.doi_ma_hoc === true) {
+    cfg.ma_hoc = await capMaHocMoi(env);
+  }
+  await ghiHocCauHinh(env, gd, cfg, maCu);
+  await ghiNhatKy(env, gd, null, 'hoc_toan', `Bố mẹ lưu cài đặt bài tập Toán 7: ${cfg.bat ? 'BẬT' : 'tắt'}, ${cfg.chuyen_de.length} chuyên đề, trần ${Math.round(cfg.tran_ngay_giay / 60)}p/ngày${b.doi_ma_hoc ? ' (đã đổi mã học)' : ''}`);
+  return hocBoTongQuan(env, gd, url);
 }
 
 // ---------- Cap nhat tu xa (OTA) trong bang cai_dat (khong can migration D1) ----------
@@ -477,7 +917,7 @@ async function docQuyTac(env, gd) {
 }
 
 // ---------- Ban gui xuong may con ----------
-async function banChoMay(env, gd, g, ch, q, now, capNhatLenh = null) {
+async function banChoMay(env, gd, g, ch, q, now, capNhatLenh = null, hocBat = true, serverHost = '') {
   const mien = new Set();
   const url = new Set();
   const exe = new Set();
@@ -501,13 +941,20 @@ async function banChoMay(env, gd, g, ch, q, now, capNhatLenh = null) {
   const { results: qd } = await env.DB.prepare(
     "SELECT id,loai,trang_thai,xu_ly_phut AS phut FROM yeu_cau WHERE gd=? AND trang_thai!='cho' AND xu_ly_luc > ?").bind(gd, now - 15 * 60e3).all();
   const choChup = !!g.cho_chup;
+  const urlCho = danhSachCho(ch);
+  // Tu dong cho phep /hoc va /api/hoc trong che do chi_cho_phep khi bat bai tap Toan (chay ngay tren agent 1.8.0!).
+  if (urlCho.length > 0 && hocBat && serverHost) {
+    for (const pHoc of [`${serverHost}/hoc`, `${serverHost}/api/hoc`]) {
+      if (!urlCho.includes(pHoc)) urlCho.push(pHoc);
+    }
+  }
   return {
     now,
     bat: ch.bat,
     ten_mien: [...mien].sort(),
     url_chan: [...url].sort(),
     tien_trinh: [...exe].sort(),
-    url_cho: danhSachCho(ch), // agent >= 1.5.3: chan "*" + URLAllowlist trong gio chan
+    url_cho: urlCho, // agent >= 1.5.3: chan "*" + URLAllowlist trong gio chan
     tieu_de_chan: [...tieuDe].sort(), // agent >= 1.5.2: tab co tieu de khop trong gio chan => dong trinh duyet
     giai_lao: ch.giai_lao,
     gio_khoa: ch.gio_khoa || [],
@@ -619,13 +1066,14 @@ async function mayHoi(req, env, ctx, xt) {
   if (body.trang_thai_cap_nhat && typeof body.trang_thai_cap_nhat === 'object') {
     await luuTrangThaiCapNhatTuMay(env, gd, id, body.trang_thai_cap_nhat, now);
   }
-  const [phatHanh, cn] = await Promise.all([docPhatHanh(env), docCapNhat(env, gd)]);
+  const [phatHanh, cn, hocCfg] = await Promise.all([docPhatHanh(env), docCapNhat(env, gd), docHocCauHinhKhongTao(env, gd)]);
   if (cn.yeu_cau_cap_nhat && cn.yeu_cau_cap_nhat.phien_ban_dich && soSanhSemVer(mayVer, cn.yeu_cau_cap_nhat.phien_ban_dich) >= 0) {
     cn.yeu_cau_cap_nhat = null;
     await ghiCapNhat(env, gd, cn);
   }
   const capNhatLenh = tinhLenhCapNhatChoMay(phatHanh, cn, mayVer, now);
-  return json(await banChoMay(env, gd, g, ch, q, now, capNhatLenh));
+  const serverHost = new URL(req.url).host;
+  return json(await banChoMay(env, gd, g, ch, q, now, capNhatLenh, hocCfg.bat !== false, serverHost));
 }
 
 async function mayCapNhat(req, env, xt) {
@@ -1077,6 +1525,16 @@ export default {
         if (p === '/api/may/ma-ghep' && req.method === 'POST') return json({ ma_ghep: await taoGhep(env, xt.gd) });
         return loi('Không có API này', 404);
       }
+      if (p.startsWith('/api/hoc/')) {
+        const bodyHoc = req.method === 'POST' ? await docBody(req) : null;
+        const xtHoc = await xacThucMaHoc(req, env, url, bodyHoc);
+        if (!xtHoc) return loi('Mã học bài không đúng', 401);
+        if (p === '/api/hoc/trang-thai' && req.method === 'GET') return await hocTrangThai(env, xtHoc.gd, xtHoc.cfg);
+        if (p === '/api/hoc/bai-moi' && req.method === 'POST') return await hocBaiMoi(env, xtHoc.gd, xtHoc.cfg, bodyHoc || {});
+        if (p === '/api/hoc/goi-y' && req.method === 'POST') return await hocGoiY(env, xtHoc.gd, xtHoc.cfg, bodyHoc || {});
+        if (p === '/api/hoc/nop' && req.method === 'POST') return await hocNop(env, xtHoc.gd, xtHoc.cfg, bodyHoc || {});
+        return loi('Không có API này', 404);
+      }
       if (p === '/api/dang-nhap' && req.method === 'POST') return await dangNhap(req, env);
       if (p === '/api/dang-xuat' && req.method === 'POST') return await dangXuat(req, env);
       if (p === '/api/dang-ky' && req.method === 'POST') return await dangKy(req, env, ctx);
@@ -1093,6 +1551,8 @@ export default {
         if (p === '/api/quy-choi/bat-dau' && req.method === 'POST') return await boBatDauQuyChoi(env, gd);
         if (p === '/api/quy-choi/tam-dung' && req.method === 'POST') return await boTamDungQuyChoi(env, gd);
         if (p === '/api/quy-choi/dieu-chinh' && req.method === 'POST') return await boDieuChinhQuyChoi(req, env, gd);
+        if (p === '/api/hoc-bo/tong-quan' && req.method === 'GET') return await hocBoTongQuan(env, gd, url);
+        if (p === '/api/hoc-bo/cai-dat' && req.method === 'POST') return await hocBoCaiDat(req, env, gd, url);
         if (p === '/api/cap-nhat/yeu-cau' && req.method === 'POST') return await yeuCauCapNhat(env, gd);
         if (p === '/api/cap-nhat/cai-dat' && req.method === 'POST') return await caiDatCapNhat(req, env, gd);
         if (p === '/api/cap-nhat/phat-hanh' && req.method === 'POST') return await luuPhatHanh(req, env, gd);

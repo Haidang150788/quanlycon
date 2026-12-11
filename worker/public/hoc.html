@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e3a8a">
+<title>Luyện Toán 7 — Đổi phút chơi</title>
+<link rel="icon" href="/icon-192.png">
+<style>
+:root{
+  --bg:#f1f5f9;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;
+  --brand:#2563eb;--brand-dark:#1d4ed8;--brand-soft:#eff6ff;
+  --green:#16a34a;--green-soft:#ecfdf5;--green-line:#86efac;
+  --amber:#d97706;--amber-soft:#fffbeb;--amber-line:#fcd34d;
+  --red:#dc2626;--red-soft:#fef2f2;--red-line:#fca5a5;
+  --radius:16px;--shadow:0 8px 28px rgba(15,23,42,.07);
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#eef2ff 0%,var(--bg) 260px);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.an{display:none!important}
+
+/* Header */
+.topbar{background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 100%);color:#fff;padding:14px 20px;box-shadow:0 4px 16px rgba(30,58,138,.18)}
+.topbar-in{max-width:860px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{margin:0;font-size:20px;font-weight:800;letter-spacing:-.01em}
+.brand span{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.18)}
+.stats{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:rgba(255,255,255,.16);backdrop-filter:blur(6px);font-size:14px;font-weight:700}
+.pill.fund{background:#fff;color:#0f172a;box-shadow:0 2px 8px rgba(0,0,0,.12);transition:transform .25s ease}
+.pill.fund.pop{transform:scale(1.12);background:#dcfce7;color:#14532d}
+.pill.streak{background:rgba(251,191,36,.25);color:#fef3c7}
+.btn-mini{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:99px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer}
+.btn-mini:hover{background:rgba(255,255,255,.24)}
+
+/* Progress strip */
+.prog-wrap{max-width:860px;margin:16px auto 0;padding:0 18px}
+.prog-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;box-shadow:0 2px 10px rgba(15,23,42,.03)}
+.prog-head{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:8px;gap:8px;flex-wrap:wrap}
+.prog-head b{color:var(--brand-dark)}
+.prog-bar{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;width:0%;background:linear-gradient(90deg,#22c55e,#16a34a);border-radius:99px;transition:width .4s ease}
+
+/* Main container */
+main{max-width:860px;margin:14px auto 40px;padding:0 18px}
+
+/* Topic chips */
+.topics{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{border:1.5px solid var(--line);background:var(--card);color:#334155;border-radius:99px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
+.chip:hover{border-color:#93c5fd;background:var(--brand-soft)}
+.chip.active{border-color:var(--brand);background:var(--brand);color:#fff}
+
+/* Problem Card */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.card-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tag{font-size:12px;font-weight:700;padding:4px 10px;border-radius:8px;background:var(--brand-soft);color:var(--brand-dark)}
+.tag.vd{background:#f3e8ff;color:#7e22ce}
+.tag.cb{background:#ecfeff;color:#0e7490}
+
+/* Reward ladder */
+.ladder{display:inline-flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid var(--line);border-radius:99px;padding:4px 8px;font-size:12px;font-weight:700}
+.tier{padding:3px 9px;border-radius:99px;color:var(--muted)}
+.tier.now{background:var(--green);color:#fff;box-shadow:0 2px 6px rgba(22,163,74,.28)}
+.tier.passed{text-decoration:line-through;opacity:.45}
+
+.problem-text{font-size:20px;line-height:1.65;color:var(--ink);white-space:pre-line;margin:0 0 18px;font-weight:500}
+.problem-text sup{font-size:70%;vertical-align:super}
+.svg-wrap{display:flex;justify-content:center;margin:4px 0 20px}
+.svg-wrap svg{max-width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#f8fafc}
+
+/* Answer area */
+.ans-row{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.ans-input-box{flex:1;min-width:220px;display:flex;align-items:center;background:#f8fafc;border:2px solid #cbd5e1;border-radius:12px;padding:0 14px;transition:border-color .15s,box-shadow .15s}
+.ans-input-box:focus-within{border-color:var(--brand);background:#fff;box-shadow:0 0 0 4px rgba(37,99,235,.12)}
+.ans-input-box input{flex:1;border:0;background:transparent;font-size:22px;font-weight:700;color:var(--ink);padding:13px 4px;outline:none;width:100%}
+.ans-unit{font-size:15px;font-weight:700;color:var(--muted);white-space:nowrap;padding-left:8px}
+.btn{border:0;border-radius:12px;padding:13px 22px;font:inherit;font-weight:700;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:var(--brand);color:#fff;font-size:16px;min-width:136px}
+.btn-primary:hover:not(:disabled){background:var(--brand-dark)}
+.btn-green{background:var(--green);color:#fff;font-size:16px}
+.btn-green:hover:not(:disabled){background:#15803d}
+.btn-soft{background:#f1f5f9;color:#1e293b;border:1px solid var(--line);font-size:14px;padding:10px 15px}
+.btn-soft:hover:not(:disabled){background:#e2e8f0}
+.btn-hint{background:var(--amber-soft);color:#92400e;border:1.5px solid var(--amber-line);font-size:14px;padding:10px 16px}
+.btn-hint:hover:not(:disabled){background:#fef3c7}
+
+/* Math keypad */
+.keypad{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;align-items:center}
+.keypad span{font-size:12px;color:var(--muted);margin-right:4px}
+.key{border:1px solid var(--line);background:#f8fafc;color:var(--ink);border-radius:9px;min-width:40px;height:36px;padding:0 10px;font-size:16px;font-weight:700;cursor:pointer}
+.key:hover{background:#e2e8f0}
+
+/* Hints & Feedback */
+.actions-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding-top:16px;border-top:1px dashed var(--line)}
+.hint-box{margin-top:14px;background:var(--amber-soft);border:1.5px solid var(--amber-line);border-radius:12px;padding:13px 16px;color:#78350f;font-size:15px}
+.hint-box b{display:block;margin-bottom:3px;font-size:13px;text-transform:uppercase;letter-spacing:.03em;color:#b45309}
+
+.fb{margin-top:16px;border-radius:14px;padding:16px 18px;font-size:15px;line-height:1.6}
+.fb.err{background:var(--red-soft);border:1.5px solid var(--red-line);color:#991b1b}
+.fb.tutor{background:#eef2ff;border:1.5px solid #a5b4fc;color:#1e1b4b}
+.fb.ok{background:var(--green-soft);border:1.5px solid var(--green-line);color:#14532d}
+.fb.done0{background:#fff7ed;border:1.5px solid #fdba74;color:#7c2d12}
+.fb-title{font-size:17px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.solution{margin-top:12px;background:rgba(255,255,255,.8);border:1px solid rgba(15,23,42,.08);border-radius:10px;padding:12px 14px;white-space:pre-line;color:var(--ink);font-size:15px}
+.solution b{display:block;font-size:13px;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+.next-row{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px}
+
+/* Code Login Screen */
+.login-wrap{max-width:420px;margin:80px auto;padding:0 18px}
+.login-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:var(--shadow);text-align:center}
+.login-card h2{margin:8px 0 6px;font-size:22px}
+.login-card p{margin:0 0 18px;color:var(--muted);font-size:14px}
+.code-input{width:100%;font-size:26px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;text-align:center;padding:14px;border:2px solid #cbd5e1;border-radius:12px;background:#f8fafc;outline:none;margin-bottom:12px}
+.code-input:focus{border-color:var(--brand);background:#fff}
+.err-msg{color:var(--red);font-size:14px;min-height:22px;margin-top:8px}
+
+/* Confetti dots */
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.dot{position:absolute;width:10px;height:10px;border-radius:3px;animation:fall 1.1s ease-out forwards}
+@keyframes fall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(420px) rotate(540deg);opacity:0}}
+
+@media (max-width:600px){
+  .card{padding:18px}
+  .problem-text{font-size:18px}
+  .ans-input-box input{font-size:19px}
+  .btn-primary{width:100%}
+}
+</style>
+</head>
+<body>
+
+<div id="manMa" class="login-wrap an">
+  <div class="login-card">
+    <div style="font-size:44px">📐</div>
+    <h2>Luyện Toán 7 đổi phút chơi</h2>
+    <p>Nhập <b>Mã học bài</b> gồm 6 ký tự (hoặc mở đúng link bố mẹ gửi) để bắt đầu làm bài.</p>
+    <input id="oMaHoc" class="code-input" maxlength="8" autocomplete="off" placeholder="VD: K7M4P9">
+    <button id="nutVaoHoc" class="btn btn-primary" style="width:100%">Bắt đầu học →</button>
+    <div id="loiMa" class="err-msg"></div>
+  </div>
+</div>
+
+<div id="manHoc" class="an">
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <h1>📐 Luyện Toán 7</h1>
+        <span>Đổi phút chơi</span>
+      </div>
+      <div class="stats">
+        <div class="pill fund" id="pillQuy" title="Quỹ phút chơi hiện có">🎮 <span id="soQuy">00:00</span></div>
+        <div class="pill streak" id="pillChuoi">🔥 <span id="soChuoi">0</span></div>
+        <button class="btn-mini" id="nutDoiMa">Đổi mã</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="prog-wrap">
+    <div class="prog-box">
+      <div class="prog-head">
+        <span>Hôm nay đã kiếm: <b id="txtKiem">0 / 20 phút</b> (<span id="txtSoBai">0</span> bài đúng)</span>
+        <span id="txtTrangThaiTran" style="font-size:13px;color:var(--muted)"></span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="thanhTienDo"></div></div>
+    </div>
+  </div>
+
+  <main>
+    <div class="topics" id="dsChuyenDe"></div>
+
+    <div id="hopTat" class="card an" style="text-align:center;padding:36px 24px">
+      <div style="font-size:42px;margin-bottom:8px">⏸️</div>
+      <h2 style="margin:0 0 6px">Mục bài tập Toán đang tạm tắt</h2>
+      <p style="margin:0;color:var(--muted)">Nhờ bố mẹ bật lại mục "Bài tập Toán lớp 7" trên trang điều khiển nhé.</p>
+    </div>
+
+    <div id="theBai" class="card">
+      <div class="card-meta">
+        <div class="tags">
+          <span class="tag" id="nhanCD">Đang tải…</span>
+          <span class="tag cb" id="nhanDoKho">Cơ bản</span>
+        </div>
+        <div class="ladder" id="thangThuong" title="Càng tự làm không cần gợi ý, thưởng càng cao!">
+          <span class="tier now" id="tier0">+2p</span>
+          <span style="color:#cbd5e1">→</span>
+          <span class="tier" id="tier1">+1p</span>
+          <span style="color:#cbd5e1">→</span>
+          <span class="tier" id="tier2">+0,5p</span>
+        </div>
+      </div>
+
+      <div id="noiDungDe" class="problem-text">Đang tạo bài toán…</div>
+      <div id="khungSvg" class="svg-wrap an"></div>
+
+      <div id="khuNhap">
+        <div class="ans-row">
+          <div class="ans-input-box">
+            <input id="oDapAn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Nhập đáp số…">
+            <span id="nhanDonVi" class="ans-unit an"></span>
+          </div>
+          <button id="nutNop" class="btn btn-primary">Nộp bài ↵</button>
+        </div>
+        <div class="keypad">
+          <span>Phím nhanh:</span>
+          <button class="key" type="button" data-k="-">−</button>
+          <button class="key" type="button" data-k="/">/</button>
+          <button class="key" type="button" data-k=",">,</button>
+          <button class="key" type="button" data-k="; ">;</button>
+          <button class="key" type="button" data-k="°">°</button>
+          <button class="key" type="button" data-k="BS">⌫</button>
+        </div>
+      </div>
+
+      <div id="hopGoiY1" class="hint-box an"><b>💡 Gợi ý 1 (hướng giải)</b><div id="ndGoiY1"></div></div>
+      <div id="hopGoiY2" class="hint-box an"><b>💡 Gợi ý 2 (bước tính chi tiết)</b><div id="ndGoiY2"></div></div>
+
+      <div id="hopPhanHoi" class="fb an"></div>
+
+      <div class="actions-bar" id="thanhTacVu">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+          <button id="nutGoiY" class="btn btn-hint" type="button">💡 Gợi ý 1</button>
+          <span id="txtConLuot" style="font-size:13px;color:var(--muted)"></span>
+        </div>
+        <button id="nutDoiBai" class="btn btn-soft" type="button">Đổi bài khác ↻</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let MA_HOC = '';
+let TRANG_THAI = null;
+let BAI = null;
+let CD_CHON = ''; // '' = tu dong on tap
+
+const fmtGiay = (s) => {
+  const n = Math.max(0, Math.trunc(Number(s) || 0));
+  const h = Math.floor(n / 3600), m = Math.floor((n % 3600) / 60), g = n % 60;
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(g).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(g).padStart(2, '0')}`;
+};
+const fmtPhutThuong = (s) => {
+  const p = Number(s || 0) / 60;
+  return (Number.isInteger(p) ? String(p) : String(Math.round(p * 10) / 10).replace('.', ',')) + 'p';
+};
+const fmtPhutDayDu = (s) => {
+  const p = Number(s || 0) / 60;
+  return (Number.isInteger(p) ? String(p) : String(Math.round(p * 10) / 10).replace('.', ',')) + ' phút';
+};
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+// Chuyen ky hieu mu x^3, (-2)^4 thanh the <sup> de doc dep mat (van an toan vi da escapeHtml truoc).
+function formatToan(text) {
+  return escapeHtml(text)
+    .replace(/\^\(([^)]+)\)/g, '<sup>$1</sup>')
+    .replace(/\^(\d+)/g, '<sup>$1</sup>');
+}
+
+async function goiApi(duong, body) {
+  const opts = { headers: { 'x-ma-hoc': MA_HOC } };
+  if (body !== undefined) {
+    opts.method = 'POST';
+    opts.headers['content-type'] = 'application/json';
+    opts.body = JSON.stringify(body);
+  }
+  const r = await fetch('/api/hoc/' + duong, opts);
+  const j = await r.json().catch(() => ({ loi: 'Lỗi kết nối mạng' }));
+  if (r.status === 401) {
+    hienManMa('Mã học bài chưa đúng hoặc đã được bố mẹ đổi mới.');
+    throw new Error('sai-ma');
+  }
+  if (!r.ok) throw new Error(j.loi || 'Có lỗi xảy ra');
+  return j;
+}
+
+function hienManMa(loi = '') {
+  $('manHoc').classList.add('an');
+  $('manMa').classList.remove('an');
+  $('loiMa').textContent = loi;
+  $('oMaHoc').focus();
+}
+
+function banPhaoHoa() {
+  const wrap = document.createElement('div');
+  wrap.className = 'confetti';
+  const colors = ['#22c55e', '#3b82f6', '#f59e0b', '#ec4899', '#8b5cf6'];
+  for (let i = 0; i < 28; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot';
+    d.style.left = (10 + Math.random() * 80) + '%';
+    d.style.top = (15 + Math.random() * 20) + '%';
+    d.style.background = colors[i % colors.length];
+    d.style.animationDelay = (Math.random() * 0.25) + 's';
+    wrap.appendChild(d);
+  }
+  document.body.appendChild(wrap);
+  setTimeout(() => wrap.remove(), 1400);
+}
+
+function capNhatHeader(quyGiay, homNay, popQuy = false) {
+  if (quyGiay !== undefined && quyGiay !== null) {
+    $('soQuy').textContent = fmtGiay(quyGiay);
+    if (popQuy) {
+      $('pillQuy').classList.add('pop');
+      setTimeout(() => $('pillQuy').classList.remove('pop'), 700);
+    }
+  }
+  if (homNay) {
+    $('soChuoi').textContent = String(homNay.chuoi_dung || 0);
+    const kiem = homNay.giay_kiem || 0;
+    const tran = homNay.tran_ngay_giay || 1200;
+    const pct = Math.min(100, Math.round((kiem * 100) / Math.max(1, tran)));
+    $('txtKiem').textContent = `${fmtPhutDayDu(kiem)} / ${fmtPhutDayDu(tran)}`;
+    $('txtSoBai').textContent = String(homNay.so_bai_dung || 0);
+    $('thanhTienDo').style.width = pct + '%';
+    $('txtTrangThaiTran').textContent = kiem >= tran ? '🏆 Đã đạt trần thưởng hôm nay!' : `Còn kiếm thêm được ${fmtPhutDayDu(tran - kiem)}`;
+  }
+}
+
+function veChuyenDe() {
+  const box = $('dsChuyenDe');
+  box.innerHTML = '';
+  const ds = (TRANG_THAI && TRANG_THAI.danh_sach_chuyen_de) || [];
+  const taoChip = (ma, ten) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip' + (CD_CHON === ma ? ' active' : '');
+    b.textContent = ten;
+    b.onclick = () => {
+      CD_CHON = ma;
+      veChuyenDe();
+      layBaiMoi(false);
+    };
+    box.appendChild(b);
+  };
+  taoChip('', '✨ Tự động ôn tập');
+  for (const c of ds) taoChip(c.ma, c.ten);
+}
+
+function veThangThuong(muc) {
+  const mt = (TRANG_THAI && TRANG_THAI.muc_thuong) || { khong_goi_y: 120, goi_y_1: 60, goi_y_2: 30 };
+  const t = [
+    { el: $('tier0'), v: mt.khong_goi_y },
+    { el: $('tier1'), v: mt.goi_y_1 },
+    { el: $('tier2'), v: mt.goi_y_2 },
+  ];
+  t.forEach((item, idx) => {
+    item.el.textContent = '+' + fmtPhutThuong(item.v);
+    item.el.className = 'tier' + (idx === muc ? ' now' : idx < muc ? ' passed' : '');
+  });
+  const nut = $('nutGoiY');
+  if (muc === 0) {
+    nut.classList.remove('an');
+    nut.textContent = `💡 Gợi ý 1 (còn +${fmtPhutDayDu(mt.goi_y_1)})`;
+  } else if (muc === 1) {
+    nut.classList.remove('an');
+    nut.textContent = `💡 Gợi ý 2 (còn +${fmtPhutDayDu(mt.goi_y_2)})`;
+  } else {
+    nut.classList.add('an');
+  }
+}
+
+function veBai(b) {
+  BAI = b;
+  $('nhanCD').textContent = b.ten_chuyen_de || b.chuyen_de;
+  $('nhanDoKho').textContent = b.do_kho === 'van_dung' ? 'Vận dụng' : 'Cơ bản';
+  $('nhanDoKho').className = 'tag ' + (b.do_kho === 'van_dung' ? 'vd' : 'cb');
+  $('noiDungDe').innerHTML = formatToan(b.de_bai);
+
+  const svgBox = $('khungSvg');
+  if (b.svg) {
+    svgBox.innerHTML = b.svg;
+    svgBox.classList.remove('an');
+  } else {
+    svgBox.innerHTML = '';
+    svgBox.classList.add('an');
+  }
+
+  $('oDapAn').value = '';
+  $('oDapAn').disabled = false;
+  $('nutNop').disabled = false;
+  $('oDapAn').placeholder = b.kieu_dap_an === 'tap_so'
+    ? 'Nhập 2 nghiệm, vd: 5; -1'
+    : 'Nhập đáp số (vd: -3/4 hoặc 60)…';
+  if (b.don_vi) {
+    $('nhanDonVi').textContent = b.don_vi;
+    $('nhanDonVi').classList.remove('an');
+  } else {
+    $('nhanDonVi').classList.add('an');
+  }
+
+  $('khuNhap').classList.remove('an');
+  $('thanhTacVu').classList.remove('an');
+  $('hopPhanHoi').className = 'fb an';
+  $('hopPhanHoi').innerHTML = '';
+
+  const muc = Number(b.muc_goi_y) || 0;
+  $('hopGoiY1').classList.toggle('an', muc < 1);
+  if (muc >= 1) $('ndGoiY1').innerHTML = formatToan(b.goi_y_1 || '');
+  $('hopGoiY2').classList.toggle('an', muc < 2);
+  if (muc >= 2) $('ndGoiY2').innerHTML = formatToan(b.goi_y_2 || '');
+
+  veThangThuong(muc);
+  $('txtConLuot').textContent = b.so_lan_sai > 0 ? `Còn ${Math.max(0, 3 - b.so_lan_sai)} lần thử` : '';
+  $('oDapAn').focus();
+}
+
+async function layBaiMoi(giongBaiTruoc = false) {
+  $('noiDungDe').textContent = 'Đang tạo bài toán mới…';
+  $('khungSvg').classList.add('an');
+  $('hopPhanHoi').className = 'fb an';
+  try {
+    const r = await goiApi('bai-moi', {
+      chuyen_de: giongBaiTruoc ? '' : CD_CHON,
+      giong_bai_truoc: giongBaiTruoc,
+    });
+    if (r.hom_nay) capNhatHeader(undefined, r.hom_nay);
+    veBai(r.bai);
+  } catch (e) {
+    if (e.message !== 'sai-ma') {
+      $('hopPhanHoi').className = 'fb err';
+      $('hopPhanHoi').textContent = e.message;
+    }
+  }
+}
+
+async function taiTrangThai() {
+  try {
+    const r = await goiApi('trang-thai');
+    TRANG_THAI = r;
+    $('manMa').classList.add('an');
+    $('manHoc').classList.remove('an');
+    capNhatHeader(r.quy_choi_giay, r.hom_nay);
+    veChuyenDe();
+    if (!r.bat) {
+      $('hopTat').classList.remove('an');
+      $('theBai').classList.add('an');
+      return;
+    }
+    $('hopTat').classList.add('an');
+    $('theBai').classList.remove('an');
+    if (r.bai_hien_tai) veBai(r.bai_hien_tai);
+    else await layBaiMoi(false);
+  } catch (e) {
+    if (e.message !== 'sai-ma') hienManMa(e.message);
+  }
+}
+
+$('nutGoiY').onclick = async () => {
+  if (!BAI) return;
+  $('nutGoiY').disabled = true;
+  try {
+    const r = await goiApi('goi-y', { bai_id: BAI.bai_id });
+    BAI.muc_goi_y = r.muc_goi_y;
+    if (r.goi_y_1) { $('ndGoiY1').innerHTML = formatToan(r.goi_y_1); $('hopGoiY1').classList.remove('an'); }
+    if (r.goi_y_2) { $('ndGoiY2').innerHTML = formatToan(r.goi_y_2); $('hopGoiY2').classList.remove('an'); }
+    veThangThuong(r.muc_goi_y);
+  } catch (e) {
+    if (e.message !== 'sai-ma') alert(e.message);
+  } finally {
+    $('nutGoiY').disabled = false;
+  }
+};
+
+async function nopBai() {
+  if (!BAI || BAI.trang_thai === 'da_xong') return;
+  const val = $('oDapAn').value.trim();
+  if (!val) { $('oDapAn').focus(); return; }
+  $('nutNop').disabled = true;
+  $('nutNop').textContent = 'Đang chấm…';
+  try {
+    const r = await goiApi('nop', { bai_id: BAI.bai_id, tra_loi: val });
+    const fb = $('hopPhanHoi');
+    if (r.hop_le === false) {
+      fb.className = 'fb err';
+      fb.textContent = r.loi_dinh_dang || 'Định dạng đáp số chưa đúng.';
+      $('oDapAn').focus();
+      return;
+    }
+    if (r.dung) {
+      BAI.trang_thai = 'da_xong';
+      $('khuNhap').classList.add('an');
+      $('thanhTacVu').classList.add('an');
+      capNhatHeader(r.quy_choi_giay, r.hom_nay, r.giay_thuong > 0);
+      banPhaoHoa();
+      let tieuDe = r.giay_thuong > 0
+        ? `🎉 Chính xác! +${fmtPhutDayDu(r.giay_thuong)} vào Quỹ chơi`
+        : '🎉 Chính xác! (Đã đạt trần thưởng hôm nay — rất giỏi!)';
+      if (r.cham_tran && r.giay_thuong > 0) tieuDe += ' (chạm trần hôm nay)';
+      fb.className = 'fb ok';
+      fb.innerHTML = `<div class="fb-title"><span>${escapeHtml(tieuDe)}</span><span>Đáp án: ${escapeHtml(r.dap_an_hien_thi)}</span></div>` +
+        `<div class="solution"><b>Lời giải chuẩn để đối chiếu</b>${formatToan(r.loi_giai)}</div>` +
+        `<div class="next-row"><button class="btn btn-green" id="nutTiep">Bài tiếp theo →</button></div>`;
+      $('nutTiep').onclick = () => layBaiMoi(false);
+      $('nutTiep').focus();
+      return;
+    }
+    if (r.het_luot) {
+      BAI.trang_thai = 'da_xong';
+      $('khuNhap').classList.add('an');
+      $('thanhTacVu').classList.add('an');
+      capNhatHeader(undefined, r.hom_nay);
+      fb.className = 'fb done0';
+      fb.innerHTML = `<div class="fb-title"><span>Chưa đúng ở 3 lần thử — xem kỹ lời giải rồi gỡ điểm nhé!</span><span>Đáp án đúng: ${escapeHtml(r.dap_an_hien_thi)}</span></div>` +
+        `<div class="solution"><b>Lời giải chi tiết từng bước</b>${formatToan(r.loi_giai)}</div>` +
+        `<div class="next-row"><button class="btn btn-primary" id="nutTuongTu">🔄 Làm bài tương tự đổi số →</button><button class="btn btn-soft" id="nutKhac">Sang bài khác</button></div>`;
+      $('nutTuongTu').onclick = () => layBaiMoi(true);
+      $('nutKhac').onclick = () => layBaiMoi(false);
+      $('nutTuongTu').focus();
+      return;
+    }
+    // Sai < 3 lan
+    BAI.so_lan_sai = r.so_lan_sai;
+    $('txtConLuot').textContent = `Còn ${r.con_luot} lần thử`;
+    fb.className = 'fb tutor';
+    const nhanNguon = r.nguon_giai_thich === 'ai' ? '🤖 Gia sư gợi ý sửa lỗi' : '💡 Gợi ý sửa lỗi';
+    fb.innerHTML = `<div class="fb-title"><span>${nhanNguon}</span><span style="font-size:13px;font-weight:700">Còn ${r.con_luot} lần thử</span></div>` +
+      `<div>${formatToan(r.giai_thich || 'Con kiểm tra lại phép tính nhé!')}</div>`;
+    $('oDapAn').select();
+    $('oDapAn').focus();
+  } catch (e) {
+    if (e.message !== 'sai-ma') {
+      $('hopPhanHoi').className = 'fb err';
+      $('hopPhanHoi').textContent = e.message;
+    }
+  } finally {
+    $('nutNop').disabled = false;
+    $('nutNop').textContent = 'Nộp bài ↵';
+  }
+}
+
+$('nutNop').onclick = nopBai;
+$('oDapAn').onkeydown = (e) => { if (e.key === 'Enter') nopBai(); };
+$('nutDoiBai').onclick = () => layBaiMoi(false);
+
+document.querySelectorAll('.key').forEach((b) => {
+  b.onclick = () => {
+    const inp = $('oDapAn');
+    const k = b.dataset.k;
+    if (k === 'BS') {
+      inp.value = inp.value.slice(0, -1);
+    } else {
+      const s = inp.selectionStart ?? inp.value.length;
+      const e = inp.selectionEnd ?? inp.value.length;
+      inp.value = inp.value.slice(0, s) + k + inp.value.slice(e);
+      inp.setSelectionRange(s + k.length, s + k.length);
+    }
+    inp.focus();
+  };
+});
+
+function luuMaVaVao(raw) {
+  const ma = String(raw || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+  if (ma.length !== 6) {
+    $('loiMa').textContent = 'Mã học bài gồm đúng 6 ký tự (nhờ bố mẹ xem trên trang điều khiển).';
+    return;
+  }
+  MA_HOC = ma;
+  try { localStorage.setItem('qlc_ma_hoc', ma); } catch {}
+  $('loiMa').textContent = '';
+  taiTrangThai();
+}
+
+$('nutVaoHoc').onclick = () => luuMaVaVao($('oMaHoc').value);
+$('oMaHoc').onkeydown = (e) => { if (e.key === 'Enter') $('nutVaoHoc').click(); };
+$('nutDoiMa').onclick = () => {
+  $('oMaHoc').value = MA_HOC;
+  hienManMa('');
+};
+
+// Khoi dong: lay ?ma= tu URL hoac localStorage
+(function init() {
+  const qMa = new URLSearchParams(location.search).get('ma');
+  let saved = '';
+  try { saved = localStorage.getItem('qlc_ma_hoc') || ''; } catch {}
+  const initMa = (qMa || saved || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+  if (initMa.length === 6) {
+    MA_HOC = initMa;
+    try { localStorage.setItem('qlc_ma_hoc', initMa); } catch {}
+    taiTrangThai();
+  } else {
+    hienManMa('');
+  }
+})();
+</script>
+</body>
+</html>

@@ -33,6 +33,20 @@ export function laMaMoi(s) {
   return chuanHoaMaMoi(s) !== '';
 }
 
+// Ma hoc 6 ky tu khong de nham (cho con truy cap rieng /hoc, tach biet PIN cua bo me).
+export function taoMaHoc() {
+  const b = ngauNhien(6);
+  let s = '';
+  for (let i = 0; i < 6; i++) s += CHU_MOI[b[i] % CHU_MOI.length];
+  return s;
+}
+
+export function chuanHoaMaHoc(s) {
+  const t = String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+  if (t.length !== 6 || [...t].some((c) => !CHU_MOI.includes(c))) return '';
+  return t;
+}
+
 const hex = (u8) => [...u8].map((b) => b.toString(16).padStart(2, '0')).join('');
 const b64u = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
