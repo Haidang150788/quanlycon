@@ -119,8 +119,13 @@ func (k *KhoaCai) DatNen(nen []string) {
 	k.mu.Unlock()
 }
 
-// Nhip: goi moi giay.
+// Nhip: goi moi giay (dung dong ho may; tuong thich nguoc voi cac ca kiem cu).
 func (k *KhoaCai) Nhip(b *Ban, now time.Time) {
+	k.NhipVoiGio(b, now, now.UnixMilli())
+}
+
+// NhipVoiGio: goi moi giay voi moc gio server de biet chinh xac dang trong gio thuong quy_choi hay khong.
+func (k *KhoaCai) NhipVoiGio(b *Ban, now time.Time, serverNowMs int64) {
 	ds := k.nt.QuetTienTrinh()
 	k.mu.Lock()
 	defer k.mu.Unlock()
@@ -153,10 +158,26 @@ func (k *KhoaCai) Nhip(b *Ban, now time.Time) {
 		}
 		return
 	}
+
+	dangChoiThuong := QuyChoiDangMo(b.QuyChoi, serverNowMs, DangGioKhoa(b, serverNowMs))
+	if dangChoiThuong {
+		// Neu co tien trinh Roblox nao dang bi treo truoc khi bat dau gio thuong => tha ngay.
+		for id, c := range k.dangCho {
+			if laTienTrinhRoblox(c.ten, "") {
+				for _, pid := range c.pids {
+					_ = k.nt.TiepTuc(pid)
+					k.duocChay[pid] = true
+				}
+				delete(k.dangCho, id)
+				delete(k.choTheoHash, c.sha)
+			}
+		}
+	}
+
 	if !dauTien {
 		phien := k.nt.PhienManHinh()
 		for _, tt := range tinMoi {
-			k.xet(tt, b, phien, now)
+			k.xet(tt, b, phien, now, dangChoiThuong)
 		}
 	}
 	for id, c := range k.dangCho {
@@ -167,7 +188,7 @@ func (k *KhoaCai) Nhip(b *Ban, now time.Time) {
 	}
 }
 
-func (k *KhoaCai) xet(tt TienTrinh, b *Ban, phien uint32, now time.Time) {
+func (k *KhoaCai) xet(tt TienTrinh, b *Ban, phien uint32, now time.Time, dangChoiThuong bool) {
 	if k.duocChay[tt.Cha] {
 		k.duocChay[tt.PID] = true
 		return
@@ -181,6 +202,12 @@ func (k *KhoaCai) xet(tt TienTrinh, b *Ban, phien uint32, now time.Time) {
 	}
 	p := strings.ToLower(ct.DuongDan)
 	ten := filepath.Base(ct.DuongDan)
+	// Trong gio thuong (quy_choi.dang_choi == true): tam mien kiem KhoaCai cho Roblox (ke ca ~/Applications/Roblox.app,
+	// launcher/updater trong ~/Library/Application Support/Roblox/ hoac ~/Downloads/RobloxPlayerInstaller) de choi muot.
+	if dangChoiThuong && (laTienTrinhRoblox(ten, ct.DuongDan) || laTienTrinhRoblox(tt.Ten, "")) {
+		k.duocChay[tt.PID] = true
+		return
+	}
 	laStore := strings.EqualFold(ten, "WinStore.App.exe") || strings.EqualFold(ten, "App Store")
 	if !laStore && coTienTo(p, k.heThong) {
 		return

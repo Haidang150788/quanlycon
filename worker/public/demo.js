@@ -6,7 +6,7 @@
   const S = {
     cau_hinh: { bat: true, nen_tang: dm.map((x) => x.ma).filter((m) => m !== 'minecraft'), web_khac: ['shopee.vn'],
       giai_lao: [{ tu: '11:30', den: '12:30' }, { tu: '19:30', den: '20:30' }], dong_trinh_duyet: true, khoa_cai: true, chup_phut: 10, chup_luc: 0, mo_tam_den: 0, khoa_luc: 0 },
-    quy_choi: { bat: true, phut_ngay: 10, tran_phut: 0, giay_con: 600, ngay_cong: new Date(now + 7 * 3600e3).toISOString().slice(0, 10), dang_choi: false, het_luc: 0, cap_nhat_luc: now },
+    quy_choi: { bat: true, phut_ngay: 0, tran_phut: 0, giay_con: 600, ngay_cong: new Date(now + 7 * 3600e3).toISOString().slice(0, 10), dang_choi: false, het_luc: 0, cap_nhat_luc: now },
     dang_chan: true, danh_muc: dm, nhom: [{"ma":"mxh","ten":"Mạng xã hội"},{"ma":"game","ten":"Game"}],
     may: [{ id: 'may-cua-con', ten: 'MAY-CUA-CON', phien_ban: '1.8.0', lan_cuoi: now - 12000, dang_chan: 1, ghi_chu: 'Extension YouTube: Chrome ✓, Edge ✗' }],
     gia_dinh: { ma: 'demo123456', ten: 'Nhà xem thử', la_chu: true, cho_chup: true },
@@ -60,8 +60,9 @@
   const HOC = {
     cau_hinh: {
       bat: true, ma_hoc: 'DEMO7A', chuyen_de: ['so_huu_ti', 'so_thuc', 'goc_song_song', 'tam_giac', 'thong_ke'],
-      do_kho: 'hon_hop', thuong_khong_goi_y: 120, thuong_goi_y_1: 60, thuong_goi_y_2: 30, tran_ngay_giay: 1200, bat_ai: true,
+      do_kho: 'hon_hop', thuong_khong_goi_y: 120, thuong_goi_y_1: 60, thuong_goi_y_2: 30, tran_ngay_giay: 1200, bat_ai: true, bat_buoc_khoa_lam_bai: true,
     },
+    che_do_lam_bai: { bat: false, bat_luc: 0, hoat_dong_cuoi: 0, het_han_luc: 0, may_xac_nhan_khoa_luc: 0, da_xac_nhan_khoa: false },
     link_hoc: location.origin + '/hoc?ma=DEMO7A',
     co_gemini_key: false,
     gemini_model: 'gemini-2.5-flash',
@@ -145,6 +146,7 @@
       return S;
     }
     if (duong === 'hoc-bo/tong-quan') return HOC;
+    if (duong === 'hoc-bo/mo-khoa-lam-bai') { HOC.che_do_lam_bai.bat = false; HOC.che_do_lam_bai.da_xac_nhan_khoa = false; return HOC; }
     if (duong === 'hoc-bo/cai-dat') {
       Object.assign(HOC.cau_hinh, body);
       if (body.doi_ma_hoc) { HOC.cau_hinh.ma_hoc = 'DM' + String(Math.floor(1000 + Math.random() * 8999)); HOC.link_hoc = location.origin + '/hoc?ma=' + HOC.cau_hinh.ma_hoc; }

@@ -28,6 +28,15 @@ type QuyChoi struct {
 	CapNhatLuc int64  `json:"cap_nhat_luc"` // ms UTC
 }
 
+// CheDoLamBai = trang thai khoa web tuyet doi khi lam bai Toan (server >= 1.8.2).
+type CheDoLamBai struct {
+	Bat       bool     `json:"bat"`
+	BatLuc    int64    `json:"bat_luc"`
+	HetHanLuc int64    `json:"het_han_luc"`
+	UrlCho    []string `json:"url_cho"`
+	UrlHoc    string   `json:"url_hoc"`
+}
+
 // Ban = dung khuon JSON cua POST /api/may/hoi (worker/src/index.js banChoMay).
 type Ban struct {
 	Now            int64    `json:"now"`
@@ -60,6 +69,8 @@ type Ban struct {
 	ExtEdge      string   `json:"ext_edge"`
 	// Ban 10 (1.8.0+) — lenh tu cap nhat tu xa (OTA)
 	CapNhat *LenhCapNhat `json:"cap_nhat"`
+	// Ban 12 (1.8.2+) — che do khoa web tuyet doi khi lam bai Toan (chong dung AI)
+	CheDoLamBai *CheDoLamBai `json:"che_do_lam_bai"`
 }
 
 type QuyetDinh struct {
@@ -117,7 +128,7 @@ func QuyChoiDangMo(q *QuyChoi, nowMs int64, dangKhoa bool) bool {
 
 func ChuanHoaQuyChoi(q QuyChoi) QuyChoi {
 	if q.PhutNgay < 0 || q.PhutNgay > 600 {
-		q.PhutNgay = 10
+		q.PhutNgay = 0
 	}
 	if q.TranPhut < 0 || q.TranPhut > 100000 {
 		q.TranPhut = 0
@@ -293,6 +304,20 @@ func trongKhung(m int, k Khung) bool {
 		return m >= a && m <= b
 	}
 	return m >= a || m <= b
+}
+
+// DangLamBai: con dang trong che do khoa web lam bai Toan (tu het han theo HetHanLuc de khong khoa vinh vien khi mat mang).
+func DangLamBai(b *Ban, nowMs int64) bool {
+	if b == nil || b.CheDoLamBai == nil || !b.CheDoLamBai.Bat {
+		return false
+	}
+	if b.CheDoLamBai.HetHanLuc > 0 && nowMs >= b.CheDoLamBai.HetHanLuc {
+		return false
+	}
+	if QuyChoiDangMo(b.QuyChoi, nowMs, DangGioKhoa(b, nowMs)) {
+		return false
+	}
+	return true
 }
 
 func DangChan(b *Ban, nowMs int64) bool {

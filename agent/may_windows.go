@@ -115,6 +115,8 @@ func datChongLach() error {
 }
 
 func baoVeChinhSach()                           {}
+func baoVeChinhSachNhanh(time.Duration)         {}
+func khoiDongLaiChromeVaoHoc(string)            {}
 func (t *TacNhan) moSocketDaemon(<-chan struct{}) {}
 func chayTroLy(dung <-chan struct{}) error      { return fmt.Errorf("chỉ chạy trên macOS") }
 func inMobileConfig() error                { return fmt.Errorf("chỉ hỗ trợ trên macOS") }

@@ -212,11 +212,11 @@ label.ck small{display:block;color:var(--mo)}
     </div>
     <div class="quy-cd">
       <div class="cong-tac">
-        <div><b>Bật quỹ phút chơi</b><small>Tự cộng mỗi ngày lúc 00:00, không chơi sẽ tích luỹ.</small></div>
+        <div><b>Bật quỹ phút chơi</b><small>Đặt 0 phút/ngày để con tự làm bài tập Toán kiếm phút; không chơi sẽ tích luỹ sang hôm sau.</small></div>
         <label class="sw"><input type="checkbox" id="quyBat"><span></span></label>
       </div>
       <div class="quy-o">
-        <label>Phút cộng mỗi ngày<input type="number" id="quyPhutNgay" min="0" max="600" inputmode="numeric" value="10"></label>
+        <label>Phút cộng mỗi ngày (0 = chỉ kiếm từ bài tập)<input type="number" id="quyPhutNgay" min="0" max="600" inputmode="numeric" value="0"></label>
         <label>Trần cộng dồn (phút, 0 = không giới hạn)<input type="number" id="quyTranPhut" min="0" max="100000" inputmode="numeric" value="0"></label>
       </div>
       <button class="nut-cam" id="nutQuyLuu" style="width:100%">Lưu cài đặt quỹ</button>
@@ -231,6 +231,10 @@ label.ck small{display:block;color:var(--mo)}
       <div class="hoc-o"><b id="hocTuLam">—</b><small>Tự làm không gợi ý</small></div>
     </div>
     <div id="hocYeu" class="hoc-yeu an"></div>
+    <div id="hocKhoaBanner" class="an" style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(37,99,235,.12);border:1px solid rgba(37,99,235,.35);border-radius:10px;padding:8px 11px;margin-bottom:10px;font-size:13px">
+      <span id="hocKhoaText">🔒 Con đang trong chế độ Làm bài (đã khoá web khác)</span>
+      <button class="nut-phu" id="nutHocMoKhoa" type="button" style="padding:5px 10px;font-size:12px">Mở khoá</button>
+    </div>
     <div style="font-size:13px;color:var(--mo);margin-bottom:5px">Link học bài cho con (Mã học: <code id="hocMaHien" style="font-size:14px;font-weight:700;color:var(--chu)">—</code> · không dùng PIN bố mẹ):</div>
     <div class="hoc-link-row">
       <input type="text" id="hocLink" readonly onclick="this.select()">
@@ -255,6 +259,7 @@ label.ck small{display:block;color:var(--mo)}
         <label>Gợi ý 2 (phút)<input type="number" id="hocT2" min="0" max="30" step="0.5" value="0.5"></label>
         <label>Gia sư AI (Gemini Flash)<div style="margin-top:6px"><label class="ck"><input type="checkbox" id="hocBatAi"><span>Bật AI giải thích lỗi sai<small id="hocAiStatus">…</small></span></label></div></label>
       </div>
+      <label class="ck" style="margin:10px 0 8px"><input type="checkbox" id="hocBatBuocKhoa"><span><b>🔒 Bắt buộc khoá web khác khi làm bài (chống dùng AI)</b><small>Yêu cầu máy con (bản ≥ 1.8.2) xác nhận đã khoá toàn bộ web khác mới hiện đề &amp; chấm thưởng. Tạm tắt nếu muốn mở thử /hoc trên điện thoại.</small></span></label>
       <div class="loi" id="loiHoc"></div>
       <button class="nut-cam" id="nutHocLuu" type="button" style="width:100%">Lưu cài đặt bài tập</button>
     </details>
@@ -581,7 +586,7 @@ function veTrangThai() {
 // ---------- Quy phut choi tich luy ----------
 function veQuyChoi(chiDongHo) {
   if (!S) return;
-  const q = S.quy_choi || { bat: false, phut_ngay: 10, tran_phut: 0, giay_con: 0, dang_choi: false, het_luc: 0 };
+  const q = S.quy_choi || { bat: false, phut_ngay: 0, tran_phut: 0, giay_con: 0, dang_choi: false, het_luc: 0 };
   const con = quyGiayLive(q);
   const dangChoi = !!(q.bat && q.dang_choi && con > 0);
   const sapHet = dangChoi && con <= 60;
@@ -594,7 +599,8 @@ function veQuyChoi(chiDongHo) {
   else { tt.textContent = '⏸ Đang dừng'; tt.className = 'quy-tt'; }
 
   const tran = q.tran_phut > 0 ? `trần ${q.tran_phut}p` : 'cộng dồn không giới hạn';
-  $('quyMoTa').textContent = q.bat ? `+${q.phut_ngay}p/ngày · ${tran}` : 'Bật bên dưới để tự cộng phút chơi mỗi ngày';
+  const moTaNgay = q.phut_ngay > 0 ? `+${q.phut_ngay}p/ngày` : '0p/ngày (tự kiếm từ bài tập)';
+  $('quyMoTa').textContent = q.bat ? `${moTaNgay} · ${tran}` : 'Bật bên dưới để quản lý quỹ phút chơi';
 
   const nut = $('nutQuyChay');
   if (dangChoi) {
@@ -608,7 +614,7 @@ function veQuyChoi(chiDongHo) {
   }
   if (!chiDongHo && !quyBan) {
     $('quyBat').checked = !!q.bat;
-    $('quyPhutNgay').value = String(q.phut_ngay ?? 10);
+    $('quyPhutNgay').value = String(q.phut_ngay ?? 0);
     $('quyTranPhut').value = String(q.tran_phut ?? 0);
   }
   if (dangChoi && S.cau_hinh && S.cau_hinh.bat) {
@@ -930,6 +936,16 @@ function veHoc(giuForm) {
     $('hocYeu').classList.add('an');
   }
 
+  const cdLm = H.che_do_lam_bai || {};
+  if (cdLm.bat) {
+    $('hocKhoaBanner').classList.remove('an');
+    $('hocKhoaText').textContent = cdLm.da_xac_nhan_khoa
+      ? '🔒 Con đang làm bài Toán — máy tính đã khoá toàn bộ web khác'
+      : '⏳ Con vừa bấm Làm bài — đang chờ máy tính xác nhận khoá web khác…';
+  } else {
+    $('hocKhoaBanner').classList.add('an');
+  }
+
   const aiText = H.co_gemini_key
     ? `Đã có GEMINI_API_KEY (${H.gemini_model || 'gemini-2.5-flash'}) · ${H.ai_hom_nay?.dem || 0}/${H.ai_hom_nay?.toi_da || 60} lượt hôm nay`
     : 'Chưa cài GEMINI_API_KEY — tự động dùng giải thích mẫu trong code';
@@ -943,6 +959,7 @@ function veHoc(giuForm) {
   $('hocT1').value = String((cfg.thuong_goi_y_1 ?? 60) / 60);
   $('hocT2').value = String((cfg.thuong_goi_y_2 ?? 30) / 60);
   $('hocBatAi').checked = cfg.bat_ai !== false;
+  $('hocBatBuocKhoa').checked = cfg.bat_buoc_khoa_lam_bai !== false;
 
   const ds = H.danh_sach_chuyen_de || [];
   const chonSet = new Set(cfg.chuyen_de || []);
@@ -970,9 +987,16 @@ async function taiHoc(giuForm) {
     veHoc(giuForm);
   } catch (e) { if (e.message !== 'chua-dang-nhap') console.log('taiHoc:', e); }
 }
-['hocBat', 'hocDoKho', 'hocTranPhut', 'hocT0', 'hocT1', 'hocT2', 'hocBatAi'].forEach((id) => {
+['hocBat', 'hocDoKho', 'hocTranPhut', 'hocT0', 'hocT1', 'hocT2', 'hocBatAi', 'hocBatBuocKhoa'].forEach((id) => {
   $(id).onchange = $(id).oninput = () => { hocBan = true; };
 });
+$('nutHocMoKhoa').onclick = async () => {
+  try {
+    H = await api('hoc-bo/mo-khoa-lam-bai', {});
+    veHoc(false);
+    toast('Đã tắt chế độ khoá web làm bài');
+  } catch (e) { if (e.message !== 'chua-dang-nhap') toast(e.message); }
+};
 $('nutCopyHoc').onclick = async () => {
   const link = $('hocLink').value;
   if (!link) return;
@@ -1000,6 +1024,7 @@ $('nutHocLuu').onclick = async () => {
     thuong_goi_y_2: Math.round(Number($('hocT2').value) * 60),
     tran_ngay_giay: Math.round(Number($('hocTranPhut').value) * 60),
     bat_ai: $('hocBatAi').checked,
+    bat_buoc_khoa_lam_bai: $('hocBatBuocKhoa').checked,
   };
   try {
     H = await api('hoc-bo/cai-dat', body);

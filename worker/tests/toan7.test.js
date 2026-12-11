@@ -361,6 +361,15 @@ test('Worker API hoc toan: phan quyen, chong F12, thuong 120/60/30s, chong doubl
   assert.ok(hoi1.data.url_cho.includes('quanly.example.test/hoc'), 'url_cho phai tu them /hoc');
   assert.ok(hoi1.data.url_cho.includes('quanly.example.test/api/hoc'), 'url_cho phai tu them /api/hoc');
 
+  // Bat phien lam bai (Exam Lock Mode) va may con xac nhan khoa truoc khi lay de
+  const bdPhien = await goi(env, '/api/hoc/bat-dau-phien', { maHoc, body: {} });
+  assert.equal(bdPhien.status, 200);
+  const batLuc = bdPhien.data.che_do_lam_bai.bat_luc;
+  await goi(env, '/api/may/hoi', {
+    token: env.AGENT_TOKEN,
+    body: { id: 'mac-1', phien_ban: '1.8.2', da_khoa_lam_bai: true, lam_bai_bat_luc: batLuc },
+  });
+
   // 4. Con lay bai moi => chong F12: TUYET DOI KHONG co dap_an, dap_an_hien_thi, loi_giai, goi_y_1, goi_y_2
   const bm1 = await goi(env, '/api/hoc/bai-moi', { maHoc, body: { chuyen_de: 'so_huu_ti' } });
   assert.equal(bm1.status, 200);
@@ -406,10 +415,7 @@ test('Worker API hoc toan: phan quyen, chong F12, thuong 120/60/30s, chong doubl
   assert.equal(nop2.data.giay_thuong, 60);
   assert.equal(nop2.data.quy_choi_giay, 780); // 720 + 60
 
-  // Bat dau choi quy_choi de kiem thu cong thang vao het_luc khi dang choi!
-  await goi(env, '/api/quy-choi/bat-dau', { cookie, body: {} });
-  const hetTruoc = JSON.parse(env._caiDat.get('quy_choi')).het_luc;
-
+  // Dung Goi y 2 => +30s (phai dang tam dung quy_choi; dang_choi==true bi chan de chong dung AI)
   const bm3 = await goi(env, '/api/hoc/bai-moi', { maHoc, body: { chuyen_de: 'tam_giac' } });
   await goi(env, '/api/hoc/goi-y', { maHoc, body: { bai_id: bm3.data.bai.bai_id } });
   const gy2 = await goi(env, '/api/hoc/goi-y', { maHoc, body: { bai_id: bm3.data.bai.bai_id } });
@@ -420,9 +426,7 @@ test('Worker API hoc toan: phan quyen, chong F12, thuong 120/60/30s, chong doubl
   const nop3 = await goi(env, '/api/hoc/nop', { maHoc, body: { bai_id: bm3.data.bai.bai_id, tra_loi: phien3.dap_an } });
   assert.equal(nop3.data.dung, true);
   assert.equal(nop3.data.giay_thuong, 30);
-  const quyDangChoi = JSON.parse(env._caiDat.get('quy_choi'));
-  assert.equal(quyDangChoi.dang_choi, true);
-  assert.ok(quyDangChoi.het_luc >= hetTruoc + 29000, 'Cong thuong khi dang choi phai keo dai het_luc +30s');
+  assert.equal(nop3.data.quy_choi_giay, 810); // 780 + 30
 
   // 6. Sai 3 lan => 0s + tra loi_giai + cho lam bai tuong tu
   const bm4 = await goi(env, '/api/hoc/bai-moi', { maHoc, body: { chuyen_de: 'so_thuc' } });

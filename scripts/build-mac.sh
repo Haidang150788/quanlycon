@@ -36,7 +36,8 @@ PHIEN_BAN_HELPER="$(sed -n 's/^[[:space:]]*PhienBanHelper = "\(.*\)"/\1/p' capnh
 PHIEN_BAN_HELPER="${PHIEN_BAN_HELPER:-$PHIEN_BAN}"
 MACOS_MIN="14.0"
 OTA_BASE_URL="${OTA_BASE_URL:-https://github.com/Haidang150788/quanlycon/releases/download/v${PHIEN_BAN}}"
-OTA_GHI_CHU="${OTA_GHI_CHU:-Bản ${PHIEN_BAN}: tự cập nhật từ xa (OTA) có chữ ký Ed25519, tách 2 lớp giữ quyền Screen Recording và tự rollback}"
+OTA_GHI_CHU="${OTA_GHI_CHU:-Bản ${PHIEN_BAN}: khoá web tuyệt đối khi làm bài Toán (chống dùng AI), hỗ trợ quỹ 0 phút/ngày và mở mượt Roblox trong giờ thưởng}"
+OTA_INCLUDE_HELPER="${OTA_INCLUDE_HELPER:-}"
 
 # Kiem tra minos cua ca 2 lat arm64 va x86_64 khop chinh xac MACOS_MIN (tranh bi gan theo OS may build).
 kiem_tra_minos() {
@@ -249,15 +250,30 @@ printf '%s\n' "$HELPER_SHA256" > "$GOC/dist/QuanLyCon-Mac/helper-sha256.txt"
 
 if [ -f "$GOC/khoa-cap-nhat.key" ]; then
   echo "==> Ky so manifest OTA: $OTA_DIR/manifest-signed.json"
-  "$GOC/scripts/ky-manifest.sh" \
-    "$PHIEN_BAN" \
-    "$OTA_DIR/quanlycon-darwin-universal" \
-    "${OTA_BASE_URL}/quanlycon-darwin-universal" \
-    "$OTA_DIR/QuanLyCon.app.tar.gz" \
-    "${OTA_BASE_URL}/QuanLyCon.app.tar.gz" \
-    "$PHIEN_BAN_HELPER" \
-    "$OTA_GHI_CHU" \
-    "$OTA_DIR/manifest-signed.json"
+  # Neu PhienBanHelper KHAC PhienBan (chi sua LaunchDaemon, khong sua QuanLyCon.app) => bo helper_app khoi manifest OTA
+  # de may con cap nhat tu xa CHI thay binary LaunchDaemon, 100% KHONG DUNG /Applications/QuanLyCon.app va KHONG mat quyen Screen Recording.
+  if [ "$PHIEN_BAN_HELPER" = "$PHIEN_BAN" ] || [ "$OTA_INCLUDE_HELPER" = "1" ]; then
+    "$GOC/scripts/ky-manifest.sh" \
+      "$PHIEN_BAN" \
+      "$OTA_DIR/quanlycon-darwin-universal" \
+      "${OTA_BASE_URL}/quanlycon-darwin-universal" \
+      "$OTA_DIR/QuanLyCon.app.tar.gz" \
+      "${OTA_BASE_URL}/QuanLyCon.app.tar.gz" \
+      "$PHIEN_BAN_HELPER" \
+      "$OTA_GHI_CHU" \
+      "$OTA_DIR/manifest-signed.json"
+  else
+    echo "==> Giu nguyen QuanLyCon.app (PhienBanHelper=${PHIEN_BAN_HELPER} != ${PHIEN_BAN}) -> manifest OTA chi cap nhat LaunchDaemon (giu quyen Screen Recording)"
+    "$GOC/scripts/ky-manifest.sh" \
+      "$PHIEN_BAN" \
+      "$OTA_DIR/quanlycon-darwin-universal" \
+      "${OTA_BASE_URL}/quanlycon-darwin-universal" \
+      "" \
+      "" \
+      "$PHIEN_BAN_HELPER" \
+      "$OTA_GHI_CHU" \
+      "$OTA_DIR/manifest-signed.json"
+  fi
   echo "==> Xac minh manifest-signed.json bang chinh binary vua build..."
   "$OTA_DIR/quanlycon-darwin-universal" kiem-manifest "$OTA_DIR/manifest-signed.json"
 else

@@ -112,6 +112,9 @@ func (t *TacNhan) BatDauQuyChoiLocal() (TrangThaiQuyIPC, error) {
 	}
 	qCopy := qMoi
 	b.QuyChoi = &qCopy
+	if b.CheDoLamBai != nil {
+		b.CheDoLamBai.Bat = false
+	}
 	t.quyChoDongBo = true
 	t.quyLyDoDongBo = "Con bắt đầu dùng quỹ chơi"
 	t.mu.Unlock()

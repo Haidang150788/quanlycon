@@ -129,7 +129,7 @@ export function chuanHoaCauHinh(v, maHopLe) {
 // ---------- Quy phut choi tich luy (BAN SAO cua agent/lich.go) ----------
 export const QUY_CHOI_MAC_DINH = {
   bat: false,
-  phut_ngay: 10,
+  phut_ngay: 0,
   tran_phut: 0, // 0 = cong don khong gioi han
   giay_con: 0,
   ngay_cong: '',
@@ -140,10 +140,10 @@ export const QUY_CHOI_MAC_DINH = {
 
 export function chuanHoaQuyChoi(v) {
   const s = v && typeof v === 'object' ? v : {};
-  const pn = Number.isInteger(Number(s.phut_ngay)) && Number(s.phut_ngay) >= 0 && Number(s.phut_ngay) <= 600
-    ? Number(s.phut_ngay) : 10;
-  const tp = Number.isInteger(Number(s.tran_phut)) && Number(s.tran_phut) >= 0 && Number(s.tran_phut) <= 100000
-    ? Number(s.tran_phut) : 0;
+  const pnRaw = s.phut_ngay === undefined || s.phut_ngay === null || s.phut_ngay === '' ? 0 : Number(s.phut_ngay);
+  const pn = Number.isInteger(pnRaw) && pnRaw >= 0 && pnRaw <= 600 ? pnRaw : 0;
+  const tpRaw = s.tran_phut === undefined || s.tran_phut === null || s.tran_phut === '' ? 0 : Number(s.tran_phut);
+  const tp = Number.isInteger(tpRaw) && tpRaw >= 0 && tpRaw <= 100000 ? tpRaw : 0;
   const gc = Number.isFinite(Number(s.giay_con)) ? Math.max(0, Math.trunc(Number(s.giay_con))) : 0;
   const nc = typeof s.ngay_cong === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.ngay_cong) ? s.ngay_cong : '';
   const dc = s.dang_choi === true;
@@ -294,9 +294,9 @@ export function dieuChinhQuyChoi(qIn, deltaGiay, datGiay, nowMs) {
 
 export function caiDatQuyChoi(qIn, opts, nowMs) {
   const o = opts && typeof opts === 'object' ? opts : {};
-  const pn = Number(o.phut_ngay);
+  const pn = o.phut_ngay === '' || o.phut_ngay === null || o.phut_ngay === undefined ? NaN : Number(o.phut_ngay);
   if (!Number.isInteger(pn) || pn < 0 || pn > 600) return { loi: 'Phút cộng mỗi ngày phải từ 0 đến 600' };
-  const tp = Number(o.tran_phut);
+  const tp = o.tran_phut === '' || o.tran_phut === null || o.tran_phut === undefined ? NaN : Number(o.tran_phut);
   if (!Number.isInteger(tp) || tp < 0 || tp > 100000) return { loi: 'Trần cộng dồn không hợp lệ (0 = không giới hạn)' };
   let { quy: q } = capNhatQuyChoi(qIn, nowMs, false);
   q.bat = o.bat === true;
@@ -351,6 +351,54 @@ export function khopTieuDe(tieuDe, tuKhoa) {
 export function danhSachCho(ch) {
   if (!ch.chi_cho_phep || !(ch.web_cho || []).length) return [];
   return [...ch.web_cho, 'chrome://*', 'edge://*', 'file://*'];
+}
+
+// ---------- Che do khoa web tuyet doi khi lam bai Toan (Exam Lock Mode — chong dung AI) ----------
+export const HAN_LAM_BAI_MS = 45 * 60e3; // tu het han an toan sau 45 phut khong thao tac
+export const HAN_XAC_NHAN_KHOA_MS = 90 * 1000; // cua so heartbeat may con xac nhan dang khoa
+
+export const CHE_DO_LAM_BAI_MAC_DINH = {
+  bat: false,
+  bat_luc: 0,
+  hoat_dong_cuoi: 0,
+  may_xac_nhan_khoa_luc: 0,
+  may_id: '',
+};
+
+export function chuanHoaCheDoLamBai(v) {
+  const s = v && typeof v === 'object' ? v : {};
+  const bat = s.bat === true;
+  const batLuc = bat && Number.isFinite(Number(s.bat_luc)) && Number(s.bat_luc) > 0 ? Math.trunc(Number(s.bat_luc)) : 0;
+  const hdCuoi = bat && Number.isFinite(Number(s.hoat_dong_cuoi)) && Number(s.hoat_dong_cuoi) > 0 ? Math.trunc(Number(s.hoat_dong_cuoi)) : batLuc;
+  const xacNhan = bat && Number.isFinite(Number(s.may_xac_nhan_khoa_luc)) && Number(s.may_xac_nhan_khoa_luc) > 0 ? Math.trunc(Number(s.may_xac_nhan_khoa_luc)) : 0;
+  return {
+    bat: bat && batLuc > 0,
+    bat_luc: bat && batLuc > 0 ? batLuc : 0,
+    hoat_dong_cuoi: bat && batLuc > 0 ? hdCuoi : 0,
+    may_xac_nhan_khoa_luc: bat && batLuc > 0 ? xacNhan : 0,
+    may_id: bat && batLuc > 0 ? String(s.may_id || '').slice(0, 64) : '',
+  };
+}
+
+export function capNhatCheDoLamBai(cdIn, nowMs, dangChoi = false) {
+  const cd = chuanHoaCheDoLamBai(cdIn);
+  if (!cd.bat) return { che_do: cd, doi: false, het_han: false };
+  if (dangChoi) {
+    return { che_do: { ...CHE_DO_LAM_BAI_MAC_DINH }, doi: true, het_han: false };
+  }
+  const moc = cd.hoat_dong_cuoi || cd.bat_luc;
+  if (moc > 0 && nowMs - moc > HAN_LAM_BAI_MS) {
+    return { che_do: { ...CHE_DO_LAM_BAI_MAC_DINH }, doi: true, het_han: true };
+  }
+  return { che_do: cd, doi: false, het_han: false };
+}
+
+export function daXacNhanKhoaLamBai(cd, nowMs) {
+  if (!cd || !cd.bat || !cd.bat_luc) return false;
+  const moc = cd.hoat_dong_cuoi || cd.bat_luc;
+  if (nowMs - moc > HAN_LAM_BAI_MS) return false;
+  if (!cd.may_xac_nhan_khoa_luc || cd.may_xac_nhan_khoa_luc < cd.bat_luc) return false;
+  return nowMs - cd.may_xac_nhan_khoa_luc <= HAN_XAC_NHAN_KHOA_MS;
 }
 
 // ---------- Cap nhat tu xa (OTA) ----------

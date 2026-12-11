@@ -83,8 +83,15 @@ main{max-width:860px;margin:14px auto 40px;padding:0 18px}
 .btn-green:hover:not(:disabled){background:#15803d}
 .btn-soft{background:#f1f5f9;color:#1e293b;border:1px solid var(--line);font-size:14px;padding:10px 15px}
 .btn-soft:hover:not(:disabled){background:#e2e8f0}
+.btn-danger{background:var(--red-soft);color:#991b1b;border:1.5px solid var(--red-line);font-size:14px;padding:9px 15px}
+.btn-danger:hover:not(:disabled){background:#fee2e2}
 .btn-hint{background:var(--amber-soft);color:#92400e;border:1.5px solid var(--amber-line);font-size:14px;padding:10px 16px}
 .btn-hint:hover:not(:disabled){background:#fef3c7}
+.lock-bar{background:#ecfdf5;border:1.5px solid #86efac;color:#14532d;border-radius:14px;padding:11px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:600}
+.lock-card{text-align:center;padding:34px 24px}
+.lock-card h2{margin:8px 0 8px;font-size:21px}
+.lock-card p{margin:0 auto 18px;max-width:560px;color:var(--muted);font-size:15px}
+.lock-note{margin-top:14px;font-size:13px;color:var(--muted)}
 
 /* Math keypad */
 .keypad{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;align-items:center}
@@ -168,15 +175,43 @@ main{max-width:860px;margin:14px auto 40px;padding:0 18px}
   </div>
 
   <main>
-    <div class="topics" id="dsChuyenDe"></div>
-
-    <div id="hopTat" class="card an" style="text-align:center;padding:36px 24px">
-      <div style="font-size:42px;margin-bottom:8px">⏸️</div>
-      <h2 style="margin:0 0 6px">Mục bài tập Toán đang tạm tắt</h2>
-      <p style="margin:0;color:var(--muted)">Nhờ bố mẹ bật lại mục "Bài tập Toán lớp 7" trên trang điều khiển nhé.</p>
+    <div id="thanhKhoaLamBai" class="lock-bar an">
+      <span>🔒 Đang bật Chế độ làm bài (chỉ mở trang Toán 7 này, các web khác đang tạm khoá)</span>
+      <button id="nutThoatLamBai" class="btn btn-danger" type="button">🔓 Thoát chế độ làm bài (mở lại các trang học)</button>
     </div>
 
-    <div id="theBai" class="card">
+    <div class="topics" id="dsChuyenDe"></div>
+
+    <div id="hopTat" class="card lock-card an">
+      <div style="font-size:42px;margin-bottom:8px">⏸️</div>
+      <h2>Mục bài tập Toán đang tạm tắt</h2>
+      <p>Nhờ bố mẹ bật lại mục "Bài tập Toán lớp 7" trên trang điều khiển nhé.</p>
+    </div>
+
+    <div id="hopDangChoi" class="card lock-card an">
+      <div style="font-size:42px;margin-bottom:8px">🎮</div>
+      <h2>Đang trong giờ chơi</h2>
+      <p>Hãy bấm <b>Tạm dừng chơi</b> (trên thanh Menu Bar hoặc nhãn đếm ngược góc phải trên) trước rồi mới vào chế độ Làm bài kiếm phút.</p>
+      <button id="nutKiemTraLaiChoi" class="btn btn-primary" type="button">Đã tạm dừng — kiểm tra lại ↻</button>
+    </div>
+
+    <div id="hopBatDauKhoa" class="card lock-card an">
+      <div style="font-size:44px;margin-bottom:6px">🔒</div>
+      <h2>Sẵn sàng làm bài Toán kiếm phút chơi?</h2>
+      <p>Khi bấm bắt đầu, máy tính sẽ <b>tạm khoá toàn bộ các trang web &amp; trình duyệt khác</b> (đóng các tab cũ) để con tập trung tự làm bài. Bấm thoát bất cứ lúc nào để mở lại các trang học bình thường.</p>
+      <button id="nutBatDauLamBai" class="btn btn-primary" type="button" style="font-size:17px;padding:15px 26px">🔒 Bắt đầu phiên làm bài (khoá các web khác)</button>
+      <div id="loiBatDauKhoa" class="err-msg"></div>
+    </div>
+
+    <div id="hopChoMayKhoa" class="card lock-card an">
+      <div style="font-size:44px;margin-bottom:6px">⏳</div>
+      <h2>Đang khoá các web khác trên máy tính…</h2>
+      <p>Đang đóng các tab cũ &amp; trình duyệt khác để vào chế độ làm bài (thường mất <b>1–3 giây</b>). Chrome có thể tự mở lại đúng trang này ngay sau đó.</p>
+      <button id="nutHuyChoKhoa" class="btn btn-soft" type="button">Huỷ &amp; thoát chế độ làm bài</button>
+      <div id="ghiChuChoKhoa" class="lock-note an">Chưa thấy máy tính phản hồi — kiểm tra máy tính đang có mạng và đã cập nhật bản ≥ 1.8.2 chưa (hoặc nhờ bố mẹ tạm tắt mục "Bắt buộc khoá web khác" nếu đang mở thử trên điện thoại).</div>
+    </div>
+
+    <div id="theBai" class="card an">
       <div class="card-meta">
         <div class="tags">
           <span class="tag" id="nhanCD">Đang tải…</span>
@@ -235,6 +270,15 @@ let MA_HOC = '';
 let TRANG_THAI = null;
 let BAI = null;
 let CD_CHON = ''; // '' = tu dong on tap
+let HEN_CHO_KHOA = null;
+let CHO_KHOA_TU = 0;
+
+function danhThucMayCon() {
+  try { fetch('http://127.0.0.1:47123/hoc/kich-hoi', { method: 'POST', mode: 'no-cors' }).catch(() => {}); } catch {}
+}
+function dungChoKhoa() {
+  if (HEN_CHO_KHOA) { clearTimeout(HEN_CHO_KHOA); HEN_CHO_KHOA = null; }
+}
 
 const fmtGiay = (s) => {
   const n = Math.max(0, Math.trunc(Number(s) || 0));
@@ -273,7 +317,12 @@ async function goiApi(duong, body) {
     hienManMa('Mã học bài chưa đúng hoặc đã được bố mẹ đổi mới.');
     throw new Error('sai-ma');
   }
-  if (!r.ok) throw new Error(j.loi || 'Có lỗi xảy ra');
+  if (!r.ok) {
+    const err = new Error(j.loi || 'Có lỗi xảy ra');
+    err.status = r.status;
+    err.data = j;
+    throw err;
+  }
   return j;
 }
 
@@ -422,6 +471,10 @@ async function layBaiMoi(giongBaiTruoc = false) {
     veBai(r.bai);
   } catch (e) {
     if (e.message !== 'sai-ma') {
+      if (e.status === 403 || e.status === 409 || e.status === 423) {
+        await taiTrangThai();
+        return;
+      }
       $('hopPhanHoi').className = 'fb err';
       $('hopPhanHoi').textContent = e.message;
     }
@@ -429,6 +482,7 @@ async function layBaiMoi(giongBaiTruoc = false) {
 }
 
 async function taiTrangThai() {
+  dungChoKhoa();
   try {
     const r = await goiApi('trang-thai');
     TRANG_THAI = r;
@@ -436,12 +490,50 @@ async function taiTrangThai() {
     $('manHoc').classList.remove('an');
     capNhatHeader(r.quy_choi_giay, r.hom_nay);
     veChuyenDe();
+
+    const anTatCa = () => {
+      $('hopTat').classList.add('an');
+      $('hopDangChoi').classList.add('an');
+      $('hopBatDauKhoa').classList.add('an');
+      $('hopChoMayKhoa').classList.add('an');
+      $('theBai').classList.add('an');
+      $('thanhKhoaLamBai').classList.add('an');
+      $('dsChuyenDe').classList.add('an');
+    };
+    anTatCa();
+
     if (!r.bat) {
       $('hopTat').classList.remove('an');
-      $('theBai').classList.add('an');
       return;
     }
-    $('hopTat').classList.add('an');
+    if (r.quy_choi_dang_choi) {
+      BAI = null;
+      $('hopDangChoi').classList.remove('an');
+      return;
+    }
+
+    const batBuoc = r.bat_buoc_khoa_lam_bai !== false;
+    const cd = r.che_do_lam_bai || {};
+    if (batBuoc) {
+      if (!cd.bat) {
+        BAI = null;
+        CHO_KHOA_TU = 0;
+        $('hopBatDauKhoa').classList.remove('an');
+        return;
+      }
+      if (!cd.da_xac_nhan_khoa) {
+        BAI = null;
+        if (!CHO_KHOA_TU) CHO_KHOA_TU = Date.now();
+        $('hopChoMayKhoa').classList.remove('an');
+        $('ghiChuChoKhoa').classList.toggle('an', Date.now() - CHO_KHOA_TU < 12000);
+        HEN_CHO_KHOA = setTimeout(() => taiTrangThai(), 1500);
+        return;
+      }
+      CHO_KHOA_TU = 0;
+      $('thanhKhoaLamBai').classList.remove('an');
+    }
+
+    $('dsChuyenDe').classList.remove('an');
     $('theBai').classList.remove('an');
     if (r.bai_hien_tai) veBai(r.bai_hien_tai);
     else await layBaiMoi(false);
@@ -449,6 +541,42 @@ async function taiTrangThai() {
     if (e.message !== 'sai-ma') hienManMa(e.message);
   }
 }
+
+$('nutKiemTraLaiChoi').onclick = () => taiTrangThai();
+$('nutBatDauLamBai').onclick = async () => {
+  $('loiBatDauKhoa').textContent = '';
+  $('nutBatDauLamBai').disabled = true;
+  try {
+    await goiApi('bat-dau-phien', {});
+    CHO_KHOA_TU = Date.now();
+    danhThucMayCon();
+    await taiTrangThai();
+  } catch (e) {
+    if (e.message !== 'sai-ma') {
+      if (e.status === 409) await taiTrangThai();
+      else $('loiBatDauKhoa').textContent = e.message;
+    }
+  } finally {
+    $('nutBatDauLamBai').disabled = false;
+  }
+};
+
+async function thoatCheDoLamBai(boXacNhan = false) {
+  if (!boXacNhan && BAI && BAI.trang_thai === 'dang_lam') {
+    if (!confirm('Thoát chế độ làm bài sẽ huỷ bài đang làm dở và mở lại các trang học bình thường. Con chắc chắn muốn thoát?')) return;
+  }
+  dungChoKhoa();
+  try {
+    await goiApi('ket-thuc-phien', {});
+    BAI = null;
+    danhThucMayCon();
+    await taiTrangThai();
+  } catch (e) {
+    if (e.message !== 'sai-ma') alert(e.message);
+  }
+}
+$('nutThoatLamBai').onclick = () => thoatCheDoLamBai(false);
+$('nutHuyChoKhoa').onclick = () => thoatCheDoLamBai(true);
 
 $('nutGoiY').onclick = async () => {
   if (!BAI) return;
@@ -524,8 +652,13 @@ async function nopBai() {
     $('oDapAn').focus();
   } catch (e) {
     if (e.message !== 'sai-ma') {
-      $('hopPhanHoi').className = 'fb err';
-      $('hopPhanHoi').textContent = e.message;
+      if (e.status === 409 || e.status === 423) {
+        alert(e.message);
+        await taiTrangThai();
+      } else {
+        $('hopPhanHoi').className = 'fb err';
+        $('hopPhanHoi').textContent = e.message;
+      }
     }
   } finally {
     $('nutNop').disabled = false;

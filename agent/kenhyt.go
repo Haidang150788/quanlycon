@@ -40,6 +40,8 @@ type DanhSachChan struct {
 	// Da bo YouTube khoi hosts => trinh duyet khac (khong co extension, khong doc URLBlocklist cua Chrome/Edge)
 	// xem YouTube tu do duoc => dong chung trong gio chan.
 	DongTrinhDuyetKhac bool
+	// Ban 12 (1.8.2): dang khoa tuyet doi chi mo /hoc trong luc lam bai Toan.
+	CheDoLamBai bool
 }
 
 var trinhDuyetKhongExt = []string{
@@ -64,7 +66,22 @@ func boKhoi(ds []string, bo map[string]bool) []string {
 
 // TinhDanhSachChan: chromeSong/edgeSong = extension trong trinh duyet do dang chay.
 func TinhDanhSachChan(b *Ban, biChan, chromeSong, edgeSong bool) DanhSachChan {
-	if b == nil || !biChan {
+	if b == nil {
+		return DanhSachChan{}
+	}
+	// Che do khoa web lam bai Toan (1.8.2): uu tien tuyet doi (ke ca trong gio giai lao),
+	// chi cho mo duy nhat trang /hoc va /api/hoc, chan moi trang khac + hosts AI + dong trinh duyet phu & app AI.
+	if b.CheDoLamBai != nil && b.CheDoLamBai.Bat {
+		return DanhSachChan{
+			Mien:               gopTenMienChanLamBai(b.TenMien, b.CheDoLamBai.UrlHoc),
+			UrlChrome:          []string{"*"},
+			UrlEdge:            []string{"*"},
+			UrlCho:             urlChoLamBai(b, b.CheDoLamBai.UrlHoc),
+			DongTrinhDuyetKhac: true,
+			CheDoLamBai:        true,
+		}
+	}
+	if !biChan {
 		return DanhSachChan{}
 	}
 	d := DanhSachChan{Mien: b.TenMien, UrlChrome: b.UrlChan, UrlEdge: b.UrlChan}

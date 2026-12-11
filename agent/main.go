@@ -31,7 +31,7 @@ import (
 	"time"
 )
 
-const PhienBan = "1.8.1"
+const PhienBan = "1.8.2"
 
 // Gan luc build (scripts/build-exe.sh): -X main.ServerMacDinh=https://... -X main.CauHoiBo=...
 // Bo trong thi luc cai se hoi dia chi server.
@@ -111,6 +111,12 @@ type TacNhan struct {
 	// Ban 10 — tu cap nhat tu xa (OTA)
 	dangCapNhat    int32
 	daThuOTAYeuCau int64
+
+	// Ban 12 — che do khoa web tuyet doi khi lam bai Toan (chong dung AI)
+	daKhoaLamBai    bool
+	khoaLamBaiBatLuc int64
+	lamBaiTruoc     bool
+	lanKichHoi      time.Time
 }
 
 type trangXin struct {
@@ -183,13 +189,27 @@ func (t *TacNhan) hoiServer() error {
 	gui := t.hang
 	t.hang = nil
 	ghiChu := t.ghiChu
+	daKhoaLB := t.daKhoaLamBai
+	batLucLB := t.khoaLamBaiBatLuc
 	t.mu.Unlock()
 	ten, _ := os.Hostname()
 	var hd []HoatDong
 	if t.gs != nil {
 		hd = t.gs.layHang()
 	}
-	body, _ := json.Marshal(map[string]any{"id": t.ch.ID, "ten": ten, "phien_ban": PhienBan, "su_kien": gui, "ghi_chu": ghiChu, "hoat_dong": hd})
+	payload := map[string]any{
+		"id":              t.ch.ID,
+		"ten":             ten,
+		"phien_ban":       PhienBan,
+		"su_kien":         gui,
+		"ghi_chu":         ghiChu,
+		"hoat_dong":       hd,
+		"da_khoa_lam_bai": daKhoaLB,
+	}
+	if daKhoaLB && batLucLB > 0 {
+		payload["lam_bai_bat_luc"] = batLucLB
+	}
+	body, _ := json.Marshal(payload)
 	req, _ := http.NewRequest("POST", strings.TrimRight(t.ch.Server, "/")+"/api/may/hoi", bytes.NewReader(body))
 	req.Header.Set("content-type", "application/json")
 	req.Header.Set("authorization", "Bearer "+t.ch.Token)
@@ -368,17 +388,29 @@ func (t *TacNhan) nhip() {
 	}
 
 	biChan := DangChan(b, now)
+	lamBai := DangLamBai(b, now)
+	if b.CheDoLamBai != nil && b.CheDoLamBai.Bat && !lamBai {
+		// Tu dong tat local khi qua han 45 phut (offline) hoac khi bat dau gio choi.
+		b.CheDoLamBai.Bat = false
+	}
+	if lamBai && b.CheDoLamBai != nil && strings.TrimSpace(b.CheDoLamBai.UrlHoc) == "" && strings.TrimSpace(t.ch.Server) != "" {
+		b.CheDoLamBai.UrlHoc = strings.TrimRight(strings.TrimSpace(t.ch.Server), "/") + "/hoc"
+	}
 
 	extChrome, extEdge := t.extDangSong()
 	d := TinhDanhSachChan(b, biChan, extChrome, extEdge)
 	mien := d.Mien
 	k := khoaDanhSach(mien, d.UrlChrome) + "|" + khoaDanhSach(nil, d.UrlEdge) + "|" + khoaDanhSach(nil, d.UrlCho)
+	apDungOK := true
 	if k != t.daApDung {
 		if err := apDungChan(d); err != nil {
+			apDungOK = false
 			t.suKien("loi", "Không áp dụng được danh sách chặn: "+err.Error())
 		} else {
 			t.daApDung = k
-			if biChan {
+			if d.CheDoLamBai {
+				t.suKien("ap_dung", fmt.Sprintf("Chế độ làm bài Toán: khoá toàn bộ web khác (chỉ mở /hoc), chặn %d tên miền AI/giải bài", len(mien)))
+			} else if biChan {
 				ghi := ""
 				if len(d.UrlCho) > 0 {
 					n := 0
@@ -410,48 +442,99 @@ func (t *TacNhan) nhip() {
 	t.ghiChu = ghiChuExt(b, extChrome, extEdge)
 	t.mu.Unlock()
 
-	if biChan {
-		baoVeChinhSach()
-		ds := map[string]bool{}
-		for _, e := range b.TienTrinh {
-			ds[strings.ToLower(e)] = true
-		}
-		if d.DongTrinhDuyetKhac {
-			for _, e := range trinhDuyetKhongExt {
-				ds[e] = true
-			}
-		}
-		// Them ten mien giua gio chan (vd. bo me them game web moi): tab dang mo trang do khong tu
-		// chet vi URLBlocklist chi chan lan mo trang moi => dong trinh duyet mot lan (04/12/2026).
-		themMoi := false
-		theoDoi := danhSachTheoDoi(b)
-		if moi := mienMoiThem(t.mienDaChan, theoDoi); len(moi) > 0 && b.DongTrinhDuyet {
-			themMoi = true
-			t.suKien("ap_dung", fmt.Sprintf("Thêm %d mục chặn giữa giờ chặn (%s) — đóng trình duyệt để tab đang mở cũng bị chặn", len(moi), strings.Join(moi, ", ")))
-		}
-		t.mienDaChan = theoDoi
-		if (!t.chanTruoc || themMoi) && b.DongTrinhDuyet {
-			for _, e := range trinhDuyet {
-				ds[e] = true
-			}
-		}
+	if lamBai {
+		baoVeChinhSachNhanh(3 * time.Second)
+		ds := dsTienTrinhChanLamBai(b)
 		for _, ten := range dongTienTrinh(ds) {
 			if lan, ok := t.lanBaoDong[ten]; !ok || time.Since(lan) > 5*time.Minute {
 				t.lanBaoDong[ten] = time.Now()
-				t.suKien("dong", "Đã đóng "+ten)
-				if !laTrinhDuyet(ten) {
-					baoNguoiDung("Đang bị chặn", ten+" đang bị chặn trong giờ này nên đã bị đóng.\n\n"+CauHoiBo)
-				}
+				t.suKien("dong", "Đã đóng "+ten+" (đang chế độ làm bài Toán)")
 			}
-			if t.gs != nil && !laTrinhDuyet(ten) {
-				go t.gs.Chup("Con mở "+ten+" (đang bị chặn)", true)
+		}
+		t.mienDaChan = nil
+		if !apDungOK {
+			t.mu.Lock()
+			t.daKhoaLamBai = false
+			t.mu.Unlock()
+		} else {
+			batLuc := int64(0)
+			urlHoc := ""
+			if b.CheDoLamBai != nil {
+				batLuc = b.CheDoLamBai.BatLuc
+				urlHoc = b.CheDoLamBai.UrlHoc
+			}
+			t.mu.Lock()
+			laPhienMoi := !t.daKhoaLamBai || t.khoaLamBaiBatLuc != batLuc
+			if laPhienMoi {
+				t.daKhoaLamBai = true
+				t.khoaLamBaiBatLuc = batLuc
+			}
+			t.mu.Unlock()
+			if laPhienMoi {
+				if urlHoc == "" && strings.TrimSpace(t.ch.Server) != "" {
+					urlHoc = strings.TrimRight(strings.TrimSpace(t.ch.Server), "/") + "/hoc"
+				}
+				t.suKien("lam_bai", "Đã khoá web chế độ làm bài Toán — đóng tab cũ & mở lại đúng trang /hoc")
+				if urlHoc != "" {
+					go khoiDongLaiChromeVaoHoc(urlHoc)
+				}
+				go t.hoiNgay()
 			}
 		}
 		t.daBao = map[int]bool{}
 	} else {
-		t.mienDaChan = nil
+		if t.lamBaiTruoc {
+			t.mu.Lock()
+			t.daKhoaLamBai = false
+			t.khoaLamBaiBatLuc = 0
+			t.mu.Unlock()
+			t.mienDaChan = nil
+			t.suKien("lam_bai", "Thoát chế độ khoá web làm bài — đã khôi phục chế độ bình thường")
+		}
+		if biChan {
+			baoVeChinhSach()
+			ds := map[string]bool{}
+			for _, e := range b.TienTrinh {
+				ds[strings.ToLower(e)] = true
+			}
+			if d.DongTrinhDuyetKhac {
+				for _, e := range trinhDuyetKhongExt {
+					ds[e] = true
+				}
+			}
+			// Them ten mien giua gio chan (vd. bo me them game web moi): tab dang mo trang do khong tu
+			// chet vi URLBlocklist chi chan lan mo trang moi => dong trinh duyet mot lan (04/12/2026).
+			themMoi := false
+			theoDoi := danhSachTheoDoi(b)
+			if moi := mienMoiThem(t.mienDaChan, theoDoi); len(moi) > 0 && b.DongTrinhDuyet {
+				themMoi = true
+				t.suKien("ap_dung", fmt.Sprintf("Thêm %d mục chặn giữa giờ chặn (%s) — đóng trình duyệt để tab đang mở cũng bị chặn", len(moi), strings.Join(moi, ", ")))
+			}
+			t.mienDaChan = theoDoi
+			if (!t.chanTruoc || themMoi) && b.DongTrinhDuyet {
+				for _, e := range trinhDuyet {
+					ds[e] = true
+				}
+			}
+			for _, ten := range dongTienTrinh(ds) {
+				if lan, ok := t.lanBaoDong[ten]; !ok || time.Since(lan) > 5*time.Minute {
+					t.lanBaoDong[ten] = time.Now()
+					t.suKien("dong", "Đã đóng "+ten)
+					if !laTrinhDuyet(ten) {
+						baoNguoiDung("Đang bị chặn", ten+" đang bị chặn trong giờ này nên đã bị đóng.\n\n"+CauHoiBo)
+					}
+				}
+				if t.gs != nil && !laTrinhDuyet(ten) {
+					go t.gs.Chup("Con mở "+ten+" (đang bị chặn)", true)
+				}
+			}
+			t.daBao = map[int]bool{}
+		} else {
+			t.mienDaChan = nil
+		}
 	}
-	if !biChan && b.DongTrinhDuyet {
+	t.lamBaiTruoc = lamBai
+	if !biChan && !lamBai && b.DongTrinhDuyet {
 		con := ConBaoLauThiChan(b, now)
 		dangQuy := QuyChoiDangMo(b.QuyChoi, now, dangKhoa)
 		for _, moc := range []int{5, 1} {
@@ -469,13 +552,13 @@ func (t *TacNhan) nhip() {
 	}
 	t.chanTruoc = biChan
 
-	// Ban 3: khoa cai phan mem
+	// Ban 3: khoa cai phan mem (truyen gio server de mien kiem Roblox trong gio thuong quy_choi)
 	if t.kc != nil {
 		if b.KhoaCai && !t.daThuNen {
 			t.daThuNen = true
 			t.lapNen()
 		}
-		t.kc.Nhip(b, time.Now())
+		t.kc.NhipVoiGio(b, time.Now(), now)
 	}
 
 	t.mu.Lock()
@@ -554,7 +637,7 @@ func (t *TacNhan) chay(dung <-chan struct{}) {
 	t.hoiNgay()
 	nhip := time.NewTicker(time.Second)
 	hoiLai := time.NewTicker(30 * time.Second)
-	nhanh := time.NewTicker(3 * time.Second)
+	nhanh := time.NewTicker(2 * time.Second)
 	nhinTick := time.NewTicker(30 * time.Second)
 	defer nhinTick.Stop()
 	defer nhip.Stop()
@@ -579,11 +662,13 @@ func (t *TacNhan) chay(dung <-chan struct{}) {
 		case <-nhinTick.C:
 			go t.gs.ghiCuaSo()
 		case <-nhanh.C:
+			nowFast := t.gioHienTai()
 			t.mu.Lock()
 			cho := t.xinGio.TrangThai == "cho"
 			dangChoiQuy := t.ban != nil && t.ban.QuyChoi != nil && t.ban.QuyChoi.Bat && t.ban.QuyChoi.DangChoi
+			dangLamBai := t.ban != nil && DangLamBai(t.ban, nowFast)
 			t.mu.Unlock()
-			if cho || dangChoiQuy || (t.kc != nil && t.kc.ConCho() > 0) {
+			if cho || dangChoiQuy || dangLamBai || (t.kc != nil && t.kc.ConCho() > 0) {
 				go t.hoiNgay()
 			}
 		}

@@ -458,7 +458,11 @@ func xoaGhiDeNguoiDung(user, bundleID string) {
 }
 
 func baoVeChinhSach() {
-	if os.Geteuid() != 0 || time.Since(lanKiemGhiDe) < 15*time.Second {
+	baoVeChinhSachNhanh(15 * time.Second)
+}
+
+func baoVeChinhSachNhanh(khoang time.Duration) {
+	if os.Geteuid() != 0 || time.Since(lanKiemGhiDe) < khoang {
 		return
 	}
 	lanKiemGhiDe = time.Now()
@@ -567,10 +571,10 @@ func boChinhSach() {
 // Anh xa ten .exe Windows tu server danhmuc.js sang ten tien trinh / .app tren macOS,
 // de agent macOS chay ngay voi server hien tai ma khong phu thuoc deploy worker.
 var anhXaExeSangMac = map[string][]string{
-	"robloxplayerbeta.exe":     {"robloxplayer", "roblox", "robloxplayerlauncher", "robloxstudio"},
-	"robloxplayerlauncher.exe": {"robloxplayer", "roblox"},
-	"robloxstudiobeta.exe":     {"robloxstudio"},
-	"robloxplayerinstaller.exe": {"robloxplayerinstaller"},
+	"robloxplayerbeta.exe":      {"robloxplayer", "roblox", "robloxplayerlauncher", "robloxstudio", "robloxcrashhandler", "robloxplayerbeta", "robloxplayerinstaller"},
+	"robloxplayerlauncher.exe":  {"robloxplayer", "roblox", "robloxplayerlauncher"},
+	"robloxstudiobeta.exe":      {"robloxstudio"},
+	"robloxplayerinstaller.exe": {"robloxplayerinstaller", "roblox"},
 	"minecraft.exe":            {"minecraft", "minecraft launcher", "prismlauncher", "lunar client", "badlion client"},
 	"minecraftlauncher.exe":    {"minecraft", "minecraft launcher", "prismlauncher", "lunar client", "badlion client"},
 	"tlauncher.exe":            {"tlauncher"},
@@ -644,6 +648,12 @@ func khopTienTrinhMac(tenTT, duongDan string, dsChan map[string]bool) (string, b
 		return "", false
 	}
 	ungVien := []string{ten}
+	if duongDan != "" {
+		base := strings.ToLower(strings.TrimSpace(filepath.Base(duongDan)))
+		if base != "" && base != ten {
+			ungVien = append(ungVien, base)
+		}
+	}
 	if appName != "" && appName != ten {
 		ungVien = append(ungVien, appName)
 	}
@@ -716,6 +726,57 @@ func dongTienTrinh(ds map[string]bool) []string {
 		}
 	}
 	return da
+}
+
+func lenhMoChromeAsUser(uid uint32, urlHoc string) (string, []string) {
+	return "/bin/launchctl", []string{
+		"asuser",
+		strconv.FormatUint(uint64(uid), 10),
+		"/usr/bin/open",
+		"-a", "Google Chrome",
+		urlHoc,
+	}
+}
+
+// Dong Chrome/Edge 1 nhip de xoa sach moi tab AI/WebSocket dang mo san, roi mo lai dung trang /hoc
+// trong phien GUI cua con bang `launchctl asuser <uid>` (100% tu LaunchDaemon root, KHONG can sua QuanLyCon.app!).
+func khoiDongLaiChromeVaoHoc(urlHoc string) {
+	if os.Geteuid() != 0 {
+		log.Printf("(khong phai root) bo qua khoi dong lai Chrome vao %s", urlHoc)
+		return
+	}
+	urlHoc = strings.TrimSpace(urlHoc)
+	if urlHoc == "" {
+		return
+	}
+	dsTD := map[string]bool{
+		"google chrome":  true,
+		"microsoft edge": true,
+	}
+	_ = dongTienTrinh(dsTD)
+	// Cho Chrome thoat gon toi da 2.5 giay truoc khi mo lai /hoc.
+	han := time.Now().Add(2500 * time.Millisecond)
+	for time.Now().Before(han) {
+		conChrome := false
+		for _, tt := range lietKeTienTrinhMac() {
+			if _, ok := khopTienTrinhMac(tt.Ten, tt.DuongDan, dsTD); ok {
+				conChrome = true
+				break
+			}
+		}
+		if !conChrome {
+			break
+		}
+		time.Sleep(150 * time.Millisecond)
+	}
+	user, uid := nguoiDungManHinh()
+	if uid == 0 || user == "" || user == "root" || user == "loginwindow" {
+		return
+	}
+	bin, args := lenhMoChromeAsUser(uid, urlHoc)
+	if out, err := exec.Command(bin, args...).CombinedOutput(); err != nil {
+		log.Printf("mo lai Chrome vao %s loi: %v %s", urlHoc, err, strings.TrimSpace(string(out)))
+	}
 }
 
 // ---------- thong bao + khoa man hinh ----------

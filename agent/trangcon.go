@@ -23,6 +23,7 @@ func (t *TacNhan) moTrangCon() {
 	mux.HandleFunc("/trang-thai", t.apiTrangThaiCon)
 	mux.HandleFunc("/xin", t.apiXinGio)
 	mux.HandleFunc("/ext/trang-thai", t.apiExt)
+	mux.HandleFunc("/hoc/kich-hoi", t.apiKichHoiLamBai)
 	srv := &http.Server{Handler: chiNoiBo(mux), ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second}
 	ln, err := net.Listen("tcp", DiaChiTrangCon)
 	if err != nil {
@@ -39,7 +40,7 @@ func chiNoiBo(h http.Handler) http.Handler {
 			http.Error(w, "forbidden", 403)
 			return
 		}
-		if r.Method == "POST" && r.URL.Path != "/ext/trang-thai" { // /ext/: apiExt tu kiem Origin extension
+		if r.Method == "POST" && r.URL.Path != "/ext/trang-thai" && r.URL.Path != "/hoc/kich-hoi" { // /ext/ va /hoc/kich-hoi tu kiem Origin rieng
 			if o := r.Header.Get("Origin"); o != "" && o != "http://"+host {
 				http.Error(w, "forbidden", 403)
 				return
@@ -87,6 +88,32 @@ func (t *TacNhan) trangThaiCon() ttCon {
 func (t *TacNhan) apiTrangThaiCon(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("content-type", "application/json; charset=utf-8")
 	_ = json.NewEncoder(w).Encode(t.trangThaiCon())
+}
+
+// Danh thuc daemon hoi server ngay khi trang /hoc bam bat-dau-phien hoac ket-thuc-phien.
+// Chi kich hoat hoiServer() (gioi han toi da 1 lan / 2 giay), khong thay doi trang thai nao truc tiep.
+func (t *TacNhan) apiKichHoiLamBai(w http.ResponseWriter, r *http.Request) {
+	if r.Method != "POST" {
+		http.Error(w, "POST", 405)
+		return
+	}
+	if o := strings.TrimSpace(r.Header.Get("Origin")); o != "" {
+		hSv := hostCuaURL(t.ch.Server)
+		if hSv != "" && hostCuaURL(o) != hSv {
+			http.Error(w, "forbidden", 403)
+			return
+		}
+	}
+	t.mu.Lock()
+	choPhep := time.Since(t.lanKichHoi) >= 2*time.Second
+	if choPhep {
+		t.lanKichHoi = time.Now()
+	}
+	t.mu.Unlock()
+	if choPhep {
+		go t.hoiNgay()
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func (t *TacNhan) apiXinGio(w http.ResponseWriter, r *http.Request) {

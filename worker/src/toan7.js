@@ -29,6 +29,7 @@ export const HOC_CAU_HINH_MAC_DINH = {
   thuong_goi_y_2: 30,      // +0.5 phut
   tran_ngay_giay: 1200,    // +20 phut/ngay
   bat_ai: true,
+  bat_buoc_khoa_lam_bai: true, // bat buoc khoa toan bo web khac (chong dung AI) moi cho lay de & cham thuong
 };
 
 export function chuanHoaHocCauHinh(v, cu = null) {
@@ -54,6 +55,7 @@ export function chuanHoaHocCauHinh(v, cu = null) {
   if (!Number.isInteger(tran) || tran < 60 || tran > 14400) return { loi: 'Trần thưởng mỗi ngày phải từ 1 đến 240 phút' };
 
   const bat_ai = s.bat_ai !== undefined ? s.bat_ai === true : goc.bat_ai !== false;
+  const bat_buoc_khoa_lam_bai = s.bat_buoc_khoa_lam_bai !== undefined ? s.bat_buoc_khoa_lam_bai === true : goc.bat_buoc_khoa_lam_bai !== false;
   const ma_hoc = typeof goc.ma_hoc === 'string' ? goc.ma_hoc : '';
 
   return {
@@ -67,6 +69,7 @@ export function chuanHoaHocCauHinh(v, cu = null) {
       thuong_goi_y_2: t2,
       tran_ngay_giay: tran,
       bat_ai,
+      bat_buoc_khoa_lam_bai,
     },
   };
 }
