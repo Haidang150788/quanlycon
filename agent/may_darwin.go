@@ -957,6 +957,10 @@ func caiDat(token, server, id string) error {
 	}
 	_ = exec.Command("/usr/sbin/chown", "-R", "root:wheel", duongAppHelper).Run()
 	_ = exec.Command("/usr/bin/codesign", "--force", "--deep", "--sign", "-", "--identifier", nhanLaunchAgent, duongAppHelper).Run()
+	// Ghi nhan helper_version & helper_sha256 de cac lan OTA sau biet khi nao KHONG can dong toi .app (giu nguyen quyen Screen Recording).
+	ghiHelperInfoSauCai(exe, dl)
+	_ = os.Remove(filepath.Join(dl, tenFileChoXacNhan))
+	_ = os.Remove(filepath.Join(dl, tenFileDaRollback))
 
 	if id == "" {
 		ten, _ := os.Hostname()

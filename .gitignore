@@ -1,6 +1,8 @@
 # Bi mat + cau hinh rieng tung nha
 BI_MAT.txt
 cau-hinh.env
+khoa-cap-nhat.key
+khoa-cap-nhat*.key
 worker/wrangler.toml
 worker/.dev.vars
 # Ghi chu rieng cua nha tac gia

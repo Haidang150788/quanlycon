@@ -8,6 +8,7 @@
 # Ra:
 #   dist/QuanLyCon-Mac/ (+ .zip)          — khong chua ma (nhap ma moi / token luc cai)
 #   dist/QuanLyCon-Mac-NhaMinh/ (+ .zip)  — co nhung TOKEN, cai 1 buoc (chi dung cho may nha minh)
+#   dist/ota-<phien_ban>/                 — quanlycon-darwin-universal, QuanLyCon.app.tar.gz, manifest-signed.json (OTA)
 set -euo pipefail
 
 if [ "$(uname -s)" != "Darwin" ]; then
@@ -30,8 +31,12 @@ go vet ./...
 GOOS=windows GOARCH=amd64 go vet ./...
 
 PHIEN_BAN="$(sed -n 's/^const PhienBan = "\(.*\)"/\1/p' main.go | head -n 1)"
-PHIEN_BAN="${PHIEN_BAN:-1.7.0}"
+PHIEN_BAN="${PHIEN_BAN:-1.8.0}"
+PHIEN_BAN_HELPER="$(sed -n 's/^[[:space:]]*PhienBanHelper = "\(.*\)"/\1/p' capnhat.go | head -n 1)"
+PHIEN_BAN_HELPER="${PHIEN_BAN_HELPER:-$PHIEN_BAN}"
 MACOS_MIN="14.0"
+OTA_BASE_URL="${OTA_BASE_URL:-https://github.com/Haidang150788/quanlycon/releases/download/v${PHIEN_BAN}}"
+OTA_GHI_CHU="${OTA_GHI_CHU:-Bản ${PHIEN_BAN}: tự cập nhật từ xa (OTA) có chữ ký Ed25519, tách 2 lớp giữ quyền Screen Recording và tự rollback}"
 
 # Kiem tra minos cua ca 2 lat arm64 va x86_64 khop chinh xac MACOS_MIN (tranh bi gan theo OS may build).
 kiem_tra_minos() {
@@ -62,6 +67,8 @@ build_universal() {
   chmod 755 "$out_bin"
   rm -rf "$tmpd"
   kiem_tra_minos "$out_bin"
+  codesign --force --sign - "$out_bin" >/dev/null 2>&1
+  codesign --verify --strict "$out_bin"
 }
 
 tao_goi() {
@@ -110,6 +117,7 @@ tao_goi() {
 PLIST
   kiem_tra_minos "$thu_muc/QuanLyCon.app/Contents/MacOS/quanlycon"
   codesign --force --deep --sign - --identifier vn.quanlycon.helper "$thu_muc/QuanLyCon.app" >/dev/null 2>&1
+  codesign --verify --deep --strict "$thu_muc/QuanLyCon.app"
 
   # Xuat ho so .mobileconfig chong lach tuy chon (tu chinh binary da kiem thu)
   "$thu_muc/quanlycon" mobileconfig > "$thu_muc/QuanLyCon-ChongLach.mobileconfig"
@@ -126,7 +134,7 @@ fi
 NANG_CAP=0
 if [ -f "/Library/Application Support/QuanLyCon/may.json" ]; then
   NANG_CAP=1
-  echo "Đã phát hiện bản cài cũ — nâng cấp giữ nguyên kết nối (may.json) và Bundle ID (không mất quyền Screen Recording)."
+  echo "Đã phát hiện bản cài cũ — nâng cấp giữ nguyên kết nối (may.json), quỹ chơi (quychoi.json) và Bundle ID (không mất quyền Screen Recording)."
 fi
 if [ $# -ge 1 ]; then
   "$DIR/quanlycon" cai "$@"
@@ -136,7 +144,8 @@ fi
 echo ""
 if [ "$NANG_CAP" -eq 1 ]; then
   echo "=== NÂNG CẤP HOÀN TẤT ==="
-  echo "- Đã giữ nguyên kết nối server và tải lại LaunchDaemon + LaunchAgent (Menu Bar + Nhãn đếm ngược)."
+  echo "- Đã giữ nguyên kết nối server, quỹ chơi và tải lại LaunchDaemon + LaunchAgent (Menu Bar + Nhãn đếm ngược)."
+  echo "- Đã lưu dấu vân tay QuanLyCon.app (helper-info.json): từ bản sau có thể bấm cập nhật từ xa ngay trên điện thoại mà không mất quyền Screen Recording."
   echo "- Nếu trước đây đã cấp quyền Screen Recording cho /Applications/QuanLyCon.app thì không cần cấp lại."
   echo "- Đăng nhập tài khoản của con để thấy đồng hồ quỹ chơi trên thanh Menu Bar (khi bật trên web điện thoại)."
 else
@@ -195,6 +204,10 @@ QUỸ PHÚT CHƠI TÍCH LUỸ (từ bản 1.7.0):
 - Trên thanh Menu Bar của máy Mac sẽ hiện 🎮 10:00 → con tự bấm "▶ Bắt đầu chơi" / "⏸ Tạm dừng", lúc đang chơi sẽ có nhãn đếm ngược nổi ở góc phải trên màn hình (đổi màu cam-đỏ cảnh báo khi còn ≤ 60 giây).
 - Khi gập máy hoặc khoá màn hình, quỹ tự động tạm dừng để bảo lưu số giây còn dư.
 
+TỰ CẬP NHẬT TỪ XA (từ bản 1.8.0):
+- Từ các bản 1.8.x trở về sau, bố mẹ chỉ cần bấm "Cập nhật máy con ngay" (hoặc bật tự động cập nhật) trên web điện thoại.
+- Máy con tự xác minh chữ ký Ed25519 + SHA-256, kiểm thử binary mới trước khi thay thế, giữ nguyên /Applications/QuanLyCon.app khi chỉ sửa daemon (không mất quyền Screen Recording) và tự khôi phục bản cũ nếu khởi động lỗi.
+
 SAU KHI CÀI XONG (làm 1 lần duy nhất):
 1. Cấp quyền chụp màn hình & đọc tiêu đề cửa sổ:
    System Settings → Privacy & Security → Screen & System Audio Recording
@@ -220,12 +233,45 @@ LD="-s -w"
 
 echo "==> Dung goi chuan (khong chua ma): dist/QuanLyCon-Mac"
 tao_goi "$GOC/dist/QuanLyCon-Mac" "$LD" "0"
+
+# Dong goi phat hanh OTA sach (KHONG chua token): dist/ota-<PHIEN_BAN>/
+OTA_DIR="$GOC/dist/ota-${PHIEN_BAN}"
+rm -rf "$OTA_DIR"
+mkdir -p "$OTA_DIR"
+cp "$GOC/dist/QuanLyCon-Mac/quanlycon" "$OTA_DIR/quanlycon-darwin-universal"
+chmod 755 "$OTA_DIR/quanlycon-darwin-universal"
+kiem_tra_minos "$OTA_DIR/quanlycon-darwin-universal"
+codesign --verify --strict "$OTA_DIR/quanlycon-darwin-universal"
+
+COPYFILE_DISABLE=1 tar -czf "$OTA_DIR/QuanLyCon.app.tar.gz" -C "$GOC/dist/QuanLyCon-Mac" QuanLyCon.app
+HELPER_SHA256="$(shasum -a 256 "$OTA_DIR/QuanLyCon.app.tar.gz" | awk '{print $1}')"
+printf '%s\n' "$HELPER_SHA256" > "$GOC/dist/QuanLyCon-Mac/helper-sha256.txt"
+
+if [ -f "$GOC/khoa-cap-nhat.key" ]; then
+  echo "==> Ky so manifest OTA: $OTA_DIR/manifest-signed.json"
+  "$GOC/scripts/ky-manifest.sh" \
+    "$PHIEN_BAN" \
+    "$OTA_DIR/quanlycon-darwin-universal" \
+    "${OTA_BASE_URL}/quanlycon-darwin-universal" \
+    "$OTA_DIR/QuanLyCon.app.tar.gz" \
+    "${OTA_BASE_URL}/QuanLyCon.app.tar.gz" \
+    "$PHIEN_BAN_HELPER" \
+    "$OTA_GHI_CHU" \
+    "$OTA_DIR/manifest-signed.json"
+  echo "==> Xac minh manifest-signed.json bang chinh binary vua build..."
+  "$OTA_DIR/quanlycon-darwin-universal" kiem-manifest "$OTA_DIR/manifest-signed.json"
+else
+  echo "Canh bao: chua co khoa-cap-nhat.key — bo qua ky manifest-signed.json (chay scripts/tao-khoa-cap-nhat.sh)."
+fi
+
 (cd "$GOC/dist" && rm -f QuanLyCon-Mac.zip && zip -rq QuanLyCon-Mac.zip QuanLyCon-Mac)
 echo "Đã dựng dist/QuanLyCon-Mac/ và dist/QuanLyCon-Mac.zip"
+echo "Đã dựng gói OTA: dist/ota-${PHIEN_BAN}/ (helper_sha256=${HELPER_SHA256})"
 
 if [ -n "$TOKEN" ]; then
   echo "==> Dung goi cai 1 buoc (co nhung ma): dist/QuanLyCon-Mac-NhaMinh"
   tao_goi "$GOC/dist/QuanLyCon-Mac-NhaMinh" "$LD -X main.tokenNhung=QLCTOKEN=$TOKEN" "1" "$GOC/dist/QuanLyCon-Mac/quanlycon"
+  printf '%s\n' "$HELPER_SHA256" > "$GOC/dist/QuanLyCon-Mac-NhaMinh/helper-sha256.txt"
   (cd "$GOC/dist" && rm -f QuanLyCon-Mac-NhaMinh.zip && zip -rq QuanLyCon-Mac-NhaMinh.zip QuanLyCon-Mac-NhaMinh)
   echo "Đã dựng dist/QuanLyCon-Mac-NhaMinh/ và dist/QuanLyCon-Mac-NhaMinh.zip (CHỨA MÃ — không chia sẻ công khai, cài xong thì xoá)"
 fi

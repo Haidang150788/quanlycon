@@ -58,6 +58,8 @@ type Ban struct {
 	KenhCho      []KenhYT `json:"kenh_cho"`
 	ExtChrome    string   `json:"ext_chrome"` // "ma" hoac "ma;update_url"
 	ExtEdge      string   `json:"ext_edge"`
+	// Ban 10 (1.8.0+) — lenh tu cap nhat tu xa (OTA)
+	CapNhat *LenhCapNhat `json:"cap_nhat"`
 }
 
 type QuyetDinh struct {

@@ -8,7 +8,21 @@
       giai_lao: [{ tu: '11:30', den: '12:30' }, { tu: '19:30', den: '20:30' }], dong_trinh_duyet: true, khoa_cai: true, chup_phut: 10, chup_luc: 0, mo_tam_den: 0, khoa_luc: 0 },
     quy_choi: { bat: true, phut_ngay: 10, tran_phut: 0, giay_con: 600, ngay_cong: new Date(now + 7 * 3600e3).toISOString().slice(0, 10), dang_choi: false, het_luc: 0, cap_nhat_luc: now },
     dang_chan: true, danh_muc: dm, nhom: [{"ma":"mxh","ten":"Mạng xã hội"},{"ma":"game","ten":"Game"}],
-    may: [{ id: 'may-cua-con', ten: 'MAY-CUA-CON', phien_ban: '1.4.0', lan_cuoi: now - 12000, dang_chan: 1, ghi_chu: 'Extension YouTube: Chrome ✓, Edge ✗' }],
+    may: [{ id: 'may-cua-con', ten: 'MAY-CUA-CON', phien_ban: '1.8.0', lan_cuoi: now - 12000, dang_chan: 1, ghi_chu: 'Extension YouTube: Chrome ✓, Edge ✗' }],
+    gia_dinh: { ma: 'demo123456', ten: 'Nhà xem thử', la_chu: true, cho_chup: true },
+    cap_nhat: {
+      phat_hanh: {
+        manifest_url: 'https://github.com/Haidang150788/quanlycon/releases/latest/download/manifest-signed.json',
+        co_manifest_inline: false,
+        phien_ban: '1.8.1',
+        ngay: '2026-12-12',
+        ghi_chu: 'Tối ưu tốc độ kiểm tra và sửa lỗi nhỏ',
+        cap_nhat_luc: now - 3600e3,
+      },
+      tu_dong_cap_nhat: false,
+      yeu_cau_cap_nhat: null,
+      trang_thai_cap_nhat: null,
+    },
     yeu_cau: [
       { id: 'demo-gio', ts: now - 2 * p, loai: 'gio', phut: 30, ly_do: 'con làm nốt bài tập nhóm trên Zalo ạ' },
       { id: 'demo-chay', ts: now - 20000, loai: 'chay', ten: 'FreeVPN_Setup.exe', duong_dan: 'C:\\Users\\Con\\Downloads\\FreeVPN_Setup.exe', kich_thuoc: 18874368 },
@@ -88,6 +102,16 @@
       return S;
     }
     if (duong === 'quy-tac/xoa') { S.quy_tac = S.quy_tac.filter((q) => q.id !== body.id); return S; }
+    if (duong === 'cap-nhat/yeu-cau') {
+      S.cap_nhat.yeu_cau_cap_nhat = { yeu_cau_luc: Date.now(), phien_ban_dich: S.cap_nhat.phat_hanh.phien_ban };
+      S.cap_nhat.trang_thai_cap_nhat = { trang_thai: 'cho_may', phien_ban: S.cap_nhat.phat_hanh.phien_ban, thong_diep: 'Bản xem thử: đã gửi lệnh cập nhật', luc: Date.now() };
+      return S;
+    }
+    if (duong === 'cap-nhat/cai-dat') { S.cap_nhat.tu_dong_cap_nhat = !!body.tu_dong_cap_nhat; return S; }
+    if (duong === 'cap-nhat/phat-hanh') {
+      Object.assign(S.cap_nhat.phat_hanh, { manifest_url: body.manifest_url || S.cap_nhat.phat_hanh.manifest_url, phien_ban: body.phien_ban || S.cap_nhat.phat_hanh.phien_ban, ngay: body.ngay || '', ghi_chu: body.ghi_chu || '' });
+      return S;
+    }
     return S;
   };
 })();

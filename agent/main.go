@@ -31,7 +31,7 @@ import (
 	"time"
 )
 
-const PhienBan = "1.7.0"
+const PhienBan = "1.8.0"
 
 // Gan luc build (scripts/build-exe.sh): -X main.ServerMacDinh=https://... -X main.CauHoiBo=...
 // Bo trong thi luc cai se hoi dia chi server.
@@ -107,6 +107,10 @@ type TacNhan struct {
 	quyChoDongBo  bool
 	quyLyDoDongBo string
 	lanKhoaGio    time.Time
+
+	// Ban 10 — tu cap nhat tu xa (OTA)
+	dangCapNhat    int32
+	daThuOTAYeuCau int64
 }
 
 type trangXin struct {
@@ -225,8 +229,12 @@ func (t *TacNhan) hoiServer() error {
 	t.lanHoiOK = time.Now()
 	t.mu.Unlock()
 	t.luuBoNho()
+	t.xuLyXacNhanSauHoiServer()
 	t.kichHoatNhip()
 	t.xuLyQuyetDinh(b.QuyetDinh)
+	if b.CapNhat != nil {
+		t.kiemTraVaChayCapNhatOTA(b.CapNhat)
+	}
 	return nil
 }
 
@@ -660,12 +668,24 @@ func main() {
 	case "--version", "-v", "version":
 		fmt.Printf("quanlycon %s\n", PhienBan)
 		return
+	case "kiem-manifest":
+		if len(os.Args) < 3 {
+			fmt.Println("Cách dùng: quanlycon kiem-manifest <manifest-signed.json>")
+			os.Exit(2)
+		}
+		ketThucNeuLoi(kiemManifestCLI(os.Args[2]))
+		return
 	case "dichvu":
 		moNhatKy()
+		kiemTraRollbackKhiKhoiDong()
 		chayDichVu(func(dung <-chan struct{}) {
 			ch, err := napCauHinh()
 			if err != nil {
 				log.Printf("khong doc duoc cau hinh: %v", err)
+				// Neu dang trong trang thai cho xac nhan OTA ma khong doc duoc may.json => thoat loi de launchd khoi dong lai va rollback.
+				if _, stErr := os.Stat(filepath.Join(thuMuc(), tenFileChoXacNhan)); stErr == nil {
+					os.Exit(1)
+				}
 				<-dung
 				return
 			}

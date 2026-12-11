@@ -117,6 +117,11 @@ label.ck small{display:block;color:var(--mo)}
 .quy-o label{font-size:12px;color:var(--mo);display:block}
 .quy-o input{width:100%;margin-top:4px;font:inherit;color:var(--chu);background:var(--nen);border:1px solid var(--vien);border-radius:10px;padding:9px}
 .nut-xanh{background:var(--xanh);color:#fff}
+.ota-box{background:var(--nen);border:1px solid var(--vien);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:10px}
+.ota-box.ok{border-color:var(--xanh);color:var(--xanh)}
+.ota-box.err{border-color:var(--do);color:var(--do)}
+.ota-box.run{border-color:var(--cam);color:var(--cam)}
+.ota-hang{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;margin-bottom:6px}
 .toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--toi);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;box-shadow:0 4px 16px #0004}
 </style>
 </head>
@@ -294,6 +299,32 @@ label.ck small{display:block;color:var(--mo)}
     <h2>Gia đình đang dùng</h2>
     <p style="margin:0 0 10px;color:var(--mo);font-size:13px">Các gia đình đã cài bằng mã mời. Ai quên PIN: bấm "Đặt lại PIN", gửi link cho họ (dùng 1 lần trong 24 giờ, mở ra là đặt PIN mới).</p>
     <div id="dsGD"></div>
+  </section>
+
+  <section class="the" id="theCapNhat">
+    <h2>Cập nhật phần mềm từ xa</h2>
+    <div class="ota-hang"><span>Máy con đang chạy:</span><b id="otaBanMay">—</b></div>
+    <div class="ota-hang"><span>Bản mới nhất:</span><b id="otaBanMoi">Chưa phát hành</b></div>
+    <div id="otaGhiChu" style="font-size:13px;color:var(--mo);margin-bottom:10px"></div>
+    <div id="ttCapNhat" class="ota-box an"></div>
+    <button class="nut-cam" id="nutCapNhatNgay" style="width:100%;margin-bottom:10px">Cập nhật máy con ngay</button>
+    <div class="cong-tac">
+      <div><b>Tự động cập nhật khi có bản mới</b><small>Máy con tự tải, kiểm chữ ký Ed25519 và tự khôi phục nếu lỗi.</small></div>
+      <label class="sw"><input type="checkbox" id="tuDongCapNhat"><span></span></label>
+    </div>
+    <details id="khoiPhatHanh" class="an" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--vien)">
+      <summary style="cursor:pointer;font-weight:600;font-size:14px;padding:4px 0">Nguồn phát hành (chủ server)</summary>
+      <p style="margin:6px 0 8px;color:var(--mo);font-size:12px">Đặt URL file <code>manifest-signed.json</code> hoặc dán trực tiếp nội dung file đã ký bằng <code>scripts/ky-manifest.sh</code>.</p>
+      <input id="otaUrl" type="text" inputmode="url" placeholder="https://github.com/.../manifest-signed.json" style="margin-bottom:8px">
+      <div class="quy-o" style="margin:0 0 8px">
+        <label>Phiên bản mới nhất<input id="otaVer" type="text" placeholder="vd: 1.8.1"></label>
+        <label>Ngày phát hành<input id="otaNgay" type="text" placeholder="vd: 2026-12-12"></label>
+      </div>
+      <input id="otaMoTa" type="text" placeholder="Ghi chú thay đổi ngắn gọn" style="margin-bottom:8px">
+      <textarea id="otaManifestInline" rows="4" placeholder="(Tuỳ chọn) Dán nguyên nội dung manifest-signed.json đã ký để đẩy trực tiếp qua server"></textarea>
+      <div class="loi" id="loiOta"></div>
+      <button class="nut-phu" id="nutLuuPhatHanh" style="width:100%;margin-top:4px">Lưu bản phát hành</button>
+    </details>
   </section>
 
   <section class="the">
@@ -493,6 +524,7 @@ function veTrangThai() {
   veYeuCau();
   veTat();
   veKenh();
+  veCapNhat();
   veGiaDinh();
 }
 
@@ -578,6 +610,120 @@ $('nutQuyLuu').onclick = async () => {
     veTrangThai();
     toast('Đã lưu cài đặt quỹ phút chơi');
   } catch (e) { if (e.message !== 'chua-dang-nhap') toast(e.message); }
+};
+
+// ---------- Cap nhat tu xa (OTA) ----------
+function soSanhVerUI(a, b) {
+  const p = (v) => { const m = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(String(v || '').trim()); return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null; };
+  const pa = p(a), pb = p(b);
+  if (!pa && !pb) return 0;
+  if (!pa) return -1;
+  if (!pb) return 1;
+  for (let i = 0; i < 3; i++) if (pa[i] !== pb[i]) return pa[i] > pb[i] ? 1 : -1;
+  return 0;
+}
+let otaFormBan = false;
+function veCapNhat() {
+  if (!S) return;
+  const cn = S.cap_nhat || { phat_hanh: {}, tu_dong_cap_nhat: false, yeu_cau_cap_nhat: null, trang_thai_cap_nhat: null };
+  const ph = cn.phat_hanh || {};
+  const may = (S.may || [])[0];
+  const banMay = may && may.phien_ban ? may.phien_ban : '';
+  $('otaBanMay').textContent = may ? (banMay ? `v${banMay}` : 'Không rõ') : 'Chưa kết nối';
+  $('otaBanMoi').textContent = ph.phien_ban ? `v${ph.phien_ban}` + (ph.ngay ? ` (${ph.ngay})` : '') : (ph.manifest_url ? 'Theo URL manifest' : 'Chưa cấu hình');
+  const ghi = [];
+  if (ph.ghi_chu) ghi.push(ph.ghi_chu);
+  if (ph.co_manifest_inline) ghi.push('Đang dùng manifest đã ký trực tiếp trên server.');
+  $('otaGhiChu').textContent = ghi.join(' · ');
+
+  const nut = $('nutCapNhatNgay');
+  const duoi18 = may && soSanhVerUI(banMay, '1.8.0') < 0;
+  const daMoiNhat = may && ph.phien_ban && soSanhVerUI(banMay, ph.phien_ban) >= 0;
+  if (!may) {
+    nut.disabled = true;
+    nut.textContent = 'Chưa có máy con kết nối';
+  } else if (duoi18) {
+    nut.disabled = false;
+    nut.textContent = 'Cập nhật máy con ngay (cần cài tay 1.8.0 trước)';
+  } else if (daMoiNhat) {
+    nut.disabled = true;
+    nut.textContent = `Máy con đã ở bản mới nhất (v${banMay})`;
+  } else if (cn.yeu_cau_cap_nhat) {
+    nut.disabled = false;
+    nut.textContent = 'Gửi lại lệnh cập nhật';
+  } else {
+    nut.disabled = false;
+    nut.textContent = ph.phien_ban ? `Cập nhật máy con ngay (lên v${ph.phien_ban})` : 'Cập nhật máy con ngay';
+  }
+
+  $('tuDongCapNhat').checked = !!cn.tu_dong_cap_nhat;
+
+  const box = $('ttCapNhat');
+  const st = cn.trang_thai_cap_nhat;
+  if (duoi18) {
+    box.className = 'ota-box err';
+    box.textContent = `Máy con đang chạy bản ${banMay || 'cũ'} (< 1.8.0). Cần cài tay bản 1.8.0 một lần cuối trên máy con, từ các bản sau bấm cập nhật ngay tại đây.`;
+  } else if (st && st.trang_thai) {
+    const nhan = {
+      cho_may: '⏳ Đang chờ máy con nhận lệnh',
+      dang_tai: '⬇️ Máy con đang tải & kiểm chữ ký',
+      dang_cai: '⚙️ Đang cài đặt & khởi động lại',
+      thanh_cong: '✅ Đã cập nhật thành công',
+      that_bai: '❌ Cập nhật lỗi — đã giữ bản cũ',
+      da_rollback: '↩️ Bản mới lỗi khởi động — đã tự khôi phục bản cũ',
+    }[st.trang_thai] || st.trang_thai;
+    const lop = st.trang_thai === 'thanh_cong' ? 'ok' : (st.trang_thai === 'that_bai' || st.trang_thai === 'da_rollback' ? 'err' : 'run');
+    box.className = 'ota-box ' + lop;
+    box.textContent = `${nhan}${st.thong_diep ? ' — ' + st.thong_diep : ''}${st.luc ? ' (' + ngayGio(st.luc) + ')' : ''}`;
+  } else {
+    box.className = 'ota-box an';
+    box.textContent = '';
+  }
+
+  const laChu = !!(S.gia_dinh && S.gia_dinh.la_chu);
+  $('khoiPhatHanh').classList.toggle('an', !laChu);
+  if (laChu && !otaFormBan) {
+    $('otaUrl').value = ph.manifest_url || '';
+    $('otaVer').value = ph.phien_ban || '';
+    $('otaNgay').value = ph.ngay || '';
+    $('otaMoTa').value = ph.ghi_chu || '';
+  }
+}
+['otaUrl', 'otaVer', 'otaNgay', 'otaMoTa', 'otaManifestInline'].forEach((id) => { $(id).oninput = () => { otaFormBan = true; }; });
+$('nutCapNhatNgay').onclick = async () => {
+  try {
+    S = await api('cap-nhat/yeu-cau', {});
+    veTrangThai();
+    toast('Đã gửi lệnh cập nhật — máy con sẽ xử lý trong ~30 giây');
+  } catch (e) { if (e.message !== 'chua-dang-nhap') toast(e.message); }
+};
+$('tuDongCapNhat').onchange = async () => {
+  try {
+    S = await api('cap-nhat/cai-dat', { tu_dong_cap_nhat: $('tuDongCapNhat').checked });
+    veTrangThai();
+    toast($('tuDongCapNhat').checked ? 'Đã bật tự động cập nhật khi có bản mới' : 'Đã tắt tự động cập nhật');
+  } catch (e) {
+    $('tuDongCapNhat').checked = !$('tuDongCapNhat').checked;
+    if (e.message !== 'chua-dang-nhap') toast(e.message);
+  }
+};
+$('nutLuuPhatHanh').onclick = async () => {
+  $('loiOta').textContent = '';
+  const body = {
+    manifest_url: $('otaUrl').value.trim(),
+    phien_ban: $('otaVer').value.trim(),
+    ngay: $('otaNgay').value.trim(),
+    ghi_chu: $('otaMoTa').value.trim(),
+  };
+  const inline = $('otaManifestInline').value.trim();
+  if (inline) body.manifest_signed = inline;
+  try {
+    S = await api('cap-nhat/phat-hanh', body);
+    $('otaManifestInline').value = '';
+    otaFormBan = false;
+    veTrangThai();
+    toast('Đã lưu thông tin bản phát hành');
+  } catch (e) { if (e.message !== 'chua-dang-nhap') $('loiOta').textContent = e.message; }
 };
 
 // ---------- Gia dinh + ma moi ----------

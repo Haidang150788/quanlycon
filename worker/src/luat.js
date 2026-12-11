@@ -352,3 +352,106 @@ export function danhSachCho(ch) {
   if (!ch.chi_cho_phep || !(ch.web_cho || []).length) return [];
   return [...ch.web_cho, 'chrome://*', 'edge://*', 'file://*'];
 }
+
+// ---------- Cap nhat tu xa (OTA) ----------
+export const MANIFEST_URL_MAC_DINH = 'https://github.com/Haidang150788/quanlycon/releases/latest/download/manifest-signed.json';
+export const PHIEN_BAN_OTA_TOI_THIEU = '1.8.0';
+
+// "1.8.0" hoac "v1.8.0" => [1, 8, 0]; sai khuon => null
+export function phanTichSemVer(v) {
+  const m = /^\s*v?(\d+)\.(\d+)\.(\d+)\s*$/.exec(String(v || ''));
+  if (!m) return null;
+  const a = Number(m[1]), b = Number(m[2]), c = Number(m[3]);
+  if (!Number.isSafeInteger(a) || !Number.isSafeInteger(b) || !Number.isSafeInteger(c)) return null;
+  return [a, b, c];
+}
+
+// So sanh SemVer: a > b => 1, a == b => 0, a < b => -1. Neu 1 ben sai khuon => coi la nho hon ben hop le.
+export function soSanhSemVer(a, b) {
+  const pa = phanTichSemVer(a);
+  const pb = phanTichSemVer(b);
+  if (!pa && !pb) return 0;
+  if (!pa) return -1;
+  if (!pb) return 1;
+  for (let i = 0; i < 3; i++) {
+    if (pa[i] !== pb[i]) return pa[i] > pb[i] ? 1 : -1;
+  }
+  return 0;
+}
+
+function kiemTraUrlHttps(u) {
+  try {
+    const parsed = new URL(u);
+    return parsed.protocol === 'https:' && !parsed.username && !parsed.password && !!parsed.hostname;
+  } catch {
+    return false;
+  }
+}
+
+export function chuanHoaPhatHanh(v, cu = null) {
+  const s = v && typeof v === 'object' ? v : {};
+  const goc = cu && typeof cu === 'object' ? cu : {
+    manifest_url: MANIFEST_URL_MAC_DINH,
+    manifest_signed: null,
+    phien_ban: '',
+    ngay: '',
+    ghi_chu: '',
+    cap_nhat_luc: 0,
+  };
+
+  let manifestUrl = s.manifest_url !== undefined ? String(s.manifest_url || '').trim() : (goc.manifest_url || MANIFEST_URL_MAC_DINH);
+  if (manifestUrl && !kiemTraUrlHttps(manifestUrl)) {
+    return { loi: 'Địa chỉ manifest phải bắt đầu bằng https:// và hợp lệ' };
+  }
+
+  let manifestSigned = goc.manifest_signed || null;
+  let phienBan = s.phien_ban !== undefined ? String(s.phien_ban || '').trim() : (goc.phien_ban || '');
+  let ngay = s.ngay !== undefined ? String(s.ngay || '').trim().slice(0, 32) : (goc.ngay || '');
+  let ghiChu = s.ghi_chu !== undefined ? String(s.ghi_chu || '').trim().slice(0, 500) : (goc.ghi_chu || '');
+
+  const coInline = s.manifest_signed !== undefined && s.manifest_signed !== null && String(s.manifest_signed).trim() !== '';
+  if (coInline) {
+    let obj = s.manifest_signed;
+    if (typeof obj === 'string') {
+      try { obj = JSON.parse(obj); } catch { return { loi: 'Nội dung manifest-signed.json không phải JSON hợp lệ' }; }
+    }
+    if (!obj || typeof obj !== 'object' || typeof obj.manifest !== 'string' || typeof obj.sig !== 'string' || obj.sig.trim().length < 40) {
+      return { loi: 'manifest-signed.json phải gồm trường "manifest" (chuỗi) và "sig" (chữ ký Ed25519 base64)' };
+    }
+    let parsed;
+    try { parsed = JSON.parse(obj.manifest); } catch { return { loi: 'Trường "manifest" bên trong không phải JSON hợp lệ' }; }
+    if (!parsed || !phanTichSemVer(parsed.phien_ban)) {
+      return { loi: 'Phiên bản trong manifest không đúng chuẩn SemVer (vd: 1.8.1)' };
+    }
+    const d = parsed.macos && parsed.macos.daemon;
+    if (!d || !kiemTraUrlHttps(d.url) || !/^[0-9a-f]{64}$/i.test(String(d.sha256 || '')) || !(Number(d.size) > 0)) {
+      return { loi: 'Manifest thiếu thông tin macos.daemon hợp lệ (url https, sha256 64 hex, size > 0)' };
+    }
+    manifestSigned = { manifest: obj.manifest, sig: obj.sig.trim() };
+    phienBan = String(parsed.phien_ban).trim().replace(/^v/, '');
+    ngay = String(parsed.ngay || ngay || '').trim().slice(0, 32);
+    ghiChu = String(parsed.ghi_chu || ghiChu || '').trim().slice(0, 500);
+  } else if (s.xoa_inline === true || (s.manifest_url !== undefined && s.manifest_signed === undefined)) {
+    manifestSigned = null;
+  }
+
+  if (phienBan) {
+    if (!phanTichSemVer(phienBan)) return { loi: 'Phiên bản phải có dạng X.Y.Z (vd: 1.8.1)' };
+    phienBan = phienBan.replace(/^v/, '');
+  }
+
+  if (!manifestUrl && !manifestSigned) {
+    return { loi: 'Cần có địa chỉ manifest_url hoặc dán trực tiếp manifest-signed.json' };
+  }
+
+  return {
+    phat_hanh: {
+      manifest_url: manifestUrl,
+      manifest_signed: manifestSigned,
+      phien_ban: phienBan,
+      ngay,
+      ghi_chu: ghiChu,
+      cap_nhat_luc: Date.now(),
+    },
+  };
+}

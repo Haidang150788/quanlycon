@@ -11,6 +11,7 @@ import {
   dangChan, dangGioKhoa, chuanHoaCauHinh, quyTacTuDuongDan, danhSachCho,
   QUY_CHOI_MAC_DINH, chuanHoaQuyChoi, capNhatQuyChoi, giayConLive, dinhDangGiay,
   batDauQuyChoi, tamDungQuyChoi, dieuChinhQuyChoi, caiDatQuyChoi,
+  MANIFEST_URL_MAC_DINH, PHIEN_BAN_OTA_TOI_THIEU, soSanhSemVer, chuanHoaPhatHanh,
 } from './luat.js';
 import { guiPush, khoaCongKhai } from './push.js';
 import { traKenh } from './kenh.js';
@@ -72,6 +73,132 @@ async function docVaCapNhatQuyChoi(env, gd, ch, now) {
   const { quy, doi } = capNhatQuyChoi(q0, now, dangGioKhoa(ch, now));
   if (doi) await ghiQuyChoi(env, gd, quy);
   return quy;
+}
+
+// ---------- Cap nhat tu xa (OTA) trong bang cai_dat (khong can migration D1) ----------
+const CAP_NHAT_MAC_DINH = {
+  tu_dong_cap_nhat: false,
+  yeu_cau_cap_nhat: null,
+  trang_thai_cap_nhat: null,
+};
+const TRANG_THAI_OTA_HOP_LE = new Set(['cho_may', 'dang_tai', 'dang_cai', 'thanh_cong', 'that_bai', 'da_rollback']);
+
+async function docPhatHanh(env) {
+  const macDinh = {
+    manifest_url: String(env.OTA_MANIFEST_URL || MANIFEST_URL_MAC_DINH),
+    manifest_signed: null,
+    phien_ban: '',
+    ngay: '',
+    ghi_chu: '',
+    cap_nhat_luc: 0,
+  };
+  const r = await env.DB.prepare('SELECT v FROM cai_dat WHERE k=?').bind('cap_nhat_phat_hanh').first();
+  if (!r) return macDinh;
+  try {
+    const p = JSON.parse(r.v);
+    return {
+      manifest_url: typeof p.manifest_url === 'string' ? p.manifest_url : macDinh.manifest_url,
+      manifest_signed: p.manifest_signed && typeof p.manifest_signed.manifest === 'string' && typeof p.manifest_signed.sig === 'string' ? p.manifest_signed : null,
+      phien_ban: String(p.phien_ban || ''),
+      ngay: String(p.ngay || ''),
+      ghi_chu: String(p.ghi_chu || ''),
+      cap_nhat_luc: Number(p.cap_nhat_luc) || 0,
+    };
+  } catch {
+    return macDinh;
+  }
+}
+async function ghiPhatHanh(env, ph) {
+  await env.DB.prepare('INSERT INTO cai_dat(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v')
+    .bind('cap_nhat_phat_hanh', JSON.stringify(ph)).run();
+}
+async function docCapNhat(env, gd) {
+  const r = await env.DB.prepare('SELECT v FROM cai_dat WHERE k=?').bind(khoaCaiDat(gd, 'cap_nhat')).first();
+  if (!r) return { ...CAP_NHAT_MAC_DINH };
+  try {
+    const c = JSON.parse(r.v);
+    return {
+      tu_dong_cap_nhat: c.tu_dong_cap_nhat === true,
+      yeu_cau_cap_nhat: c.yeu_cau_cap_nhat && typeof c.yeu_cau_cap_nhat === 'object' ? c.yeu_cau_cap_nhat : null,
+      trang_thai_cap_nhat: c.trang_thai_cap_nhat && typeof c.trang_thai_cap_nhat === 'object' ? c.trang_thai_cap_nhat : null,
+    };
+  } catch {
+    return { ...CAP_NHAT_MAC_DINH };
+  }
+}
+async function ghiCapNhat(env, gd, cn) {
+  await env.DB.prepare('INSERT INTO cai_dat(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v')
+    .bind(khoaCaiDat(gd, 'cap_nhat'), JSON.stringify(cn)).run();
+}
+
+function tomTatPhatHanh(ph) {
+  return {
+    manifest_url: ph.manifest_url || '',
+    co_manifest_inline: !!ph.manifest_signed,
+    phien_ban: ph.phien_ban || '',
+    ngay: ph.ngay || '',
+    ghi_chu: ph.ghi_chu || '',
+    cap_nhat_luc: ph.cap_nhat_luc || 0,
+  };
+}
+
+function tinhLenhCapNhatChoMay(phatHanh, cn, mayVer, now) {
+  if (soSanhSemVer(mayVer, PHIEN_BAN_OTA_TOI_THIEU) < 0) return null;
+  const yc = cn.yeu_cau_cap_nhat;
+  if (yc && (yc.manifest_signed || yc.manifest_url)) {
+    // Qua 24 gio chua xong thi khong gui lai nua; hoac may da len dung ban dich.
+    if (yc.yeu_cau_luc && now - yc.yeu_cau_luc < 24 * 3600e3) {
+      if (!yc.phien_ban_dich || soSanhSemVer(yc.phien_ban_dich, mayVer) > 0) {
+        return {
+          yeu_cau_luc: yc.yeu_cau_luc,
+          phien_ban_dich: yc.phien_ban_dich || '',
+          manifest_url: yc.manifest_url || '',
+          manifest_signed: yc.manifest_signed || null,
+          tu_dong: false,
+        };
+      }
+    }
+  }
+  if (cn.tu_dong_cap_nhat && (phatHanh.manifest_signed || phatHanh.manifest_url) && phatHanh.phien_ban && soSanhSemVer(phatHanh.phien_ban, mayVer) > 0) {
+    // Khong tu dong lap lai neu ban nay vua that_bai hoac da_rollback.
+    const st = cn.trang_thai_cap_nhat;
+    if (st && (st.trang_thai === 'that_bai' || st.trang_thai === 'da_rollback') && st.phien_ban === phatHanh.phien_ban) {
+      return null;
+    }
+    return {
+      yeu_cau_luc: phatHanh.cap_nhat_luc || now,
+      phien_ban_dich: phatHanh.phien_ban,
+      manifest_url: phatHanh.manifest_url || '',
+      manifest_signed: phatHanh.manifest_signed || null,
+      tu_dong: true,
+    };
+  }
+  return null;
+}
+
+async function luuTrangThaiCapNhatTuMay(env, gd, may, b, now) {
+  const tt = String(b.trang_thai || '').trim();
+  if (!TRANG_THAI_OTA_HOP_LE.has(tt)) return null;
+  const cn = await docCapNhat(env, gd);
+  const pb = String(b.phien_ban || '').slice(0, 32);
+  const pbCu = String(b.phien_ban_cu || '').slice(0, 32);
+  const td = String(b.thong_diep || '').trim().slice(0, 300);
+  cn.trang_thai_cap_nhat = {
+    trang_thai: tt,
+    phien_ban: pb,
+    phien_ban_cu: pbCu,
+    thong_diep: td,
+    may,
+    luc: now,
+    yeu_cau_luc: Number(b.yeu_cau_luc) || 0,
+  };
+  if (tt === 'thanh_cong' || tt === 'that_bai' || tt === 'da_rollback') {
+    cn.yeu_cau_cap_nhat = null;
+  }
+  await ghiCapNhat(env, gd, cn);
+  const moTa = td || `Cập nhật ${pb || ''}: ${tt}`;
+  await ghiNhatKy(env, gd, may, 'cap_nhat', moTa, now);
+  return cn;
 }
 async function ghiNhatKy(env, gd, may, loai, noiDung, ts = Date.now()) {
   await env.DB.prepare('INSERT INTO nhat_ky(gd,ts,may,loai,noi_dung) VALUES(?,?,?,?,?)').bind(gd, ts, may, loai, noiDung).run();
@@ -350,7 +477,7 @@ async function docQuyTac(env, gd) {
 }
 
 // ---------- Ban gui xuong may con ----------
-async function banChoMay(env, gd, g, ch, q, now) {
+async function banChoMay(env, gd, g, ch, q, now, capNhatLenh = null) {
   const mien = new Set();
   const url = new Set();
   const exe = new Set();
@@ -402,6 +529,8 @@ async function banChoMay(env, gd, g, ch, q, now) {
     // Ma extension tren Chrome Web Store / Edge Add-ons (wrangler.toml [vars]). Trong => khong ep cai.
     ext_chrome: String(env.EXT_CHROME || ''),
     ext_edge: String(env.EXT_EDGE || ''),
+    // Ban 10 (1.8.0+) — lenh cap nhat tu xa (OTA) neu co
+    cap_nhat: capNhatLenh || null,
   };
 }
 
@@ -486,7 +615,27 @@ async function mayHoi(req, env, ctx, xt) {
   }
   if (Math.random() < 0.02) lenh.push(env.DB.prepare('DELETE FROM hoat_dong WHERE ts < ?').bind(now - 30 * 864e5));
   await env.DB.batch(lenh);
-  return json(await banChoMay(env, gd, g, ch, q, now));
+  const mayVer = String(body.phien_ban || '').slice(0, 32);
+  if (body.trang_thai_cap_nhat && typeof body.trang_thai_cap_nhat === 'object') {
+    await luuTrangThaiCapNhatTuMay(env, gd, id, body.trang_thai_cap_nhat, now);
+  }
+  const [phatHanh, cn] = await Promise.all([docPhatHanh(env), docCapNhat(env, gd)]);
+  if (cn.yeu_cau_cap_nhat && cn.yeu_cau_cap_nhat.phien_ban_dich && soSanhSemVer(mayVer, cn.yeu_cau_cap_nhat.phien_ban_dich) >= 0) {
+    cn.yeu_cau_cap_nhat = null;
+    await ghiCapNhat(env, gd, cn);
+  }
+  const capNhatLenh = tinhLenhCapNhatChoMay(phatHanh, cn, mayVer, now);
+  return json(await banChoMay(env, gd, g, ch, q, now, capNhatLenh));
+}
+
+async function mayCapNhat(req, env, xt) {
+  const b = await docBody(req);
+  const gd = xt.gd;
+  const may = xt.may || String(b.may || 'may-con').slice(0, 64);
+  const now = Date.now();
+  const cn = await luuTrangThaiCapNhatTuMay(env, gd, may, b, now);
+  if (!cn) return loi('Trạng thái cập nhật không hợp lệ');
+  return json({ ok: true, trang_thai_cap_nhat: cn.trang_thai_cap_nhat, now });
 }
 
 // Agent bao bat_dau / tam_dung / dong_bo quy phut choi.
@@ -595,13 +744,15 @@ async function trangThai(env, gd) {
   await donHetHan(env, now);
   const [ch, g] = await Promise.all([docCauHinh(env, gd), docGiaDinh(env, gd)]);
   const q = await docVaCapNhatQuyChoi(env, gd, ch, now);
-  const [may, nk, yc, qt, sub, kenh] = await Promise.all([
+  const [may, nk, yc, qt, sub, kenh, phatHanh, cn] = await Promise.all([
     env.DB.prepare('SELECT id,ten,phien_ban,lan_cuoi,dang_chan,ghi_chu FROM may WHERE gd=? ORDER BY lan_cuoi DESC').bind(gd).all(),
     env.DB.prepare('SELECT ts,may,loai,noi_dung FROM nhat_ky WHERE gd=? ORDER BY id DESC LIMIT 80').bind(gd).all(),
     env.DB.prepare("SELECT id,ts,loai,phut,ly_do,ten,duong_dan,kich_thuoc FROM yeu_cau WHERE gd=? AND trang_thai='cho' ORDER BY ts").bind(gd).all(),
     docQuyTac(env, gd),
     env.DB.prepare('SELECT COUNT(*) n FROM push_sub WHERE gd=?').bind(gd).first(),
     dsKenh(env, gd),
+    docPhatHanh(env),
+    docCapNhat(env, gd),
   ]);
   return json({
     now, cau_hinh: ch, quy_choi: q, dang_chan: dangChan({ ...ch, quy_choi: q }, now),
@@ -613,6 +764,15 @@ async function trangThai(env, gd) {
     so_thiet_bi_bao: sub.n,
     kenh, co_extension: !!(env.EXT_CHROME || env.EXT_EDGE),
     gia_dinh: { ma: g.ma, ten: g.ten, la_chu: !!g.la_chu, cho_chup: !!g.cho_chup },
+    cap_nhat: {
+      phat_hanh: tomTatPhatHanh(phatHanh),
+      tu_dong_cap_nhat: cn.tu_dong_cap_nhat,
+      yeu_cau_cap_nhat: cn.yeu_cau_cap_nhat ? {
+        yeu_cau_luc: cn.yeu_cau_cap_nhat.yeu_cau_luc,
+        phien_ban_dich: cn.yeu_cau_cap_nhat.phien_ban_dich || '',
+      } : null,
+      trang_thai_cap_nhat: cn.trang_thai_cap_nhat,
+    },
   });
 }
 
@@ -710,6 +870,69 @@ async function boDieuChinhQuyChoi(req, env, gd) {
   }
   await ghiQuyChoi(env, gd, r.quy);
   await ghiNhatKy(env, gd, null, 'quy_choi', `Bố mẹ điều chỉnh quỹ chơi: ${moTa} (còn ${dinhDangGiay(giayConLive(r.quy, now))})`, now);
+  return trangThai(env, gd);
+}
+
+// ---------- Cap nhat tu xa (dien thoai bo me) ----------
+async function yeuCauCapNhat(env, gd) {
+  const now = Date.now();
+  const [mayRes, phatHanh, cn] = await Promise.all([
+    env.DB.prepare('SELECT id,ten,phien_ban,lan_cuoi FROM may WHERE gd=? ORDER BY lan_cuoi DESC').bind(gd).all(),
+    docPhatHanh(env),
+    docCapNhat(env, gd),
+  ]);
+  const may = mayRes.results && mayRes.results[0];
+  if (!may) return loi('Chưa có máy con nào kết nối');
+  if (soSanhSemVer(may.phien_ban, PHIEN_BAN_OTA_TOI_THIEU) < 0) {
+    return loi(`Máy con đang chạy bản ${may.phien_ban || 'cũ'} (dưới ${PHIEN_BAN_OTA_TOI_THIEU}) chưa hỗ trợ cập nhật từ xa — cần cài tay bản ${PHIEN_BAN_OTA_TOI_THIEU} một lần đầu.`);
+  }
+  if (!phatHanh.manifest_signed && !phatHanh.manifest_url) {
+    return loi('Server chưa cấu hình bản phát hành cập nhật');
+  }
+  if (phatHanh.phien_ban && soSanhSemVer(phatHanh.phien_ban, may.phien_ban) <= 0) {
+    return loi(`Máy con đã ở phiên bản mới nhất (${may.phien_ban})`);
+  }
+  cn.yeu_cau_cap_nhat = {
+    yeu_cau_luc: now,
+    phien_ban_dich: phatHanh.phien_ban || '',
+    manifest_url: phatHanh.manifest_url || '',
+    manifest_signed: phatHanh.manifest_signed || null,
+  };
+  cn.trang_thai_cap_nhat = {
+    trang_thai: 'cho_may',
+    phien_ban: phatHanh.phien_ban || '',
+    phien_ban_cu: may.phien_ban || '',
+    thong_diep: `Đã gửi lệnh cập nhật${phatHanh.phien_ban ? ' lên bản ' + phatHanh.phien_ban : ''} — đang chờ máy con nhận (trong ~30 giây)`,
+    may: may.id,
+    luc: now,
+    yeu_cau_luc: now,
+  };
+  await ghiCapNhat(env, gd, cn);
+  await ghiNhatKy(env, gd, may.id, 'cap_nhat', `Bố mẹ bấm cập nhật phần mềm${phatHanh.phien_ban ? ' lên bản ' + phatHanh.phien_ban : ''}`, now);
+  return trangThai(env, gd);
+}
+
+async function caiDatCapNhat(req, env, gd) {
+  const b = await docBody(req);
+  const cn = await docCapNhat(env, gd);
+  cn.tu_dong_cap_nhat = b.tu_dong_cap_nhat === true;
+  await ghiCapNhat(env, gd, cn);
+  await ghiNhatKy(env, gd, null, 'cap_nhat', `Bố mẹ ${cn.tu_dong_cap_nhat ? 'BẬT' : 'TẮT'} tự động cập nhật khi có bản mới`);
+  return trangThai(env, gd);
+}
+
+async function luuPhatHanh(req, env, gd) {
+  const g = await docGiaDinh(env, gd);
+  if (!g || !g.la_chu) return loi('Chỉ chủ server được dùng mục này', 403);
+  const b = await docBody(req);
+  const cu = await docPhatHanh(env);
+  const r = chuanHoaPhatHanh(b, cu);
+  if (r.loi) return loi(r.loi);
+  await ghiPhatHanh(env, r.phat_hanh);
+  const moTa = r.phat_hanh.manifest_signed
+    ? `Chủ server cập nhật bản phát hành ${r.phat_hanh.phien_ban} (manifest đã ký)`
+    : `Chủ server đặt nguồn cập nhật ${r.phat_hanh.phien_ban || ''} (${r.phat_hanh.manifest_url})`;
+  await ghiNhatKy(env, gd, null, 'cap_nhat', moTa);
   return trangThai(env, gd);
 }
 
@@ -847,6 +1070,7 @@ export default {
         if (!xt) return loi('Sai khoá máy', 401);
         if (p === '/api/may/hoi' && req.method === 'POST') return await mayHoi(req, env, ctx, xt);
         if (p === '/api/may/quy-choi' && req.method === 'POST') return await mayQuyChoi(req, env, xt);
+        if (p === '/api/may/cap-nhat' && req.method === 'POST') return await mayCapNhat(req, env, xt);
         if (p === '/api/may/xin' && req.method === 'POST') return await mayXin(req, env, ctx, xt);
         if (p === '/api/may/anh' && req.method === 'POST') return await mayGuiAnh(req, env, url, xt);
         // Ma QR ghep dien thoai: chi ai doc duoc khoa may (SYSTEM/Admin tren may con) moi lay duoc.
@@ -869,6 +1093,9 @@ export default {
         if (p === '/api/quy-choi/bat-dau' && req.method === 'POST') return await boBatDauQuyChoi(env, gd);
         if (p === '/api/quy-choi/tam-dung' && req.method === 'POST') return await boTamDungQuyChoi(env, gd);
         if (p === '/api/quy-choi/dieu-chinh' && req.method === 'POST') return await boDieuChinhQuyChoi(req, env, gd);
+        if (p === '/api/cap-nhat/yeu-cau' && req.method === 'POST') return await yeuCauCapNhat(env, gd);
+        if (p === '/api/cap-nhat/cai-dat' && req.method === 'POST') return await caiDatCapNhat(req, env, gd);
+        if (p === '/api/cap-nhat/phat-hanh' && req.method === 'POST') return await luuPhatHanh(req, env, gd);
         const m = /^\/api\/yeu-cau\/([0-9a-f-]{36})$/.exec(p);
         if (m && req.method === 'POST') return await xuLyYeuCau(req, env, gd, m[1]);
         if (p === '/api/quy-tac/xoa' && req.method === 'POST') return await xoaQuyTac(req, env, gd);
