@@ -235,16 +235,23 @@ LD="-s -w"
 echo "==> Dung goi chuan (khong chua ma): dist/QuanLyCon-Mac"
 tao_goi "$GOC/dist/QuanLyCon-Mac" "$LD" "0"
 
-# Dong goi phat hanh OTA sach (KHONG chua token): dist/ota-<PHIEN_BAN>/
+# Dong goi phat hanh OTA cong khai sach 100% (KHONG nhung SERVER/CAU_HOI/TOKEN rieng): dist/ota-<PHIEN_BAN>/
 OTA_DIR="$GOC/dist/ota-${PHIEN_BAN}"
 rm -rf "$OTA_DIR"
 mkdir -p "$OTA_DIR"
-cp "$GOC/dist/QuanLyCon-Mac/quanlycon" "$OTA_DIR/quanlycon-darwin-universal"
+build_universal "$OTA_DIR/quanlycon-darwin-universal" "-s -w"
 chmod 755 "$OTA_DIR/quanlycon-darwin-universal"
 kiem_tra_minos "$OTA_DIR/quanlycon-darwin-universal"
 codesign --verify --strict "$OTA_DIR/quanlycon-darwin-universal"
 
-COPYFILE_DISABLE=1 tar -czf "$OTA_DIR/QuanLyCon.app.tar.gz" -C "$GOC/dist/QuanLyCon-Mac" QuanLyCon.app
+OTA_APP_TMP="$(mktemp -d)"
+cp -R "$GOC/dist/QuanLyCon-Mac/QuanLyCon.app" "$OTA_APP_TMP/QuanLyCon.app"
+cp "$OTA_DIR/quanlycon-darwin-universal" "$OTA_APP_TMP/QuanLyCon.app/Contents/MacOS/quanlycon"
+chmod 755 "$OTA_APP_TMP/QuanLyCon.app/Contents/MacOS/quanlycon"
+codesign --force --deep --sign - --identifier vn.quanlycon.helper "$OTA_APP_TMP/QuanLyCon.app" >/dev/null 2>&1
+codesign --verify --deep --strict "$OTA_APP_TMP/QuanLyCon.app"
+COPYFILE_DISABLE=1 tar -czf "$OTA_DIR/QuanLyCon.app.tar.gz" -C "$OTA_APP_TMP" QuanLyCon.app
+rm -rf "$OTA_APP_TMP"
 HELPER_SHA256="$(shasum -a 256 "$OTA_DIR/QuanLyCon.app.tar.gz" | awk '{print $1}')"
 printf '%s\n' "$HELPER_SHA256" > "$GOC/dist/QuanLyCon-Mac/helper-sha256.txt"
 
