@@ -31,7 +31,7 @@ import (
 	"time"
 )
 
-const PhienBan = "1.8.2"
+const PhienBan = "1.8.3"
 
 // Gan luc build (scripts/build-exe.sh): -X main.ServerMacDinh=https://... -X main.CauHoiBo=...
 // Bo trong thi luc cai se hoi dia chi server.
@@ -197,6 +197,7 @@ func (t *TacNhan) hoiServer() error {
 	if t.gs != nil {
 		hd = t.gs.layHang()
 	}
+	mang := layThongTinMangCoCache(time.Now())
 	payload := map[string]any{
 		"id":              t.ch.ID,
 		"ten":             ten,
@@ -205,6 +206,8 @@ func (t *TacNhan) hoiServer() error {
 		"ghi_chu":         ghiChu,
 		"hoat_dong":       hd,
 		"da_khoa_lam_bai": daKhoaLB,
+		"wifi_ssid":       mang.WifiSSID,
+		"gateway_mac":     mang.GatewayMAC,
 	}
 	if daKhoaLB && batLucLB > 0 {
 		payload["lam_bai_bat_luc"] = batLucLB

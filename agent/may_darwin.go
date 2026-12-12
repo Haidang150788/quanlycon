@@ -12,6 +12,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"encoding/xml"
 	"fmt"
@@ -1165,4 +1166,50 @@ func khoiDongTroLyTatCaPhien(agentPlist string) {
 		_ = exec.Command("/bin/launchctl", "bootstrap", fmt.Sprintf("gui/%d", uid), agentPlist).Run()
 		_ = exec.Command("/bin/launchctl", "kickstart", "-k", fmt.Sprintf("gui/%d/%s", uid, nhanLaunchAgent)).Run()
 	}
+}
+
+// ---------- Doc thong tin Wi-Fi & Router Gateway MAC tren macOS (Ban 1.8.3) ----------
+
+func chayLenhMangNgan(gioiHan time.Duration, ten string, args ...string) string {
+	ctx, cancel := context.WithTimeout(context.Background(), gioiHan)
+	defer cancel()
+	out, _ := exec.CommandContext(ctx, ten, args...).CombinedOutput()
+	return string(out)
+}
+
+func docThongTinMangOS() ThongTinMang {
+	var kq ThongTinMang
+	const timeout = 2 * time.Second
+
+	gw, iface := phanTichRouteDefault(chayLenhMangNgan(timeout, "/sbin/route", "-n", "get", "default"))
+	if gw != "" {
+		mac := phanTichArpMAC(chayLenhMangNgan(timeout, "/usr/sbin/arp", "-n", gw))
+		if mac == "" {
+			// Neu bang ARP vua het han (-- no entry), gui 1 goi ping ngan de macOS cap nhat lai ARP roi doc lai.
+			_ = chayLenhMangNgan(800*time.Millisecond, "/sbin/ping", "-c", "1", "-W", "300", gw)
+			mac = phanTichArpMAC(chayLenhMangNgan(timeout, "/usr/sbin/arp", "-n", gw))
+		}
+		if mac == "" {
+			mac = phanTichNetstatMAC(chayLenhMangNgan(timeout, "/usr/sbin/netstat", "-rn", "-f", "inet"), gw)
+		}
+		kq.GatewayMAC = mac
+	}
+
+	if iface == "" {
+		iface = phanTichHardwarePortWifi(chayLenhMangNgan(timeout, "/usr/sbin/networksetup", "-listallhardwareports"))
+	}
+	if iface == "" {
+		iface = "en0"
+	}
+
+	// Thu lan luot cac cong cu doc SSID (nhanh <30ms); luon loc <redacted> thanh "".
+	ssid := phanTichIpconfigSSID(chayLenhMangNgan(timeout, "/usr/sbin/ipconfig", "getsummary", iface))
+	if ssid == "" {
+		ssid = phanTichNetworksetupSSID(chayLenhMangNgan(timeout, "/usr/sbin/networksetup", "-getairportnetwork", iface))
+	}
+	if ssid == "" && os.Geteuid() == 0 {
+		ssid = phanTichWdutilSSID(chayLenhMangNgan(timeout, "/usr/bin/wdutil", "info"))
+	}
+	kq.WifiSSID = ssid
+	return kq
 }

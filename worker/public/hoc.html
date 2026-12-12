@@ -118,6 +118,10 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
 .lock-card h2{margin:8px 0 8px;font-size:21px}
 .lock-card p{margin:0 auto 18px;max-width:560px;color:var(--muted);font-size:15px}
 .lock-note{margin-top:14px;font-size:13px;color:var(--muted)}
+.wifi-block-card{background:#fff7ed;border:2px solid #fb923c;color:#7c2d12}
+.wifi-block-card h2{color:#9a3412}
+.wifi-block-card p{color:#7c2d12}
+.wifi-allow-pill{display:inline-block;margin:4px 0 16px;padding:6px 12px;border-radius:10px;background:#ffedd5;border:1px solid #fdba74;color:#9a3412;font-size:13.5px;font-weight:700}
 
 /* Multiple choice (A/B/C/D) */
 .mc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -257,6 +261,14 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
       <h2>Đang trong giờ chơi</h2>
       <p>Hãy bấm <b>Tạm dừng chơi</b> (trên thanh Menu Bar hoặc nhãn đếm ngược góc phải trên) trước rồi mới vào chế độ Làm bài kiếm phút.</p>
       <button id="nutKiemTraLaiChoi" class="btn btn-primary" type="button">Đã tạm dừng — kiểm tra lại ↻</button>
+    </div>
+
+    <div id="hopNgoaiMangNha" class="card lock-card wifi-block-card an" role="alert">
+      <div style="font-size:44px;margin-bottom:8px">📍</div>
+      <h2>Chỉ được làm bài tập khi ở nhà</h2>
+      <p id="ndNgoaiMangNha">Chỉ được làm bài tập khi máy đang kết nối Wi-Fi ở nhà.</p>
+      <div id="wifiChoPhepHint" class="wifi-allow-pill an"></div>
+      <div><button id="nutKiemTraLaiMang" class="btn btn-primary" type="button">Đã kết nối Wi-Fi ở nhà — kiểm tra lại ↻</button></div>
     </div>
 
     <div id="hopBatDauKhoa" class="card lock-card an">
@@ -755,6 +767,7 @@ async function taiTrangThai() {
     const anTatCa = () => {
       $('hopTat').classList.add('an');
       $('hopDangChoi').classList.add('an');
+      $('hopNgoaiMangNha').classList.add('an');
       $('hopBatDauKhoa').classList.add('an');
       $('hopChoMayKhoa').classList.add('an');
       $('theBai').classList.add('an');
@@ -768,6 +781,23 @@ async function taiTrangThai() {
       $('hopTat').classList.remove('an');
       return;
     }
+    if (r.o_nha === false) {
+      BAI = null;
+      $('nutBatDauLamBai').disabled = true;
+      $('nutNop').disabled = true;
+      $('ndNgoaiMangNha').textContent = r.ly_do_mang || 'Chỉ được làm bài tập khi máy đang kết nối Wi-Fi ở nhà.';
+      const dsW = Array.isArray(r.wifi_cho_phep) ? r.wifi_cho_phep : [];
+      if (dsW.length) {
+        $('wifiChoPhepHint').textContent = 'Wi-Fi ở nhà: ' + dsW.join(', ');
+        $('wifiChoPhepHint').classList.remove('an');
+      } else {
+        $('wifiChoPhepHint').classList.add('an');
+      }
+      $('hopNgoaiMangNha').classList.remove('an');
+      return;
+    }
+    $('nutBatDauLamBai').disabled = false;
+    $('nutNop').disabled = false;
     if (r.quy_choi_dang_choi) {
       BAI = null;
       $('hopDangChoi').classList.remove('an');
@@ -806,6 +836,7 @@ async function taiTrangThai() {
 }
 
 $('nutKiemTraLaiChoi').onclick = () => taiTrangThai();
+$('nutKiemTraLaiMang').onclick = () => taiTrangThai();
 $('nutBatDauLamBai').onclick = async () => {
   $('loiBatDauKhoa').textContent = '';
   $('nutBatDauLamBai').disabled = true;
@@ -816,11 +847,11 @@ $('nutBatDauLamBai').onclick = async () => {
     await taiTrangThai();
   } catch (e) {
     if (e.message !== 'sai-ma') {
-      if (e.status === 409) await taiTrangThai();
+      if (e.status === 403 || e.status === 409) await taiTrangThai();
       else $('loiBatDauKhoa').textContent = e.message;
     }
   } finally {
-    $('nutBatDauLamBai').disabled = false;
+    if (!TRANG_THAI || TRANG_THAI.o_nha !== false) $('nutBatDauLamBai').disabled = false;
   }
 };
 
@@ -981,7 +1012,7 @@ async function nopTracNghiem(maChon) {
     xuLyKetQuaNop(r);
   } catch (e) {
     if (e.message !== 'sai-ma') {
-      if (e.status === 409 || e.status === 423) {
+      if (e.status === 403 || e.status === 409 || e.status === 423) {
         alert(e.message);
         await taiTrangThai();
       } else {
@@ -1007,7 +1038,7 @@ async function nopBai() {
     xuLyKetQuaNop(r);
   } catch (e) {
     if (e.message !== 'sai-ma') {
-      if (e.status === 409 || e.status === 423) {
+      if (e.status === 403 || e.status === 409 || e.status === 423) {
         alert(e.message);
         await taiTrangThai();
       } else {
@@ -1017,7 +1048,7 @@ async function nopBai() {
     }
   } finally {
     DANG_NOP = false;
-    $('nutNop').disabled = false;
+    if (!TRANG_THAI || TRANG_THAI.o_nha !== false) $('nutNop').disabled = false;
     $('nutNop').textContent = 'Nộp bài ↵';
   }
 }

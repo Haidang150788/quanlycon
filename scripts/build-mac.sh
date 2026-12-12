@@ -36,7 +36,7 @@ PHIEN_BAN_HELPER="$(sed -n 's/^[[:space:]]*PhienBanHelper = "\(.*\)"/\1/p' capnh
 PHIEN_BAN_HELPER="${PHIEN_BAN_HELPER:-$PHIEN_BAN}"
 MACOS_MIN="14.0"
 OTA_BASE_URL="${OTA_BASE_URL:-https://github.com/Haidang150788/quanlycon/releases/download/v${PHIEN_BAN}}"
-OTA_GHI_CHU="${OTA_GHI_CHU:-Bản ${PHIEN_BAN}: khoá web tuyệt đối khi làm bài Toán (chống dùng AI), hỗ trợ quỹ 0 phút/ngày và mở mượt Roblox trong giờ thưởng}"
+OTA_GHI_CHU="${OTA_GHI_CHU:-Bản ${PHIEN_BAN}: gửi thông tin Wi-Fi & Router MAC xác thực làm bài tập ở nhà (giữ nguyên QuanLyCon.app & quyền Screen Recording)}"
 OTA_INCLUDE_HELPER="${OTA_INCLUDE_HELPER:-}"
 
 # Kiem tra minos cua ca 2 lat arm64 va x86_64 khop chinh xac MACOS_MIN (tranh bi gan theo OS may build).

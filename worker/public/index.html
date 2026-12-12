@@ -162,6 +162,14 @@ label.ck small{display:block;color:var(--mo)}
 .hoc-o4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .hoc-o4 label{font-size:12px;color:var(--mo);display:block}
 .hoc-o4 input,.hoc-o4 select{width:100%;margin-top:4px;font:inherit;color:var(--chu);background:var(--nen);border:1px solid var(--vien);border-radius:10px;padding:8px}
+.hoc-wifi-box{margin:10px 0 12px;padding:10px 12px;background:var(--nen);border:1px solid var(--vien);border-radius:12px}
+.hoc-wifi-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.hoc-wifi-box label.wifi-lbl{display:block;font-size:12px;color:var(--mo);margin:8px 0 0}
+.hoc-wifi-box input[type=text]{width:100%;margin-top:4px;font:inherit;color:var(--chu);background:var(--the);border:1px solid var(--vien);border-radius:10px;padding:8px 10px}
+.hoc-wifi-info{margin-top:9px;padding:8px 10px;border-radius:9px;background:var(--the);border:1px solid var(--vien);font-size:12.5px;line-height:1.5;color:var(--mo)}
+.hoc-wifi-info b{color:var(--chu)}
+.hoc-wifi-btns{display:grid;grid-template-columns:1fr auto;gap:7px;margin-top:9px}
+.hoc-wifi-btns button{padding:8px 10px;font-size:12.5px}
 .toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--toi);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;box-shadow:0 4px 16px #0004}
 </style>
 </head>
@@ -269,6 +277,10 @@ label.ck small{display:block;color:var(--mo)}
       <span id="hocKhoaText">🔒 Con đang trong chế độ Làm bài (đã khoá web khác)</span>
       <button class="nut-phu" id="nutHocMoKhoa" type="button" style="padding:5px 10px;font-size:12px">Mở khoá</button>
     </div>
+    <div id="hocWifiBanner" class="an" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--nen);border:1px solid var(--vien);border-radius:10px;padding:8px 11px;margin-bottom:10px;font-size:13px">
+      <span id="hocWifiBannerText">📍 Chỉ cho làm bài khi ở nhà</span>
+      <span id="hocWifiBannerBadge" class="hoc-badge chua-co">—</span>
+    </div>
     <div id="hocBangWrap" class="an">
       <div style="font-size:12px;font-weight:700;color:var(--mo);margin:0 0 6px;text-transform:uppercase;letter-spacing:.03em">Tốc độ &amp; cấp độ theo môn / chuyên đề</div>
       <div id="hocBangCd" class="hoc-bang"></div>
@@ -309,6 +321,25 @@ label.ck small{display:block;color:var(--mo)}
       </div>
       <label class="ck" style="margin:8px 0"><input type="checkbox" id="hocTuDongDoKho"><span><b>🚀 Tự động tăng độ khó khi con làm quá nhanh</b><small>Tự nâng bậc theo từng chuyên đề (Cơ bản → Vận dụng → Nâng cao) khi con giải đúng nhanh không cần gợi ý, và tự hạ nhẹ nếu con gặp khó.</small></span></label>
       <label class="ck" style="margin:10px 0 8px"><input type="checkbox" id="hocBatBuocKhoa"><span><b>🔒 Bắt buộc khoá web khác khi làm bài (chống dùng AI)</b><small>Yêu cầu máy con (bản ≥ 1.8.2) xác nhận đã khoá toàn bộ web khác mới hiện đề &amp; chấm thưởng. Tạm tắt nếu muốn mở thử /hoc trên điện thoại.</small></span></label>
+      <div class="hoc-wifi-box">
+        <div class="hoc-wifi-head">
+          <b style="font-size:13.5px">📍 Chỉ cho làm bài khi ở nhà (Wi-Fi nhà)</b>
+          <span id="hocMangBadge" class="hoc-badge chua-co">Chưa bật</span>
+        </div>
+        <label class="ck" style="margin:0"><input type="checkbox" id="hocChiONha"><span><b>Chỉ cho làm bài khi bắt Wi-Fi nhà</b><small>Chặn làm bài khi máy con bắt Wi-Fi ngoài, phát điểm truy cập/hotspot hoặc mở trên điện thoại 4G khác mạng.</small></span></label>
+        <label class="wifi-lbl">Tên Wi-Fi được phép (cách nhau dấu phẩy)
+          <input type="text" id="hocWifiChoPhep" placeholder="VD: WifiNha, WifiNha 5G" autocomplete="off">
+        </label>
+        <div class="hoc-wifi-info" id="hocMangInfo">
+          <div id="hocMangMayDong">Mạng máy con báo: chưa có dữ liệu</div>
+          <div id="hocMangLuuDong">Router/IP nhà đã lưu: chưa lưu</div>
+          <div id="hocMangLyDo" style="color:var(--do);margin-top:3px"></div>
+        </div>
+        <div class="hoc-wifi-btns">
+          <button class="nut-xanh" id="nutLuuMangNha" type="button">📍 Lưu mạng nhà hiện tại</button>
+          <button class="nut-phu" id="nutXoaMangNha" type="button">Xoá MAC/IP đã lưu</button>
+        </div>
+      </div>
       <div class="loi" id="loiHoc"></div>
       <button class="nut-cam" id="nutHocLuu" type="button" style="width:100%">Lưu cài đặt bài tập</button>
     </details>
@@ -1150,6 +1181,48 @@ function veHoc(giuForm) {
     : 'Chưa cài GEMINI_API_KEY — tự động dùng giải thích mẫu trong code';
   $('hocAiStatus').textContent = aiText;
 
+  // Trang thai mang Wi-Fi nha cua may con
+  const mm = H.mang_may || {};
+  const batONha = !!cfg.chi_hoc_o_nha;
+  const oNha = mm.o_nha !== false;
+  const wifiBanner = $('hocWifiBanner');
+  wifiBanner.classList.toggle('an', !batONha);
+  if (batONha) {
+    $('hocWifiBannerText').textContent = mm.wifi_ssid
+      ? `📍 Chỉ học ở nhà · Wi-Fi: ${mm.wifi_ssid}`
+      : (mm.gateway_mac ? `📍 Chỉ học ở nhà · Router: ${mm.gateway_mac}` : '📍 Chỉ cho làm bài khi ở nhà');
+    const bTop = $('hocWifiBannerBadge');
+    bTop.className = 'hoc-badge ' + (oNha ? 'vua-suc' : 'hoi-kho');
+    bTop.textContent = oNha ? '✅ Đang ở nhà' : '⛔ Ngoài mạng nhà';
+  }
+  const bMang = $('hocMangBadge');
+  if (!batONha) {
+    bMang.className = 'hoc-badge chua-co';
+    bMang.textContent = 'Chưa bật';
+  } else {
+    bMang.className = 'hoc-badge ' + (oNha ? 'vua-suc' : 'hoi-kho');
+    bMang.textContent = oNha ? '✅ Đang ở nhà' : '⛔ Ngoài mạng nhà';
+  }
+  const escWifi = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const dongMay = [];
+  if (mm.cap_nhat_luc) {
+    dongMay.push(`Wi-Fi: <b>${escWifi(mm.wifi_ssid || '(ẩn bởi macOS)')}</b>`);
+    dongMay.push(`Router MAC: <b>${escWifi(mm.gateway_mac || 'chưa có')}</b>`);
+    dongMay.push(`IP: <b>${escWifi(mm.ip_cong_khai || 'chưa có')}</b>`);
+    $('hocMangMayDong').innerHTML = `Máy con vừa báo (${escWifi(truoc(mm.cap_nhat_luc))}): ${dongMay.join(' · ')}`;
+  } else {
+    $('hocMangMayDong').textContent = 'Máy con vừa báo: chưa nhận được thông tin mạng (cần bản ≥ 1.8.3 hoặc đợi máy kết nối)';
+  }
+  const dsMacLuu = Array.isArray(cfg.router_mac_nha) ? cfg.router_mac_nha : [];
+  const ipLuu = cfg.ip_nha_cho_phep || '';
+  const dongLuu = [];
+  if (dsMacLuu.length) dongLuu.push(`MAC: <b>${escWifi(dsMacLuu.join(', '))}</b>`);
+  if (ipLuu) dongLuu.push(`IP: <b>${escWifi(ipLuu)}</b>`);
+  $('hocMangLuuDong').innerHTML = dongLuu.length
+    ? `Router/IP nhà đã lưu: ${dongLuu.join(' · ')}`
+    : 'Router/IP nhà đã lưu: chưa lưu (bấm "Lưu mạng nhà hiện tại" khi máy con ở nhà)';
+  $('hocMangLyDo').textContent = batONha && !oNha && mm.ly_do_mang ? mm.ly_do_mang : '';
+
   if (giuForm && hocBan) return;
   $('hocBat').checked = cfg.bat !== false;
   $('hocDoKho').value = cfg.do_kho || 'tu_dong';
@@ -1163,6 +1236,8 @@ function veHoc(giuForm) {
   $('hocT2').value = String((cfg.thuong_goi_y_2 ?? 30) / 60);
   $('hocBatAi').checked = cfg.bat_ai !== false;
   $('hocBatBuocKhoa').checked = cfg.bat_buoc_khoa_lam_bai !== false;
+  $('hocChiONha').checked = !!cfg.chi_hoc_o_nha;
+  $('hocWifiChoPhep').value = Array.isArray(cfg.wifi_cho_phep) ? cfg.wifi_cho_phep.join(', ') : '';
 
   // Render checkbox 4 mon hoc
   const dsMon = H.danh_sach_mon || [
@@ -1224,7 +1299,7 @@ async function taiHoc(giuForm) {
     veHoc(giuForm);
   } catch (e) { if (e.message !== 'chua-dang-nhap') console.log('taiHoc:', e); }
 }
-['hocBat', 'hocDoKho', 'hocTuDongDoKho', 'hocTyLeToan', 'hocTranPhut', 'hocT0', 'hocT1', 'hocT2', 'hocBatAi', 'hocBatBuocKhoa'].forEach((id) => {
+['hocBat', 'hocDoKho', 'hocTuDongDoKho', 'hocTyLeToan', 'hocTranPhut', 'hocT0', 'hocT1', 'hocT2', 'hocBatAi', 'hocBatBuocKhoa', 'hocChiONha', 'hocWifiChoPhep'].forEach((id) => {
   $(id).onchange = $(id).oninput = () => {
     hocBan = true;
     if (id === 'hocTyLeToan') capNhatNhanTyLe($('hocTyLeToan').value);
@@ -1257,6 +1332,26 @@ $('nutDoiMaHoc').onclick = async () => {
     toast('Đã tạo mã học bài mới: ' + H.cau_hinh.ma_hoc);
   } catch (e) { if (e.message !== 'chua-dang-nhap') toast(e.message); }
 };
+$('nutLuuMangNha').onclick = async () => {
+  $('loiHoc').textContent = '';
+  try {
+    H = await api('hoc-bo/luu-mang-nha', {});
+    hocBan = false;
+    veHoc(false);
+    toast('Đã lưu mạng nhà hiện tại (Router MAC & IP)');
+  } catch (e) { if (e.message !== 'chua-dang-nhap') $('loiHoc').textContent = e.message; }
+};
+$('nutXoaMangNha').onclick = async () => {
+  if (!H) return;
+  if (!confirm('Xoá Router MAC và IP nhà đã lưu? Bạn có thể bấm "Lưu mạng nhà hiện tại" lại bất kỳ lúc nào.')) return;
+  $('loiHoc').textContent = '';
+  try {
+    H = await api('hoc-bo/cai-dat', { ...H.cau_hinh, router_mac_nha: [], ip_nha_cho_phep: '' });
+    hocBan = false;
+    veHoc(false);
+    toast('Đã xoá MAC/IP nhà đã lưu');
+  } catch (e) { if (e.message !== 'chua-dang-nhap') $('loiHoc').textContent = e.message; }
+};
 $('nutHocLuu').onclick = async () => {
   $('loiHoc').textContent = '';
   const mon_bat = [...document.querySelectorAll('[data-hoc-mon]:checked')].map((x) => x.dataset.hocMon);
@@ -1274,6 +1369,8 @@ $('nutHocLuu').onclick = async () => {
     tran_ngay_giay: Math.round(Number($('hocTranPhut').value) * 60),
     bat_ai: $('hocBatAi').checked,
     bat_buoc_khoa_lam_bai: $('hocBatBuocKhoa').checked,
+    chi_hoc_o_nha: $('hocChiONha').checked,
+    wifi_cho_phep: $('hocWifiChoPhep').value.split(/[,\n;]+/).map((s) => s.trim()).filter(Boolean),
   };
   try {
     H = await api('hoc-bo/cai-dat', body);

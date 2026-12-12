@@ -24,6 +24,11 @@ import {
   TAI_LIEU_MO_RONG,
   sinhBaiMoRong,
 } from './mon_mo_rong.js';
+import {
+  chuanHoaDsWifi,
+  chuanHoaDsMac,
+  chuanHoaIp,
+} from './wifi_nha.js';
 
 export const MON_HOC = [
   { ma: 'toan', ten: 'Toán 7', ten_ngan: 'Toán', bieu_tuong: '📐', mau: '#2563eb' },
@@ -55,6 +60,10 @@ export const HOC_CAU_HINH_TONG_MAC_DINH = {
   mon_bat: [...MON_BAT_MAC_DINH],
   ty_le_toan: TY_LE_TOAN_MAC_DINH,
   chuyen_de: [...CHUYEN_DE_TAT_CA_MAC_DINH],
+  chi_hoc_o_nha: false,
+  wifi_cho_phep: [],
+  router_mac_nha: [],
+  ip_nha_cho_phep: '',
 };
 
 export function thongTinMon(maMon) {
@@ -147,6 +156,10 @@ export function chuanHoaHocCauHinhTong(v, cu = null) {
 
   const bat_ai = s.bat_ai !== undefined ? s.bat_ai === true : goc.bat_ai !== false;
   const bat_buoc_khoa_lam_bai = s.bat_buoc_khoa_lam_bai !== undefined ? s.bat_buoc_khoa_lam_bai === true : goc.bat_buoc_khoa_lam_bai !== false;
+  const chi_hoc_o_nha = s.chi_hoc_o_nha !== undefined ? s.chi_hoc_o_nha === true : goc.chi_hoc_o_nha === true;
+  const wifi_cho_phep = chuanHoaDsWifi(s.wifi_cho_phep !== undefined ? s.wifi_cho_phep : goc.wifi_cho_phep);
+  const router_mac_nha = chuanHoaDsMac(s.router_mac_nha !== undefined ? s.router_mac_nha : goc.router_mac_nha);
+  const ip_nha_cho_phep = chuanHoaIp(s.ip_nha_cho_phep !== undefined ? s.ip_nha_cho_phep : goc.ip_nha_cho_phep);
   const ma_hoc = typeof goc.ma_hoc === 'string' ? goc.ma_hoc : '';
 
   return {
@@ -164,6 +177,10 @@ export function chuanHoaHocCauHinhTong(v, cu = null) {
       tran_ngay_giay: tran,
       bat_ai,
       bat_buoc_khoa_lam_bai,
+      chi_hoc_o_nha,
+      wifi_cho_phep,
+      router_mac_nha,
+      ip_nha_cho_phep,
     },
   };
 }

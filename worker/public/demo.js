@@ -105,8 +105,10 @@
       ty_le_toan: 50,
       chuyen_de: ['so_huu_ti', 'so_thuc', 'goc_song_song', 'tam_giac', 'thong_ke', 'ls_viet_nam', 'ls_the_gioi', 'kh_vat_ly_hoa', 'kh_sinh_vu_tru', 'xh_dia_ly', 'xh_doi_song'],
       do_kho: 'tu_dong', tu_dong_do_kho: true, thuong_khong_goi_y: 120, thuong_goi_y_1: 60, thuong_goi_y_2: 30, tran_ngay_giay: 1200, bat_ai: true, bat_buoc_khoa_lam_bai: true,
+      chi_hoc_o_nha: true, wifi_cho_phep: ['WifiNha', 'WifiNha 5G'], router_mac_nha: ['aa:bb:cc:11:22:33'], ip_nha_cho_phep: '203.0.113.10',
     },
     che_do_lam_bai: { bat: false, bat_luc: 0, hoat_dong_cuoi: 0, het_han_luc: 0, may_xac_nhan_khoa_luc: 0, da_xac_nhan_khoa: false },
+    mang_may: { wifi_ssid: 'WifiNha', gateway_mac: 'aa:bb:cc:11:22:33', ip_cong_khai: '203.0.113.10', cap_nhat_luc: now - 15e3, may_id: 'demo', o_nha: true, ly_do_mang: '' },
     link_hoc: location.origin + '/hoc?ma=DEMO7A',
     co_gemini_key: false,
     gemini_model: 'gemini-2.5-flash',
@@ -199,9 +201,24 @@
     }
     if (duong === 'hoc-bo/tong-quan') return HOC;
     if (duong === 'hoc-bo/mo-khoa-lam-bai') { HOC.che_do_lam_bai.bat = false; HOC.che_do_lam_bai.da_xac_nhan_khoa = false; return HOC; }
+    if (duong === 'hoc-bo/luu-mang-nha') {
+      const m = HOC.mang_may;
+      if (m.wifi_ssid && !HOC.cau_hinh.wifi_cho_phep.some((w) => w.toLowerCase() === m.wifi_ssid.toLowerCase())) HOC.cau_hinh.wifi_cho_phep.push(m.wifi_ssid);
+      if (m.gateway_mac && !HOC.cau_hinh.router_mac_nha.includes(m.gateway_mac)) HOC.cau_hinh.router_mac_nha.push(m.gateway_mac);
+      if (m.ip_cong_khai) HOC.cau_hinh.ip_nha_cho_phep = m.ip_cong_khai;
+      HOC.mang_may.o_nha = true;
+      HOC.mang_may.ly_do_mang = '';
+      return HOC;
+    }
     if (duong === 'hoc-bo/cai-dat') {
       Object.assign(HOC.cau_hinh, body);
       if (body.doi_ma_hoc) { HOC.cau_hinh.ma_hoc = 'DM' + String(Math.floor(1000 + Math.random() * 8999)); HOC.link_hoc = location.origin + '/hoc?ma=' + HOC.cau_hinh.ma_hoc; }
+      const c = HOC.cau_hinh;
+      const m = HOC.mang_may;
+      const okWifi = !c.chi_hoc_o_nha || !c.wifi_cho_phep.length || c.wifi_cho_phep.some((w) => w.toLowerCase() === m.wifi_ssid.toLowerCase());
+      const okMac = !c.chi_hoc_o_nha || !c.router_mac_nha.length || c.router_mac_nha.includes(m.gateway_mac);
+      m.o_nha = okWifi && okMac;
+      m.ly_do_mang = m.o_nha ? '' : 'Máy đang bắt Wi-Fi khác, chỉ được làm bài khi kết nối Wi-Fi ở nhà.';
       return HOC;
     }
     return S;
