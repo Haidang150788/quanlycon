@@ -57,26 +57,55 @@
     { ma: 'xac_suat', ten: 'Xác suất biến cố', hoc_ky: 2 },
     { ma: 'hinh_khoi', ten: 'Hình khối trong thực tiễn', hoc_ky: 2 },
   ];
+  const HOC_TK = HOC_CD.map((c) => {
+    if (c.ma === 'so_huu_ti') {
+      return {
+        ...c, so_bai: 6, so_dung: 6, dung: 6, sai: 0, tu_lam: 6, dung_goi_y: 0, ti_le_dung: 100,
+        tb_giay: 16, nhanh_nhat_giay: 11, so_qua_nhanh: 5, ty_le_qua_nhanh: 83,
+        cap_hien_tai: 'nang_cao', canh_bao_qua_de: true,
+        ly_do_cap: 'Tự nâng lên Nâng cao: 3 bài gần nhất TB 15s, không gợi ý', thay_doi_cap_luc: now - 10 * p,
+      };
+    }
+    if (c.ma === 'goc_song_song') {
+      return {
+        ...c, so_bai: 3, so_dung: 2, dung: 2, sai: 1, tu_lam: 1, dung_goi_y: 1, ti_le_dung: 67,
+        tb_giay: 46, nhanh_nhat_giay: 38, so_qua_nhanh: 0, ty_le_qua_nhanh: 0,
+        cap_hien_tai: 'van_dung', canh_bao_qua_de: false, ly_do_cap: '', thay_doi_cap_luc: 0,
+      };
+    }
+    return {
+      ...c, so_bai: 0, so_dung: 0, dung: 0, sai: 0, tu_lam: 0, dung_goi_y: 0, ti_le_dung: null,
+      tb_giay: null, nhanh_nhat_giay: null, so_qua_nhanh: 0, ty_le_qua_nhanh: 0,
+      cap_hien_tai: 'co_ban', canh_bao_qua_de: false, ly_do_cap: '', thay_doi_cap_luc: 0,
+    };
+  });
   const HOC = {
     cau_hinh: {
       bat: true, ma_hoc: 'DEMO7A', chuyen_de: ['so_huu_ti', 'so_thuc', 'goc_song_song', 'tam_giac', 'thong_ke'],
-      do_kho: 'hon_hop', thuong_khong_goi_y: 120, thuong_goi_y_1: 60, thuong_goi_y_2: 30, tran_ngay_giay: 1200, bat_ai: true, bat_buoc_khoa_lam_bai: true,
+      do_kho: 'tu_dong', tu_dong_do_kho: true, thuong_khong_goi_y: 120, thuong_goi_y_1: 60, thuong_goi_y_2: 30, tran_ngay_giay: 1200, bat_ai: true, bat_buoc_khoa_lam_bai: true,
     },
     che_do_lam_bai: { bat: false, bat_luc: 0, hoat_dong_cuoi: 0, het_han_luc: 0, may_xac_nhan_khoa_luc: 0, da_xac_nhan_khoa: false },
     link_hoc: location.origin + '/hoc?ma=DEMO7A',
     co_gemini_key: false,
     gemini_model: 'gemini-2.5-flash',
     ai_hom_nay: { dem: 0, toi_da: 60 },
-    hom_nay: { giay_kiem: 360, tran_ngay_giay: 1200, so_bai_dung: 3, so_bai_sai_het: 0, tu_lam: 2, dung_goi_y_1: 1, dung_goi_y_2: 0, chuoi_dung: 3, chuoi_max: 3 },
+    hom_nay: {
+      giay_kiem: 360, tran_ngay_giay: 1200, so_bai_dung: 4, so_bai_sai_het: 0, tu_lam: 3, dung_goi_y_1: 1, dung_goi_y_2: 0, chuoi_dung: 4, chuoi_max: 4,
+      tb_giay_hom_nay: 19, so_qua_nhanh_hom_nay: 3,
+    },
+    tb_giay_hom_nay: 19,
+    so_qua_nhanh_hom_nay: 3,
+    danh_gia_chung: 'Đang quá dễ — đã/nên tăng độ khó',
+    trang_thai_toc_do: 'qua_de',
     bay_ngay: [],
-    theo_chuyen_de: HOC_CD.map((c) => ({
-      ...c,
-      dung: c.ma === 'so_huu_ti' ? 4 : c.ma === 'goc_song_song' ? 1 : 0,
-      sai: c.ma === 'goc_song_song' ? 1 : 0,
-      tu_lam: c.ma === 'so_huu_ti' ? 3 : 0,
-      dung_goi_y: 1,
-      ti_le_dung: c.ma === 'so_huu_ti' ? 100 : c.ma === 'goc_song_song' ? 50 : null,
-    })),
+    thong_ke_chuyen_de: HOC_TK,
+    theo_chuyen_de: HOC_TK,
+    lich_su_bai: [
+      { luc: now - 6 * p, chuyen_de: 'so_huu_ti', ten_chuyen_de: 'Số hữu tỉ & lũy thừa', muc_do: 'nang_cao', thoi_gian_giay: 42, dung: true, goi_y: 0, qua_nhanh: true, phut_thuong: 2 },
+      { luc: now - 10 * p, chuyen_de: 'so_huu_ti', ten_chuyen_de: 'Số hữu tỉ & lũy thừa', muc_do: 'van_dung', thoi_gian_giay: 15, dung: true, goi_y: 0, qua_nhanh: true, phut_thuong: 2 },
+      { luc: now - 14 * p, chuyen_de: 'goc_song_song', ten_chuyen_de: 'Góc & đường thẳng song song', muc_do: 'van_dung', thoi_gian_giay: 48, dung: true, goi_y: 1, qua_nhanh: false, phut_thuong: 1 },
+      { luc: now - 20 * p, chuyen_de: 'so_huu_ti', ten_chuyen_de: 'Số hữu tỉ & lũy thừa', muc_do: 'co_ban', thoi_gian_giay: 11, dung: true, goi_y: 0, qua_nhanh: true, phut_thuong: 2 },
+    ],
     danh_sach_chuyen_de: HOC_CD,
   };
   const anh = [

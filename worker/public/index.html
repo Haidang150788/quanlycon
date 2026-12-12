@@ -132,6 +132,25 @@ label.ck small{display:block;color:var(--mo)}
 .hoc-cd-item{display:flex;gap:7px;align-items:flex-start;background:var(--nen);border:1px solid var(--vien);border-radius:9px;padding:7px 8px;font-size:13px;cursor:pointer}
 .hoc-cd-item input{width:17px;height:17px;accent-color:var(--cam);margin-top:1px;flex:none}
 .hoc-yeu{background:var(--cam-nhat);border:1px solid var(--cam);border-radius:9px;padding:8px 10px;font-size:13px;margin-bottom:10px}
+.hoc-tocdo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:var(--nen);border:1px solid var(--vien);border-radius:10px;padding:9px 11px;margin-bottom:10px;font-size:13px}
+.hoc-tocdo-so{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hoc-badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.hoc-badge.qua-de{background:rgba(242,140,27,.16);color:#c2410c;border:1px solid rgba(242,140,27,.5)}
+.hoc-badge.vua-suc{background:rgba(22,163,74,.14);color:#15803d;border:1px solid rgba(22,163,74,.4)}
+.hoc-badge.hoi-kho{background:rgba(220,38,38,.12);color:#b91c1c;border:1px solid rgba(220,38,38,.35)}
+.hoc-badge.chua-co{background:var(--nen);color:var(--mo);border:1px solid var(--vien)}
+.hoc-cap{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.hoc-cap.cb{background:rgba(14,116,144,.12);color:#0e7490}
+.hoc-cap.vd{background:rgba(126,34,206,.12);color:#7e22ce}
+.hoc-cap.nc{background:rgba(234,88,12,.15);color:#c2410c}
+.hoc-bang{margin:0 0 10px;border:1px solid var(--vien);border-radius:10px;overflow:hidden;font-size:13px}
+.hoc-bang-hang{padding:8px 10px;border-top:1px solid var(--vien);background:var(--nen)}
+.hoc-bang-hang:first-child{border-top:0}
+.hoc-bang-tren{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.hoc-bang-duoi{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mo);margin-top:3px}
+.hoc-lydo{font-size:11.5px;color:#1d4ed8;margin-top:3px}
+.hoc-ls-hang{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--vien);font-size:12.5px}
+.hoc-ls-hang:first-child{border-top:0}
 .hoc-o4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .hoc-o4 label{font-size:12px;color:var(--mo);display:block}
 .hoc-o4 input,.hoc-o4 select{width:100%;margin-top:4px;font:inherit;color:var(--chu);background:var(--nen);border:1px solid var(--vien);border-radius:10px;padding:8px}
@@ -230,11 +249,26 @@ label.ck small{display:block;color:var(--mo)}
       <div class="hoc-o"><b id="hocBai">0 bài</b><small>Làm đúng hôm nay</small></div>
       <div class="hoc-o"><b id="hocTuLam">—</b><small>Tự làm không gợi ý</small></div>
     </div>
+    <div id="hocTocDo" class="hoc-tocdo">
+      <div class="hoc-tocdo-so">
+        <span>⏱ TB: <b id="hocTbGiay">—</b></span>
+        <span>⚡ Quá nhanh: <b id="hocQuaNhanh">0 bài</b></span>
+      </div>
+      <span id="hocBadgeTocDo" class="hoc-badge chua-co">Chưa có dữ liệu</span>
+    </div>
     <div id="hocYeu" class="hoc-yeu an"></div>
     <div id="hocKhoaBanner" class="an" style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(37,99,235,.12);border:1px solid rgba(37,99,235,.35);border-radius:10px;padding:8px 11px;margin-bottom:10px;font-size:13px">
       <span id="hocKhoaText">🔒 Con đang trong chế độ Làm bài (đã khoá web khác)</span>
       <button class="nut-phu" id="nutHocMoKhoa" type="button" style="padding:5px 10px;font-size:12px">Mở khoá</button>
     </div>
+    <div id="hocBangWrap" class="an">
+      <div style="font-size:12px;font-weight:700;color:var(--mo);margin:0 0 6px;text-transform:uppercase;letter-spacing:.03em">Tốc độ &amp; cấp độ theo chuyên đề</div>
+      <div id="hocBangCd" class="hoc-bang"></div>
+    </div>
+    <details id="hocLichSuWrap" class="an" style="margin-bottom:10px;border:1px solid var(--vien);border-radius:10px;padding:8px 10px;background:var(--nen)">
+      <summary style="cursor:pointer;font-weight:600;font-size:13px">10 bài làm gần nhất (<span id="hocDemLs">0</span>)</summary>
+      <div id="hocLichSuDs" style="margin-top:6px"></div>
+    </details>
     <div style="font-size:13px;color:var(--mo);margin-bottom:5px">Link học bài cho con (Mã học: <code id="hocMaHien" style="font-size:14px;font-weight:700;color:var(--chu)">—</code> · không dùng PIN bố mẹ):</div>
     <div class="hoc-link-row">
       <input type="text" id="hocLink" readonly onclick="this.select()">
@@ -252,13 +286,14 @@ label.ck small{display:block;color:var(--mo)}
       <div class="nhom-dau">Học kỳ 2 (mở rộng)</div>
       <div class="hoc-cd-luoi" id="hocCdHk2"></div>
       <div class="hoc-o4">
-        <label>Độ khó<select id="hocDoKho"><option value="hon_hop">Hỗn hợp (Cơ bản + Vận dụng)</option><option value="co_ban">Chỉ Cơ bản</option><option value="van_dung">Chỉ Vận dụng</option></select></label>
+        <label>Độ khó<select id="hocDoKho"><option value="tu_dong">Tự động theo tốc độ (Khuyên dùng)</option><option value="co_ban">Cơ bản</option><option value="van_dung">Vận dụng</option><option value="nang_cao">Nâng cao</option><option value="hon_hop">Hỗn hợp (3 bậc)</option></select></label>
         <label>Trần thưởng/ngày (phút)<input type="number" id="hocTranPhut" min="1" max="240" step="1" value="20"></label>
         <label>Tự làm đúng (phút)<input type="number" id="hocT0" min="0.5" max="30" step="0.5" value="2"></label>
         <label>Gợi ý 1 (phút)<input type="number" id="hocT1" min="0" max="30" step="0.5" value="1"></label>
         <label>Gợi ý 2 (phút)<input type="number" id="hocT2" min="0" max="30" step="0.5" value="0.5"></label>
         <label>Gia sư AI (Gemini Flash)<div style="margin-top:6px"><label class="ck"><input type="checkbox" id="hocBatAi"><span>Bật AI giải thích lỗi sai<small id="hocAiStatus">…</small></span></label></div></label>
       </div>
+      <label class="ck" style="margin:8px 0"><input type="checkbox" id="hocTuDongDoKho"><span><b>🚀 Tự động tăng độ khó khi con làm quá nhanh</b><small>Tự nâng bậc theo từng chuyên đề (Cơ bản → Vận dụng → Nâng cao) khi con giải đúng nhanh không cần gợi ý, và tự hạ nhẹ nếu con gặp khó.</small></span></label>
       <label class="ck" style="margin:10px 0 8px"><input type="checkbox" id="hocBatBuocKhoa"><span><b>🔒 Bắt buộc khoá web khác khi làm bài (chống dùng AI)</b><small>Yêu cầu máy con (bản ≥ 1.8.2) xác nhận đã khoá toàn bộ web khác mới hiện đề &amp; chấm thưởng. Tạm tắt nếu muốn mở thử /hoc trên điện thoại.</small></span></label>
       <div class="loi" id="loiHoc"></div>
       <button class="nut-cam" id="nutHocLuu" type="button" style="width:100%">Lưu cài đặt bài tập</button>
@@ -917,6 +952,13 @@ const fmtPhutG = (s) => {
   const p = Number(s || 0) / 60;
   return (Number.isInteger(p) ? String(p) : String(Math.round(p * 10) / 10).replace('.', ',')) + 'p';
 };
+const nhanCap = (c) => c === 'nang_cao' ? '🔥 Nâng cao' : c === 'van_dung' ? 'Vận dụng' : 'Cơ bản';
+const lopCap = (c) => c === 'nang_cao' ? 'nc' : c === 'van_dung' ? 'vd' : 'cb';
+const fmtGioPhut = (ts) => {
+  if (!ts) return '—';
+  const d = new Date(Number(ts) + 7 * 3600e3);
+  return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+};
 function veHoc(giuForm) {
   if (!H) return;
   const cfg = H.cau_hinh || {};
@@ -928,12 +970,126 @@ function veHoc(giuForm) {
   $('hocMaHien').textContent = cfg.ma_hoc || '—';
   $('hocLink').value = H.link_hoc || (cfg.ma_hoc ? `${location.origin}/hoc?ma=${cfg.ma_hoc}` : '');
 
-  const yeu = (H.theo_chuyen_de || []).filter((c) => (c.dung + c.sai) > 0 && (c.ti_le_dung !== null && c.ti_le_dung < 75));
+  // Dong tom tat toc do & danh gia qua de / vua suc
+  const tbGiay = H.tb_giay_hom_nay ?? hn.tb_giay_hom_nay ?? null;
+  const soNhanh = H.so_qua_nhanh_hom_nay ?? hn.so_qua_nhanh_hom_nay ?? 0;
+  $('hocTbGiay').textContent = tbGiay !== null ? `${tbGiay}s/bài` : '—';
+  $('hocQuaNhanh').textContent = `${soNhanh} bài`;
+  const ttTd = H.trang_thai_toc_do || 'chua_co';
+  const badge = $('hocBadgeTocDo');
+  if (ttTd === 'qua_de') {
+    badge.className = 'hoc-badge qua-de';
+    badge.textContent = '⚡ Đang quá dễ';
+  } else if (ttTd === 'vua_suc') {
+    badge.className = 'hoc-badge vua-suc';
+    badge.textContent = '✅ Vừa sức';
+  } else if (ttTd === 'hoi_kho') {
+    badge.className = 'hoc-badge hoi-kho';
+    badge.textContent = '⚠️ Hơi khó';
+  } else {
+    badge.className = 'hoc-badge chua-co';
+    badge.textContent = 'Chưa có bài';
+  }
+
+  const dsTk = H.thong_ke_chuyen_de || H.theo_chuyen_de || [];
+  const yeu = dsTk.filter((c) => (c.dung + c.sai) > 0 && (c.ti_le_dung !== null && c.ti_le_dung < 75));
   if (yeu.length) {
     $('hocYeu').classList.remove('an');
     $('hocYeu').textContent = '📌 Chuyên đề con cần ôn thêm: ' + yeu.map((c) => `${c.ten} (${c.ti_le_dung}% đúng)`).join(', ');
   } else {
     $('hocYeu').classList.add('an');
+  }
+
+  // Bang toc do & cap do theo chuyen de (hien cac chuyen de da bat hoac da co bai lam)
+  const chonSetHien = new Set(cfg.chuyen_de || []);
+  const cdHien = dsTk.filter((c) => chonSetHien.has(c.ma) || (c.so_bai || (c.dung + c.sai)) > 0);
+  const bangBox = $('hocBangCd');
+  bangBox.innerHTML = '';
+  if (cdHien.length) {
+    $('hocBangWrap').classList.remove('an');
+    for (const c of cdHien) {
+      const soBai = c.so_bai ?? ((c.dung || 0) + (c.sai || 0));
+      const hang = document.createElement('div');
+      hang.className = 'hoc-bang-hang';
+      const tren = document.createElement('div');
+      tren.className = 'hoc-bang-tren';
+      const tenB = document.createElement('b');
+      tenB.textContent = c.ten;
+      const phai = document.createElement('span');
+      phai.style.display = 'inline-flex';
+      phai.style.gap = '5px';
+      phai.style.alignItems = 'center';
+      const capEl = document.createElement('span');
+      capEl.className = 'hoc-cap ' + lopCap(c.cap_hien_tai);
+      capEl.textContent = nhanCap(c.cap_hien_tai);
+      phai.appendChild(capEl);
+      if (c.canh_bao_qua_de) {
+        const qb = document.createElement('span');
+        qb.className = 'hoc-badge qua-de';
+        qb.style.fontSize = '11px';
+        qb.style.padding = '1px 7px';
+        qb.textContent = '⚡ Quá dễ';
+        phai.appendChild(qb);
+      }
+      tren.appendChild(tenB);
+      tren.appendChild(phai);
+      hang.appendChild(tren);
+
+      const duoi = document.createElement('div');
+      duoi.className = 'hoc-bang-duoi';
+      const tbTxt = c.tb_giay !== null && c.tb_giay !== undefined ? `TB ${c.tb_giay}s` : 'Chưa làm';
+      const tyLeTxt = c.ti_le_dung !== null && c.ti_le_dung !== undefined ? `Đúng ${c.ti_le_dung}% (${c.dung}/${soBai})` : '0 bài';
+      const nhanhTxt = c.so_qua_nhanh ? ` · ⚡${c.so_qua_nhanh} nhanh` : '';
+      duoi.innerHTML = `<span>${tbTxt}${nhanhTxt}</span><span>${tyLeTxt}</span>`;
+      hang.appendChild(duoi);
+
+      if (c.ly_do_cap) {
+        const ld = document.createElement('div');
+        ld.className = 'hoc-lydo';
+        ld.textContent = '↳ ' + c.ly_do_cap;
+        hang.appendChild(ld);
+      }
+      bangBox.appendChild(hang);
+    }
+  } else {
+    $('hocBangWrap').classList.add('an');
+  }
+
+  // 10 bai lam gan nhat
+  const ls = (H.lich_su_bai || []).slice(0, 10);
+  const lsBox = $('hocLichSuDs');
+  lsBox.innerHTML = '';
+  $('hocDemLs').textContent = String(ls.length);
+  if (ls.length) {
+    $('hocLichSuWrap').classList.remove('an');
+    for (const item of ls) {
+      const row = document.createElement('div');
+      row.className = 'hoc-ls-hang';
+      const trai = document.createElement('div');
+      const gy = item.goi_y === 0 ? 'Tự làm' : `Gợi ý ${item.goi_y}`;
+      const tenCd = item.ten_chuyen_de || item.chuyen_de;
+      trai.innerHTML = `<b>${fmtGioPhut(item.luc)}</b> · `;
+      const spTen = document.createElement('span');
+      spTen.textContent = tenCd;
+      trai.appendChild(spTen);
+      const sub = document.createElement('div');
+      sub.style.fontSize = '11.5px';
+      sub.style.color = 'var(--mo)';
+      sub.textContent = `${nhanCap(item.muc_do)} · ${gy} · ${item.thoi_gian_giay}s${item.qua_nhanh ? ' ⚡' : ''}`;
+      trai.appendChild(sub);
+
+      const kqEl = document.createElement('span');
+      kqEl.style.fontWeight = '700';
+      kqEl.style.whiteSpace = 'nowrap';
+      kqEl.style.color = item.dung ? 'var(--xanh)' : 'var(--do)';
+      kqEl.textContent = item.dung ? '✓ Đúng' : '✕ Sai';
+
+      row.appendChild(trai);
+      row.appendChild(kqEl);
+      lsBox.appendChild(row);
+    }
+  } else {
+    $('hocLichSuWrap').classList.add('an');
   }
 
   const cdLm = H.che_do_lam_bai || {};
@@ -953,7 +1109,8 @@ function veHoc(giuForm) {
 
   if (giuForm && hocBan) return;
   $('hocBat').checked = cfg.bat !== false;
-  $('hocDoKho').value = cfg.do_kho || 'hon_hop';
+  $('hocDoKho').value = cfg.do_kho || 'tu_dong';
+  $('hocTuDongDoKho').checked = cfg.tu_dong_do_kho !== false;
   $('hocTranPhut').value = String(Math.round((cfg.tran_ngay_giay || 1200) / 60));
   $('hocT0').value = String((cfg.thuong_khong_goi_y || 120) / 60);
   $('hocT1').value = String((cfg.thuong_goi_y_1 ?? 60) / 60);
@@ -963,7 +1120,7 @@ function veHoc(giuForm) {
 
   const ds = H.danh_sach_chuyen_de || [];
   const chonSet = new Set(cfg.chuyen_de || []);
-  const statMap = new Map((H.theo_chuyen_de || []).map((x) => [x.ma, x]));
+  const statMap = new Map(dsTk.map((x) => [x.ma, x]));
   const veNhomCd = (box, hk) => {
     box.innerHTML = '';
     for (const c of ds.filter((x) => x.hoc_ky === hk)) {
@@ -987,8 +1144,13 @@ async function taiHoc(giuForm) {
     veHoc(giuForm);
   } catch (e) { if (e.message !== 'chua-dang-nhap') console.log('taiHoc:', e); }
 }
-['hocBat', 'hocDoKho', 'hocTranPhut', 'hocT0', 'hocT1', 'hocT2', 'hocBatAi', 'hocBatBuocKhoa'].forEach((id) => {
+['hocBat', 'hocDoKho', 'hocTuDongDoKho', 'hocTranPhut', 'hocT0', 'hocT1', 'hocT2', 'hocBatAi', 'hocBatBuocKhoa'].forEach((id) => {
   $(id).onchange = $(id).oninput = () => { hocBan = true; };
+});
+$('hocDoKho').addEventListener('change', () => {
+  const v = $('hocDoKho').value;
+  if (v === 'tu_dong') $('hocTuDongDoKho').checked = true;
+  else if (v === 'co_ban' || v === 'van_dung' || v === 'nang_cao') $('hocTuDongDoKho').checked = false;
 });
 $('nutHocMoKhoa').onclick = async () => {
   try {
@@ -1019,6 +1181,7 @@ $('nutHocLuu').onclick = async () => {
     bat: $('hocBat').checked,
     chuyen_de,
     do_kho: $('hocDoKho').value,
+    tu_dong_do_kho: $('hocTuDongDoKho').checked,
     thuong_khong_goi_y: Math.round(Number($('hocT0').value) * 60),
     thuong_goi_y_1: Math.round(Number($('hocT1').value) * 60),
     thuong_goi_y_2: Math.round(Number($('hocT2').value) * 60),

@@ -57,6 +57,11 @@ main{max-width:860px;margin:14px auto 40px;padding:0 18px}
 .tag{font-size:12px;font-weight:700;padding:4px 10px;border-radius:8px;background:var(--brand-soft);color:var(--brand-dark)}
 .tag.vd{background:#f3e8ff;color:#7e22ce}
 .tag.cb{background:#ecfeff;color:#0e7490}
+.tag.nc{background:#ffedd5;color:#c2410c;border:1px solid #fdba74}
+.timer-pill{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;padding:4px 10px;border-radius:99px;background:#f8fafc;border:1px solid var(--line);color:#334155}
+.level-banner{margin-top:10px;padding:10px 14px;border-radius:11px;font-size:14px;font-weight:700;background:linear-gradient(135deg,#fff7ed,#fef3c7);border:1.5px solid #fb923c;color:#9a3412}
+.level-banner.down{background:#eff6ff;border-color:#93c5fd;color:#1e40af}
+.solve-time{margin-top:4px;font-size:13px;font-weight:600;color:#166534}
 
 /* Reward ladder */
 .ladder{display:inline-flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid var(--line);border-radius:99px;padding:4px 8px;font-size:12px;font-weight:700}
@@ -216,6 +221,7 @@ main{max-width:860px;margin:14px auto 40px;padding:0 18px}
         <div class="tags">
           <span class="tag" id="nhanCD">Đang tải…</span>
           <span class="tag cb" id="nhanDoKho">Cơ bản</span>
+          <span class="timer-pill" id="dongHoBai" title="Thời gian làm bài này">⏱ 00:00</span>
         </div>
         <div class="ladder" id="thangThuong" title="Càng tự làm không cần gợi ý, thưởng càng cao!">
           <span class="tier now" id="tier0">+2p</span>
@@ -272,6 +278,26 @@ let BAI = null;
 let CD_CHON = ''; // '' = tu dong on tap
 let HEN_CHO_KHOA = null;
 let CHO_KHOA_TU = 0;
+let LECH_GIO = 0;
+let DONG_HO_TIMER = null;
+let BAT_DAU_BAI_LOCAL = 0;
+
+function dungDongHoBai() {
+  if (DONG_HO_TIMER) { clearInterval(DONG_HO_TIMER); DONG_HO_TIMER = null; }
+}
+function batDongHoBai(batDauServer) {
+  dungDongHoBai();
+  const moc = batDauServer ? (batDauServer - LECH_GIO) : Date.now();
+  BAT_DAU_BAI_LOCAL = Math.min(Date.now(), moc);
+  const ve = () => {
+    const s = Math.max(0, Math.floor((Date.now() - BAT_DAU_BAI_LOCAL) / 1000));
+    $('dongHoBai').textContent = '⏱ ' + fmtGiay(s);
+  };
+  ve();
+  DONG_HO_TIMER = setInterval(ve, 1000);
+}
+const nhanDoKhoHoc = (dk) => dk === 'nang_cao' ? '🔥 Vận dụng cao' : dk === 'van_dung' ? 'Vận dụng' : 'Cơ bản';
+const lopDoKhoHoc = (dk) => dk === 'nang_cao' ? 'nc' : dk === 'van_dung' ? 'vd' : 'cb';
 
 function danhThucMayCon() {
   try { fetch('http://127.0.0.1:47123/hoc/kich-hoi', { method: 'POST', mode: 'no-cors' }).catch(() => {}); } catch {}
@@ -327,6 +353,7 @@ async function goiApi(duong, body) {
 }
 
 function hienManMa(loi = '') {
+  dungDongHoBai();
   $('manHoc').classList.add('an');
   $('manMa').classList.remove('an');
   $('loiMa').textContent = loi;
@@ -416,9 +443,15 @@ function veThangThuong(muc) {
 function veBai(b) {
   BAI = b;
   $('nhanCD').textContent = b.ten_chuyen_de || b.chuyen_de;
-  $('nhanDoKho').textContent = b.do_kho === 'van_dung' ? 'Vận dụng' : 'Cơ bản';
-  $('nhanDoKho').className = 'tag ' + (b.do_kho === 'van_dung' ? 'vd' : 'cb');
+  $('nhanDoKho').textContent = nhanDoKhoHoc(b.do_kho);
+  $('nhanDoKho').className = 'tag ' + lopDoKhoHoc(b.do_kho);
   $('noiDungDe').innerHTML = formatToan(b.de_bai);
+  if (b.trang_thai === 'da_xong') {
+    dungDongHoBai();
+    $('dongHoBai').textContent = '⏱ ' + fmtGiay(b.thoi_gian_giay || 0);
+  } else {
+    batDongHoBai(b.bat_dau_luc || 0);
+  }
 
   const svgBox = $('khungSvg');
   if (b.svg) {
@@ -467,6 +500,7 @@ async function layBaiMoi(giongBaiTruoc = false) {
       chuyen_de: giongBaiTruoc ? '' : CD_CHON,
       giong_bai_truoc: giongBaiTruoc,
     });
+    if (r.now) LECH_GIO = r.now - Date.now();
     if (r.hom_nay) capNhatHeader(undefined, r.hom_nay);
     veBai(r.bai);
   } catch (e) {
@@ -483,9 +517,11 @@ async function layBaiMoi(giongBaiTruoc = false) {
 
 async function taiTrangThai() {
   dungChoKhoa();
+  dungDongHoBai();
   try {
     const r = await goiApi('trang-thai');
     TRANG_THAI = r;
+    if (r.now) LECH_GIO = r.now - Date.now();
     $('manMa').classList.add('an');
     $('manHoc').classList.remove('an');
     capNhatHeader(r.quy_choi_giay, r.hom_nay);
@@ -503,10 +539,12 @@ async function taiTrangThai() {
     anTatCa();
 
     if (!r.bat) {
+      dungDongHoBai();
       $('hopTat').classList.remove('an');
       return;
     }
     if (r.quy_choi_dang_choi) {
+      dungDongHoBai();
       BAI = null;
       $('hopDangChoi').classList.remove('an');
       return;
@@ -516,12 +554,14 @@ async function taiTrangThai() {
     const cd = r.che_do_lam_bai || {};
     if (batBuoc) {
       if (!cd.bat) {
+        dungDongHoBai();
         BAI = null;
         CHO_KHOA_TU = 0;
         $('hopBatDauKhoa').classList.remove('an');
         return;
       }
       if (!cd.da_xac_nhan_khoa) {
+        dungDongHoBai();
         BAI = null;
         if (!CHO_KHOA_TU) CHO_KHOA_TU = Date.now();
         $('hopChoMayKhoa').classList.remove('an');
@@ -566,6 +606,7 @@ async function thoatCheDoLamBai(boXacNhan = false) {
     if (!confirm('Thoát chế độ làm bài sẽ huỷ bài đang làm dở và mở lại các trang học bình thường. Con chắc chắn muốn thoát?')) return;
   }
   dungChoKhoa();
+  dungDongHoBai();
   try {
     await goiApi('ket-thuc-phien', {});
     BAI = null;
@@ -611,6 +652,8 @@ async function nopBai() {
     }
     if (r.dung) {
       BAI.trang_thai = 'da_xong';
+      dungDongHoBai();
+      if (r.thoi_gian_giay) $('dongHoBai').textContent = '⏱ ' + fmtGiay(r.thoi_gian_giay);
       $('khuNhap').classList.add('an');
       $('thanhTacVu').classList.add('an');
       capNhatHeader(r.quy_choi_giay, r.hom_nay, r.giay_thuong > 0);
@@ -619,8 +662,22 @@ async function nopBai() {
         ? `🎉 Chính xác! +${fmtPhutDayDu(r.giay_thuong)} vào Quỹ chơi`
         : '🎉 Chính xác! (Đã đạt trần thưởng hôm nay — rất giỏi!)';
       if (r.cham_tran && r.giay_thuong > 0) tieuDe += ' (chạm trần hôm nay)';
+      const tgHtml = r.thoi_gian_giay
+        ? `<div class="solve-time">⏱ Giải xong trong ${escapeHtml(String(r.thoi_gian_giay))} giây${r.qua_nhanh ? ' · ⚡ Siêu nhanh!' : ''}</div>`
+        : '';
+      let capHtml = '';
+      if (r.thay_doi_cap) {
+        const tenBac = nhanDoKhoHoc(r.thay_doi_cap.len).replace(/^🔥\s*/, '');
+        const tenCd = r.thay_doi_cap.ten_chuyen_de || BAI.ten_chuyen_de || '';
+        if (r.thay_doi_cap.huong === 'tang') {
+          capHtml = `<div class="level-banner">🚀 Lên bậc ${escapeHtml(tenBac)} chuyên đề ${escapeHtml(tenCd)} vì bạn giải siêu nhanh!</div>`;
+        } else {
+          capHtml = `<div class="level-banner down">💪 Điều chỉnh nhẹ về mức ${escapeHtml(tenBac)} chuyên đề ${escapeHtml(tenCd)} để bạn luyện chắc tay hơn nhé!</div>`;
+        }
+      }
       fb.className = 'fb ok';
       fb.innerHTML = `<div class="fb-title"><span>${escapeHtml(tieuDe)}</span><span>Đáp án: ${escapeHtml(r.dap_an_hien_thi)}</span></div>` +
+        tgHtml + capHtml +
         `<div class="solution"><b>Lời giải chuẩn để đối chiếu</b>${formatToan(r.loi_giai)}</div>` +
         `<div class="next-row"><button class="btn btn-green" id="nutTiep">Bài tiếp theo →</button></div>`;
       $('nutTiep').onclick = () => layBaiMoi(false);
@@ -629,11 +686,20 @@ async function nopBai() {
     }
     if (r.het_luot) {
       BAI.trang_thai = 'da_xong';
+      dungDongHoBai();
+      if (r.thoi_gian_giay) $('dongHoBai').textContent = '⏱ ' + fmtGiay(r.thoi_gian_giay);
       $('khuNhap').classList.add('an');
       $('thanhTacVu').classList.add('an');
       capNhatHeader(undefined, r.hom_nay);
+      let capHtml = '';
+      if (r.thay_doi_cap && r.thay_doi_cap.huong === 'giam') {
+        const tenBac = nhanDoKhoHoc(r.thay_doi_cap.len).replace(/^🔥\s*/, '');
+        const tenCd = r.thay_doi_cap.ten_chuyen_de || BAI.ten_chuyen_de || '';
+        capHtml = `<div class="level-banner down">💪 Điều chỉnh nhẹ về mức ${escapeHtml(tenBac)} chuyên đề ${escapeHtml(tenCd)} để bạn ôn vững lại nhé!</div>`;
+      }
       fb.className = 'fb done0';
       fb.innerHTML = `<div class="fb-title"><span>Chưa đúng ở 3 lần thử — xem kỹ lời giải rồi gỡ điểm nhé!</span><span>Đáp án đúng: ${escapeHtml(r.dap_an_hien_thi)}</span></div>` +
+        capHtml +
         `<div class="solution"><b>Lời giải chi tiết từng bước</b>${formatToan(r.loi_giai)}</div>` +
         `<div class="next-row"><button class="btn btn-primary" id="nutTuongTu">🔄 Làm bài tương tự đổi số →</button><button class="btn btn-soft" id="nutKhac">Sang bài khác</button></div>`;
       $('nutTuongTu').onclick = () => layBaiMoi(true);
