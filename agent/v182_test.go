@@ -134,15 +134,15 @@ func TestKhoaCaiRobloxGioThuongVaNgoaiGioThuong(t *testing.T) {
 		t.Fatalf("trong gio thuong Roblox khong duoc bi KhoaCai dung/hoi: dung=%v xin=%v", g.dung, *daXin)
 	}
 
-	// Nhung phan mem la KHAC (khong phai Roblox) van bi KhoaCai bat binh thuong!
+	// Ban 17 (1.8.5): trong gio thuong, TAT HOAN TOAN KhoaCai cho MOI phan mem (khong chi Roblox)!
 	g.ct[104] = ChiTietTT{DuongDan: pVpn, Phien: 1}
 	g.tt = append(g.tt, TienTrinh{PID: 104, Cha: 1, Ten: "FreeVPN_Setup"})
 	k.NhipVoiGio(banChoi, nowTm, now)
-	if !g.dung[104] || len(*daXin) != 1 {
-		t.Fatalf("phan mem la ngoai Roblox van phai bi KhoaCai dung: dung=%v xin=%v", g.dung, *daXin)
+	if g.dung[104] || len(*daXin) != 0 {
+		t.Fatalf("trong gio thuong (1.8.5+) khong duoc KhoaCai dung bat ky app nao: dung=%v xin=%v", g.dung, *daXin)
 	}
 
-	// 2. Ngoai gio thuong (dang_choi == false): DangChan=true va Roblox nam trong danh sach chan
+	// 2. Ngoai gio thuong (dang_choi == false): DangChan=true, Roblox nam trong danh sach chan va KhoaCai bat lai ngay
 	banChan := &Ban{
 		Bat:       true,
 		KhoaCai:   true,
@@ -150,6 +150,12 @@ func TestKhoaCaiRobloxGioThuongVaNgoaiGioThuong(t *testing.T) {
 		UrlChan:   []string{"roblox.com", "rbxcdn.com", "robloxlabs.com"},
 		TienTrinh: []string{"robloxplayerbeta.exe", "robloxplayer", "roblox"},
 		QuyChoi:   &QuyChoi{Bat: true, PhutNgay: 0, GiayCon: 600, NgayCong: "2026-12-11", DangChoi: false},
+	}
+	g.ct[105] = ChiTietTT{DuongDan: pVpn, Phien: 1}
+	g.tt = append(g.tt, TienTrinh{PID: 105, Cha: 1, Ten: "FreeVPN_Setup"})
+	k.NhipVoiGio(banChan, nowTm.Add(time.Second), now+1000)
+	if !g.dung[105] || len(*daXin) != 1 {
+		t.Fatalf("ngoai gio thuong phan mem la phai bi KhoaCai dung ngay: dung=%v xin=%v", g.dung, *daXin)
 	}
 	if !DangChan(banChan, now) {
 		t.Fatal("ngoai gio thuong phai DangChan=true")

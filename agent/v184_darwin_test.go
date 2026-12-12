@@ -147,8 +147,9 @@ func TestLenhLamMoiCfprefsdDungSIGTERMVaChamFile(t *testing.T) {
 }
 
 func TestOTA184GiuNguyenHelper181(t *testing.T) {
-	if PhienBan != "1.8.4" {
-		t.Fatalf("PhienBan=%q, muon 1.8.4", PhienBan)
+	cmp, err := SoSanhSemVer(PhienBan, "1.8.4")
+	if err != nil || cmp < 0 {
+		t.Fatalf("PhienBan=%q, phai >= 1.8.4 (err=%v)", PhienBan, err)
 	}
 	if PhienBanHelper != "1.8.1" {
 		t.Fatalf("PhienBanHelper=%q, muon 1.8.1 de khong dong vao QuanLyCon.app va giu nguyen Screen Recording", PhienBanHelper)

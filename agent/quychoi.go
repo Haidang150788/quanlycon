@@ -246,6 +246,11 @@ func (t *TacNhan) hopNhatQuyChoiTuServer(bMoi *Ban, now int64) {
 		}(GuiCopy(qCap), lyDo)
 		return
 	}
+	if !choDB && localQ != nil && svQ.CapNhatLuc > 0 && localQ.CapNhatLuc > svQ.CapNhatLuc {
+		// Phan hoi /api/may/hoi den tre (cu hon trang thai server da xac nhan qua /api/may/quy-choi) => khong ghi de lui!
+		bMoi.QuyChoi = localQ
+		return
+	}
 	// Server moi hon (vd bo me bam Dung / +5p / cai dat) => ap dung ngay trang thai server!
 	bMoi.QuyChoi = &svQ
 	t.mu.Lock()

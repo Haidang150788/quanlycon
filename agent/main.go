@@ -31,7 +31,7 @@ import (
 	"time"
 )
 
-const PhienBan = "1.8.4"
+const PhienBan = "1.8.5"
 
 // Gan luc build (scripts/build-exe.sh): -X main.ServerMacDinh=https://... -X main.CauHoiBo=...
 // Bo trong thi luc cai se hoi dia chi server.
@@ -113,10 +113,13 @@ type TacNhan struct {
 	daThuOTAYeuCau int64
 
 	// Ban 12 — che do khoa web tuyet doi khi lam bai Toan (chong dung AI)
-	daKhoaLamBai    bool
+	daKhoaLamBai     bool
 	khoaLamBaiBatLuc int64
-	lamBaiTruoc     bool
-	lanKichHoi      time.Time
+	lamBaiTruoc      bool
+	lanKichHoi       time.Time
+
+	// Ban 17 (1.8.5) — theo doi dau hieu vuot rao / chiem quyen thiet bi (chay ca trong gio choi)
+	vr *GiamSatVuotRao
 }
 
 type trangXin struct {
@@ -345,6 +348,13 @@ func khoaDanhSach(a, b []string) string {
 	return strings.Join(x, ",") + "|" + strings.Join(y, ",")
 }
 
+func khoaDanhSachChan(d DanhSachChan) string {
+	return khoaDanhSach(d.Mien, d.UrlChrome) + "|" +
+		khoaDanhSach(nil, d.UrlEdge) + "|" +
+		khoaDanhSach(nil, d.UrlCho) + "|" +
+		fmt.Sprintf("lb=%t|kgh=%t", d.CheDoLamBai, d.KhongGioiHan)
+}
+
 func (t *TacNhan) nhip() {
 	now := t.gioHienTai()
 	t.mu.Lock()
@@ -401,9 +411,23 @@ func (t *TacNhan) nhip() {
 	}
 
 	extChrome, extEdge := t.extDangSong()
-	d := TinhDanhSachChan(b, biChan, extChrome, extEdge)
+	d := TinhDanhSachChanVoiGio(b, now, extChrome, extEdge)
 	mien := d.Mien
-	k := khoaDanhSach(mien, d.UrlChrome) + "|" + khoaDanhSach(nil, d.UrlEdge) + "|" + khoaDanhSach(nil, d.UrlCho)
+
+	// Ep cai extension YouTube theo kenh khi server co ma extension (trong gio choi khong gioi han -> go bo het).
+	extC, extE := b.ExtChrome, b.ExtEdge
+	if d.KhongGioiHan {
+		extC, extE = "", ""
+	}
+	if ke := extC + "|" + extE; ke != t.daExt {
+		if err := datExtension(dongForcelist(extC, khoChrome), dongForcelist(extE, khoEdge)); err != nil {
+			t.suKien("loi", "Không đặt được chính sách cài extension: "+err.Error())
+		} else {
+			t.daExt = ke
+		}
+	}
+
+	k := khoaDanhSachChan(d)
 	apDungOK := true
 	if k != t.daApDung {
 		if err := apDungChan(d); err != nil {
@@ -413,6 +437,8 @@ func (t *TacNhan) nhip() {
 			t.daApDung = k
 			if d.CheDoLamBai {
 				t.suKien("ap_dung", fmt.Sprintf("Chế độ làm bài Toán: khoá toàn bộ web khác (chỉ mở /hoc), chặn %d tên miền AI/giải bài", len(mien)))
+			} else if d.KhongGioiHan {
+				t.suKien("ap_dung", "Đang trong thời gian chơi — gỡ bỏ 100% mọi giới hạn")
 			} else if biChan {
 				ghi := ""
 				if len(d.UrlCho) > 0 {
@@ -433,14 +459,6 @@ func (t *TacNhan) nhip() {
 		}
 	}
 
-	// Ep cai extension YouTube theo kenh khi server co ma extension (doi ma => ghi lai).
-	if ke := b.ExtChrome + "|" + b.ExtEdge; ke != t.daExt {
-		if err := datExtension(dongForcelist(b.ExtChrome, khoChrome), dongForcelist(b.ExtEdge, khoEdge)); err != nil {
-			t.suKien("loi", "Không đặt được chính sách cài extension: "+err.Error())
-		} else {
-			t.daExt = ke
-		}
-	}
 	t.mu.Lock()
 	t.ghiChu = ghiChuExt(b, extChrome, extEdge)
 	t.mu.Unlock()
@@ -613,8 +631,10 @@ func (t *TacNhan) chay(dung <-chan struct{}) {
 			t.ban.QuyChoi = qFile
 		}
 	}
-	if err := datChongLach(); err != nil {
-		t.suKien("loi", "Không đặt được chính sách trình duyệt: "+err.Error())
+	if !(t.ban != nil && QuyChoiDangMo(t.ban.QuyChoi, t.gioHienTai(), DangGioKhoa(t.ban, t.gioHienTai()))) {
+		if err := datChongLach(); err != nil {
+			t.suKien("loi", "Không đặt được chính sách trình duyệt: "+err.Error())
+		}
 	}
 	t.suKien("khoi_dong", "Phần mềm khởi động, phiên bản "+PhienBan)
 	t.moSocketDaemon(dung)
@@ -636,13 +656,20 @@ func (t *TacNhan) chay(dung <-chan struct{}) {
 	}
 	t.moTrangCon()
 	t.gs = &GiamSat{t: t}
+	t.vr = MoiGiamSatVuotRao()
+	datGiamSatVuotRaoToanCuc(t.vr)
+	for _, p := range dsFileBaoVeToanVen() {
+		t.vr.GhiNhanHashFile(p)
+	}
 
 	t.hoiNgay()
 	nhip := time.NewTicker(time.Second)
 	hoiLai := time.NewTicker(30 * time.Second)
 	nhanh := time.NewTicker(2 * time.Second)
 	nhinTick := time.NewTicker(30 * time.Second)
+	vuotRaoTick := time.NewTicker(5 * time.Second)
 	defer nhinTick.Stop()
+	defer vuotRaoTick.Stop()
 	defer nhip.Stop()
 	defer hoiLai.Stop()
 	defer nhanh.Stop()
@@ -664,6 +691,8 @@ func (t *TacNhan) chay(dung <-chan struct{}) {
 			go t.hoiNgay()
 		case <-nhinTick.C:
 			go t.gs.ghiCuaSo()
+		case <-vuotRaoTick.C:
+			go t.kiemTraVuotRao()
 		case <-nhanh.C:
 			nowFast := t.gioHienTai()
 			t.mu.Lock()
@@ -687,6 +716,48 @@ func (t *TacNhan) hoiNgay() {
 	if err := t.hoiServer(); err != nil {
 		log.Printf("hoi server loi: %v", err)
 	}
+}
+
+// Kiem tra dinh ky (moi 5s) cac dau hieu vuot rao / chiem quyen qua danh sach tien trinh va toan ven file bao ve.
+// Chay ca trong gio choi (dang_choi == true) lan ngoai gio choi; CHI ghi nhan & canh bao, KHONG dong app.
+func (t *TacNhan) kiemTraVuotRao() {
+	if t.vr == nil {
+		return
+	}
+	ds := PhatHienVuotRaoTienTrinh(quetTienTrinhLenhOS(), os.Getpid())
+	ds = append(ds, t.vr.KiemTraToanVenFile(dsFileBaoVeToanVen())...)
+	t.xuLyCanhBaoVuotRao(ds)
+}
+
+func (t *TacNhan) xuLyCanhBaoVuotRao(ds []CanhBaoVuotRao) {
+	if t.vr == nil || len(ds) == 0 {
+		return
+	}
+	now := time.Now()
+	moi := t.vr.LocMoi(ds, now)
+	if len(moi) == 0 {
+		return
+	}
+	nowMs := t.gioHienTai()
+	t.mu.Lock()
+	var bSnap *Ban
+	if t.ban != nil {
+		c := *t.ban
+		if t.ban.QuyChoi != nil {
+			q := *t.ban.QuyChoi
+			c.QuyChoi = &q
+		}
+		bSnap = &c
+	}
+	t.mu.Unlock()
+	nguCanh := NguCanhGio(bSnap, nowMs)
+	for _, cb := range moi {
+		t.suKien("canh_bao_vuot_rao", DinhDangCanhBaoVuotRao(cb, nguCanh))
+		if t.gs != nil && t.vr.NenChup(cb, now) {
+			go t.gs.Chup("🚨 Cảnh báo vượt rào ("+nguCanh+"): "+cb.ChiTiet, false)
+		}
+	}
+	go t.hoiNgay()
 }
 
 type DanhSachNen struct {

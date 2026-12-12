@@ -197,6 +197,14 @@ func boChinhSach() {
 
 func apDungChan(d DanhSachChan) error {
 	e1 := ghiHosts(d.Mien)
+	if d.KhongGioiHan {
+		boChinhSach()
+		if e1 != nil {
+			return fmt.Errorf("hosts: %w", e1)
+		}
+		return nil
+	}
+	_ = datChongLach()
 	// Cho phep ghi TRUOC chan "*": thu tu nguoc lai co mot nhip trinh duyet chan sach moi trang.
 	var e3 error
 	for _, k := range khoaTrinhDuyet {

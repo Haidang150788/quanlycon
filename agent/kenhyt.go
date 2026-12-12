@@ -42,6 +42,8 @@ type DanhSachChan struct {
 	DongTrinhDuyetKhac bool
 	// Ban 12 (1.8.2): dang khoa tuyet doi chi mo /hoc trong luc lam bai Toan.
 	CheDoLamBai bool
+	// Ban 17 (1.8.5): dang trong thoi gian choi (quy_choi.dang_choi == true) -> go bo 100% moi gioi han.
+	KhongGioiHan bool
 }
 
 var trinhDuyetKhongExt = []string{
@@ -116,6 +118,30 @@ func TinhDanhSachChan(b *Ban, biChan, chromeSong, edgeSong bool) DanhSachChan {
 		d.DongTrinhDuyetKhac = true
 	}
 	return d
+}
+
+// TinhDanhSachChanVoiGio: tinh danh sach chan day du theo moc gio server, bao gom che do KhongGioiHan (100% mo trong gio choi).
+func TinhDanhSachChanVoiGio(b *Ban, nowMs int64, chromeSong, edgeSong bool) DanhSachChan {
+	if b == nil {
+		return DanhSachChan{}
+	}
+	dangKhoa := DangGioKhoa(b, nowMs)
+	if QuyChoiDangMo(b.QuyChoi, nowMs, dangKhoa) {
+		return DanhSachChan{KhongGioiHan: true}
+	}
+	if DangLamBai(b, nowMs) {
+		return DanhSachChan{
+			Mien:               gopTenMienChanLamBai(b.TenMien, b.CheDoLamBai.UrlHoc),
+			UrlChrome:          []string{"*"},
+			UrlEdge:            []string{"*"},
+			UrlCho:             urlChoLamBai(b, b.CheDoLamBai.UrlHoc),
+			DongTrinhDuyetKhac: true,
+			CheDoLamBai:        true,
+		}
+	}
+	bCopy := *b
+	bCopy.CheDoLamBai = nil
+	return TinhDanhSachChan(&bCopy, DangChan(b, nowMs), chromeSong, edgeSong)
 }
 
 // HanCheYoutube: extension can chan theo kenh khong (dang gio chan + YouTube nam trong danh sach chan).

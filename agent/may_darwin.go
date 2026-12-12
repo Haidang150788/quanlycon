@@ -65,11 +65,12 @@ var dsTrinhDuyetMac = []trinhDuyetMac{
 }
 
 type chinhSachTrinhDuyet struct {
-	AnDanhKey    string
-	ChongLach    bool
-	UrlAllowlist []string
-	UrlBlocklist []string
-	ExtForcelist []string
+	AnDanhKey     string
+	ChongLach     bool
+	BoQuaXoaGhiDe bool
+	UrlAllowlist  []string
+	UrlBlocklist  []string
+	ExtForcelist  []string
 }
 
 var (
@@ -137,6 +138,7 @@ func ghiHosts(mien []string) error {
 	}
 	moi := noiDungHostsMac(string(cu), mien)
 	if moi == string(cu) {
+		ghiNhanHashFileBaoVe(duongHostsMac)
 		return nil
 	}
 	tmp := duongHostsMac + ".quanlycon.tmp"
@@ -147,6 +149,7 @@ func ghiHosts(mien []string) error {
 		_ = os.Remove(tmp)
 		return err
 	}
+	ghiNhanHashFileBaoVe(duongHostsMac)
 	_ = exec.Command("/usr/bin/dscacheutil", "-flushcache").Run()
 	_ = exec.Command("/usr/bin/killall", "-HUP", "mDNSResponder").Run()
 	return nil
@@ -260,7 +263,9 @@ func ghiChinhSachVaoFile(path string, p chinhSachTrinhDuyet) error {
 		}
 	} else {
 		delKey("DnsOverHttpsMode")
-		if p.AnDanhKey != "" {
+		delKey("IncognitoModeAvailability")
+		delKey("InPrivateModeAvailability")
+		if p.AnDanhKey != "" && p.AnDanhKey != "IncognitoModeAvailability" && p.AnDanhKey != "InPrivateModeAvailability" {
 			delKey(p.AnDanhKey)
 		}
 		delKey("BrowserGuestModeEnabled")
@@ -512,7 +517,9 @@ func apDungChinhSachTrinhDuyet(td trinhDuyetMac, p chinhSachTrinhDuyet) ([]strin
 			_ = os.Chmod(mpPlist, 0644)
 			mpPaths = append(mpPaths, mpPlist)
 		}
-		xoaGhiDeNguoiDung(u, td.bundleID, false)
+		if !p.BoQuaXoaGhiDe {
+			xoaGhiDeNguoiDung(u, td.bundleID, false)
+		}
 	}
 	// Don khoa quan ly cu neu tung ton tai o muc goc /Library/Managed Preferences/<bundleID>.plist
 	_, _ = xoaKhoaQuanLyTrongFile(filepath.Join("/Library/Managed Preferences", td.bundleID+".plist"))
@@ -569,6 +576,32 @@ func datChongLach() error {
 	return err
 }
 
+// Xay cau hinh chinh sach cho Chrome/Edge tu DanhSachChan.
+// Khi d.KhongGioiHan == true (dang trong thoi gian choi): xoa sach TOAN BO khoa gioi han va KHONG xoa ~/Library/Preferences/.
+func chinhSachChoTrinhDuyet(td trinhDuyetMac, d DanhSachChan, ext []string) chinhSachTrinhDuyet {
+	if d.KhongGioiHan {
+		return chinhSachTrinhDuyet{
+			AnDanhKey:     td.anDanhKey,
+			ChongLach:     false,
+			BoQuaXoaGhiDe: true,
+			UrlAllowlist:  nil,
+			UrlBlocklist:  nil,
+			ExtForcelist:  nil,
+		}
+	}
+	urls := d.UrlChrome
+	if td.bundleID == "com.microsoft.edgemac" {
+		urls = d.UrlEdge
+	}
+	return chinhSachTrinhDuyet{
+		AnDanhKey:    td.anDanhKey,
+		ChongLach:    true,
+		UrlAllowlist: d.UrlCho,
+		UrlBlocklist: urls,
+		ExtForcelist: ext,
+	}
+}
+
 func apDungChan(d DanhSachChan) error {
 	e1 := ghiHosts(d.Mien)
 	macChinhSachMu.Lock()
@@ -576,20 +609,8 @@ func apDungChan(d DanhSachChan) error {
 	extE := append([]string{}, macExtEdge...)
 	macChinhSachMu.Unlock()
 
-	mp1, e2 := apDungChinhSachTrinhDuyet(dsTrinhDuyetMac[0], chinhSachTrinhDuyet{
-		AnDanhKey:    dsTrinhDuyetMac[0].anDanhKey,
-		ChongLach:    true,
-		UrlAllowlist: d.UrlCho,
-		UrlBlocklist: d.UrlChrome,
-		ExtForcelist: extC,
-	})
-	mp2, errEdge := apDungChinhSachTrinhDuyet(dsTrinhDuyetMac[1], chinhSachTrinhDuyet{
-		AnDanhKey:    dsTrinhDuyetMac[1].anDanhKey,
-		ChongLach:    true,
-		UrlAllowlist: d.UrlCho,
-		UrlBlocklist: d.UrlEdge,
-		ExtForcelist: extE,
-	})
+	mp1, e2 := apDungChinhSachTrinhDuyet(dsTrinhDuyetMac[0], chinhSachChoTrinhDuyet(dsTrinhDuyetMac[0], d, extC))
+	mp2, errEdge := apDungChinhSachTrinhDuyet(dsTrinhDuyetMac[1], chinhSachChoTrinhDuyet(dsTrinhDuyetMac[1], d, extE))
 	if errEdge != nil && e2 == nil {
 		e2 = errEdge
 	}

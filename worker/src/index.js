@@ -1508,14 +1508,19 @@ async function mayHoi(req, env, ctx, xt) {
       .bind(khoaCaiDat(gd, 'mang_may'), JSON.stringify(mangMayMoi)),
   ];
   const suKien = Array.isArray(body.su_kien) ? body.su_kien.slice(0, 50) : [];
+  let soPushVuotRao = 0;
   for (const s of suKien) {
     const ts = Number(s.ts);
     const loai = String(s.loai || 'khac').slice(0, 32);
     const nd = String(s.noi_dung || '').slice(0, 300);
     lenh.push(env.DB.prepare('INSERT INTO nhat_ky(gd,ts,may,loai,noi_dung) VALUES(?,?,?,?,?)')
       .bind(gd, Number.isFinite(ts) && Math.abs(ts - now) < 7 * 864e5 ? ts : now, id, loai, nd));
-    // Chi bao Sep nhung su kien can Sep lam gi do (xem memory "canh bao phai chi ra viec").
+    // Chi bao bo me nhung su kien can xu ly (dung dich vu bat thuong, dau hieu vuot rao chiem quyen).
     if (loai === 'dung_tay') baoSep(env, ctx, gd, { tieu_de: '⚠️ Phần mềm trên máy con bị dừng', noi_dung: nd + ' — không phải do tắt máy. Nếu không phải bố mẹ làm thì kiểm tra máy.', the: 'dung' });
+    if (loai === 'canh_bao_vuot_rao' && soPushVuotRao < 2) {
+      soPushVuotRao++;
+      baoSep(env, ctx, gd, { tieu_de: '🚨 Cảnh báo dấu hiệu vượt rào trên máy con', noi_dung: nd, the: 'vuot-rao' });
+    }
   }
   const hd = Array.isArray(body.hoat_dong) ? body.hoat_dong.slice(0, 200) : [];
   for (const h of hd) {

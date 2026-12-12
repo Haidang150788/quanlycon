@@ -60,9 +60,10 @@ type GiamSat struct {
 	lanGhi      time.Time
 	lanChup     time.Time
 	lanSuKien   time.Time
-	hang        []HoatDong
-	hangMu      sync.Mutex
-	loiLienTiep int
+	hang         []HoatDong
+	hangMu       sync.Mutex
+	loiLienTiep  int
+	loiQuyenChup int
 }
 
 func (g *GiamSat) layHang() []HoatDong {
@@ -112,10 +113,23 @@ func (g *GiamSat) ghiCuaSo() {
 		g.cuoi = hd
 		g.lanGhi = time.Now()
 	}
+	// Theo doi am tham dau hieu vuot rao qua cua so dang mo (luon chay CA TRONG gio choi lan ngoai gio choi, KHONG dong app).
+	if err == nil && (n.Exe != "" || n.TieuDe != "") {
+		g.t.xuLyCanhBaoVuotRao(PhatHienVuotRaoCuaSo(n.Exe, n.TieuDe))
+	}
 	// Trang game trong gio chan (08/12/2026: trang nhai poki.co.in, "PES 2013 Web" lot qua chan ten mien):
 	// tab dang xem co tieu de khop tu khoa => chup lam bang chung roi dong trinh duyet do.
+	// Trong thoi gian choi (dang_choi == true), DangChan tra false => khong bao gio loc/dong theo tieu de tab.
 	g.t.mu.Lock()
-	bc := g.t.ban
+	var bc *Ban
+	if g.t.ban != nil {
+		c := *g.t.ban
+		if g.t.ban.QuyChoi != nil {
+			q := *g.t.ban.QuyChoi
+			c.QuyChoi = &q
+		}
+		bc = &c
+	}
 	g.t.mu.Unlock()
 	if exe := strings.ToLower(n.Exe); err == nil && bc != nil && laTrinhDuyet(exe) && DangChan(bc, g.t.gioHienTai()) {
 		if k := KhopTieuDe(n.TieuDe, bc.TieuDeChan); k != "" {
@@ -168,13 +182,34 @@ func (g *GiamSat) chupKhoa(lyDo string) {
 	raw, err := chayTrongPhien("nhin anh", 30*time.Second)
 	if err != nil {
 		log.Printf("chup man hinh loi: %v", err)
+		if laLoiQuyenScreenRecording(err) {
+			g.loiQuyenChup++
+			if g.loiQuyenChup >= 2 {
+				g.t.xuLyCanhBaoVuotRao([]CanhBaoVuotRao{{
+					Khoa:    "nhom4:mat_quyen_chup_man_hinh",
+					Nhom:    4,
+					ChiTiet: "Mất quyền Screen Recording (chụp màn hình lỗi quyền liên tiếp — nghi bị tắt quyền trong Cài đặt hệ thống)",
+				}})
+			}
+		}
 		return
 	}
 	n, anh, err := tachNhin(raw)
 	if err != nil || len(anh) == 0 {
 		log.Printf("chup man hinh khong ra anh: %v", err)
+		if len(anh) == 0 {
+			g.loiQuyenChup++
+			if g.loiQuyenChup >= 2 {
+				g.t.xuLyCanhBaoVuotRao([]CanhBaoVuotRao{{
+					Khoa:    "nhom4:mat_quyen_chup_man_hinh",
+					Nhom:    4,
+					ChiTiet: "Mất quyền Screen Recording (ảnh chụp rỗng liên tiếp — nghi bị tắt quyền trong Cài đặt hệ thống)",
+				}})
+			}
+		}
 		return
 	}
+	g.loiQuyenChup = 0
 	if err := g.t.guiAnh(anh, taoAnhNho(anh), lyDo, n.Exe+" — "+n.TieuDe); err != nil {
 		log.Printf("gui anh loi: %v", err)
 	}
