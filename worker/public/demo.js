@@ -46,16 +46,28 @@
       { id: 'UCsooa4yRKGN_zEE8iknghZA', ten: 'TED-Ed', handle: '@TEDEd', ts: now - 864e5 },
     ],
   };
+  const HOC_MON = [
+    { ma: 'toan', ten: 'Toán 7', ten_ngan: 'Toán', bieu_tuong: '📐' },
+    { ma: 'lich_su', ten: 'Lịch sử', ten_ngan: 'Lịch sử', bieu_tuong: '🏛️' },
+    { ma: 'khoa_hoc', ten: 'Khoa học', ten_ngan: 'Khoa học', bieu_tuong: '🔬' },
+    { ma: 'xa_hoi', ten: 'Hiểu biết xã hội', ten_ngan: 'Xã hội', bieu_tuong: '🌍' },
+  ];
   const HOC_CD = [
-    { ma: 'so_huu_ti', ten: 'Số hữu tỉ & lũy thừa', hoc_ky: 1 },
-    { ma: 'so_thuc', ten: 'Số thực, căn bậc hai & |x|', hoc_ky: 1 },
-    { ma: 'goc_song_song', ten: 'Góc & đường thẳng song song', hoc_ky: 1 },
-    { ma: 'tam_giac', ten: 'Tam giác & tam giác bằng nhau', hoc_ky: 1 },
-    { ma: 'thong_ke', ten: 'Biểu đồ & thống kê', hoc_ky: 1 },
-    { ma: 'ti_le', ten: 'Tỉ lệ thức & đại lượng tỉ lệ', hoc_ky: 2 },
-    { ma: 'da_thuc', ten: 'Đa thức một biến', hoc_ky: 2 },
-    { ma: 'xac_suat', ten: 'Xác suất biến cố', hoc_ky: 2 },
-    { ma: 'hinh_khoi', ten: 'Hình khối trong thực tiễn', hoc_ky: 2 },
+    { ma: 'so_huu_ti', mon: 'toan', ten_mon: 'Toán 7', bieu_tuong: '📐', ten: 'Số hữu tỉ & lũy thừa', hoc_ky: 1 },
+    { ma: 'so_thuc', mon: 'toan', ten_mon: 'Toán 7', bieu_tuong: '📐', ten: 'Số thực, căn bậc hai & |x|', hoc_ky: 1 },
+    { ma: 'goc_song_song', mon: 'toan', ten_mon: 'Toán 7', bieu_tuong: '📐', ten: 'Góc & đường thẳng song song', hoc_ky: 1 },
+    { ma: 'tam_giac', mon: 'toan', ten_mon: 'Toán 7', bieu_tuong: '📐', ten: 'Tam giác & tam giác bằng nhau', hoc_ky: 1 },
+    { ma: 'thong_ke', mon: 'toan', ten_mon: 'Toán 7', bieu_tuong: '📐', ten: 'Biểu đồ & thống kê', hoc_ky: 1 },
+    { ma: 'ti_le', mon: 'toan', ten_mon: 'Toán 7', bieu_tuong: '📐', ten: 'Tỉ lệ thức & đại lượng tỉ lệ', hoc_ky: 2 },
+    { ma: 'da_thuc', mon: 'toan', ten_mon: 'Toán 7', bieu_tuong: '📐', ten: 'Đa thức một biến', hoc_ky: 2 },
+    { ma: 'xac_suat', mon: 'toan', ten_mon: 'Toán 7', bieu_tuong: '📐', ten: 'Xác suất biến cố', hoc_ky: 2 },
+    { ma: 'hinh_khoi', mon: 'toan', ten_mon: 'Toán 7', bieu_tuong: '📐', ten: 'Hình khối trong thực tiễn', hoc_ky: 2 },
+    { ma: 'ls_viet_nam', mon: 'lich_su', ten_mon: 'Lịch sử', bieu_tuong: '🏛️', ten: 'Lịch sử Việt Nam', hoc_ky: 0 },
+    { ma: 'ls_the_gioi', mon: 'lich_su', ten_mon: 'Lịch sử', bieu_tuong: '🏛️', ten: 'Lịch sử Thế giới', hoc_ky: 0 },
+    { ma: 'kh_vat_ly_hoa', mon: 'khoa_hoc', ten_mon: 'Khoa học', bieu_tuong: '🔬', ten: 'Vật lý & Hoá học lớp 7', hoc_ky: 0 },
+    { ma: 'kh_sinh_vu_tru', mon: 'khoa_hoc', ten_mon: 'Khoa học', bieu_tuong: '🔬', ten: 'Sinh học, Trái Đất & Vũ trụ', hoc_ky: 0 },
+    { ma: 'xh_dia_ly', mon: 'xa_hoi', ten_mon: 'Hiểu biết xã hội', bieu_tuong: '🌍', ten: 'Địa lý Việt Nam & Thế giới', hoc_ky: 0 },
+    { ma: 'xh_doi_song', mon: 'xa_hoi', ten_mon: 'Hiểu biết xã hội', bieu_tuong: '🌍', ten: 'Tài chính, Sức khoẻ & Kỹ năng số', hoc_ky: 0 },
   ];
   const HOC_TK = HOC_CD.map((c) => {
     if (c.ma === 'so_huu_ti') {
@@ -66,11 +78,18 @@
         ly_do_cap: 'Tự nâng lên Nâng cao: 3 bài gần nhất TB 15s, không gợi ý', thay_doi_cap_luc: now - 10 * p,
       };
     }
-    if (c.ma === 'goc_song_song') {
+    if (c.ma === 'kh_vat_ly_hoa') {
       return {
-        ...c, so_bai: 3, so_dung: 2, dung: 2, sai: 1, tu_lam: 1, dung_goi_y: 1, ti_le_dung: 67,
-        tb_giay: 46, nhanh_nhat_giay: 38, so_qua_nhanh: 0, ty_le_qua_nhanh: 0,
+        ...c, so_bai: 3, so_dung: 3, dung: 3, sai: 0, tu_lam: 3, dung_goi_y: 0, ti_le_dung: 100,
+        tb_giay: 24, nhanh_nhat_giay: 18, so_qua_nhanh: 1, ty_le_qua_nhanh: 33,
         cap_hien_tai: 'van_dung', canh_bao_qua_de: false, ly_do_cap: '', thay_doi_cap_luc: 0,
+      };
+    }
+    if (c.ma === 'ls_viet_nam') {
+      return {
+        ...c, so_bai: 2, so_dung: 2, dung: 2, sai: 0, tu_lam: 2, dung_goi_y: 0, ti_le_dung: 100,
+        tb_giay: 19, nhanh_nhat_giay: 15, so_qua_nhanh: 0, ty_le_qua_nhanh: 0,
+        cap_hien_tai: 'co_ban', canh_bao_qua_de: false, ly_do_cap: '', thay_doi_cap_luc: 0,
       };
     }
     return {
@@ -81,7 +100,10 @@
   });
   const HOC = {
     cau_hinh: {
-      bat: true, ma_hoc: 'DEMO7A', chuyen_de: ['so_huu_ti', 'so_thuc', 'goc_song_song', 'tam_giac', 'thong_ke'],
+      bat: true, ma_hoc: 'DEMO7A',
+      mon_bat: ['toan', 'lich_su', 'khoa_hoc', 'xa_hoi'],
+      ty_le_toan: 50,
+      chuyen_de: ['so_huu_ti', 'so_thuc', 'goc_song_song', 'tam_giac', 'thong_ke', 'ls_viet_nam', 'ls_the_gioi', 'kh_vat_ly_hoa', 'kh_sinh_vu_tru', 'xh_dia_ly', 'xh_doi_song'],
       do_kho: 'tu_dong', tu_dong_do_kho: true, thuong_khong_goi_y: 120, thuong_goi_y_1: 60, thuong_goi_y_2: 30, tran_ngay_giay: 1200, bat_ai: true, bat_buoc_khoa_lam_bai: true,
     },
     che_do_lam_bai: { bat: false, bat_luc: 0, hoat_dong_cuoi: 0, het_han_luc: 0, may_xac_nhan_khoa_luc: 0, da_xac_nhan_khoa: false },
@@ -101,11 +123,12 @@
     thong_ke_chuyen_de: HOC_TK,
     theo_chuyen_de: HOC_TK,
     lich_su_bai: [
-      { luc: now - 6 * p, chuyen_de: 'so_huu_ti', ten_chuyen_de: 'Số hữu tỉ & lũy thừa', muc_do: 'nang_cao', thoi_gian_giay: 42, dung: true, goi_y: 0, qua_nhanh: true, phut_thuong: 2 },
-      { luc: now - 10 * p, chuyen_de: 'so_huu_ti', ten_chuyen_de: 'Số hữu tỉ & lũy thừa', muc_do: 'van_dung', thoi_gian_giay: 15, dung: true, goi_y: 0, qua_nhanh: true, phut_thuong: 2 },
-      { luc: now - 14 * p, chuyen_de: 'goc_song_song', ten_chuyen_de: 'Góc & đường thẳng song song', muc_do: 'van_dung', thoi_gian_giay: 48, dung: true, goi_y: 1, qua_nhanh: false, phut_thuong: 1 },
-      { luc: now - 20 * p, chuyen_de: 'so_huu_ti', ten_chuyen_de: 'Số hữu tỉ & lũy thừa', muc_do: 'co_ban', thoi_gian_giay: 11, dung: true, goi_y: 0, qua_nhanh: true, phut_thuong: 2 },
+      { luc: now - 6 * p, mon: 'toan', ten_mon: 'Toán 7', chuyen_de: 'so_huu_ti', ten_chuyen_de: 'Số hữu tỉ & lũy thừa', muc_do: 'nang_cao', thoi_gian_giay: 42, dung: true, goi_y: 0, qua_nhanh: true, phut_thuong: 2 },
+      { luc: now - 10 * p, mon: 'khoa_hoc', ten_mon: 'Khoa học', chuyen_de: 'kh_vat_ly_hoa', ten_chuyen_de: 'Vật lý & Hoá học lớp 7', muc_do: 'van_dung', thoi_gian_giay: 24, dung: true, goi_y: 0, qua_nhanh: false, phut_thuong: 2 },
+      { luc: now - 14 * p, mon: 'lich_su', ten_mon: 'Lịch sử', chuyen_de: 'ls_viet_nam', ten_chuyen_de: 'Lịch sử Việt Nam', muc_do: 'co_ban', thoi_gian_giay: 18, dung: true, goi_y: 0, qua_nhanh: false, phut_thuong: 2 },
+      { luc: now - 20 * p, mon: 'xa_hoi', ten_mon: 'Hiểu biết xã hội', chuyen_de: 'xh_dia_ly', ten_chuyen_de: 'Địa lý Việt Nam & Thế giới', muc_do: 'co_ban', thoi_gian_giay: 22, dung: true, goi_y: 1, qua_nhanh: false, phut_thuong: 1 },
     ],
+    danh_sach_mon: HOC_MON,
     danh_sach_chuyen_de: HOC_CD,
   };
   const anh = [

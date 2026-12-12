@@ -131,6 +131,14 @@ label.ck small{display:block;color:var(--mo)}
 .hoc-cd-luoi{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}
 .hoc-cd-item{display:flex;gap:7px;align-items:flex-start;background:var(--nen);border:1px solid var(--vien);border-radius:9px;padding:7px 8px;font-size:13px;cursor:pointer}
 .hoc-cd-item input{width:17px;height:17px;accent-color:var(--cam);margin-top:1px;flex:none}
+.hoc-mon-luoi{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}
+.hoc-mon-tag{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;margin-right:5px;white-space:nowrap}
+.hoc-mon-tag.toan{background:rgba(37,99,235,.12);color:#1d4ed8}
+.hoc-mon-tag.lich_su{background:rgba(180,83,9,.14);color:#92400e}
+.hoc-mon-tag.khoa_hoc{background:rgba(15,118,110,.14);color:#115e59}
+.hoc-mon-tag.xa_hoi{background:rgba(124,58,237,.13);color:#5b21b6}
+.hoc-tyle-box{background:var(--nen);border:1px solid var(--vien);border-radius:10px;padding:9px 11px;margin:8px 0 10px;font-size:13px}
+.hoc-tyle-box input[type=range]{width:100%;margin-top:6px;accent-color:var(--cam)}
 .hoc-yeu{background:var(--cam-nhat);border:1px solid var(--cam);border-radius:9px;padding:8px 10px;font-size:13px;margin-bottom:10px}
 .hoc-tocdo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:var(--nen);border:1px solid var(--vien);border-radius:10px;padding:9px 11px;margin-bottom:10px;font-size:13px}
 .hoc-tocdo-so{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -243,7 +251,7 @@ label.ck small{display:block;color:var(--mo)}
   </section>
 
   <section class="the" id="theHoc">
-    <h2>Bài tập Toán lớp 7 đổi phút thưởng</h2>
+    <h2>Bài tập đổi phút thưởng (Toán 7 &amp; Mở rộng)</h2>
     <div class="hoc-stat">
       <div class="hoc-o"><b id="hocKiem">0/20p</b><small>Kiếm hôm nay</small></div>
       <div class="hoc-o"><b id="hocBai">0 bài</b><small>Làm đúng hôm nay</small></div>
@@ -262,7 +270,7 @@ label.ck small{display:block;color:var(--mo)}
       <button class="nut-phu" id="nutHocMoKhoa" type="button" style="padding:5px 10px;font-size:12px">Mở khoá</button>
     </div>
     <div id="hocBangWrap" class="an">
-      <div style="font-size:12px;font-weight:700;color:var(--mo);margin:0 0 6px;text-transform:uppercase;letter-spacing:.03em">Tốc độ &amp; cấp độ theo chuyên đề</div>
+      <div style="font-size:12px;font-weight:700;color:var(--mo);margin:0 0 6px;text-transform:uppercase;letter-spacing:.03em">Tốc độ &amp; cấp độ theo môn / chuyên đề</div>
       <div id="hocBangCd" class="hoc-bang"></div>
     </div>
     <details id="hocLichSuWrap" class="an" style="margin-bottom:10px;border:1px solid var(--vien);border-radius:10px;padding:8px 10px;background:var(--nen)">
@@ -276,15 +284,21 @@ label.ck small{display:block;color:var(--mo)}
       <button class="nut-phu" id="nutDoiMaHoc" type="button">Đổi mã</button>
     </div>
     <details id="hocChiTiet" style="border-top:1px solid var(--vien);padding-top:10px">
-      <summary style="cursor:pointer;font-weight:600;font-size:14px;padding:2px 0">Cài đặt chuyên đề, mức thưởng &amp; Gia sư AI</summary>
+      <summary style="cursor:pointer;font-weight:600;font-size:14px;padding:2px 0">Cài đặt 4 môn học, chuyên đề, mức thưởng &amp; Gia sư AI</summary>
       <div class="cong-tac" style="margin-top:10px">
-        <div><b>Bật bài tập Toán đổi phút thưởng</b><small>Khi bật, trang /hoc tự động được mở ngay cả trong chế độ chỉ mở trang được phép.</small></div>
+        <div><b>Bật bài tập đổi phút thưởng</b><small>Khi bật, trang /hoc tự động được mở ngay cả trong chế độ chỉ mở trang được phép. Mọi bài đều kèm Bài học tham khảo miễn phí (0% giảm thưởng).</small></div>
         <label class="sw"><input type="checkbox" id="hocBat"><span></span></label>
       </div>
-      <div class="nhom-dau" style="margin-top:12px">Học kỳ 1 (trọng tâm ôn thi)</div>
-      <div class="hoc-cd-luoi" id="hocCdHk1"></div>
-      <div class="nhom-dau">Học kỳ 2 (mở rộng)</div>
-      <div class="hoc-cd-luoi" id="hocCdHk2"></div>
+      <div class="nhom-dau" style="margin-top:12px">Môn học đang bật</div>
+      <div class="hoc-mon-luoi" id="hocMonLuoi"></div>
+      <div class="hoc-tyle-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <span>Tỉ lệ môn Toán 7</span>
+          <b id="hocTyLeToanTxt">50% Toán · 50% Môn mở rộng</b>
+        </div>
+        <input type="range" id="hocTyLeToan" min="0" max="100" step="5" value="50">
+      </div>
+      <div id="hocCdNhomWrap"></div>
       <div class="hoc-o4">
         <label>Độ khó<select id="hocDoKho"><option value="tu_dong">Tự động theo tốc độ (Khuyên dùng)</option><option value="co_ban">Cơ bản</option><option value="van_dung">Vận dụng</option><option value="nang_cao">Nâng cao</option><option value="hon_hop">Hỗn hợp (3 bậc)</option></select></label>
         <label>Trần thưởng/ngày (phút)<input type="number" id="hocTranPhut" min="1" max="240" step="1" value="20"></label>
@@ -954,6 +968,24 @@ const fmtPhutG = (s) => {
 };
 const nhanCap = (c) => c === 'nang_cao' ? '🔥 Nâng cao' : c === 'van_dung' ? 'Vận dụng' : 'Cơ bản';
 const lopCap = (c) => c === 'nang_cao' ? 'nc' : c === 'van_dung' ? 'vd' : 'cb';
+const HOC_MON_INFO = {
+  toan: { ten_ngan: 'Toán', ten: 'Toán 7', icon: '📐' },
+  lich_su: { ten_ngan: 'Lịch sử', ten: 'Lịch sử', icon: '🏛️' },
+  khoa_hoc: { ten_ngan: 'Khoa học', ten: 'Khoa học', icon: '🔬' },
+  xa_hoi: { ten_ngan: 'Xã hội', ten: 'Hiểu biết xã hội', icon: '🌍' },
+};
+const taoTagMon = (mon) => {
+  const m = mon || 'toan';
+  const info = HOC_MON_INFO[m] || HOC_MON_INFO.toan;
+  const sp = document.createElement('span');
+  sp.className = 'hoc-mon-tag ' + m;
+  sp.textContent = `${info.icon} ${info.ten_ngan}`;
+  return sp;
+};
+const capNhatNhanTyLe = (v) => {
+  const n = Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+  $('hocTyLeToanTxt').textContent = `${n}% Toán · ${100 - n}% Môn mở rộng`;
+};
 const fmtGioPhut = (ts) => {
   if (!ts) return '—';
   const d = new Date(Number(ts) + 7 * 3600e3);
@@ -995,14 +1027,18 @@ function veHoc(giuForm) {
   const yeu = dsTk.filter((c) => (c.dung + c.sai) > 0 && (c.ti_le_dung !== null && c.ti_le_dung < 75));
   if (yeu.length) {
     $('hocYeu').classList.remove('an');
-    $('hocYeu').textContent = '📌 Chuyên đề con cần ôn thêm: ' + yeu.map((c) => `${c.ten} (${c.ti_le_dung}% đúng)`).join(', ');
+    $('hocYeu').textContent = '📌 Chuyên đề con cần ôn thêm: ' + yeu.map((c) => {
+      const mInfo = HOC_MON_INFO[c.mon || 'toan'] || HOC_MON_INFO.toan;
+      return `[${mInfo.ten_ngan}] ${c.ten} (${c.ti_le_dung}% đúng)`;
+    }).join(', ');
   } else {
     $('hocYeu').classList.add('an');
   }
 
   // Bang toc do & cap do theo chuyen de (hien cac chuyen de da bat hoac da co bai lam)
+  const monBatSet = new Set(cfg.mon_bat || ['toan', 'lich_su', 'khoa_hoc', 'xa_hoi']);
   const chonSetHien = new Set(cfg.chuyen_de || []);
-  const cdHien = dsTk.filter((c) => chonSetHien.has(c.ma) || (c.so_bai || (c.dung + c.sai)) > 0);
+  const cdHien = dsTk.filter((c) => (monBatSet.has(c.mon || 'toan') && chonSetHien.has(c.ma)) || (c.so_bai || (c.dung + c.sai)) > 0);
   const bangBox = $('hocBangCd');
   bangBox.innerHTML = '';
   if (cdHien.length) {
@@ -1013,8 +1049,11 @@ function veHoc(giuForm) {
       hang.className = 'hoc-bang-hang';
       const tren = document.createElement('div');
       tren.className = 'hoc-bang-tren';
+      const traiTen = document.createElement('span');
+      traiTen.appendChild(taoTagMon(c.mon || 'toan'));
       const tenB = document.createElement('b');
       tenB.textContent = c.ten;
+      traiTen.appendChild(tenB);
       const phai = document.createElement('span');
       phai.style.display = 'inline-flex';
       phai.style.gap = '5px';
@@ -1031,7 +1070,7 @@ function veHoc(giuForm) {
         qb.textContent = '⚡ Quá dễ';
         phai.appendChild(qb);
       }
-      tren.appendChild(tenB);
+      tren.appendChild(traiTen);
       tren.appendChild(phai);
       hang.appendChild(tren);
 
@@ -1068,7 +1107,11 @@ function veHoc(giuForm) {
       const trai = document.createElement('div');
       const gy = item.goi_y === 0 ? 'Tự làm' : `Gợi ý ${item.goi_y}`;
       const tenCd = item.ten_chuyen_de || item.chuyen_de;
-      trai.innerHTML = `<b>${fmtGioPhut(item.luc)}</b> · `;
+      const gioB = document.createElement('b');
+      gioB.textContent = fmtGioPhut(item.luc);
+      trai.appendChild(gioB);
+      trai.appendChild(document.createTextNode(' · '));
+      trai.appendChild(taoTagMon(item.mon || 'toan'));
       const spTen = document.createElement('span');
       spTen.textContent = tenCd;
       trai.appendChild(spTen);
@@ -1096,7 +1139,7 @@ function veHoc(giuForm) {
   if (cdLm.bat) {
     $('hocKhoaBanner').classList.remove('an');
     $('hocKhoaText').textContent = cdLm.da_xac_nhan_khoa
-      ? '🔒 Con đang làm bài Toán — máy tính đã khoá toàn bộ web khác'
+      ? '🔒 Con đang làm bài — máy tính đã khoá toàn bộ web khác'
       : '⏳ Con vừa bấm Làm bài — đang chờ máy tính xác nhận khoá web khác…';
   } else {
     $('hocKhoaBanner').classList.add('an');
@@ -1111,6 +1154,9 @@ function veHoc(giuForm) {
   $('hocBat').checked = cfg.bat !== false;
   $('hocDoKho').value = cfg.do_kho || 'tu_dong';
   $('hocTuDongDoKho').checked = cfg.tu_dong_do_kho !== false;
+  const tyLe = cfg.ty_le_toan !== undefined ? cfg.ty_le_toan : 50;
+  $('hocTyLeToan').value = String(tyLe);
+  capNhatNhanTyLe(tyLe);
   $('hocTranPhut').value = String(Math.round((cfg.tran_ngay_giay || 1200) / 60));
   $('hocT0').value = String((cfg.thuong_khong_goi_y || 120) / 60);
   $('hocT1').value = String((cfg.thuong_goi_y_1 ?? 60) / 60);
@@ -1118,12 +1164,47 @@ function veHoc(giuForm) {
   $('hocBatAi').checked = cfg.bat_ai !== false;
   $('hocBatBuocKhoa').checked = cfg.bat_buoc_khoa_lam_bai !== false;
 
+  // Render checkbox 4 mon hoc
+  const dsMon = H.danh_sach_mon || [
+    { ma: 'toan', ten: 'Toán 7', bieu_tuong: '📐' },
+    { ma: 'lich_su', ten: 'Lịch sử', bieu_tuong: '🏛️' },
+    { ma: 'khoa_hoc', ten: 'Khoa học', bieu_tuong: '🔬' },
+    { ma: 'xa_hoi', ten: 'Hiểu biết xã hội', bieu_tuong: '🌍' },
+  ];
+  const monBox = $('hocMonLuoi');
+  monBox.innerHTML = '';
+  for (const m of dsMon) {
+    const lb = document.createElement('label');
+    lb.className = 'hoc-cd-item';
+    lb.innerHTML = `<input type="checkbox" data-hoc-mon="${m.ma}"><span></span>`;
+    lb.querySelector('input').checked = monBatSet.has(m.ma);
+    lb.querySelector('input').onchange = () => { hocBan = true; };
+    lb.querySelector('span').textContent = `${m.bieu_tuong || ''} ${m.ten}`.trim();
+    monBox.appendChild(lb);
+  }
+
+  // Render chuyen de nhom theo mon
   const ds = H.danh_sach_chuyen_de || [];
   const chonSet = new Set(cfg.chuyen_de || []);
   const statMap = new Map(dsTk.map((x) => [x.ma, x]));
-  const veNhomCd = (box, hk) => {
-    box.innerHTML = '';
-    for (const c of ds.filter((x) => x.hoc_ky === hk)) {
+  const wrapCd = $('hocCdNhomWrap');
+  wrapCd.innerHTML = '';
+  const nhomList = [
+    { tieuDe: '📐 Toán 7 — Học kỳ 1 (trọng tâm)', items: ds.filter((x) => (x.mon || 'toan') === 'toan' && x.hoc_ky === 1) },
+    { tieuDe: '📐 Toán 7 — Học kỳ 2 (mở rộng)', items: ds.filter((x) => (x.mon || 'toan') === 'toan' && x.hoc_ky === 2) },
+    { tieuDe: '🏛️ Lịch sử', items: ds.filter((x) => x.mon === 'lich_su') },
+    { tieuDe: '🔬 Khoa học', items: ds.filter((x) => x.mon === 'khoa_hoc') },
+    { tieuDe: '🌍 Hiểu biết xã hội', items: ds.filter((x) => x.mon === 'xa_hoi') },
+  ];
+  for (const nh of nhomList) {
+    if (!nh.items.length) continue;
+    const hEl = document.createElement('div');
+    hEl.className = 'nhom-dau';
+    hEl.textContent = nh.tieuDe;
+    wrapCd.appendChild(hEl);
+    const grid = document.createElement('div');
+    grid.className = 'hoc-cd-luoi';
+    for (const c of nh.items) {
       const lb = document.createElement('label');
       lb.className = 'hoc-cd-item';
       const st = statMap.get(c.ma);
@@ -1132,11 +1213,10 @@ function veHoc(giuForm) {
       lb.querySelector('input').checked = chonSet.has(c.ma);
       lb.querySelector('input').onchange = () => { hocBan = true; };
       lb.querySelector('span').textContent = c.ten + ghi;
-      box.appendChild(lb);
+      grid.appendChild(lb);
     }
-  };
-  veNhomCd($('hocCdHk1'), 1);
-  veNhomCd($('hocCdHk2'), 2);
+    wrapCd.appendChild(grid);
+  }
 }
 async function taiHoc(giuForm) {
   try {
@@ -1144,8 +1224,11 @@ async function taiHoc(giuForm) {
     veHoc(giuForm);
   } catch (e) { if (e.message !== 'chua-dang-nhap') console.log('taiHoc:', e); }
 }
-['hocBat', 'hocDoKho', 'hocTuDongDoKho', 'hocTranPhut', 'hocT0', 'hocT1', 'hocT2', 'hocBatAi', 'hocBatBuocKhoa'].forEach((id) => {
-  $(id).onchange = $(id).oninput = () => { hocBan = true; };
+['hocBat', 'hocDoKho', 'hocTuDongDoKho', 'hocTyLeToan', 'hocTranPhut', 'hocT0', 'hocT1', 'hocT2', 'hocBatAi', 'hocBatBuocKhoa'].forEach((id) => {
+  $(id).onchange = $(id).oninput = () => {
+    hocBan = true;
+    if (id === 'hocTyLeToan') capNhatNhanTyLe($('hocTyLeToan').value);
+  };
 });
 $('hocDoKho').addEventListener('change', () => {
   const v = $('hocDoKho').value;
@@ -1176,9 +1259,12 @@ $('nutDoiMaHoc').onclick = async () => {
 };
 $('nutHocLuu').onclick = async () => {
   $('loiHoc').textContent = '';
+  const mon_bat = [...document.querySelectorAll('[data-hoc-mon]:checked')].map((x) => x.dataset.hocMon);
   const chuyen_de = [...document.querySelectorAll('[data-hoc-cd]:checked')].map((x) => x.dataset.hocCd);
   const body = {
     bat: $('hocBat').checked,
+    mon_bat,
+    ty_le_toan: Math.round(Number($('hocTyLeToan').value)),
     chuyen_de,
     do_kho: $('hocDoKho').value,
     tu_dong_do_kho: $('hocTuDongDoKho').checked,
@@ -1193,7 +1279,7 @@ $('nutHocLuu').onclick = async () => {
     H = await api('hoc-bo/cai-dat', body);
     hocBan = false;
     veHoc(false);
-    toast('Đã lưu cài đặt bài tập Toán 7');
+    toast('Đã lưu cài đặt bài tập');
   } catch (e) { if (e.message !== 'chua-dang-nhap') $('loiHoc').textContent = e.message; }
 };
 

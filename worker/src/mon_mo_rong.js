@@ -1,0 +1,1647 @@
+// Kho bai hoc tham khao + ngan hang cau hoi & bo sinh dong cho 3 mon mo rong:
+//   1) Lich su (lich_su): ls_viet_nam, ls_the_gioi
+//   2) Khoa hoc (khoa_hoc): kh_vat_ly_hoa, kh_sinh_vu_tru
+//   3) Hieu biet xa hoi (xa_hoi): xh_dia_ly, xh_doi_song
+// Thuan JS, zero external deps, ho tro seed xac dinh cho test.
+// Dap an & tinh toan 100% do code quyet dinh.
+
+import { taoRng } from './toan7.js';
+
+export const CHUYEN_DE_MO_RONG = [
+  {
+    ma: 'ls_viet_nam',
+    mon: 'lich_su',
+    ten_mon: 'Lịch sử',
+    bieu_tuong: '🏛️',
+    ten: 'Lịch sử Việt Nam',
+    mo_ta: 'Nhà Lý – Trần – Hồ – Lê sơ, kháng chiến giữ nước & các mốc lịch sử trọng đại',
+    hoc_ky: 0,
+    mac_dinh: true,
+  },
+  {
+    ma: 'ls_the_gioi',
+    mon: 'lich_su',
+    ten_mon: 'Lịch sử',
+    bieu_tuong: '🏛️',
+    ten: 'Lịch sử Thế giới',
+    mo_ta: 'Tây Âu trung đại, Phục hưng, Phát kiến địa lý, Cách mạng công nghiệp & văn minh phương Đông',
+    hoc_ky: 0,
+    mac_dinh: true,
+  },
+  {
+    ma: 'kh_vat_ly_hoa',
+    mon: 'khoa_hoc',
+    ten_mon: 'Khoa học',
+    bieu_tuong: '🔬',
+    ten: 'Vật lý & Hoá học lớp 7',
+    mo_ta: 'Tốc độ, ánh sáng, âm thanh, từ trường, nguyên tử & bảng tuần hoàn (có bài tính toán)',
+    hoc_ky: 0,
+    mac_dinh: true,
+  },
+  {
+    ma: 'kh_sinh_vu_tru',
+    mon: 'khoa_hoc',
+    ten_mon: 'Khoa học',
+    bieu_tuong: '🔬',
+    ten: 'Sinh học, Trái Đất & Vũ trụ',
+    mo_ta: 'Quang hợp, hô hấp, tuần hoàn, Hệ Mặt Trời, ngày đêm – 4 mùa, nhật thực & khí hậu',
+    hoc_ky: 0,
+    mac_dinh: true,
+  },
+  {
+    ma: 'xh_dia_ly',
+    mon: 'xa_hoi',
+    ten_mon: 'Hiểu biết xã hội',
+    bieu_tuong: '🌍',
+    ten: 'Địa lý Việt Nam & Thế giới',
+    mo_ta: 'Tính múi giờ quốc tế, mật độ dân số, châu lục, thủ đô, địa hình & chủ quyền biển đảo VN',
+    hoc_ky: 0,
+    mac_dinh: true,
+  },
+  {
+    ma: 'xh_doi_song',
+    mon: 'xa_hoi',
+    ten_mon: 'Hiểu biết xã hội',
+    bieu_tuong: '🌍',
+    ten: 'Tài chính, Sức khoẻ & Kỹ năng số',
+    mo_ta: 'Lãi suất, ngân sách tiêu vặt, an toàn mạng, sơ cứu cơ bản, dinh dưỡng & tư duy phản biện',
+    hoc_ky: 0,
+    mac_dinh: true,
+  },
+];
+
+export const MA_CHUYEN_DE_MO_RONG = new Set(CHUYEN_DE_MO_RONG.map((c) => c.ma));
+
+// ---------- Bai hoc tham khao (MIEN PHI, 0% giam phut thuong) ----------
+export const TAI_LIEU_MO_RONG = {
+  ls_viet_nam: {
+    tieu_de: 'Lịch sử Việt Nam: Các triều đại phong kiến & Mốc hiện đại trọng đại',
+    tom_tat: 'Những dấu mốc lớn trong hành trình dựng nước và giữ nước của dân tộc Việt Nam từ chiến thắng Bạch Đằng 938 qua các triều Lý – Trần – Hồ – Lê sơ đến thời đại Hồ Chí Minh.',
+    diem_chinh: [
+      'Ngô Quyền (938): dùng trận địa cọc gỗ bịt sắt nhọn lợi dụng thuỷ triều trên sông Bạch Đằng đánh tan quân Nam Hán, chấm dứt hơn 1.000 năm Bắc thuộc, mở ra kỷ nguyên độc lập tự chủ.',
+      'Nhà Lý (1009–1225): năm 1010, Lý Công Uẩn (Lý Thái Tổ) ban Chiếu dời đô từ Hoa Lư (vùng núi chật hẹp) ra thành Đại La và đổi tên thành Thăng Long (trung tâm đồng bằng rộng lớn, giao thông thuận lợi). Lý Thường Kiệt xây phòng tuyến sông Như Nguyệt chống Tống (1075–1077), gắn với bài thơ thần "Nam quốc sơn hà".',
+      'Nhà Trần (1225–1400): 3 lần đại thắng quân xâm lược Mông – Nguyên (1258, 1285, 1288). Năm 1285 họp Hội nghị Diên Hồng hỏi ý các bô lão (đồng thanh hô "Đánh!"). Trần Hưng Đạo viết Hịch tướng sĩ, áp dụng kế "vườn không nhà trống", và năm 1288 chỉ huy trận Bạch Đằng đánh tan đoàn thuyền lương và thuỷ quân Nguyên.',
+      'Nhà Hồ (1400–1407): Hồ Quý Ly lập nhà Hồ, đặt quốc hiệu Đại Ngu, thực hiện nhiều cải cách táo bạo (phát hành tiền giấy Thông bảo hội sao, hạn điền, hạn nô, đề cao chữ Nôm), nhưng chưa tạo được sự đồng lòng của toàn dân nên thất bại khi quân Minh xâm lược.',
+      'Nhà Lê sơ (1428–1527): Lê Lợi lãnh đạo Khởi nghĩa Lam Sơn (1418–1427) đánh đuổi quân Minh; Nguyễn Trãi viết "Bình Ngô đại cáo" tuyên bố nền độc lập. Thời vua Lê Thánh Tông ban hành Bộ luật Hồng Đức (Quốc triều hình luật) — bộ luật tiến bộ có điều khoản bảo vệ quyền lợi phụ nữ và toàn vẹn lãnh thổ.',
+      'Các mốc hiện đại trọng đại: Cách mạng Tháng Tám & Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập khai sinh nước Việt Nam Dân chủ Cộng hoà (2/9/1945); Chiến thắng Điện Biên Phủ "lừng lẫy năm châu, chấn động địa cầu" kết thúc kháng chiến chống Pháp (7/5/1954); Chiến dịch Hồ Chí Minh giải phóng miền Nam, thống nhất đất nước (30/4/1975).',
+    ],
+    vi_du: 'Ví dụ cách tư duy sử học: Khi hỏi về nguyên nhân thắng lợi của nhà Trần trước quân Mông – Nguyên, hãy liên kết 3 yếu tố: sự đoàn kết vua–tôi–nhân dân (Hội nghị Diên Hồng), chiến lược rút lui bảo toàn lực lượng ("vườn không nhà trống"), và tận dụng địa hình sông nước (trận Bạch Đằng 1288).',
+  },
+  ls_the_gioi: {
+    tieu_de: 'Lịch sử Thế giới: Trung đại, Phục hưng, Phát kiến địa lý & Công nghiệp hoá',
+    tom_tat: 'Những bước ngoặt làm thay đổi bộ mặt nhân loại: văn minh phương Đông cổ–trung đại, sự chuyển mình của Tây Âu qua Phục hưng, các chuyến hải trình mở rộng thế giới và Cách mạng công nghiệp.',
+    diem_chinh: [
+      'Văn minh phương Đông: Trung Quốc đóng góp "Tứ đại phát minh" (kỹ thuật làm giấy, in ấn, la bàn, thuốc súng) lan truyền sang châu Âu qua thương nhân Ả Rập và Con đường Tơ lụa. Ấn Độ sáng tạo hệ chữ số thập phân và đặc biệt là chữ số 0.',
+      'Tây Âu trung đại: kinh tế ban đầu khép kín trong các lãnh địa phong kiến; từ thế kỷ XI, thành thị trung đại ra đời thúc đẩy thương nghiệp, thủ công nghiệp và sự xuất hiện các trường đại học đầu tiên (như Bologna, Paris, Oxford).',
+      'Phong trào Văn hoá Phục hưng (thế kỷ XIV–XVII): khởi nguồn từ bán đảo Ý (Italy), đề cao tinh thần Nhân văn (giá trị con người, lý trí, khoa học). Tiêu biểu: Leonardo da Vinci (hoạ sĩ – nhà khoa học toàn tài), Nicolaus Copernicus & Galileo Galilei (thuyết Nhật tâm — Trái Đất quay quanh Mặt Trời), Johannes Gutenberg (máy in chữ rời kim loại giúp sách rẻ và tri thức lan rộng nhanh chóng).',
+      'Các cuộc phát kiến địa lý (thế kỷ XV–XVI): bắt nguồn từ nhu cầu tìm đường biển sang phương Đông (Ấn Độ) mua hương liệu/vàng bạc khi đường bộ bị cản trở, nhờ tiến bộ la bàn, bản đồ và tàu caravel. Mốc lớn: Christopher Columbus đến châu Mỹ (1492), Vasco da Gama vòng qua mũi Hảo Vọng tới Ấn Độ (1498), đoàn thám hiểm Ferdinand Magellan đi vòng quanh Trái Đất (1519–1522) chứng minh Trái Đất hình cầu.',
+      'Hệ quả của phát kiến địa lý có hai mặt: thúc đẩy giao lưu kinh tế–văn hoá toàn cầu và thương mại thế giới, đồng thời mở đầu thời kỳ xâm lược thuộc địa và buôn bán nô lệ châu Phi.',
+      'Cách mạng công nghiệp (cuối thế kỷ XVIII): khởi phát đầu tiên ở nước Anh (nhờ có vốn, nhân công, than sắt và tiến bộ kỹ thuật). Dấu mốc quyết định là James Watt hoàn thiện máy hơi nước (1784), chuyển từ lao động thủ công sang sản xuất bằng máy móc trong nhà máy, thúc đẩy đường sắt và đô thị hoá.',
+    ],
+    vi_du: 'Ví dụ cách liên kết nhân – quả: Phát minh máy in chữ rời của Gutenberg (khoảng giữa thế kỷ XV) đã hạ mạnh giá thành sách, nhờ đó tư tưởng khoa học và nghệ thuật thời Phục hưng lan rộng khắp châu Âu thay vì chỉ nằm trong tay một nhóm nhỏ.',
+  },
+  kh_vat_ly_hoa: {
+    tieu_de: 'Vật lý & Hoá học lớp 7: Tốc độ, Ánh sáng, Âm thanh, Từ trường & Nguyên tử',
+    tom_tat: 'Các định luật vật lý cơ bản (tốc độ, phản xạ ánh sáng, âm thanh, nam châm) và cấu tạo nguyên tử, bảng tuần hoàn, liên kết hoá học trong chương trình KHTN 7.',
+    diem_chinh: [
+      'Tốc độ: v = s / t ⇒ s = v · t và t = s / v. Đổi đơn vị cực kỳ hay dùng: 1 m/s = 3,6 km/h (từ km/h sang m/s thì chia 3,6; từ m/s sang km/h thì nhân 3,6). Tốc độ trung bình trên nhiều chặng: v_tb = (s₁ + s₂) / (t₁ + t₂), KHÔNG lấy trung bình cộng (v₁ + v₂)/2 khi thời gian khác nhau!',
+      'Phản xạ ánh sáng trên gương phẳng: đường pháp tuyến vuông góc với mặt gương (hợp với mặt gương góc 90°). Định luật phản xạ: góc phản xạ i′ luôn bằng góc tới i (i′ = i). Nếu tia tới hợp với mặt gương góc α thì góc tới i = 90° − α.',
+      'Âm thanh: phát ra từ vật dao động. Tần số (đơn vị Hz = số dao động/giây) quyết định độ cao (tần số lớn → âm bổng/cao). Biên độ dao động quyết định độ to (biên độ lớn → âm to). Âm truyền nhanh nhất trong chất rắn, rồi lỏng, rồi khí, và KHÔNG truyền được trong chân không.',
+      'Từ trường & Nam châm điện: nam châm hút sắt/thép/niken/coban; hai cực cùng tên đẩy nhau, khác tên hút nhau. Lực từ của nam châm điện mạnh hơn khi tăng cường độ dòng điện hoặc tăng số vòng dây quấn quanh lõi sắt non.',
+      'Nguyên tử & Bảng tuần hoàn: nguyên tử gồm hạt nhân (proton mang điện tích dương + và neutron không mang điện) và lớp vỏ (electron mang điện tích âm −). Nguyên tử trung hoà điện nên số p = số e (= số hiệu nguyên tử Z). Khối lượng nguyên tử tập trung chủ yếu ở hạt nhân: A ≈ p + n (đơn vị amu). Bảng tuần hoàn xếp nguyên tố theo chiều tăng dần điện tích hạt nhân (Z).',
+      'Liên kết hoá học: liên kết ion hình thành do lực hút tĩnh điện giữa ion trái dấu (thường giữa kim loại nhường e và phi kim nhận e, vd NaCl); liên kết cộng hoá trị hình thành do dùng chung cặp electron (thường giữa các phi kim, vd H₂O, CO₂).',
+    ],
+    vi_du: 'Ví dụ đổi tốc độ & phản xạ:\n• Một ô tô chạy 72 km/h ⇒ tốc độ theo m/s là 72 : 3,6 = 20 m/s.\n• Tia sáng chiếu tới gương phẳng hợp với mặt gương góc 30° ⇒ góc tới i = 90° − 30° = 60° ⇒ góc phản xạ i′ = 60°.',
+  },
+  kh_sinh_vu_tru: {
+    tieu_de: 'Sinh học lớp 7, Trái Đất & Hệ Mặt Trời',
+    tom_tat: 'Tìm hiểu cách thực vật tạo chất hữu cơ, cách cơ thể sống trao đổi chất, cùng các quy luật vận động của Trái Đất, Mặt Trăng và Hệ Mặt Trời.',
+    diem_chinh: [
+      'Quang hợp (ở lục lạp tế bào thực vật, cần ánh sáng): Nước (H₂O) + Khí cacbonic (CO₂) → Chất hữu cơ (glucose) + Khí oxygen (O₂). Đây là quá trình tích luỹ năng lượng và cung cấp O₂ cho sự sống.',
+      'Hô hấp tế bào (ở ti thể của cả thực vật và động vật, diễn ra cả ngày lẫn đêm): Chất hữu cơ (glucose) + O₂ → CO₂ + H₂O + Năng lượng (ATP) giúp tế bào hoạt động.',
+      'Trao đổi nước ở thực vật: rễ hút nước và muối khoáng qua lông hút; mạch gỗ dẫn nước & muối khoáng từ rễ lên lá; mạch rây dẫn chất hữu cơ từ lá đi nuôi các cơ quan; khí khổng ở lá thoát hơi nước giúp điều hoà nhiệt độ và tạo lực hút kéo nước lên.',
+      'Tuần hoàn & Miễn dịch cơ bản: hồng cầu chứa hemoglobin vận chuyển O₂; bạch cầu tiêu diệt vi khuẩn/virus; vắc-xin đưa kháng nguyên đã làm yếu/bất hoạt vào cơ thể để kích thích hệ miễn dịch chủ động tạo kháng thể phòng bệnh.',
+      'Hệ Mặt Trời gồm 8 hành tinh theo thứ tự từ trong ra ngoài: Sao Thuỷ, Sao Kim, Trái Đất, Sao Hoả (4 hành tinh đất đá) → Sao Mộc, Sao Thổ, Sao Thiên Vương, Sao Hải Vương (4 hành tinh khí/băng). Sao Mộc lớn nhất; Sao Kim nóng nhất do khí quyển CO₂ cực dày gây hiệu ứng nhà kính mãnh liệt.',
+      'Quy luật Trái Đất – Mặt Trăng: Trái Đất tự quay quanh trục (24 giờ) sinh ra ngày và đêm. Trái Đất quay quanh Mặt Trời (365,25 ngày) với trục nghiêng 23,5° sinh ra 4 mùa (KHÔNG phải do xa hay gần Mặt Trời). Nhật thực xảy ra ban ngày khi Mặt Trăng ở giữa Mặt Trời và Trái Đất; Nguyệt thực xảy ra đêm trăng tròn khi Trái Đất ở giữa Mặt Trời và Mặt Trăng.',
+      'Khí hậu & Năng lượng: hiệu ứng nhà kính tăng mạnh do khí CO₂, CH₄ giữ nhiệt làm Trái Đất nóng lên. Năng lượng tái tạo (mặt trời, gió, thuỷ điện, địa nhiệt) ít phát thải hơn nhiên liệu hoá thạch (than đá, dầu mỏ, khí đốt).',
+    ],
+    vi_du: 'Ví dụ phân biệt ngày/đêm và 4 mùa: Ở Bắc Bán Cầu vào tháng 6 là mùa hè không phải vì Trái Đất gần Mặt Trời hơn, mà vì nửa cầu Bắc nghiêng về phía Mặt Trời nên nhận ánh sáng chiếu thẳng góc hơn và có ngày dài hơn.',
+  },
+  xh_dia_ly: {
+    tieu_de: 'Địa lý Việt Nam & Thế giới: Múi giờ, Dân số, Châu lục & Biển đảo',
+    tom_tat: 'Nắm công thức tính giờ quốc tế, mật độ dân số, kiến thức chuẩn về 7 châu lục – 5 đại dương, thủ đô các nước và địa lý – chủ quyền lãnh thổ Việt Nam.',
+    diem_chinh: [
+      'Tính giờ theo múi giờ UTC: giờ nơi B = giờ nơi A + (múi giờ B − múi giờ A). Việt Nam ở múi giờ UTC+7. Ví dụ: Tokyo (UTC+9) nhanh hơn VN 2 giờ; Singapore/Bắc Kinh (UTC+8) nhanh hơn VN 1 giờ; London (UTC+0) chậm hơn VN 7 giờ; Paris (UTC+1) chậm hơn VN 6 giờ; New York (UTC−5) chậm hơn VN 12 giờ; Sydney (UTC+10) nhanh hơn VN 3 giờ. Nếu kết quả ≥ 24 thì trừ 24 (sang ngày hôm sau); nếu < 0 thì cộng 24 (lùi ngày hôm trước).',
+      'Mật độ dân số (người/km²) = Tổng số dân (người) / Tổng diện tích đất liền (km²).',
+      '7 châu lục: Châu Á (rộng nhất và đông dân nhất), Châu Phi, Bắc Mỹ, Nam Mỹ, Châu Nam Cực, Châu Âu, Châu Đại Dương. 5 đại dương: Thái Bình Dương (lớn nhất và sâu nhất), Đại Tây Dương, Ấn Độ Dương, Nam Đại Dương, Bắc Băng Dương.',
+      'Thủ đô dễ nhầm cần nhớ chính xác: Úc → Canberra (không phải Sydney); Hoa Kỳ → Washington, D.C. (không phải New York); Canada → Ottawa (không phải Toronto); Brazil → Brasília (không phải Rio de Janeiro); Nhật Bản → Tokyo; Pháp → Paris.',
+      'Địa lý Việt Nam: 3/4 diện tích đất liền là đồi núi (chủ yếu đồi núi thấp); khí hậu nhiệt đới ẩm gió mùa; đường bờ biển dài khoảng 3.260 km; hai đồng bằng châu thổ lớn là Đồng bằng sông Hồng (phía Bắc) và Đồng bằng sông Cửu Long (phía Nam — vựa lúa lớn nhất cả nước).',
+      'Chủ quyền biển đảo Việt Nam: Việt Nam có đầy đủ bằng chứng lịch sử và cơ sở pháp lý khẳng định chủ quyền đối với hai quần đảo Hoàng Sa (thuộc thành phố Đà Nẵng) và Trường Sa (thuộc tỉnh Khánh Hoà) trên Biển Đông.',
+      'Thiên tai & Biến đổi khí hậu: nước biển dâng gây xâm nhập mặn nghiêm trọng ở Đồng bằng sông Cửu Long; lũ quét và sạt lở đất thường xảy ra ở vùng núi dốc khi mưa lớn kéo dài.',
+    ],
+    vi_du: 'Ví dụ tính múi giờ & mật độ dân số:\n• Khi Việt Nam (UTC+7) là 10 giờ, ở Tokyo (UTC+9) là 10 + (9 − 7) = 12 giờ cùng ngày.\n• Một địa phương có 120.000 dân và diện tích 400 km² ⇒ mật độ dân số = 120.000 : 400 = 300 người/km².',
+  },
+  xh_doi_song: {
+    tieu_de: 'Tài chính cá nhân, Sức khoẻ tuổi dậy thì, Sơ cứu & An toàn mạng',
+    tom_tat: 'Những kỹ năng sống thiết thực cho lứa tuổi học sinh THCS: quản lý tiền bạc thông minh, bảo vệ bản thân trên mạng, chăm sóc sức khoẻ và xử trí đúng tình huống khẩn cấp.',
+    diem_chinh: [
+      'Tài chính cá nhân: phân biệt Nhu cầu thiết yếu (Needs: ăn uống, học tập, đi lại, y tế) với Mong muốn (Wants: đồ chơi, trà sữa, skin game). Quy tắc ngân sách 50–30–20: 50% Nhu cầu, 30% Mong muốn, 20% Tiết kiệm/Dự phòng. Lãi đơn: Tiền lãi = Tiền gốc × lãi suất (%/năm) × số năm. Lãi kép: tiền lãi năm trước nhập vào gốc để sinh lãi năm sau. Lạm phát làm giá hàng hoá tăng nên cùng một số tiền sẽ mua được ít hàng hơn.',
+      'An toàn mạng & Kỹ năng số: mật khẩu mạnh dài ≥ 12 ký tự (gồm chữ hoa, chữ thường, số, ký tự đặc biệt) và bật xác thực 2 bước (2FA). Nhận diện lừa đảo phishing: thúc giục gấp, hứa quà lớn, đường link giả mạo, yêu cầu mật khẩu hoặc mã OTP (TUYỆT ĐỐI không chia sẻ mã OTP cho bất kỳ ai). Kiểm chứng tin giả bằng cách xem nguồn gốc, tác giả và đối chiếu nhiều báo chính thống.',
+      'Sức khoẻ tuổi dậy thì (12–14 tuổi): cần ngủ đủ 8–10 tiếng mỗi đêm để phát triển chiều cao và trí nhớ; hạn chế màn hình điện tử 30–60 phút trước khi ngủ. Khi đọc nhãn dinh dưỡng cần chú ý khẩu phần (serving size), lượng đường bổ sung và lượng muối (natri/sodium).',
+      'Sơ cứu cơ bản ĐÚNG khoa học:\n  • Bỏng nhiệt nhẹ: xả nước mát sạch chảy nhẹ lên vết bỏng 15–20 phút (KHÔNG chườm đá trực tiếp, KHÔNG bôi kem đánh răng hay nước mắm).\n  • Chảy máu cam: ngồi thẳng, hơi cúi đầu về phía trước, dùng ngón tay bóp nhẹ hai cánh mũi khoảng 10 phút và thở bằng miệng (KHÔNG ngửa đầu ra sau vì máu sẽ chảy xuống họng gây sặc/nôn).\n  • Hóc dị vật tắc đường thở nặng: thực hiện nghiệm pháp Heimlich (ép bụng hướng lên trên) và gọi cấp cứu 115 ngay.',
+      'An toàn giao thông & Tư duy phản biện: đội mũ bảo hiểm đạt chuẩn có cài quai chắc chắn khi ngồi xe máy/xe đạp điện; phân biệt rõ Sự thật (fact — có số liệu, kiểm chứng được) với Ý kiến cá nhân (opinion — cảm nhận chủ quan).',
+    ],
+    vi_du: 'Ví dụ tính lãi tiết kiệm & giảm giá:\n• Gửi tiết kiệm 200 nghìn đồng với lãi suất 6%/năm ⇒ sau 1 năm tiền lãi là 200 × 6 / 100 = 12 nghìn đồng, tổng nhận về 212 nghìn đồng.\n• Một quyển sách giá 100 nghìn được giảm 20% ⇒ giá còn 100 × (100% − 20%) = 80 nghìn đồng.',
+  },
+};
+
+// ---------- Helpers ----------
+const ngauNhienMacDinh = () => {
+  const u = new Uint32Array(1);
+  crypto.getRandomValues(u);
+  return u[0] / 4294967296;
+};
+const randInt = (rng, min, max) => min + Math.floor(rng() * (max - min + 1));
+const chon = (rng, arr) => arr[Math.floor(rng() * arr.length)];
+const fmtVN = (num) => String(num).replace('.', ',');
+const CHU_CAI = ['A', 'B', 'C', 'D'];
+
+function xaoTronLuaChon(rng, luaChonGoc, dapAnGoc) {
+  const ds = luaChonGoc.map((noi_dung, idx) => ({ noi_dung, la_dung: idx === dapAnGoc }));
+  for (let i = ds.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = ds[i];
+    ds[i] = ds[j];
+    ds[j] = tmp;
+  }
+  let maDung = 'A';
+  let textDung = '';
+  const lua_chon = ds.map((item, idx) => {
+    const ma = CHU_CAI[idx];
+    if (item.la_dung) {
+      maDung = ma;
+      textDung = item.noi_dung;
+    }
+    return { ma, noi_dung: item.noi_dung };
+  });
+  return {
+    lua_chon,
+    dap_an: maDung,
+    dap_an_hien_thi: `${maDung}. ${textDung}`,
+  };
+}
+
+// Helper tao mau cau hoi trac nghiem gon sach
+function tn(id, do_kho, de_bai, lua_chon_goc, dap_an_goc, goi_y_1, goi_y_2, loi_giai) {
+  return {
+    id,
+    do_kho,
+    kieu: 'trac_nghiem',
+    sinh(rng) {
+      const sh = xaoTronLuaChon(rng, lua_chon_goc, dap_an_goc);
+      return {
+        kieu: 'trac_nghiem',
+        de_bai,
+        lua_chon: sh.lua_chon,
+        dap_an: sh.dap_an,
+        dap_an_hien_thi: sh.dap_an_hien_thi,
+        kieu_dap_an: 'trac_nghiem',
+        don_vi: '',
+        goi_y_1,
+        goi_y_2,
+        loi_giai,
+      };
+    },
+  };
+}
+
+// Helper tao mau cau hoi tu dien (moc nam / so co dinh)
+function nhapCoDinh(id, do_kho, de_bai, dap_an, dap_an_hien_thi, kieu_dap_an, don_vi, goi_y_1, goi_y_2, loi_giai) {
+  return {
+    id,
+    do_kho,
+    kieu: 'nhap',
+    sinh() {
+      return {
+        kieu: 'nhap',
+        de_bai,
+        dap_an: String(dap_an),
+        dap_an_hien_thi: String(dap_an_hien_thi),
+        kieu_dap_an: kieu_dap_an || 'so',
+        don_vi: don_vi || '',
+        goi_y_1,
+        goi_y_2,
+        loi_giai,
+      };
+    },
+  };
+}
+
+// ---------- NGAN HANG CAU HOI & BO SINH DONG (6 chuyen de x 3 bac do kho) ----------
+export const MAU_MO_RONG = {
+  // ==================== 1. LICH SU VIET NAM (16 mau) ====================
+  ls_viet_nam: [
+    // CO BAN (6)
+    nhapCoDinh(
+      'lsvn_nam_bach_dang_938', 'co_ban',
+      'Ngô Quyền đã đánh tan quân Nam Hán trên sông Bạch Đằng, chấm dứt hơn 1.000 năm Bắc thuộc vào năm nào?',
+      '938', 'Năm 938', 'nam', 'năm',
+      'Sự kiện diễn ra vào đầu thế kỷ X, mở ra kỷ nguyên độc lập tự chủ lâu dài cho dân tộc ta.',
+      'Hãy xem lại ý đầu tiên trong Bài học tham khảo về chiến thắng của Ngô Quyền trên sông Bạch Đằng (ba chữ số, thuộc thế kỷ X).',
+      'Năm 938, Ngô Quyền lợi dụng thuỷ triều và trận địa cọc gỗ bịt sắt nhọn trên sông Bạch Đằng đánh tan quân Nam Hán, chấm dứt hơn 1.000 năm Bắc thuộc.'
+    ),
+    nhapCoDinh(
+      'lsvn_nam_doi_do_1010', 'co_ban',
+      'Vua Lý Công Uẩn (Lý Thái Tổ) ban Chiếu dời đô từ Hoa Lư ra thành Đại La và đổi tên thành Thăng Long vào năm nào?',
+      '1010', 'Năm 1010', 'nam', 'năm',
+      'Sự kiện diễn ra ngay sau khi nhà Lý thành lập (1009), mở đầu cho lịch sử hơn một nghìn năm của Thăng Long – Hà Nội.',
+      'Năm này là một số tròn chục gồm 4 chữ số rất dễ nhớ ở đầu thế kỷ XI (sau năm 1009 đúng 1 năm).',
+      'Năm 1010, Lý Công Uẩn ban Chiếu dời đô từ Hoa Lư ra Đại La và đổi tên là Thăng Long — trung tâm đồng bằng rộng lớn, thuận lợi cho phát triển lâu dài.'
+    ),
+    tn(
+      'lsvn_ly_thuong_kiet_cb', 'co_ban',
+      'Trong cuộc kháng chiến chống quân Tống thời nhà Lý (1075–1077), vị danh tướng nào đã chỉ huy xây dựng phòng tuyến trên sông Như Nguyệt và gắn liền với bài thơ "Nam quốc sơn hà"?',
+      ['Lý Thường Kiệt', 'Trần Hưng Đạo', 'Ngô Quyền', 'Lê Lợi'], 0,
+      'Vị tướng này sống dưới triều đại nhà Lý thế kỷ XI, nổi tiếng với chiến lược "tiên phát chế nhân".',
+      'Hãy đọc lại mục Nhà Lý trong Bài học tham khảo để đối chiếu tên vị danh tướng bảo vệ phòng tuyến sông Như Nguyệt.',
+      'Lý Thường Kiệt là tổng chỉ huy cuộc kháng chiến chống Tống thời nhà Lý; tại phòng tuyến sông Như Nguyệt, bài thơ "Nam quốc sơn hà" được coi như bản tuyên ngôn độc lập đầu tiên.'
+    ),
+    tn(
+      'lsvn_hoi_nghi_dien_hong_cb', 'co_ban',
+      'Trước cuộc xâm lược lần thứ hai của quân Nguyên năm 1285, triều đình nhà Trần đã tổ chức hội nghị nào mời các bô lão cả nước về kinh đô hỏi kế "nên hoà hay nên đánh"?',
+      ['Hội nghị Diên Hồng', 'Hội nghị Bình Than', 'Hội nghị Lũng Nhai', 'Hội nghị Tân Trào'], 0,
+      'Tại hội nghị này, các bậc phụ lão đã đồng thanh hô vang "Đánh!", thể hiện ý chí đoàn kết toàn dân.',
+      'Tên hội nghị gắn với điện họp nổi tiếng ở kinh thành Thăng Long thời nhà Trần năm 1285.',
+      'Hội nghị Diên Hồng (đầu năm 1285) do vua Trần triệu tập các bô lão trong cả nước; tiếng hô đồng thanh "Đánh!" thể hiện sức mạnh đoàn kết toàn dân chống giặc.'
+    ),
+    nhapCoDinh(
+      'lsvn_nam_tuyen_ngon_1945', 'co_ban',
+      'Chủ tịch Hồ Chí Minh đọc bản Tuyên ngôn Độc lập tại Quảng trường Ba Đình, khai sinh nước Việt Nam Dân chủ Cộng hoà vào năm nào?',
+      '1945', 'Năm 1945', 'nam', 'năm',
+      'Sự kiện diễn ra vào ngày 2 tháng 9 sau thắng lợi của Cách mạng Tháng Tám.',
+      'Đây cũng là năm Chiến tranh thế giới thứ hai kết thúc ở giữa thế kỷ XX.',
+      'Ngày 2/9/1945, tại Quảng trường Ba Đình (Hà Nội), Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập, khai sinh nước Việt Nam Dân chủ Cộng hoà.'
+    ),
+    tn(
+      'lsvn_lam_son_le_loi_cb', 'co_ban',
+      'Ai là người dựng cờ khởi nghĩa ở vùng núi Lam Sơn (Thanh Hoá) năm 1418, lãnh đạo nhân dân đánh đuổi quân Minh và lập nên triều đại nhà Lê sơ?',
+      ['Lê Lợi', 'Hồ Quý Ly', 'Quang Trung', 'Đinh Bộ Lĩnh'], 0,
+      'Người anh hùng này sau đó lên ngôi hoàng đế lấy hiệu là Lê Thái Tổ năm 1428.',
+      'Xem mục Nhà Lê sơ trong Bài học tham khảo — gắn liền với tên cuộc Khởi nghĩa Lam Sơn và quân sư Nguyễn Trãi.',
+      'Lê Lợi lãnh đạo Khởi nghĩa Lam Sơn (1418–1427) giành thắng lợi trước quân Minh, lên ngôi vua năm 1428 lập ra nhà Lê sơ.'
+    ),
+
+    // VAN DUNG (5)
+    nhapCoDinh(
+      'lsvn_nam_bach_dang_1288', 'van_dung',
+      'Trong cuộc kháng chiến chống quân Nguyên lần thứ ba, Trần Hưng Đạo đã chỉ huy trận đại thắng trên sông Bạch Đằng vào năm nào?',
+      '1288', 'Năm 1288', 'nam', 'năm',
+      'Nhà Trần đánh thắng quân Mông – Nguyên 3 lần vào các năm 1258, 1285 và một năm cuối thập niên 1280.',
+      'Trận đánh diễn ra sau chiến thắng lần thứ hai (1285) đúng 3 năm.',
+      'Năm 1288, Trần Hưng Đạo bày trận địa cọc gỗ trên sông Bạch Đằng tiêu diệt đoàn thuỷ quân của Ô Mã Nhi, đập tan hoàn toàn ý chí xâm lược của nhà Nguyên.'
+    ),
+    tn(
+      'lsvn_vuon_khong_nha_trong_vd', 'van_dung',
+      'Vì sao trong cả ba lần kháng chiến chống quân Mông – Nguyên, quân dân nhà Trần đều chủ động rút khỏi kinh thành Thăng Long thực hiện kế "vườn không nhà trống"?',
+      [
+        'Để bảo toàn lực lượng chủ lực, cắt đứt nguồn lương thực của giặc và chờ thời cơ phản công',
+        'Vì kinh thành Thăng Long bị ngập lụt nặng không thể đóng quân',
+        'Vì nhà Trần muốn nhường hẳn đồng bằng sông Hồng để cầu hoà với giặc',
+        'Vì quân đội nhà Trần không có vũ khí phòng thủ thành luỹ',
+      ], 0,
+      'Quân Mông – Nguyên rất mạnh ở kỵ binh đánh nhanh thắng nhanh nhưng lại phụ thuộc lớn vào nguồn lương thực cướp tại chỗ.',
+      'Đứng trước đội quân xâm lược hùng mạnh nhất thế giới lúc bấy giờ, giữ vững lực lượng và làm giặc cạn kiệt lương thực là chìa khoá để chuyển sang phản công.',
+      'Kế "vườn không nhà trống" giúp nhà Trần tránh thế mạnh ban đầu của kỵ binh Mông – Nguyên, khiến giặc chiếm thành trống mà thiếu lương thực, suy yếu dần rồi bị ta phản công đánh bại.'
+    ),
+    tn(
+      'lsvn_luat_hong_duc_vd', 'van_dung',
+      'Bộ luật nổi tiếng nào được ban hành dưới thời vua Lê Thánh Tông (nhà Lê sơ), được đánh giá rất tiến bộ vì có điều khoản bảo vệ quyền lợi phụ nữ và khẳng định toàn vẹn lãnh thổ?',
+      ['Bộ luật Hồng Đức (Quốc triều hình luật)', 'Bộ luật Hình thư', 'Bộ luật Gia Long', 'Bộ luật Hình luật nhà Trần'], 0,
+      'Tên bộ luật gắn liền với niên hiệu rực rỡ nhất của vua Lê Thánh Tông thế kỷ XV.',
+      'Xem lại mục Nhà Lê sơ trong Bài học tham khảo để kiểm tra tên bộ luật thời Lê Thánh Tông.',
+      'Bộ luật Hồng Đức (Quốc triều hình luật) ra đời dưới thời Lê Thánh Tông là đỉnh cao của pháp luật phong kiến Việt Nam, chú trọng bảo vệ chủ quyền, người dân và cả quyền lợi của phụ nữ.'
+    ),
+    nhapCoDinh(
+      'lsvn_nam_dien_bien_phu_1954', 'van_dung',
+      'Chiến thắng lịch sử Điện Biên Phủ "lừng lẫy năm châu, chấn động địa cầu" kết thúc cuộc kháng chiến chống thực dân Pháp diễn ra vào năm nào?',
+      '1954', 'Năm 1954', 'nam', 'năm',
+      'Chiến thắng diễn ra vào ngày 7 tháng 5, đúng 9 năm sau khi nước ta giành độc lập năm 1945.',
+      'Tính từ năm 1945 cộng thêm 9 năm kháng chiến trường kỳ chống thực dân Pháp.',
+      'Ngày 7/5/1954, quân và dân ta giành thắng lợi quyết định tại Điện Biên Phủ, buộc thực dân Pháp ký Hiệp định Giơ-ne-vơ chấm dứt chiến tranh ở Đông Dương.'
+    ),
+    tn(
+      'lsvn_nguyen_trai_binh_ngo_vd', 'van_dung',
+      'Tác phẩm bất hủ nào do Nguyễn Trãi soạn thảo thay lời Lê Lợi đầu năm 1428 để tổng kết 10 năm khởi nghĩa Lam Sơn và tuyên bố nền độc lập của Đại Việt?',
+      ['Bình Ngô đại cáo', 'Hịch tướng sĩ', 'Chiếu dời đô', 'Nam quốc sơn hà'], 0,
+      'Tác phẩm mở đầu bằng tư tưởng nhân nghĩa nổi tiếng "Việc nhân nghĩa cốt ở yên dân...".',
+      'Ba tác phẩm còn lại thuộc thời nhà Lý và nhà Trần; tác phẩm này thuộc thời nhà Lê sơ sau khi đánh đuổi quân Minh (giặc Ngô).',
+      '"Bình Ngô đại cáo" do Nguyễn Trãi viết năm 1428 khẳng định nền độc lập, văn hiến lâu đời của Đại Việt và tổng kết cuộc khởi nghĩa Lam Sơn thắng lợi.'
+    ),
+
+    // NANG CAO (5)
+    tn(
+      'lsvn_y_nghia_doi_do_nc', 'nang_cao',
+      'Xét về tầm nhìn chiến lược lâu dài, vì sao quyết định dời đô từ Hoa Lư ra Đại La (Thăng Long) năm 1010 của Lý Công Uẩn được coi là bước ngoặt phát triển của quốc gia Đại Việt?',
+      [
+        'Chuyển từ căn cứ phòng thủ núi non chật hẹp sang trung tâm đồng bằng rộng lớn, thuận lợi giao thương, kinh tế và mở mang bờ cõi',
+        'Vì Hoa Lư nằm sát biển nên thường xuyên bị thuỷ quân phương Bắc tập kích trực tiếp',
+        'Vì thành Đại La đã có sẵn đội quân thường trực đông nhất cả nước không cần xây dựng mới',
+        'Vì nhà Lý muốn bỏ hẳn nông nghiệp để chỉ tập trung khai thác mỏ ở vùng núi phía Bắc',
+      ], 0,
+      'Hãy so sánh địa hình vùng núi đá vôi Hoa Lư (phù hợp phòng thủ thời đầu) với vị trí trung tâm đồng bằng sông Hồng của Đại La.',
+      'Khi đất nước đã vững vàng, kinh đô cần nơi "ở giữa khu vực trời đất", địa thế bằng phẳng rộng rãi, giao thông đường thuỷ – bộ kết nối bốn phương.',
+      'Hoa Lư có địa hình hiểm trở thích hợp phòng thủ thời Đinh – Tiền Lê, còn Đại La (Thăng Long) ở trung tâm đồng bằng sông Hồng rộng lớn, sông ngòi thuận tiện, tạo nền tảng để Đại Việt vươn lên phát triển mạnh mẽ về kinh tế, văn hoá và chính trị.'
+    ),
+    tn(
+      'lsvn_nguyen_nhan_nha_ho_that_bai_nc', 'nang_cao',
+      'Hồ Quý Ly đã thực hiện nhiều cải cách tiến bộ và xây dựng thành Tây Đô kiên cố, nhưng vì sao cuộc kháng chiến chống quân Minh của nhà Hồ (1406–1407) vẫn thất bại nhanh chóng?',
+      [
+        'Nhà Hồ nặng về phòng thủ thành luỹ, không đoàn kết và huy động được sức mạnh của toàn dân',
+        'Nhà Hồ hoàn toàn không có quân đội hay vũ khí để chiến đấu',
+        'Quân Minh nhận được sự giúp đỡ của quân đội Tây Âu nên vũ khí vượt trội tuyệt đối',
+        'Nhà Hồ đã chủ động đầu hàng ngay từ ngày đầu quân Minh vượt biên giới',
+      ], 0,
+      'Hãy đối chiếu bài học thắng lợi của nhà Trần ("Vua tôi đồng lòng, anh em hoà thuận, cả nước góp sức") với tình cảnh của nhà Hồ.',
+      'Hồ Nguyên Trừng (con trai Hồ Quý Ly) từng nói câu nổi tiếng: "Thần không sợ đánh, chỉ sợ lòng dân không theo".',
+      'Mặc dù có cải cách và vũ khí tốt, nhà Hồ không giành được sự ủng hộ rộng rãi của nhân dân và mắc sai lầm chỉ cố thủ trong thành luỹ thay vì tiến hành chiến tranh nhân dân như nhà Trần.'
+    ),
+    tn(
+      'lsvn_so_sanh_bach_dang_nc', 'nang_cao',
+      'Điểm giống nhau cốt lõi về nghệ thuật quân sự giữa trận Bạch Đằng năm 938 (Ngô Quyền) và trận Bạch Đằng năm 1288 (Trần Hưng Đạo) là gì?',
+      [
+        'Cả hai đều nắm chắc quy luật thuỷ triều, bố trí trận địa cọc ngầm và nhử đoàn thuyền địch vào bẫy lúc nước rút',
+        'Cả hai trận đều đánh đuổi cùng một kẻ thù là quân Nam Hán',
+        'Cả hai trận đều dùng hoả công đốt cháy kỵ binh địch trên đất liền',
+        'Cả hai trận đều diễn ra trong cùng một triều đại nhà Trần',
+      ], 0,
+      'Hãy chú ý điểm chung về cách tận dụng tự nhiên (dòng sông, con nước) và mưu kế dụ địch của hai vị danh tướng cách nhau 350 năm.',
+      'Trận 938 đánh quân Nam Hán (thời Ngô Quyền), trận 1288 đánh quân Nguyên (thời nhà Trần) — kẻ thù và triều đại khác nhau, nhưng nghệ thuật dùng địa hình thuỷ triều giống nhau.',
+      'Cả Ngô Quyền (938) và Trần Hưng Đạo (1288) đều lợi dụng xuất sắc quy luật thuỷ triều lên xuống trên sông Bạch Đằng, cắm cọc ngầm và dùng quân nhẹ nhử địch vào đúng thời điểm nước rút.'
+    ),
+    nhapCoDinh(
+      'lsvn_nam_thong_nhat_1975', 'nang_cao',
+      'Chiến dịch Hồ Chí Minh toàn thắng vào ngày 30 tháng 4 năm nào đã giải phóng hoàn toàn miền Nam, thống nhất đất nước Việt Nam?',
+      '1975', 'Năm 1975', 'nam', 'năm',
+      'Mốc lịch sử này diễn ra đúng 30 năm sau Cách mạng Tháng Tám 1945 và 21 năm sau Chiến thắng Điện Biên Phủ 1954.',
+      'Hãy cộng 21 năm kể từ năm Chiến thắng Điện Biên Phủ (1954).',
+      'Ngày 30/4/1975, Chiến dịch Hồ Chí Minh toàn thắng, giải phóng hoàn toàn miền Nam, kết thúc 21 năm kháng chiến chống Mỹ cứu nước và thống nhất đất nước.'
+    ),
+    tn(
+      'lsvn_bai_hoc_lich_su_nc', 'nang_cao',
+      'Nhìn xuyên suốt từ chiến thắng Bạch Đằng (938), 3 lần chống Mông – Nguyên thời Trần đến Điện Biên Phủ (1954), nhân tố xuyên suốt quan trọng nhất giúp một nước nhỏ như Việt Nam nhiều lần chiến thắng kẻ thù lớn mạnh hơn là gì?',
+      [
+        'Tinh thần yêu nước, khối đại đoàn kết toàn dân kết hợp với đường lối quân sự sáng tạo biết tận dụng địa hình',
+        'Luôn có dân số và diện tích lãnh thổ lớn hơn mọi nước xâm lược',
+        'Luôn sở hữu vũ khí hiện đại hơn hẳn đối phương ngay từ đầu chiến tranh',
+        'Nhờ vị trí địa lý biệt lập giữa đại dương nên đối phương không thể tiếp cận',
+      ], 0,
+      'Trong mọi cuộc kháng chiến, nước ta thường ít quân hơn và vũ khí thô sơ hơn địch ở giai đoạn đầu.',
+      'Hãy loại trừ các đáp án sai thực tế về dân số, vị trí địa lý và trang bị vũ khí để tìm yếu tố cốt lõi về con người và chiến lược.',
+      'Sức mạnh lớn nhất trong lịch sử giữ nước của Việt Nam là tinh thần yêu nước, đại đoàn kết toàn dân và nghệ thuật quân sự sáng tạo (lấy nhỏ thắng lớn, lấy ít địch nhiều, tận dụng địa hình).'
+    ),
+  ],
+
+  // ==================== 2. LICH SU THE GIOI (15 mau) ====================
+  ls_the_gioi: [
+    // CO BAN (5)
+    nhapCoDinh(
+      'lstg_nam_columbus_1492', 'co_ban',
+      'Nhà hàng hải Christopher Columbus đã vượt Đại Tây Dương đặt chân tới châu Mỹ vào năm nào?',
+      '1492', 'Năm 1492', 'nam', 'năm',
+      'Đây là một trong những mốc phát kiến địa lý nổi tiếng nhất cuối thế kỷ XV.',
+      'Xem mục Các cuộc phát kiến địa lý trong Bài học tham khảo (năm gồm 4 chữ số bắt đầu bằng 14..).',
+      'Năm 1492, đoàn tàu của Christopher Columbus vượt Đại Tây Dương đến vùng đảo Caribe (châu Mỹ), mở ra thời kỳ giao lưu lớn giữa Cựu Thế giới và Tân Thế giới.'
+    ),
+    tn(
+      'lstg_que_huong_phuc_hung_cb', 'co_ban',
+      'Phong trào Văn hoá Phục hưng (thế kỷ XIV–XVII) khởi phát đầu tiên ở quốc gia nào thuộc châu Âu?',
+      ['Ý (Italy)', 'Anh', 'Nga', 'Na Uy'], 0,
+      'Quốc gia này là nơi có các thành phố thương mại giàu có như Florence, Venice và từng là trung tâm đế chế La Mã cổ đại.',
+      'Đây là quê hương của Leonardo da Vinci, Michelangelo và Galileo Galilei.',
+      'Phong trào Văn hoá Phục hưng bắt đầu từ bán đảo Ý (Italy) — nơi kinh tế thành thị phát triển sớm và lưu giữ nhiều di sản văn hoá Hy Lạp – La Mã cổ đại.'
+    ),
+    tn(
+      'lstg_tu_dai_phat_minh_cb', 'co_ban',
+      'Nhóm nào sau đây là "Tứ đại phát minh" nổi tiếng của văn minh Trung Quốc cổ – trung đại đã tác động mạnh mẽ tới toàn thế giới?',
+      [
+        'Kỹ thuật làm giấy, in ấn, la bàn và thuốc súng',
+        'Máy hơi nước, bóng đèn điện, điện thoại và máy bay',
+        'Đồng hồ quả lắc, kính hiển vi, tàu ngầm và đường sắt',
+        'Bê tông cốt thép, động cơ đốt trong, internet và vệ tinh',
+      ], 0,
+      'Các phát minh này ra đời từ thời cổ – trung đại và góp phần quan trọng vào lưu trữ tri thức và hàng hải.',
+      'Hãy đối chiếu mục Văn minh phương Đông trong Bài học tham khảo — loại trừ các phát minh hiện đại của thế kỷ XVIII–XX.',
+      'Tứ đại phát minh của Trung Quốc gồm: kỹ thuật làm giấy, nghề in, la bàn và thuốc súng — những phát minh này lan sang châu Âu và thúc đẩy mạnh mẽ Phục hưng cũng như phát kiến địa lý.'
+    ),
+    tn(
+      'lstg_james_watt_cb', 'co_ban',
+      'Phát minh mang tính bước ngoặt của James Watt năm 1784 trong cuộc Cách mạng công nghiệp ở nước Anh là gì?',
+      ['Máy hơi nước', 'Máy bay phản lực', 'Kính thiên văn vô tuyến', 'Pin năng lượng mặt trời'], 0,
+      'Thiết bị này dùng sức nóng đun sôi nước tạo áp suất hơi để vận hành máy móc trong nhà máy, tàu thuỷ và đầu máy xe lửa.',
+      'Tên phát minh gắn liền với nguồn năng lượng từ hơi nước sôi.',
+      'James Watt hoàn thiện máy hơi nước (1784), giúp nhà máy không còn phụ thuộc vào sức nước gần sông suối, mở ra kỷ nguyên sản xuất cơ khí hiện đại.'
+    ),
+    tn(
+      'lstg_gutenberg_may_in_cb', 'co_ban',
+      'Johannes Gutenberg (người Đức) nổi tiếng trong lịch sử thế giới nhờ phát minh nào vào giữa thế kỷ XV?',
+      ['Máy in chữ rời bằng kim loại', 'La bàn từ tính', 'Tàu chạy bằng hơi nước', 'Vắc-xin phòng bệnh đậu mùa'], 0,
+      'Phát minh này làm giảm mạnh giá sách và giúp tri thức lan truyền nhanh khắp châu Âu thời Phục hưng.',
+      'Xem mục Phong trào Văn hoá Phục hưng trong Bài học tham khảo về phát minh của Gutenberg.',
+      'Johannes Gutenberg sáng chế máy in chữ rời kim loại giúp in sách nhanh, rẻ và chính xác, đóng vai trò như một "cuộc cách mạng thông tin" thời Phục hưng.'
+    ),
+
+    // VAN DUNG (5)
+    tn(
+      'lstg_magellan_vong_quanh_vd', 'van_dung',
+      'Chuyến hải trình của đoàn thám hiểm do Ferdinand Magellan khởi xướng (1519–1522) đã chứng minh trực tiếp điều quan trọng nào về địa lý?',
+      [
+        'Trái Đất có dạng hình cầu và các đại dương thông với nhau',
+        'Châu Nam Cực là châu lục đông dân nhất thế giới',
+        'Mặt Trời quay xung quanh Trái Đất mỗi ngày',
+        'Đại Tây Dương và Thái Bình Dương bị ngăn cách hoàn toàn không thể đi thuyền qua',
+      ], 0,
+      'Đoàn tàu xuất phát từ Tây Ban Nha đi về hướng Tây nhưng cuối cùng chiếc tàu Victoria lại trở về châu Âu từ hướng Đông.',
+      'Đi mãi về một hướng mà quay lại đúng điểm xuất phát là bằng chứng thực nghiệm rõ ràng nhất về hình dạng Trái Đất.',
+      'Đoàn thám hiểm Magellan (1519–1522) là đoàn đầu tiên đi vòng quanh thế giới bằng đường biển, chứng minh thực tế rằng Trái Đất hình cầu.'
+    ),
+    tn(
+      'lstg_galileo_nhat_tam_vd', 'van_dung',
+      'Nhà khoa học Galileo Galilei thời Phục hưng đã dùng kính thiên văn quan sát bầu trời và ủng hộ học thuyết nào của Copernicus (trái ngược với quan niệm cũ thời Trung đại)?',
+      [
+        'Thuyết Nhật tâm: Trái Đất và các hành tinh quay quanh Mặt Trời',
+        'Thuyết Địa tâm: Mặt Trời và mọi ngôi sao đều quay quanh Trái Đất đứng yên',
+        'Thuyết Trái Đất phẳng như một chiếc đĩa tròn',
+        'Thuyết Mặt Trăng tự phát sáng mạnh hơn Mặt Trời',
+      ], 0,
+      'Từ "Nhật" nghĩa là Mặt Trời, "Tâm" nghĩa là trung tâm.',
+      'Copernicus và Galileo đã chỉ ra vật thể nào mới thực sự nằm ở trung tâm Hệ Mặt Trời.',
+      'Copernicus đề xuất và Galileo dùng kính thiên văn củng cố thuyết Nhật tâm — khẳng định Trái Đất và các hành tinh quay quanh Mặt Trời.'
+    ),
+    tn(
+      'lstg_con_duong_to_lua_vd', 'van_dung',
+      'Tuyến đường giao thương lịch sử nổi tiếng nào đã kết nối văn minh phương Đông (Trung Quốc, Ấn Độ) với Trung Á, Ả Rập và châu Âu suốt nhiều thế kỷ?',
+      ['Con đường Tơ lụa', 'Kênh đào Panama', 'Đường sắt xuyên Siberia', 'Tuyến hàng hải Bắc Băng Dương'], 0,
+      'Tên tuyến đường gắn liền với mặt hàng xa xỉ nổi tiếng bậc nhất của Trung Quốc cổ đại.',
+      'Không chỉ vận chuyển hàng hoá, tuyến đường này còn truyền bá giấy, la bàn, gia vị và tri thức giữa Á và Âu.',
+      'Con đường Tơ lụa là mạng lưới giao thương nối liền Đông Á với Trung Á, Trung Đông và châu Âu, đóng vai trò cầu nối kinh tế và giao lưu văn minh Á – Âu.'
+    ),
+    tn(
+      'lstg_vasco_da_gama_vd', 'van_dung',
+      'Nhà hàng hải Bồ Đào Nha nào đã dẫn đầu đoàn tàu vòng qua mũi Hảo Vọng (cực Nam châu Phi) để tới được Ấn Độ bằng đường biển vào năm 1498?',
+      ['Vasco da Gama', 'Christopher Columbus', 'Marco Polo', 'James Cook'], 0,
+      'Khác với Columbus đi về hướng Tây, ông đi về hướng Đông Nam men theo bờ biển châu Phi.',
+      'Xem mục Các cuộc phát kiến địa lý trong Bài học tham khảo về mốc năm 1498.',
+      'Năm 1498, Vasco da Gama vòng qua mũi Hảo Vọng cập bến Calicut (Ấn Độ), mở ra tuyến đường biển trực tiếp từ châu Âu sang châu Á.'
+    ),
+    tn(
+      'lstg_so_0_an_do_vd', 'van_dung',
+      'Thành tựu toán học cực kỳ quan trọng nào của cư dân Ấn Độ cổ đại (sau được người Ả Rập truyền sang châu Âu) đang được cả thế giới dùng hằng ngày trong hệ thập phân?',
+      [
+        'Hệ chữ số từ 0 đến 9, đặc biệt là sáng tạo ra chữ số 0',
+        'Hệ chữ số La Mã chỉ dùng ký tự I, V, X, L, C, D, M',
+        'Phép tính bằng bảng đất sét theo hệ cơ số 60',
+        'Ký hiệu mã nhị phân chỉ gồm 0 và 1 cho máy tính điện tử',
+      ], 0,
+      'Nếu không có chữ số đặc biệt này, việc viết các số hàng chục, trăm, nghìn và đặt tính cộng trừ nhân chia sẽ vô cùng khó khăn.',
+      'Xem mục Văn minh phương Đông trong Bài học tham khảo về đóng góp toán học của Ấn Độ.',
+      'Người Ấn Độ cổ đại phát minh hệ chữ số thập phân với chữ số 0, sau đó qua các học giả Ả Rập lan sang châu Âu và trở thành hệ chữ số phổ biến toàn cầu.'
+    ),
+
+    // NANG CAO (5)
+    tn(
+      'lstg_lien_he_la_ban_phat_kien_nc', 'nang_cao',
+      'Những yếu tố nào kết hợp với nhau đã tạo điều kiện cho các cuộc phát kiến địa lý thế kỷ XV–XVI diễn ra thành công?',
+      [
+        'Nhu cầu tìm đường biển sang phương Đông buôn bán gia vị/vàng bạc kết hợp với tiến bộ về la bàn, hải đồ và tàu caravel đi biển xa',
+        'Sự ra đời của tàu chạy bằng máy hơi nước và vệ tinh định vị GPS',
+        'Con đường bộ sang phương Đông trở nên quá rộng rãi và miễn thuế hoàn toàn',
+        'Các vua châu Âu muốn ngừng mọi hoạt động thương mại với châu Á',
+      ], 0,
+      'Hãy tách hai vế: (1) Động lực kinh tế (vì sao phải ra khơi?) và (2) Điều kiện khoa học – kỹ thuật (nhờ đâu đi biển xa được?).',
+      'Máy hơi nước mãi thế kỷ XVIII mới ra đời, nên loại trừ đáp án có hơi nước/GPS; còn đường bộ sang phương Đông lúc đó bị tắc nghẽn và đánh thuế rất nặng.',
+      'Phát kiến địa lý bùng nổ nhờ động lực kinh tế (tìm đường biển sang Ấn Độ khi đường bộ bị cản trở) cộng với điều kiện kỹ thuật mới (la bàn định hướng, tàu buồm caravel, hải đồ chính xác hơn).'
+    ),
+    tn(
+      'lstg_hai_mat_phat_kien_nc', 'nang_cao',
+      'Nhận xét nào sau đây đánh giá KHÁCH QUAN và ĐẦY ĐỦ nhất về hệ quả lịch sử của các cuộc phát kiến địa lý thế kỷ XV–XVI?',
+      [
+        'Vừa mở rộng giao lưu kinh tế – văn hoá và tri thức toàn cầu, vừa mở đầu quá trình xâm lược thuộc địa và buôn bán nô lệ tàn khốc',
+        'Chỉ đem lại lợi ích hoà bình tuyệt đối cho tất cả các châu lục mà không có tác động tiêu cực nào',
+        'Làm chấm dứt hoàn toàn hoạt động thương mại hàng hải trên thế giới',
+        'Chỉ ảnh hưởng riêng tới hai nước Tây Ban Nha và Bồ Đào Nha, không tác động tới châu Mỹ hay châu Phi',
+      ], 0,
+      'Trong sử học, các biến cố lớn thường có đồng thời mặt tích cực (giao lưu, khoa học) và mặt tiêu cực (chiếm đoạt, bóc lột).',
+      'Hãy xem mục Hệ quả hai mặt của phát kiến địa lý trong Bài học tham khảo.',
+      'Phát kiến địa lý thúc đẩy thị trường thế giới, giao lưu cây trồng và tri thức địa lý, nhưng mặt trái là châm ngòi cho chủ nghĩa thực dân, tàn sát cư dân bản địa châu Mỹ và buôn bán nô lệ châu Phi.'
+    ),
+    tn(
+      'lstg_vi_sao_cmcn_o_anh_nc', 'nang_cao',
+      'Vì sao Cách mạng công nghiệp cuối thế kỷ XVIII lại khởi phát đầu tiên ở nước Anh chứ không phải ở các nước phong kiến nông nghiệp khác?',
+      [
+        'Anh sớm có nguồn vốn thương mại lớn, lực lượng lao động tự do, dồi dào than sắt và môi trường khuyến khích phát minh kỹ thuật',
+        'Anh là quốc gia có diện tích đất liền lớn nhất hành tinh',
+        'Anh cấm hoàn toàn mọi hoạt động buôn bán đường biển để tập trung làm nông nghiệp',
+        'Anh nhận được bản thiết kế máy hơi nước có sẵn từ thời La Mã cổ đại',
+      ], 0,
+      'Để mở nhà máy và chế tạo máy móc hàng loạt, một quốc gia cần hội tụ 4 yếu tố: vốn, nhân công, tài nguyên (than/sắt) và phát minh kỹ thuật.',
+      'Loại trừ các dữ kiện sai lịch sử (diện tích Anh không lớn, Anh rất mạnh về thương mại biển, máy hơi nước là phát minh mới thế kỷ XVIII).',
+      'Nước Anh hội tụ đủ điều kiện tiên quyết: tích luỹ tư bản (vốn), nguồn lao động làm thuê, mỏ than và quặng sắt phong phú cùng truyền thống sáng chế kỹ thuật.'
+    ),
+    tn(
+      'lstg_tinh_than_nhan_van_nc', 'nang_cao',
+      'Điểm cốt lõi của tinh thần "Nhân văn" trong Phong trào Văn hoá Phục hưng là gì?',
+      [
+        'Đề cao giá trị, trí tuệ, tự do sáng tạo của con người và khuyến khích khám phá tự nhiên bằng khoa học thực nghiệm',
+        'Cấm mọi hoạt động nghệ thuật, hội hoạ và chỉ cho phép chép lại kinh sách cũ',
+        'Phủ nhận hoàn toàn vai trò của khoa học tự nhiên và toán học',
+        'Tái lập chế độ chiếm hữu nô lệ làm nền tảng xã hội mới',
+      ], 0,
+      'Chữ "Nhân" nghĩa là con người — Phục hưng đặt con người và khả năng tư duy khoa học vào vị trí trung tâm.',
+      'Nhớ lại hình tượng Leonardo da Vinci (vừa vẽ tranh vừa nghiên cứu giải phẫu, cơ khí) và Galileo (dùng thực nghiệm và kính thiên văn).',
+      'Chủ nghĩa Nhân văn thời Phục hưng giải phóng tư tưởng khỏi sự ràng buộc khắc nghiệt thời Trung đại, đề cao giá trị con người, vẻ đẹp cuộc sống và khoa học thực nghiệm.'
+    ),
+    tn(
+      'lstg_tac_dong_may_in_nc', 'nang_cao',
+      'Vì sao phát minh máy in chữ rời của Gutenberg lại thường được các nhà sử học ví như "Internet của thế kỷ XV"?',
+      [
+        'Vì nó hạ mạnh chi phí sao chép sách, giúp tri thức khoa học và tư tưởng mới lan truyền nhanh tới đông đảo người dân',
+        'Vì máy in thời đó chạy bằng điện và kết nối các thành phố qua dây cáp',
+        'Vì máy in chỉ dùng để in tiền giấy cho thương nhân châu Á',
+        'Vì máy in thay thế hoàn toàn nhu cầu biết đọc và biết viết của con người',
+      ], 0,
+      'Trước khi có máy in, mỗi cuốn sách phải chép tay mất nhiều tháng nên cực đắt và chỉ rất ít người được tiếp cận.',
+      'Điểm giống nhau giữa máy in thế kỷ XV và Internet ngày nay nằm ở tốc độ và chi phí lan toả tri thức tới số đông.',
+      'Máy in chữ rời giảm giá sách đi hàng chục lần và tăng tốc độ phổ biến kiến thức, thúc đẩy giáo dục, Phục hưng và cuộc cách mạng khoa học ở châu Âu.'
+    ),
+  ],
+
+  // ==================== 3. KHOA HOC: VAT LY & HOA HOC LOP 7 (18 mau, 8 bo sinh dong) ====================
+  kh_vat_ly_hoa: [
+    // CO BAN (6: 2 sinh dong + 4 trac nghiem)
+    {
+      id: 'kh_tinh_toc_do_cb', do_kho: 'co_ban', kieu: 'nhap',
+      sinh(rng) {
+        const laKmH = rng() < 0.6;
+        if (laKmH) {
+          const v = chon(rng, [12, 15, 18, 20, 30, 40, 45, 50, 60]);
+          const t = chon(rng, [2, 3, 4, 5]);
+          const s = v * t;
+          return {
+            kieu: 'nhap',
+            de_bai: `Một người đi xe đạp (hoặc ô tô) đi hết quãng đường ${s} km trong thời gian ${t} giờ với tốc độ không đổi. Tính tốc độ của xe theo đơn vị km/h.`,
+            dap_an: String(v), dap_an_hien_thi: `${v} km/h`, kieu_dap_an: 'so', don_vi: 'km/h',
+            goi_y_1: 'Áp dụng công thức tính tốc độ: v = s / t (quãng đường chia cho thời gian).',
+            goi_y_2: `Lấy quãng đường ${s} km chia cho thời gian ${t} giờ.`,
+            loi_giai: `Tốc độ của xe là:\nv = s / t = ${s} / ${t} = ${v} (km/h).`,
+          };
+        }
+        const v = chon(rng, [4, 5, 6, 8, 10, 12, 15]);
+        const t = chon(rng, [5, 10, 12, 15, 20]);
+        const s = v * t;
+        return {
+          kieu: 'nhap',
+          de_bai: `Một vận động viên chạy được quãng đường ${s} m trong thời gian ${t} giây. Tính tốc độ chạy trung bình của vận động viên theo đơn vị m/s.`,
+          dap_an: String(v), dap_an_hien_thi: `${v} m/s`, kieu_dap_an: 'so', don_vi: 'm/s',
+          goi_y_1: 'Áp dụng công thức tốc độ: v = s / t.',
+          goi_y_2: `Lấy ${s} m chia cho ${t} giây.`,
+          loi_giai: `Tốc độ chạy của vận động viên:\nv = s / t = ${s} / ${t} = ${v} (m/s).`,
+        };
+      },
+    },
+    {
+      id: 'kh_tinh_quang_duong_cb', do_kho: 'co_ban', kieu: 'nhap',
+      sinh(rng) {
+        const v = chon(rng, [36, 40, 45, 50, 60, 70, 80]);
+        const t = chon(rng, [1.5, 2, 2.5, 3, 4]);
+        const s = Math.round(v * t);
+        return {
+          kieu: 'nhap',
+          de_bai: `Một tàu hoả chạy đều với tốc độ ${v} km/h trong thời gian ${fmtVN(t)} giờ. Tính quãng đường tàu đi được (đơn vị km).`,
+          dap_an: String(s), dap_an_hien_thi: `${s} km`, kieu_dap_an: 'so', don_vi: 'km',
+          goi_y_1: 'Từ v = s / t suy ra công thức tính quãng đường: s = v · t.',
+          goi_y_2: `Nhân tốc độ ${v} km/h với thời gian ${fmtVN(t)} giờ.`,
+          loi_giai: `Quãng đường tàu đi được:\ns = v · t = ${v} · ${fmtVN(t)} = ${s} (km).`,
+        };
+      },
+    },
+    tn(
+      'kh_cau_tao_nguyen_tu_cb', 'co_ban',
+      'Hạt nhân của nguyên tử được cấu tạo từ hai loại hạt cơ bản nào sau đây?',
+      [
+        'Proton (mang điện tích dương) và Neutron (không mang điện)',
+        'Electron (mang điện tích âm) và Proton (mang điện tích dương)',
+        'Electron (mang điện tích âm) và Neutron (không mang điện)',
+        'Chỉ gồm duy nhất các hạt Electron chuyển động xung quanh',
+      ], 0,
+      'Nguyên tử có 2 phần: hạt nhân nằm ở tâm và lớp vỏ bao quanh bên ngoài (chứa electron).',
+      'Hãy xem mục Nguyên tử trong Bài học tham khảo: hạt nào nằm ở lớp vỏ, hai hạt nào nằm trong hạt nhân?',
+      'Hạt nhân nguyên tử gồm các hạt proton (điện tích +) và neutron (không mang điện); còn electron (điện tích −) chuyển động ở lớp vỏ xung quanh hạt nhân.'
+    ),
+    tn(
+      'kh_moi_truong_truyen_am_cb', 'co_ban',
+      'Âm thanh KHÔNG thể truyền được qua môi trường nào sau đây?',
+      ['Chân không (như ngoài khoảng không vũ trụ)', 'Chất rắn (như thanh thép, mặt bàn gỗ)', 'Chất lỏng (như nước biển)', 'Chất khí (như không khí xung quanh ta)'], 0,
+      'Âm thanh truyền đi nhờ sự lan truyền dao động từ hạt vật chất này sang hạt vật chất kế tiếp.',
+      'Môi trường nào hoàn toàn không có các hạt vật chất (phân tử/nguyên tử) để truyền dao động?',
+      'Âm thanh cần môi trường vật chất (rắn, lỏng, khí) để lan truyền; trong chân không không có các hạt vật chất nên âm thanh không truyền được (các phi hành gia ngoài vũ trụ phải liên lạc bằng sóng vô tuyến).'
+    ),
+    tn(
+      'kh_tan_so_do_cao_cb', 'co_ban',
+      'Khi gảy dây đàn, đại lượng nào quyết định âm phát ra nghe CAO (bổng) hay THẤP (trầm)?',
+      ['Tần số dao động (đơn vị Hz)', 'Khối lượng của người nghe', 'Màu sắc của dây đàn', 'Nhiệt độ phòng học'], 0,
+      'Vật dao động càng nhanh trong một giây thì âm phát ra càng cao/bổng.',
+      'Hãy phân biệt: độ cao phụ thuộc vào số dao động trong 1 giây, còn độ to phụ thuộc vào biên độ dao động.',
+      'Tần số dao động (số dao động thực hiện trong 1 giây, đơn vị Hz) quyết định độ cao của âm: tần số càng lớn thì âm càng bổng, tần số càng nhỏ thì âm càng trầm.'
+    ),
+    tn(
+      'kh_nam_cham_hut_vat_cb', 'co_ban',
+      'Vật liệu nào sau đây bị nam châm hút mạnh?',
+      ['Đinh sắt và kẹp giấy bằng thép', 'Thước kẻ bằng nhựa trong suốt', 'Đồng xu nhôm nguyên chất', 'Chiếc thìa bằng gỗ'], 0,
+      'Nam châm chỉ hút mạnh các vật liệu có từ tính (như sắt, thép, niken, coban).',
+      'Nhựa, gỗ và nhôm không bị nam châm hút.',
+      'Nam châm hút mạnh các vật làm từ vật liệu từ tính như sắt, thép, niken, coban; không hút gỗ, nhựa, thuỷ tinh, nhôm hay đồng.'
+    ),
+
+    // VAN DUNG (6: 3 sinh dong + 3 trac nghiem)
+    {
+      id: 'kh_doi_don_vi_toc_do_vd', do_kho: 'van_dung', kieu: 'nhap',
+      sinh(rng) {
+        const sangMs = rng() < 0.5;
+        if (sangMs) {
+          const ms = chon(rng, [5, 10, 15, 20, 25, 30, 35]);
+          const kmh = Math.round(ms * 3.6);
+          return {
+            kieu: 'nhap',
+            de_bai: `Một đoàn tàu cao tốc đang chạy với tốc độ ${kmh} km/h. Hãy đổi tốc độ này sang đơn vị m/s.`,
+            dap_an: String(ms), dap_an_hien_thi: `${ms} m/s`, kieu_dap_an: 'so', don_vi: 'm/s',
+            goi_y_1: 'Nhớ quy đổi chuẩn: 1 m/s = 3,6 km/h. Muốn đổi từ km/h sang m/s ta chia cho 3,6.',
+            goi_y_2: `Tính ${kmh} : 3,6 (hoặc đổi ${kmh} km = ${kmh * 1000} m rồi chia cho 3600 giây).`,
+            loi_giai: `Đổi từ km/h sang m/s ta chia cho 3,6:\n${kmh} km/h = ${kmh} : 3,6 = ${ms} (m/s).`,
+          };
+        }
+        const ms = chon(rng, [5, 10, 15, 20, 25, 30]);
+        const kmh = Math.round(ms * 3.6);
+        return {
+          kieu: 'nhap',
+          de_bai: `Một con báo săn có thể đạt tốc độ ${ms} m/s khi đuổi mồi. Tốc độ đó tương đương bao nhiêu km/h?`,
+          dap_an: String(kmh), dap_an_hien_thi: `${kmh} km/h`, kieu_dap_an: 'so', don_vi: 'km/h',
+          goi_y_1: 'Muốn đổi từ m/s sang km/h ta nhân với 3,6.',
+          goi_y_2: `Tính ${ms} · 3,6.`,
+          loi_giai: `Đổi từ m/s sang km/h ta nhân với 3,6:\n${ms} m/s = ${ms} · 3,6 = ${kmh} (km/h).`,
+        };
+      },
+    },
+    {
+      id: 'kh_phan_xa_guong_vd', do_kho: 'van_dung', kieu: 'nhap',
+      sinh(rng) {
+        const kieu = rng() < 0.5 ? 'mat_guong' : 'tia_toi_px';
+        if (kieu === 'mat_guong') {
+          const alpha = chon(rng, [20, 25, 30, 35, 40, 50, 55, 60]);
+          const gocToi = 90 - alpha;
+          return {
+            kieu: 'nhap',
+            de_bai: `Chiếu một tia sáng tới gương phẳng sao cho tia tới hợp với MẶT GƯƠNG một góc ${alpha}°. Tính số đo góc phản xạ i′ (đơn vị độ).`,
+            dap_an: String(gocToi), dap_an_hien_thi: `${gocToi}°`, kieu_dap_an: 'goc', don_vi: '°',
+            goi_y_1: 'Cẩn thận! Góc tới i là góc giữa tia tới và ĐƯỜNG PHÁP TUYẾN (vuông góc mặt gương 90°), không phải góc với mặt gương.',
+            goi_y_2: `Tính góc tới i = 90° − ${alpha}°. Theo định luật phản xạ ánh sáng thì góc phản xạ i′ = i.`,
+            loi_giai: `Vì đường pháp tuyến vuông góc với mặt gương (90°) nên góc tới:\ni = 90° − ${alpha}° = ${gocToi}°.\nTheo định luật phản xạ ánh sáng: i′ = i = ${gocToi}°.`,
+          };
+        }
+        const i = chon(rng, [25, 30, 35, 40, 45, 50, 55, 60]);
+        const tong = 2 * i;
+        return {
+          kieu: 'nhap',
+          de_bai: `Chiếu một tia sáng tới gương phẳng với góc hợp bởi tia tới và tia phản xạ là ${tong}°. Tính số đo góc tới i (đơn vị độ).`,
+          dap_an: String(i), dap_an_hien_thi: `${i}°`, kieu_dap_an: 'goc', don_vi: '°',
+          goi_y_1: 'Góc hợp bởi tia tới và tia phản xạ bằng tổng góc tới i + góc phản xạ i′, mà i′ = i.',
+          goi_y_2: `Chia ${tong}° cho 2 để tìm góc tới i.`,
+          loi_giai: `Theo định luật phản xạ ánh sáng: i = i′.\nTa có i + i′ = ${tong}° ⇒ 2i = ${tong}° ⇒ i = ${i}°.`,
+        };
+      },
+    },
+    {
+      id: 'kh_nguyen_tu_khoi_luong_vd', do_kho: 'van_dung', kieu: 'nhap',
+      sinh(rng) {
+        const dsNt = [
+          { ten: 'Carbon (C)', p: 6, n: 6 },
+          { ten: 'Nitrogen (N)', p: 7, n: 7 },
+          { ten: 'Oxygen (O)', p: 8, n: 8 },
+          { ten: 'Sodium / Natri (Na)', p: 11, n: 12 },
+          { ten: 'Magnesium (Mg)', p: 12, n: 12 },
+          { ten: 'Aluminium / Nhôm (Al)', p: 13, n: 14 },
+          { ten: 'Phosphorus (P)', p: 15, n: 16 },
+          { ten: 'Sulfur / Lưu huỳnh (S)', p: 16, n: 16 },
+          { ten: 'Potassium / Kali (K)', p: 19, n: 20 },
+          { ten: 'Calcium (Ca)', p: 20, n: 20 },
+        ];
+        const nt = chon(rng, dsNt);
+        const A = nt.p + nt.n;
+        const hoiA = rng() < 0.5;
+        if (hoiA) {
+          return {
+            kieu: 'nhap',
+            de_bai: `Nguyên tử nguyên tố ${nt.ten} có ${nt.p} electron ở lớp vỏ và ${nt.n} neutron trong hạt nhân. Tính khối lượng nguyên tử gần đúng (theo đơn vị amu).`,
+            dap_an: String(A), dap_an_hien_thi: `${A} amu`, kieu_dap_an: 'so', don_vi: 'amu',
+            goi_y_1: 'Nguyên tử trung hoà điện nên số proton bằng số electron; khối lượng nguyên tử xấp xỉ tổng số proton + số neutron.',
+            goi_y_2: `Số proton = ${nt.p}, số neutron = ${nt.n} ⇒ lấy ${nt.p} + ${nt.n}.`,
+            loi_giai: `Vì nguyên tử trung hoà điện nên số proton p = số electron e = ${nt.p}.\nKhối lượng nguyên tử xấp xỉ: A ≈ p + n = ${nt.p} + ${nt.n} = ${A} (amu).`,
+          };
+        }
+        return {
+          kieu: 'nhap',
+          de_bai: `Nguyên tử nguyên tố ${nt.ten} có khối lượng nguyên tử là ${A} amu và có ${nt.p} proton trong hạt nhân. Hỏi trong hạt nhân có bao nhiêu hạt neutron?`,
+          dap_an: String(nt.n), dap_an_hien_thi: `${nt.n} hạt`, kieu_dap_an: 'so', don_vi: 'hạt',
+          goi_y_1: 'Khối lượng nguyên tử (amu) xấp xỉ tổng số proton và số neutron (khối lượng electron rất nhỏ nên bỏ qua).',
+          goi_y_2: `Lấy khối lượng nguyên tử ${A} trừ đi số proton ${nt.p}.`,
+          loi_giai: `Ta có A ≈ p + n ⇒ số hạt neutron là:\nn = ${A} − ${nt.p} = ${nt.n} (hạt).`,
+        };
+      },
+    },
+    tn(
+      'kh_bang_tuan_hoan_vd', 'van_dung',
+      'Trong Bảng tuần hoàn các nguyên tố hoá học hiện đại, các nguyên tố được sắp xếp theo nguyên tắc chính nào?',
+      [
+        'Theo chiều tăng dần của điện tích hạt nhân (số proton)',
+        'Theo thứ tự bảng chữ cái A, B, C của tên nguyên tố',
+        'Theo thứ tự thời gian con người phát hiện ra nguyên tố đó',
+        'Theo màu sắc từ sáng đến tối của đơn chất',
+      ], 0,
+      'Mỗi ô nguyên tố có một số hiệu nguyên tử Z chính bằng số proton trong hạt nhân.',
+      'Xem mục Nguyên tử & Bảng tuần hoàn trong Bài học tham khảo.',
+      'Bảng tuần hoàn hiện đại sắp xếp các nguyên tố theo chiều tăng dần của điện tích hạt nhân (số hiệu nguyên tử Z = số proton), đồng thời xếp cùng chu kì theo số lớp electron và cùng nhóm theo tính chất tương tự.'
+    ),
+    tn(
+      'kh_nam_cham_dien_vd', 'van_dung',
+      'Cách nào sau đây giúp làm TĂNG lực từ của một nam châm điện?',
+      [
+        'Tăng cường độ dòng điện chạy qua cuộn dây hoặc tăng số vòng dây quấn quanh lõi sắt non',
+        'Rút bỏ lõi sắt non ra khỏi cuộn dây và giảm số pin',
+        'Ngắt hoàn toàn dòng điện chạy qua cuộn dây',
+        'Thay lõi sắt non bằng một thanh nhựa cứng',
+      ], 0,
+      'Từ trường của nam châm điện sinh ra bởi dòng điện chạy trong cuộn dây quấn quanh lõi sắt non.',
+      'Càng nhiều vòng dây và dòng điện càng mạnh thì lực từ càng lớn.',
+      'Để tăng lực từ của nam châm điện, ta tăng cường độ dòng điện qua cuộn dây, tăng số vòng dây hoặc dùng lõi sắt non thích hợp.'
+    ),
+    tn(
+      'kh_lien_ket_hoa_hoc_vd', 'van_dung',
+      'Phân tử muối ăn (NaCl) hình thành khi nguyên tử kim loại Na nhường 1 electron cho nguyên tử phi kim Cl tạo hai ion trái dấu hút nhau. Đây là loại liên kết hoá học nào?',
+      ['Liên kết ion', 'Liên kết cộng hoá trị', 'Liên kết từ trường', 'Liên kết cơ học'], 0,
+      'Liên kết hình thành do lực hút tĩnh điện giữa ion dương và ion âm.',
+      'Phân biệt trong Bài học tham khảo: dùng chung electron là cộng hoá trị; nhường–nhận electron tạo ion trái dấu hút nhau là liên kết gì?',
+      'Muối ăn (NaCl) được tạo bởi lực hút tĩnh điện giữa ion dương Na⁺ và ion âm Cl⁻, gọi là liên kết ion.'
+    ),
+
+    // NANG CAO (6: 3 sinh dong + 3 trac nghiem)
+    {
+      id: 'kh_toc_do_trung_binh_nc', do_kho: 'nang_cao', kieu: 'nhap',
+      sinh(rng) {
+        const bo = chon(rng, [
+          { s1: 60, t1: 2, s2: 90, t2: 3, vtb: 30 },
+          { s1: 40, t1: 1, s2: 110, t2: 2, vtb: 50 },
+          { s1: 30, t1: 1, s2: 90, t2: 2, vtb: 40 },
+          { s1: 50, t1: 1, s2: 150, t2: 3, vtb: 50 },
+          { s1: 45, t1: 1, s2: 135, t2: 3, vtb: 45 },
+          { s1: 80, t1: 2, s2: 100, t2: 1, vtb: 60 },
+          { s1: 36, t1: 1, s2: 108, t2: 2, vtb: 48 },
+        ]);
+        return {
+          kieu: 'nhap',
+          de_bai: `Một ô tô đi chặng đầu dài ${bo.s1} km trong ${bo.t1} giờ, rồi đi tiếp chặng sau dài ${bo.s2} km trong ${bo.t2} giờ. Tính tốc độ trung bình của ô tô trên CẢ hai chặng (đơn vị km/h).`,
+          dap_an: String(bo.vtb), dap_an_hien_thi: `${bo.vtb} km/h`, kieu_dap_an: 'so', don_vi: 'km/h',
+          goi_y_1: 'Cẩn thận bẫy! Tốc độ trung bình trên cả hành trình = (Tổng quãng đường) / (Tổng thời gian), KHÔNG lấy trung bình cộng hai tốc độ.',
+          goi_y_2: `Tổng quãng đường = ${bo.s1} + ${bo.s2} = ${bo.s1 + bo.s2} km; tổng thời gian = ${bo.t1} + ${bo.t2} = ${bo.t1 + bo.t2} giờ. Chia hai số đó cho nhau.`,
+          loi_giai: `Tổng quãng đường: s = ${bo.s1} + ${bo.s2} = ${bo.s1 + bo.s2} (km).\nTổng thời gian: t = ${bo.t1} + ${bo.t2} = ${bo.t1 + bo.t2} (giờ).\nTốc độ trung bình: v_tb = ${bo.s1 + bo.s2} / ${bo.t1 + bo.t2} = ${bo.vtb} (km/h).`,
+        };
+      },
+    },
+    {
+      id: 'kh_tong_hat_nguyen_tu_nc', do_kho: 'nang_cao', kieu: 'nhap',
+      sinh(rng) {
+        const ds = [
+          { ten: 'X', p: 11, n: 12 }, // tong=34, mang dien nhieu hon 10
+          { ten: 'Y', p: 13, n: 14 }, // tong=40, mang dien nhieu hon 12
+          { ten: 'Z', p: 15, n: 16 }, // tong=46, mang dien nhieu hon 14
+          { ten: 'M', p: 17, n: 18 }, // tong=52, mang dien nhieu hon 16
+          { ten: 'Q', p: 19, n: 20 }, // tong=58, mang dien nhieu hon 18
+          { ten: 'R', p: 9, n: 10 },  // tong=28, mang dien nhieu hon 8
+        ];
+        const nt = chon(rng, ds);
+        const tong = 2 * nt.p + nt.n;
+        const hieu = 2 * nt.p - nt.n;
+        return {
+          kieu: 'nhap',
+          de_bai: `Tổng số hạt cơ bản (proton, neutron, electron) trong một nguyên tử nguyên tố ${nt.ten} là ${tong}. Trong đó số hạt mang điện nhiều hơn số hạt không mang điện là ${hieu} hạt. Tìm số proton trong hạt nhân nguyên tử ${nt.ten}.`,
+          dap_an: String(nt.p), dap_an_hien_thi: `${nt.p} proton`, kieu_dap_an: 'so', don_vi: 'proton',
+          goi_y_1: 'Số hạt mang điện là (p + e) = 2p; số hạt không mang điện là n. Ta biết cả tổng (2p + n) và hiệu (2p − n)!',
+          goi_y_2: `Tìm số hạt mang điện: 2p = (${tong} + ${hieu}) / 2 = ${(tong + hieu) / 2}. Sau đó chia cho 2 để tìm p.`,
+          loi_giai: `Vì nguyên tử trung hoà điện nên p = e, số hạt mang điện là 2p.\nTa có: 2p + n = ${tong} và 2p − n = ${hieu}.\nCộng hai phương trình: 4p = ${tong} + ${hieu} = ${tong + hieu} ⇒ p = ${nt.p}.`,
+        };
+      },
+    },
+    {
+      id: 'kh_phan_xa_thay_doi_goc_nc', do_kho: 'nang_cao', kieu: 'nhap',
+      sinh(rng) {
+        const alpha = chon(rng, [25, 30, 35, 40, 50]);
+        const gocToi = 90 - alpha;
+        const gocGiua = 2 * gocToi;
+        return {
+          kieu: 'nhap',
+          de_bai: `Một tia sáng chiếu tới gương phẳng hợp với mặt gương góc ${alpha}°. Tính góc hợp bởi tia tới và tia phản xạ (đơn vị độ).`,
+          dap_an: String(gocGiua), dap_an_hien_thi: `${gocGiua}°`, kieu_dap_an: 'goc', don_vi: '°',
+          goi_y_1: 'Tìm góc tới i trước bằng cách lấy 90° trừ góc hợp với mặt gương, sau đó nhân đôi vì góc giữa tia tới và tia phản xạ là i + i′ = 2i.',
+          goi_y_2: `Góc tới i = 90° − ${alpha}° = ${gocToi}°. Góc cần tìm = 2 · ${gocToi}°.`,
+          loi_giai: `Góc tới: i = 90° − ${alpha}° = ${gocToi}°.\nTheo định luật phản xạ ánh sáng: i′ = i = ${gocToi}°.\nGóc hợp bởi tia tới và tia phản xạ: i + i′ = ${gocToi}° + ${gocToi}° = ${gocGiua}°.`,
+        };
+      },
+    },
+    tn(
+      'kh_toc_do_am_ran_long_khi_nc', 'nang_cao',
+      'Khi áp tai xuống đường ray tàu hoả (chất rắn), người ta nghe thấy tiếng tàu từ rất xa sớm hơn khi nghe qua không khí. Giải thích khoa học nào đúng?',
+      [
+        'Trong chất rắn các hạt xếp sát nhau liên kết chặt nên tốc độ truyền âm lớn hơn nhiều so với trong không khí',
+        'Thanh ray thép tự phát ra âm thanh trước khi tàu hoả chuyển động',
+        'Âm thanh không thể truyền trong không khí ngoài trời',
+        'Không khí làm tăng tần số âm lên quá cao khiến tai người không nghe thấy',
+      ], 0,
+      'So sánh mật độ sắp xếp các hạt vật chất trong chất rắn, chất lỏng và chất khí.',
+      'Tốc độ truyền âm: v_rắn > v_lỏng > v_khí (trong thép ~5.000 m/s, còn trong không khí chỉ ~340 m/s).',
+      'Các phân tử/nguyên tử trong chất rắn nằm rất sát nhau và liên kết chặt nên truyền dao động âm nhanh hơn rất nhiều lần so với chất khí (không khí).'
+    ),
+    tn(
+      'kh_tieng_vang_nc', 'nang_cao',
+      'Vì sao khi nói to trong một căn phòng nhỏ đã treo rèm dày và trải thảm thì ta KHÔNG nghe thấy tiếng vang rõ như trong hang đá rộng?',
+      [
+        'Vật liệu mềm xốp (rèm, thảm) hấp thụ âm tốt và khoảng cách tường quá gần nên âm phản xạ đến tai gần như cùng lúc với âm trực tiếp',
+        'Rèm vải và thảm tạo ra môi trường chân không nên âm thanh biến mất ngay',
+        'Âm thanh không bao giờ phản xạ khi gặp tường gạch trong nhà',
+        'Tai người chỉ nghe được tiếng vang khi ở ngoài trời lạnh',
+      ], 0,
+      'Để nghe thấy tiếng vang, âm phản xạ cần đến tai chậm hơn âm trực tiếp ít nhất 1/15 giây và đủ mạnh.',
+      'Hãy nghĩ đến cả hai yếu tố: khoảng cách tới mặt phản xạ và tính chất hấp thụ âm của bề mặt mềm xốp.',
+      'Rèm vải và thảm có bề mặt mềm xốp giúp hấp thụ âm tốt (giảm âm phản xạ), đồng thời phòng nhỏ có khoảng cách tường ngắn nên âm phản xạ đến tai quá sớm để tách thành tiếng vang.'
+    ),
+    tn(
+      'kh_lien_ket_cong_hoa_tri_nc', 'nang_cao',
+      'Vì sao phân tử khí oxygen (O₂) và nước (H₂O) có liên kết cộng hoá trị chứ không phải liên kết ion?',
+      [
+        'Vì chúng được tạo bởi các nguyên tử phi kim dùng chung các cặp electron để đạt lớp vỏ bền vững',
+        'Vì các nguyên tử phi kim luôn nhường hết electron cho kim loại',
+        'Vì phân tử nước không hề chứa bất kỳ electron nào',
+        'Vì nước chỉ tồn tại ở thể lỏng nên không thể có liên kết ion',
+      ], 0,
+      'Hãy phân biệt cơ chế tạo liên kết giữa hai nguyên tử phi kim (dùng chung) với kim loại – phi kim (nhường – nhận).',
+      'Xem mục Liên kết hoá học trong Bài học tham khảo.',
+      'Trong H₂O và O₂, các nguyên tử đều là phi kim nên có xu hướng góp chung electron tạo thành các cặp electron dùng chung — đó là liên kết cộng hoá trị.'
+    ),
+  ],
+
+  // ==================== 4. KHOA HOC: SINH HOC, TRAI DAT & VU TRU (15 mau) ====================
+  kh_sinh_vu_tru: [
+    // CO BAN (5)
+    tn(
+      'khsv_quang_hop_cb', 'co_ban',
+      'Trong quá trình quang hợp dưới ánh sáng Mặt Trời, cây xanh lấy vào hai chất nào để tổng hợp chất hữu cơ và giải phóng khí oxygen (O₂)?',
+      ['Nước (H₂O) và khí cacbonic (CO₂)', 'Khí oxygen (O₂) và nitơ (N₂)', 'Đường glucose và khí oxygen (O₂)', 'Muối ăn và khí mêtan (CH₄)'], 0,
+      'Quang hợp diễn ra ở lục lạp trong lá xanh, giúp hấp thụ khí gây hiệu ứng nhà kính và thải ra khí cho chúng ta thở.',
+      'Xem phương trình chữ của quá trình quang hợp ở ý đầu tiên trong Bài học tham khảo.',
+      'Quang hợp: Nước (H₂O) + Khí cacbonic (CO₂) + Ánh sáng → Chất hữu cơ (glucose) + Khí oxygen (O₂).'
+    ),
+    tn(
+      'khsv_ngay_dem_cb', 'co_ban',
+      'Hiện tượng ngày và đêm luân phiên nhau trên Trái Đất do nguyên nhân trực tiếp nào gây ra?',
+      [
+        'Trái Đất có dạng hình cầu và tự quay quanh trục của nó (chu kỳ khoảng 24 giờ)',
+        'Mặt Trời tắt ánh sáng vào buổi tối và bật lại vào buổi sáng',
+        'Mặt Trăng che kín Mặt Trời vào mỗi buổi đêm',
+        'Trái Đất bay ra thật xa Mặt Trời vào ban đêm rồi quay lại vào ban ngày',
+      ], 0,
+      'Tại mỗi thời điểm, Mặt Trời chỉ chiếu sáng được một nửa bề mặt của quả cầu Trái Đất.',
+      'Khi Trái Đất tự quay quanh trục, mọi địa điểm lần lượt đi vào vùng sáng (ban ngày) rồi vùng tối (ban đêm).',
+      'Do Trái Đất có dạng hình cầu và tự quay quanh trục mất khoảng 24 giờ, mỗi nửa cầu lần lượt hướng về và quay lưng lại Mặt Trời nên sinh ra ngày và đêm.'
+    ),
+    tn(
+      'khsv_hanh_tinh_lon_nhat_cb', 'co_ban',
+      'Hành tinh nào có kích thước và khối lượng LỚN NHẤT trong Hệ Mặt Trời?',
+      ['Sao Mộc (Jupiter)', 'Sao Thổ (Saturn)', 'Trái Đất (Earth)', 'Sao Hoả (Mars)'], 0,
+      'Đây là hành tinh khí khổng lồ đứng thứ 5 tính từ Mặt Trời, nổi tiếng với cơn bão "Vết Đỏ Lớn".',
+      'Xem mục Hệ Mặt Trời trong Bài học tham khảo.',
+      'Sao Mộc (Jupiter) là hành tinh lớn nhất trong Hệ Mặt Trời, có khối lượng lớn gấp hơn 2 lần tổng khối lượng của tất cả 7 hành tinh còn lại cộng lại.'
+    ),
+    tn(
+      'khsv_hong_cau_cb', 'co_ban',
+      'Trong máu người, loại tế bào máu nào làm nhiệm vụ chính vận chuyển khí oxygen (O₂) từ phổi đi nuôi các tế bào khắp cơ thể?',
+      ['Hồng cầu', 'Bạch cầu', 'Tiểu cầu', 'Tế bào thần kinh'], 0,
+      'Loại tế bào này chứa sắc tố hemoglobin làm cho máu có màu đỏ.',
+      'Phân biệt: hồng cầu chở O₂, bạch cầu chống vi khuẩn/virus, tiểu cầu giúp đông máu.',
+      'Hồng cầu chứa huyết sắc tố (hemoglobin) có khả năng gắn kết và vận chuyển khí oxygen từ phổi tới mọi tế bào trong cơ thể.'
+    ),
+    tn(
+      'khsv_nang_luong_tai_tao_cb', 'co_ban',
+      'Nhóm nguồn năng lượng nào sau đây đều là NĂNG LƯỢNG TÁI TẠO (thân thiện môi trường, không cạn kiệt nhanh)?',
+      [
+        'Năng lượng Mặt Trời, năng lượng gió và thuỷ điện',
+        'Than đá, dầu mỏ và khí đốt tự nhiên',
+        'Xăng dầu, than cốc và dầu diesel',
+        'Khí gas hoá lỏng, than bùn và dầu thô',
+      ], 0,
+      'Năng lượng tái tạo được thiên nhiên liên tục bổ sung lại như nắng, gió, dòng chảy sông suối.',
+      'Than đá, dầu mỏ, khí đốt là nhiên liệu hoá thạch (không tái tạo).',
+      'Năng lượng Mặt Trời, gió, thuỷ điện và địa nhiệt là các nguồn năng lượng tái tạo, giúp giảm phát thải khí nhà kính so với nhiên liệu hoá thạch.'
+    ),
+
+    // VAN DUNG (5)
+    tn(
+      'khsv_mach_go_mach_ray_vd', 'van_dung',
+      'Trong thân cây xanh, mạch gỗ và mạch rây đảm nhận hai chiều vận chuyển khác nhau như thế nào?',
+      [
+        'Mạch gỗ dẫn nước và muối khoáng từ rễ lên lá; mạch rây dẫn chất hữu cơ từ lá đi nuôi các cơ quan',
+        'Mạch gỗ dẫn chất hữu cơ từ lá xuống rễ; mạch rây dẫn nước từ rễ lên lá',
+        'Cả mạch gỗ và mạch rây đều chỉ dẫn khí oxygen từ không khí xuống rễ',
+        'Mạch gỗ và mạch rây chỉ hoạt động vào ban đêm khi cây không quang hợp',
+      ], 0,
+      'Rễ hút nước từ đất đưa lên trên; lá quang hợp tạo chất hữu cơ đưa đi nuôi thân, hoa, quả, rễ.',
+      'Nhớ mẹo: Gỗ dẫn nước từ rễ lên; Rây dẫn chất hữu cơ từ lá đi.',
+      'Mạch gỗ vận chuyển nước và muối khoáng một chiều từ rễ lên thân và lá; mạch rây vận chuyển chất hữu cơ do lá quang hợp tạo ra đi nuôi toàn bộ cây.'
+    ),
+    tn(
+      'khsv_nhat_thuc_nguyet_thuc_vd', 'van_dung',
+      'Hiện tượng NHẬT THỰC (Mặt Trời bị che khuất một phần hoặc toàn phần vào ban ngày) xảy ra khi ba thiên thể nằm thẳng hàng theo thứ tự nào?',
+      [
+        'Mặt Trời — Mặt Trăng — Trái Đất (Mặt Trăng nằm ở giữa)',
+        'Mặt Trời — Trái Đất — Mặt Trăng (Trái Đất nằm ở giữa)',
+        'Mặt Trăng — Mặt Trời — Trái Đất (Mặt Trời nằm ở giữa)',
+        'Trái Đất — Sao Hoả — Mặt Trời',
+      ], 0,
+      'Muốn che ánh sáng từ Mặt Trời chiếu tới Trái Đất thì thiên thể nào phải chắn ở chính giữa?',
+      'Phân biệt trong Bài học tham khảo: Nhật thực xảy ra ban ngày (Mặt Trăng che Mặt Trời); Nguyệt thực xảy ra ban đêm (Trái Đất che ánh sáng tới Mặt Trăng).',
+      'Nhật thực xảy ra khi Mặt Trăng đi vào giữa Mặt Trời và Trái Đất trên một đường thẳng, đổ bóng Mặt Trăng xuống một vùng trên Trái Đất.'
+    ),
+    tn(
+      'khsv_vac_xin_vd', 'van_dung',
+      'Tiêm vắc-xin giúp cơ thể phòng tránh hiệu quả nhiều bệnh truyền nhiễm theo cơ chế khoa học nào?',
+      [
+        'Đưa mầm bệnh đã làm yếu/bất hoạt (hoặc thành phần kháng nguyên an toàn) để hệ miễn dịch tập nhận diện và chủ động tạo kháng thể bảo vệ',
+        'Đưa thuốc kháng sinh liều cực mạnh tồn tại vĩnh viễn trong máu',
+        'Làm tăng nhiệt độ cơ thể lên 40°C liên tục để vi khuẩn không sống được',
+        'Thay thế toàn bộ hồng cầu cũ bằng hồng cầu nhân tạo',
+      ], 0,
+      'Hệ miễn dịch có "trí nhớ" — khi đã tập đối phó với kháng nguyên an toàn, nó sẽ phản ứng cực nhanh khi gặp mầm bệnh thật.',
+      'Xem mục Tuần hoàn & Miễn dịch cơ bản trong Bài học tham khảo.',
+      'Vắc-xin kích thích hệ miễn dịch chủ động sản sinh kháng thể và tế bào ghi nhớ mà không gây bệnh nặng, giúp cơ thể sẵn sàng tiêu diệt mầm bệnh thật nếu sau này bị xâm nhập.'
+    ),
+    tn(
+      'khsv_ho_hap_ban_dem_vd', 'van_dung',
+      'Vì sao không nên đặt quá nhiều chậu cây xanh lớn trong phòng ngủ đóng kín cửa vào ban đêm?',
+      [
+        'Vì ban đêm không có ánh sáng nên cây ngừng quang hợp nhưng vẫn hô hấp tế bào, hút khí O₂ và thải ra khí CO₂',
+        'Vì ban đêm cây xanh thải ra rất nhiều khí O₂ làm phòng quá ngột ngạt',
+        'Vì ban đêm cây xanh ngừng hoàn toàn mọi hoạt động sống nên hút hết hơi nước',
+        'Vì ban đêm lá cây phát ra tia tử ngoại gây hại cho mắt',
+      ], 0,
+      'Hãy nhớ thời điểm diễn ra của Quang hợp (cần ánh sáng) so với Hô hấp tế bào (diễn ra cả ngày lẫn đêm).',
+      'Ban đêm không quang hợp tạo O₂ nữa, trong khi hô hấp của cây lại lấy O₂ và thải CO₂ giống như người.',
+      'Hô hấp tế bào diễn ra liên tục cả ngày lẫn đêm; vào ban đêm cây không quang hợp nên chỉ hút O₂ và thải CO₂, nếu đặt nhiều cây trong phòng kín có thể làm giảm lượng O₂ trong không khí.'
+    ),
+    {
+      id: 'khsv_anh_sang_mat_troi_vd', do_kho: 'van_dung', kieu: 'nhap',
+      sinh(rng) {
+        const bo = chon(rng, [
+          { ten: 'Trái Đất', km: 150000000, giay: 500 },
+          { ten: 'Sao Thuỷ (gần Mặt Trời)', km: 60000000, giay: 200 },
+          { ten: 'Sao Kim', km: 108000000, giay: 360 },
+          { ten: 'Sao Hoả (vị trí gần trung bình)', km: 228000000, giay: 760 },
+        ]);
+        const trieuKm = bo.km / 1000000;
+        return {
+          kieu: 'nhap',
+          de_bai: `Ánh sáng truyền trong chân không với tốc độ xấp xỉ 300.000 km/s. Biết khoảng cách trung bình từ Mặt Trời tới ${bo.ten} khoảng ${trieuKm} triệu km (${bo.km.toLocaleString('en-US').replace(/,/g, '.')} km). Hỏi ánh sáng mất khoảng bao nhiêu giây để đi từ Mặt Trời tới đó?`,
+          dap_an: String(bo.giay), dap_an_hien_thi: `${bo.giay} giây`, kieu_dap_an: 'so', don_vi: 'giây',
+          goi_y_1: 'Áp dụng công thức thời gian t = s / v (lấy khoảng cách km chia cho tốc độ ánh sáng 300.000 km/s).',
+          goi_y_2: `Đổi ${trieuKm} triệu km = ${trieuKm * 10} trăm nghìn km rồi chia cho 3 trăm nghìn km/s (tức lấy ${trieuKm} × 1000 : 300).`,
+          loi_giai: `Thời gian ánh sáng truyền từ Mặt Trời tới ${bo.ten}:\nt = s / v = ${trieuKm}.000.000 / 300.000 = ${bo.giay} (giây).`,
+        };
+      },
+    },
+
+    // NANG CAO (5)
+    tn(
+      'khsv_nguyen_nhan_4_mua_nc', 'nang_cao',
+      'Nhiều người hiểu nhầm rằng mùa hè nóng hơn mùa đông vì lúc đó Trái Đất ở gần Mặt Trời hơn. Nguyên nhân khoa học ĐÚNG gây ra 4 mùa Xuân – Hạ – Thu – Đông là gì?',
+      [
+        'Trục tự quay của Trái Đất nghiêng 23,5° (không đổi hướng) khi Trái Đất chuyển động quanh Mặt Trời, làm góc chiếu sáng và độ dài ngày thay đổi theo mùa',
+        'Nhiệt độ của Mặt Trời tự tăng lên vào tháng 6 và giảm xuống vào tháng 12 hằng năm',
+        'Trái Đất thay đổi tốc độ tự quay quanh trục nhanh hơn gấp đôi vào mùa hè',
+        'Mặt Trăng chắn bớt nhiệt từ Mặt Trời suốt 3 tháng mùa đông',
+      ], 0,
+      'Bằng chứng phản bác hiểu nhầm: Khi Bắc Bán Cầu (Việt Nam) đang là mùa hè tháng 6 thì Nam Bán Cầu (nước Úc) lại đang là mùa đông lạnh giá!',
+      'Xem mục Quy luật Trái Đất – Mặt Trăng trong Bài học tham khảo về độ nghiêng trục 23,5°.',
+      'Do trục Trái Đất nghiêng khoảng 23,5° khi quay quanh Mặt Trời, nửa cầu nào ngả về phía Mặt Trời sẽ nhận ánh sáng chiếu gần thẳng góc hơn và có ngày dài hơn (mùa hạ), trong khi nửa cầu kia là mùa đông.'
+    ),
+    tn(
+      'khsv_sao_kim_nong_nhat_nc', 'nang_cao',
+      'Mặc dù Sao Thuỷ nằm gần Mặt Trời nhất, nhưng hành tinh có nhiệt độ bề mặt NÓNG NHẤT Hệ Mặt Trời (~465°C) lại là Sao Kim. Vì sao?',
+      [
+        'Vì Sao Kim có bầu khí quyển cực dày chứa chủ yếu khí CO₂ gây hiệu ứng nhà kính mãnh liệt giữ chặt nhiệt lượng',
+        'Vì Sao Kim có đường kính lớn gấp 10 lần Mặt Trời',
+        'Vì bề mặt Sao Kim được phủ kín bởi đại dương nước sôi',
+        'Vì Sao Kim tự quay nhanh gấp 100 lần Trái Đất tạo ma sát nóng',
+      ], 0,
+      'Sao Thuỷ hầu như không có khí quyển nên ban đêm mất nhiệt cực nhanh, còn Sao Kim có lớp "chăn khí" dày đặc giữ nhiệt.',
+      'Liên hệ với khái niệm Hiệu ứng nhà kính trong Bài học tham khảo.',
+      'Khí quyển Sao Kim dày đặc khí CO₂ (khoảng 96%) tạo nên hiệu ứng nhà kính cực mạnh giữ nhiệt suốt ngày đêm, khiến bề mặt nóng hơn cả Sao Thuỷ.'
+    ),
+    tn(
+      'khsv_hieu_ung_nha_kinh_nc', 'nang_cao',
+      'Cơ chế nào khiến việc đốt quá nhiều nhiên liệu hoá thạch (than đá, dầu mỏ) làm Trái Đất nóng lên bất thường?',
+      [
+        'Giải phóng lượng lớn khí CO₂ vào khí quyển, lớp khí này cho ánh sáng Mặt Trời đi qua nhưng giữ lại phần lớn bức xạ nhiệt toả ra từ mặt đất',
+        'Nhiệt lượng trực tiếp từ các ống khói nhà máy làm sôi không khí toàn cầu',
+        'Khí CO₂ phá huỷ hoàn toàn Mặt Trăng làm mất thuỷ triều',
+        'Khí CO₂ hút thêm ánh sáng từ các ngôi sao khác chiếu xuống Trái Đất',
+      ], 0,
+      'Hãy tưởng tượng một chiếc ô tô đỗ dưới nắng đóng kín cửa kính: ánh sáng vào được nhưng hơi nóng bên trong khó thoát ra ngoài.',
+      'Xem mục Khí hậu & Năng lượng trong Bài học tham khảo về khí CO₂ và CH₄.',
+      'Khí nhà kính (CO₂, CH₄...) cho bức xạ Mặt Trời đi xuống làm nóng bề mặt Trái Đất nhưng lại hấp thụ và giữ lại tia nhiệt hồng ngoại phát ra từ mặt đất, làm nhiệt độ trung bình toàn cầu tăng lên.'
+    ),
+    tn(
+      'khsv_thoat_hoi_nuoc_khi_khong_nc', 'nang_cao',
+      'Quá trình thoát hơi nước qua khí khổng ở lá tưởng như làm cây "mất nước", nhưng thực chất mang lại hai lợi ích sống còn nào cho thực vật?',
+      [
+        'Tạo lực hút kéo nước và muối khoáng từ rễ lên lá, đồng thời giúp hạ nhiệt độ cho lá dưới ánh nắng gắt',
+        'Giúp cây bay lên khỏi mặt đất và xua đuổi côn trùng',
+        'Ngăn không cho khí CO₂ đi vào lá trong quá trình quang hợp',
+        'Giúp biến nước thành đá lạnh bảo quản thân cây',
+      ], 0,
+      'Liên hệ với việc con người toát mồ hôi khi trời nóng và việc hút nước qua ống hút.',
+      'Xem mục Trao đổi nước ở thực vật trong Bài học tham khảo.',
+      'Thoát hơi nước tạo động lực đầu trên kéo dòng nước và muối khoáng theo mạch gỗ từ rễ lên ngọn cây, đồng thời làm mát bề mặt lá tránh bị cháy nắng.'
+    ),
+    tn(
+      'khsv_can_bang_he_sinh_thai_nc', 'nang_cao',
+      'Nếu trong một khu rừng tự nhiên, con người săn bắt sạch các loài thú ăn thịt (như sói, báo), điều gì rất dễ xảy ra tiếp theo theo quy luật cân bằng hệ sinh thái?',
+      [
+        'Động vật ăn cỏ (hươu, nai) tăng quá nhanh rồi ăn trụi thảm thực vật, dẫn đến suy thoái rừng và chính chúng cũng thiếu thức ăn',
+        'Cây cối trong rừng sẽ mọc rậm rạp gấp mười lần ngay lập tức',
+        'Lượng mưa trong khu rừng sẽ tăng gấp đôi mãi mãi',
+        'Không có bất kỳ sự thay đổi nào xảy ra với thảm thực vật',
+      ], 0,
+      'Hãy theo dõi chuỗi thức ăn: Thực vật → Động vật ăn cỏ → Động vật ăn thịt.',
+      'Mất mắt xích kiểm soát ở đỉnh chuỗi thức ăn sẽ làm mắt xích ở giữa bùng nổ mất kiểm soát.',
+      'Trong chuỗi thức ăn, loài ăn thịt kiểm soát số lượng loài ăn cỏ. Nếu loại bỏ hẳn thú ăn thịt, loài ăn cỏ phát triển quá mức sẽ tàn phá thảm thực vật, gây mất cân bằng nghiêm trọng cả hệ sinh thái.'
+    ),
+  ],
+
+  // ==================== 5. HIEU BIET XA HOI: DIA LY VN & THE GIOI (16 mau, 4 bo sinh dong) ====================
+  xh_dia_ly: [
+    // CO BAN (5: 1 sinh dong + 4 trac nghiem)
+    {
+      id: 'xh_mui_gio_cb', do_kho: 'co_ban', kieu: 'nhap',
+      sinh(rng) {
+        const noi = chon(rng, [
+          { ten: 'Tokyo (Nhật Bản)', utc: 9 },
+          { ten: 'Singapore', utc: 8 },
+          { ten: 'Bắc Kinh (Trung Quốc)', utc: 8 },
+          { ten: 'Seoul (Hàn Quốc)', utc: 9 },
+          { ten: 'Sydney (Úc)', utc: 10 },
+          { ten: 'London (Anh)', utc: 0 },
+          { ten: 'Paris (Pháp)', utc: 1 },
+        ]);
+        const diff = noi.utc - 7;
+        // Chon gio VN sao cho gio o noi kia van trong cung ngay (0..23)
+        const minVn = Math.max(7, -diff + 1);
+        const maxVn = Math.min(20, 23 - diff);
+        const gioVn = randInt(rng, minVn, maxVn);
+        const gioDich = gioVn + diff;
+        const dauUtc = noi.utc >= 0 ? `UTC+${noi.utc}` : `UTC${noi.utc}`;
+        return {
+          kieu: 'nhap',
+          de_bai: `Việt Nam thuộc múi giờ UTC+7, còn ${noi.ten} thuộc múi giờ ${dauUtc}. Khi ở Việt Nam đang là ${gioVn} giờ cùng ngày thì ở ${noi.ten} là mấy giờ? (Nhập số giờ từ 0 đến 23)`,
+          dap_an: String(gioDich), dap_an_hien_thi: `${gioDich} giờ`, kieu_dap_an: 'gio', don_vi: 'giờ',
+          goi_y_1: 'Áp dụng công thức: Giờ nơi đến = Giờ Việt Nam + (múi giờ nơi đến − 7).',
+          goi_y_2: `Chênh lệch múi giờ là ${noi.utc} − 7 = ${diff >= 0 ? '+' + diff : diff} giờ. Lấy ${gioVn} ${diff >= 0 ? '+' : '−'} ${Math.abs(diff)}.`,
+          loi_giai: `Chênh lệch múi giờ giữa ${noi.ten} (${dauUtc}) và Việt Nam (UTC+7): ${noi.utc} − 7 = ${diff >= 0 ? '+' + diff : diff} giờ.\nGiờ tại ${noi.ten}: ${gioVn} ${diff >= 0 ? '+' : '−'} ${Math.abs(diff)} = ${gioDich} giờ.`,
+        };
+      },
+    },
+    tn(
+      'xh_dai_duong_lon_nhat_cb', 'co_ban',
+      'Đại dương nào có diện tích LỚN NHẤT và sâu nhất trên Trái Đất?',
+      ['Thái Bình Dương', 'Đại Tây Dương', 'Ấn Độ Dương', 'Bắc Băng Dương'], 0,
+      'Đại dương này nằm giữa châu Á – châu Đại Dương ở phía Tây và châu Mỹ ở phía Đông, chiếm gần một phần ba bề mặt Trái Đất.',
+      'Rãnh Mariana sâu nhất thế giới (~11 km) nằm dưới đáy đại dương này.',
+      'Thái Bình Dương là đại dương lớn nhất và sâu nhất hành tinh, bao phủ khoảng 30% diện tích bề mặt Trái Đất.'
+    ),
+    tn(
+      'xh_chau_luc_dong_dan_cb', 'co_ban',
+      'Châu lục nào vừa có diện tích LỚN NHẤT vừa có số dân ĐÔNG NHẤT thế giới?',
+      ['Châu Á', 'Châu Phi', 'Châu Âu', 'Châu Mỹ'], 0,
+      'Việt Nam, Ấn Độ, Trung Quốc và Nhật Bản đều thuộc châu lục này.',
+      'Châu lục này chiếm gần 60% tổng dân số toàn cầu.',
+      'Châu Á là châu lục lớn nhất (khoảng 44,5 triệu km²) và đông dân nhất thế giới.'
+    ),
+    tn(
+      'xh_hoang_sa_truong_sa_cb', 'co_ban',
+      'Hai quần đảo xa bờ thuộc chủ quyền Việt Nam trên Biển Đông là quần đảo Hoàng Sa và quần đảo Trường Sa lần lượt thuộc hai tỉnh/thành phố nào của nước ta?',
+      [
+        'Hoàng Sa thuộc TP. Đà Nẵng; Trường Sa thuộc tỉnh Khánh Hoà',
+        'Hoàng Sa thuộc TP. Hải Phòng; Trường Sa thuộc tỉnh Cà Mau',
+        'Hoàng Sa thuộc tỉnh Quảng Ninh; Trường Sa thuộc tỉnh Kiên Giang',
+        'Cả hai quần đảo đều thuộc TP. Hà Nội',
+      ], 0,
+      'Cả hai tỉnh/thành phố này đều nằm ở khu vực Duyên hải Nam Trung Bộ.',
+      'Xem mục Chủ quyền biển đảo Việt Nam trong Bài học tham khảo.',
+      'Quần đảo Hoàng Sa trực thuộc thành phố Đà Nẵng và quần đảo Trường Sa trực thuộc tỉnh Khánh Hoà — là bộ phận lãnh thổ thiêng liêng không thể tách rời của Việt Nam.'
+    ),
+    tn(
+      'xh_khi_hau_vn_cb', 'co_ban',
+      'Khí hậu Việt Nam mang tính chất đặc trưng nào sau đây?',
+      [
+        'Nhiệt đới ẩm gió mùa',
+        'Hàn đới băng giá quanh năm',
+        'Hoang mạc khô cằn không có mưa',
+        'Ôn đới hải dương lạnh quanh năm',
+      ], 0,
+      'Việt Nam nằm trong vùng nội chí tuyến, tiếp giáp Biển Đông rộng lớn và chịu tác động của hai mùa gió chính.',
+      'Nhiệt độ trung bình năm cao, độ ẩm lớn, lượng mưa dồi dào và có gió mùa Đông Bắc – Tây Nam.',
+      'Nước ta có khí hậu nhiệt đới ẩm gió mùa: nắng nhiều, ẩm cao, mưa lớn và phân hoá theo mùa gió cũng như theo vĩ độ Bắc – Nam.'
+    ),
+
+    // VAN DUNG (6: 1 sinh dong + 5 trac nghiem)
+    {
+      id: 'xh_mat_do_dan_so_vd', do_kho: 'van_dung', kieu: 'nhap',
+      sinh(rng) {
+        const bo = chon(rng, [
+          { ten: 'tỉnh A', dan: 1200000, dt: 4000, md: 300 },
+          { ten: 'huyện B', dan: 180000, dt: 450, md: 400 },
+          { ten: 'thành phố C', dan: 900000, dt: 600, md: 1500 },
+          { ten: 'tỉnh D', dan: 750000, dt: 3000, md: 250 },
+          { ten: 'quận E', dan: 240000, dt: 80, md: 3000 },
+          { ten: 'tỉnh G', dan: 1600000, dt: 3200, md: 500 },
+        ]);
+        return {
+          kieu: 'nhap',
+          de_bai: `Một địa phương (${bo.ten}) có số dân là ${bo.dan.toLocaleString('en-US').replace(/,/g, '.')} người và diện tích đất liền là ${bo.dt.toLocaleString('en-US').replace(/,/g, '.')} km². Tính mật độ dân số của địa phương đó (đơn vị: người/km²).`,
+          dap_an: String(bo.md), dap_an_hien_thi: `${bo.md} người/km²`, kieu_dap_an: 'so', don_vi: 'người/km²',
+          goi_y_1: 'Áp dụng công thức: Mật độ dân số = Tổng số dân / Tổng diện tích đất liền.',
+          goi_y_2: `Lấy ${bo.dan.toLocaleString('en-US').replace(/,/g, '.')} chia cho ${bo.dt.toLocaleString('en-US').replace(/,/g, '.')}.`,
+          loi_giai: `Mật độ dân số của ${bo.ten}:\nD = ${bo.dan.toLocaleString('en-US').replace(/,/g, '.')} : ${bo.dt.toLocaleString('en-US').replace(/,/g, '.')} = ${bo.md} (người/km²).`,
+        };
+      },
+    },
+    tn(
+      'xh_thu_do_uc_vd', 'van_dung',
+      'Thủ đô chính thức của nước Úc (Australia) là thành phố nào sau đây?',
+      ['Canberra', 'Sydney', 'Melbourne', 'Brisbane'], 0,
+      'Cẩn thận bẫy quen thuộc! Thành phố đông dân và nổi tiếng nhất với Nhà hát Con Sò KHÔNG phải thủ đô.',
+      'Thủ đô nước Úc được xây dựng riêng nằm giữa hai thành phố lớn Sydney và Melbourne.',
+      'Canberra mới là thủ đô chính thức của nước Úc (được chọn năm 1908 để dung hoà giữa hai thành phố lớn Sydney và Melbourne).'
+    ),
+    tn(
+      'xh_thu_do_my_vd', 'van_dung',
+      'Thủ đô của Hợp chúng quốc Hoa Kỳ (Mỹ) là thành phố nào?',
+      ['Washington, D.C.', 'New York', 'Los Angeles', 'Chicago'], 0,
+      'New York là trung tâm tài chính lớn nhất nhưng KHÔNG phải thủ đô hành chính của Mỹ.',
+      'Tên thủ đô được đặt theo vị Tổng thống đầu tiên của Hoa Kỳ.',
+      'Washington, D.C. là thủ đô của Hoa Kỳ (nơi đặt Nhà Trắng và Điện Capitol), còn New York là thành phố đông dân và trung tâm kinh tế lớn nhất.'
+    ),
+    tn(
+      'xh_vua_lua_dbscl_vd', 'van_dung',
+      'Đồng bằng nào rộng lớn nhất và là vựa lúa, vựa trái cây, thuỷ sản lớn nhất của Việt Nam?',
+      ['Đồng bằng sông Cửu Long', 'Đồng bằng sông Hồng', 'Đồng bằng duyên hải miền Trung', 'Cao nguyên Tây Nguyên'], 0,
+      'Đồng bằng này nằm ở cực Nam Tổ quốc, được bồi đắp bởi phù sa hệ thống sông Mê Kông (sông Tiền và sông Hậu).',
+      'Xem mục Địa lý Việt Nam trong Bài học tham khảo.',
+      'Đồng bằng sông Cửu Long rộng khoảng 40.000 km², địa hình thấp phẳng, mạng lưới kênh rạch chằng chịt, đóng góp hơn 50% sản lượng lúa cả nước.'
+    ),
+    tn(
+      'xh_dia_hinh_vn_vd', 'van_dung',
+      'Đặc điểm nổi bật nhất về tỉ lệ địa hình đất liền của Việt Nam là gì?',
+      [
+        'Khoảng 3/4 diện tích là đồi núi (chủ yếu đồi núi thấp), chỉ khoảng 1/4 là đồng bằng',
+        'Toàn bộ 100% diện tích là đồng bằng bằng phẳng không có núi',
+        'Hơn 80% diện tích là hoang mạc cát khô cằn',
+        'Chủ yếu là núi cao trên 5.000 m phủ băng tuyết quanh năm',
+      ], 0,
+      'Dãy Trường Sơn và vùng núi Tây Bắc, Đông Bắc chiếm phần lớn diện tích lãnh thổ đất liền nước ta.',
+      'Xem mục Địa lý Việt Nam trong Bài học tham khảo về tỉ lệ đồi núi và đồng bằng.',
+      'Địa hình đất liền Việt Nam có tới 3/4 diện tích là đồi núi (trong đó chủ yếu là đồi núi thấp dưới 1.000 m), 1/4 là đồng bằng.'
+    ),
+    tn(
+      'xh_an_toan_bao_lu_vd', 'van_dung',
+      'Khi địa phương có cảnh báo bão lớn sắp đổ bộ hoặc lũ quét vùng núi, hành động nào sau đây là AN TOÀN và ĐÚNG quy tắc phòng chống thiên tai?',
+      [
+        'Theo dõi thông báo chính thức, ở yên trong nhà kiên cố hoặc di tản sớm đến nơi cao an toàn, tuyệt đối không lội qua dòng nước chảy xiết',
+        'Ra bờ biển hoặc bờ sông quay video sóng lớn cho thú vị',
+        'Chạy ra trú dưới gốc cây cổ thụ to giữa sân trống khi có gió giật và sấm sét',
+        'Bơi qua suối đang dâng nước đục để về nhà cho kịp giờ',
+      ], 0,
+      'Nước lũ chảy xiết chỉ cao tới đầu gối đã đủ cuốn trôi người, còn cây to ngoài trời dễ đổ gãy và hút sét.',
+      'An toàn tính mạng luôn đặt lên hàng đầu: tránh xa dòng nước xiết, cây cao, dây điện đứt và tuân thủ lệnh sơ tán.',
+      'Khi có bão/lũ quét, cần cập nhật cảnh báo chính thức, chằng chống nhà cửa hoặc sơ tán sớm tới khu vực cao kiên cố, tuyệt đối không lội qua dòng nước chảy xiết hay trú dưới cây cao.'
+    ),
+
+    // NANG CAO (5: 2 sinh dong + 3 trac nghiem)
+    {
+      id: 'xh_mui_gio_qua_ngay_nc', do_kho: 'nang_cao', kieu: 'nhap',
+      sinh(rng) {
+        const ca = chon(rng, [
+          // VN (UTC+7) -> New York (UTC-5): cham hon 12 gio
+          { tu: 'Việt Nam (UTC+7)', den: 'New York, Mỹ (UTC−5)', diff: -12, gioA: chon(rng, [8, 9, 10, 11, 19, 20, 21]) },
+          // VN (UTC+7) -> London (UTC+0): cham hon 7 gio (xuyen qua 0h khi VN 1h..6h)
+          { tu: 'Việt Nam (UTC+7)', den: 'London, Anh (UTC+0)', diff: -7, gioA: chon(rng, [2, 3, 4, 5, 6]) },
+          // VN (UTC+7) -> Sydney (UTC+10): nhanh hon 3 gio (xuyen qua 24h khi VN 22h, 23h)
+          { tu: 'Việt Nam (UTC+7)', den: 'Sydney, Úc (UTC+10)', diff: 3, gioA: chon(rng, [21, 22, 23]) },
+          // London (UTC+0) -> VN (UTC+7): nhanh hon 7 gio (xuyen qua 24h khi London 18h..22h)
+          { tu: 'London, Anh (UTC+0)', den: 'Việt Nam (UTC+7)', diff: 7, gioA: chon(rng, [18, 19, 20, 21, 22]) },
+        ]);
+        const raw = ca.gioA + ca.diff;
+        const gioB = ((raw % 24) + 24) % 24;
+        const ghiChuNgay = raw >= 24 ? 'ngày hôm sau' : raw < 0 ? 'ngày hôm trước' : 'cùng ngày';
+        return {
+          kieu: 'nhap',
+          de_bai: `Khi ở ${ca.tu} đang là ${ca.gioA} giờ, hỏi cùng thời điểm đó ở ${ca.den} là mấy giờ? (Chú ý trường hợp chuyển sang ngày hôm trước/hôm sau; nhập số giờ từ 0 đến 23)`,
+          dap_an: String(gioB), dap_an_hien_thi: `${gioB} giờ (${ghiChuNgay})`, kieu_dap_an: 'gio', don_vi: 'giờ',
+          goi_y_1: 'Tính chênh lệch múi giờ rồi cộng vào giờ ban đầu; nếu kết quả ≥ 24 thì trừ 24, nếu < 0 thì cộng 24.',
+          goi_y_2: `Chênh lệch là ${ca.diff >= 0 ? '+' + ca.diff : ca.diff} giờ ⇒ ${ca.gioA} ${ca.diff >= 0 ? '+' : '−'} ${Math.abs(ca.diff)} = ${raw}. Quy đổi về khung 0–23 giờ.`,
+          loi_giai: `Chênh lệch múi giờ là ${ca.diff >= 0 ? '+' + ca.diff : ca.diff} giờ.\nTa tính: ${ca.gioA} ${ca.diff >= 0 ? '+' : '−'} ${Math.abs(ca.diff)} = ${raw}.\nQuy đổi sang đồng hồ 24 giờ: ${gioB} giờ (${ghiChuNgay}).`,
+        };
+      },
+    },
+    {
+      id: 'xh_mat_do_so_sanh_nc', do_kho: 'nang_cao', kieu: 'nhap',
+      sinh(rng) {
+        const bo = chon(rng, [
+          { d1: 1500000, s1: 3000, md1: 500, d2: 600000, s2: 3000, md2: 200 },
+          { d1: 2400000, s1: 2000, md1: 1200, d2: 900000, s2: 1500, md2: 600 },
+          { d1: 1800000, s1: 1500, md1: 1200, d2: 700000, s2: 2000, md2: 350 },
+          { d1: 1000000, s1: 1250, md1: 800, d2: 450000, s2: 1500, md2: 300 },
+        ]);
+        const chenh = bo.md1 - bo.md2;
+        return {
+          kieu: 'nhap',
+          de_bai: `Tỉnh A có ${bo.d1.toLocaleString('en-US').replace(/,/g, '.')} dân trên diện tích ${bo.s1.toLocaleString('en-US').replace(/,/g, '.')} km². Tỉnh B có ${bo.d2.toLocaleString('en-US').replace(/,/g, '.')} dân trên diện tích ${bo.s2.toLocaleString('en-US').replace(/,/g, '.')} km². Hỏi mật độ dân số tỉnh A cao hơn tỉnh B bao nhiêu người/km²?`,
+          dap_an: String(chenh), dap_an_hien_thi: `${chenh} người/km²`, kieu_dap_an: 'so', don_vi: 'người/km²',
+          goi_y_1: 'Tính riêng mật độ dân số từng tỉnh bằng công thức (Dân số / Diện tích), rồi lấy hiệu hai mật độ.',
+          goi_y_2: `Mật độ tỉnh A = ${bo.md1} người/km²; mật độ tỉnh B = ${bo.md2} người/km². Lấy ${bo.md1} − ${bo.md2}.`,
+          loi_giai: `Mật độ dân số tỉnh A: ${bo.d1.toLocaleString('en-US').replace(/,/g, '.')} : ${bo.s1.toLocaleString('en-US').replace(/,/g, '.')} = ${bo.md1} (người/km²).\nMật độ dân số tỉnh B: ${bo.d2.toLocaleString('en-US').replace(/,/g, '.')} : ${bo.s2.toLocaleString('en-US').replace(/,/g, '.')} = ${bo.md2} (người/km²).\nHiệu mật độ: ${bo.md1} − ${bo.md2} = ${chenh} (người/km²).`,
+        };
+      },
+    },
+    tn(
+      'xh_xam_nhap_man_dbscl_nc', 'nang_cao',
+      'Vì sao Đồng bằng sông Cửu Long (Việt Nam) là một trong những vùng chịu ảnh hưởng nặng nề nhất của biến đổi khí hậu và nước biển dâng?',
+      [
+        'Vì địa hình rất thấp và bằng phẳng, giáp biển ở cả phía Đông và Tây nên nước biển dâng kết hợp mùa khô gây xâm nhập mặn sâu vào nội đồng',
+        'Vì vùng này nằm ở độ cao trên 2.000 m so với mực nước biển',
+        'Vì vùng này không có sông ngòi chảy qua nên quanh năm không có nước ngọt',
+        'Vì vùng này nằm ở vùng cực Bắc có nhiều núi băng tan trực tiếp',
+      ], 0,
+      'Hãy xem độ cao địa hình của Đồng bằng sông Cửu Long so với mực nước biển (chỉ cao trung bình 1–2 m).',
+      'Khi nước biển dâng và dòng chảy sông Mê Kông mùa khô giảm, nước mặn từ biển dễ đẩy sâu vào kênh rạch làm hại ruộng lúa và cây ăn trái.',
+      'Địa hình Đồng bằng sông Cửu Long thấp phẳng và nhiều cửa sông thông ra biển nên khi mực nước biển dâng cộng hạn hán mùa khô, tình trạng xâm nhập mặn và sạt lở bờ sông diễn ra rất nghiêm trọng.'
+    ),
+    tn(
+      'xh_phan_hoa_khi_hau_bac_nam_nc', 'nang_cao',
+      'Cùng nằm trong vùng nhiệt đới nhưng vì sao miền Bắc Việt Nam (như Hà Nội) có mùa đông lạnh, còn miền Nam (như TP. Hồ Chí Minh) lại nóng quanh năm với hai mùa mưa – khô rõ rệt?',
+      [
+        'Vì miền Bắc chịu ảnh hưởng trực tiếp của gió mùa Đông Bắc lạnh từ lục địa châu Á thổi xuống, còn vào tới miền Nam gió này bị chặn và suy yếu nhiều bởi địa hình (như dãy Bạch Mã)',
+        'Vì miền Nam nằm gần Mặt Trời hơn miền Bắc hàng triệu km',
+        'Vì miền Bắc không giáp Biển Đông còn miền Nam thì có',
+        'Vì miền Nam có nhiều nhà máy nên trời ấm hơn miền Bắc',
+      ], 0,
+      'Hãy nhớ hướng thổi của gió mùa Đông Bắc vào mùa đông và vai trò chắn gió của dãy núi Bạch Mã (ở miền Trung).',
+      'Miền Bắc gần trung tâm áp cao lạnh phương Bắc hơn; càng vào Nam gió mùa Đông Bắc càng biến tính ấm lên và bị địa hình chắn lại.',
+      'Gió mùa Đông Bắc lạnh tràn từ phương Bắc vào miền Bắc tạo nên mùa đông lạnh; khi đi xuống phía Nam, gió bị dãy Bạch Mã chắn và suy yếu nên miền Nam nóng ẩm quanh năm, chia thành hai mùa mưa và khô.'
+    ),
+    tn(
+      'xh_thu_do_hay_nham_nc', 'nang_cao',
+      'Cặp Quốc gia – Thủ đô nào sau đây là CHÍNH XÁC 100%?',
+      [
+        'Canada — Ottawa; Brazil — Brasília',
+        'Canada — Toronto; Brazil — Rio de Janeiro',
+        'Úc — Sydney; Hoa Kỳ — New York',
+        'Nhật Bản — Osaka; Pháp — Marseille',
+      ], 0,
+      'Cẩn thận với những thành phố du lịch/kinh tế cực nổi tiếng nhưng KHÔNG phải thủ đô (Toronto, Rio, Sydney, New York, Osaka).',
+      'Xem mục Thủ đô dễ nhầm trong Bài học tham khảo.',
+      'Thủ đô Canada là Ottawa (không phải Toronto) và thủ đô Brazil là Brasília (không phải Rio de Janeiro hay São Paulo).'
+    ),
+  ],
+
+  // ==================== 6. HIEU BIET XA HOI: TAI CHINH, SUC KHOE & KY NANG SO (16 mau, 4 bo sinh dong) ====================
+  xh_doi_song: [
+    // CO BAN (5: 1 sinh dong + 4 trac nghiem)
+    {
+      id: 'xh_ngan_sach_tieu_vat_cb', do_kho: 'co_ban', kieu: 'nhap',
+      sinh(rng) {
+        const tong = chon(rng, [200, 300, 400, 500]);
+        const pctTk = chon(rng, [20, 25, 30]);
+        const tietKiem = (tong * pctTk) / 100;
+        const nhuCau = chon(rng, [80, 100, 120]);
+        const conLai = tong - tietKiem - nhuCau;
+        if (rng() < 0.5) {
+          return {
+            kieu: 'nhap',
+            de_bai: `Bạn Minh có ${tong} nghìn đồng tiền tiêu vặt tháng này. Minh quyết định để dành tiết kiệm ${pctTk}% tổng số tiền, và chi ${nhuCau} nghìn đồng cho nhu cầu học tập thiết yếu (vở, bút). Hỏi Minh còn lại bao nhiêu nghìn đồng cho các mong muốn cá nhân?`,
+            dap_an: String(conLai), dap_an_hien_thi: `${conLai} nghìn đồng`, kieu_dap_an: 'so', don_vi: 'nghìn đồng',
+            goi_y_1: `Tính số tiền tiết kiệm trước (${pctTk}% của ${tong}), rồi lấy tổng tiền trừ đi tiền tiết kiệm và tiền nhu cầu thiết yếu.`,
+            goi_y_2: `Tiền tiết kiệm = ${tong} · ${pctTk} / 100 = ${tietKiem} nghìn. Lấy ${tong} − ${tietKiem} − ${nhuCau}.`,
+            loi_giai: `Tiền tiết kiệm: ${tong} · ${pctTk}% = ${tietKiem} (nghìn đồng).\nSố tiền còn lại cho mong muốn cá nhân: ${tong} − ${tietKiem} − ${nhuCau} = ${conLai} (nghìn đồng).`,
+          };
+        }
+        return {
+          kieu: 'nhap',
+          de_bai: `Áp dụng quy tắc quản lý tiền 50–30–20 (20% dành cho tiết kiệm), nếu tháng này bạn có ${tong} nghìn đồng thì cần bỏ ống heo tiết kiệm ít nhất bao nhiêu nghìn đồng?`,
+          dap_an: String((tong * 20) / 100), dap_an_hien_thi: `${(tong * 20) / 100} nghìn đồng`, kieu_dap_an: 'so', don_vi: 'nghìn đồng',
+          goi_y_1: 'Tính 20% của tổng số tiền hiện có.',
+          goi_y_2: `Lấy ${tong} nhân 20 rồi chia 100 (hoặc chia cho 5).`,
+          loi_giai: `Số tiền cần tiết kiệm theo quy tắc 20%:\n${tong} · 20 / 100 = ${(tong * 20) / 100} (nghìn đồng).`,
+        };
+      },
+    },
+    tn(
+      'xh_nhu_cau_mong_muon_cb', 'co_ban',
+      'Trong quản lý tài chính cá nhân, nhóm khoản chi nào sau đây thuộc về NHU CẦU THIẾT YẾU (Needs) chứ không phải Mong muốn (Wants)?',
+      [
+        'Sách giáo khoa, bữa ăn đủ dinh dưỡng và thuốc khi bị ốm',
+        'Trang phục nhân vật (skin) trong trò chơi điện tử',
+        'Trà sữa trân châu uống mỗi ngày dù đã no',
+        'Đổi điện thoại mẫu mới nhất dù máy cũ vẫn chạy rất tốt',
+      ], 0,
+      'Nhu cầu thiết yếu là những thứ bắt buộc cần có cho sức khoẻ, học tập và cuộc sống cơ bản.',
+      'Mong muốn là những thứ có thì vui nhưng không có vẫn sống và học tập bình thường.',
+      'Sách học, dinh dưỡng và y tế là Nhu cầu thiết yếu (Needs); còn skin game, trà sữa hay đổi điện thoại chạy theo mốt là Mong muốn (Wants).'
+    ),
+    tn(
+      'xh_so_cuu_bong_nhe_cb', 'co_ban',
+      'Khi không may bị bỏng nhiệt nhẹ ở tay (chạm vào nồi nóng hoặc nước sôi), cách sơ cứu ban đầu ĐÚNG KHOA HỌC nhất là gì?',
+      [
+        'Xả nhẹ nước mát sạch lên vùng bỏng khoảng 15–20 phút để hạ nhiệt',
+        'Bôi ngay kem đánh răng hoặc nước mắm lên vết bỏng',
+        'Chườm trực tiếp viên đá lạnh thật lâu lên vết bỏng',
+        'Chọc vỡ ngay các nốt phồng rộp bằng kim',
+      ], 0,
+      'Mục tiêu đầu tiên khi bị bỏng nhiệt là làm mát vùng da tổn thương một cách an toàn và giữ sạch tránh nhiễm trùng.',
+      'Xem mục Sơ cứu cơ bản trong Bài học tham khảo: tuyệt đối tránh mẹo dân gian sai như kem đánh răng hay nước mắm.',
+      'Khi bị bỏng nhẹ, cần ngâm hoặc xả nước mát sạch chảy nhẹ 15–20 phút. Kem đánh răng/nước mắm giữ nhiệt và gây nhiễm trùng, còn đá lạnh trực tiếp gây bỏng lạnh làm tổn thương mô sâu hơn.'
+    ),
+    tn(
+      'xh_so_cuu_chay_mau_cam_cb', 'co_ban',
+      'Khi một bạn bị chảy máu cam (chảy máu mũi), tư thế và cách sơ cứu ĐÚNG là gì?',
+      [
+        'Ngồi thẳng, hơi CÚI ĐẦU về phía trước, dùng ngón tay bóp nhẹ hai cánh mũi khoảng 10 phút và thở bằng miệng',
+        'Ngửa hẳn đầu ra phía sau thật lâu để máu chảy ngược vào trong',
+        'Nằm ngửa thẳng trên sàn và nhét giấy khô thật sâu vào mũi',
+        'Chạy nhảy mạnh để máu lưu thông nhanh hơn',
+      ], 0,
+      'Nếu ngửa đầu ra sau, máu sẽ chảy xuống họng gây sặc, ho hoặc buồn nôn!',
+      'Xem mục Sơ cứu cơ bản trong Bài học tham khảo về chảy máu cam.',
+      'Cách sơ cứu chảy máu cam chuẩn y khoa: ngồi hơi cúi đầu về trước (không ngửa đầu), bóp nhẹ hai cánh mũi liên tục ~10 phút và thở bằng miệng.'
+    ),
+    tn(
+      'xh_giac_ngu_tuoi_day_thi_cb', 'co_ban',
+      'Theo khuyến nghị của các chuyên gia y tế, học sinh tuổi dậy thì (12–14 tuổi) nên ngủ trung bình bao nhiêu tiếng mỗi đêm để phát triển tốt chiều cao và trí nhớ?',
+      ['Khoảng 8 đến 10 tiếng mỗi đêm', 'Chỉ cần 4 đến 5 tiếng mỗi đêm', 'Ngủ 15 đến 16 tiếng mỗi đêm', 'Thức trắng cả tuần rồi ngủ bù vào Chủ nhật'], 0,
+      'Hormone tăng trưởng tiết ra mạnh nhất trong giấc ngủ sâu ban đêm, đồng thời não bộ củng cố kiến thức vừa học.',
+      'Xem mục Sức khoẻ tuổi dậy thì trong Bài học tham khảo.',
+      'Trẻ 12–14 tuổi cần ngủ đủ 8–10 tiếng mỗi đêm và tránh nhìn màn hình xanh 30–60 phút trước khi ngủ để đảm bảo phát triển thể chất và khả năng tập trung.'
+    ),
+
+    // VAN DUNG (6: 2 sinh dong + 4 trac nghiem)
+    {
+      id: 'xh_lai_tiet_kiem_vd', do_kho: 'van_dung', kieu: 'nhap',
+      sinh(rng) {
+        const goc = chon(rng, [500, 1000, 2000, 3000, 4000, 5000]); // nghin dong
+        const ls = chon(rng, [4, 5, 6, 8]); // %/nam
+        const nam = chon(rng, [1, 2]);
+        const lai = (goc * ls * nam) / 100;
+        const hoiTong = rng() < 0.5;
+        if (hoiTong) {
+          const tong = goc + lai;
+          return {
+            kieu: 'nhap',
+            de_bai: `Bạn An gửi tiết kiệm ${goc} nghìn đồng với lãi suất đơn ${ls}%/năm. Hỏi sau ${nam} năm, tổng số tiền (cả gốc lẫn lãi) bạn An nhận được là bao nhiêu nghìn đồng?`,
+            dap_an: String(tong), dap_an_hien_thi: `${tong} nghìn đồng`, kieu_dap_an: 'so', don_vi: 'nghìn đồng',
+            goi_y_1: 'Tính tiền lãi trước (Lãi = Gốc × lãi suất × số năm), sau đó cộng thêm tiền gốc ban đầu.',
+            goi_y_2: `Tiền lãi = ${goc} · ${ls}% · ${nam} = ${lai} nghìn đồng. Cộng với gốc ${goc} nghìn đồng.`,
+            loi_giai: `Tiền lãi sau ${nam} năm: ${goc} · (${ls} / 100) · ${nam} = ${lai} (nghìn đồng).\nTổng cả gốc lẫn lãi: ${goc} + ${lai} = ${tong} (nghìn đồng).`,
+          };
+        }
+        return {
+          kieu: 'nhap',
+          de_bai: `Một khoản tiền tiết kiệm ${goc} nghìn đồng được gửi ngân hàng với lãi suất đơn ${ls}%/năm. Hỏi sau ${nam} năm nhận được bao nhiêu nghìn đồng TIỀN LÃI?`,
+          dap_an: String(lai), dap_an_hien_thi: `${lai} nghìn đồng`, kieu_dap_an: 'so', don_vi: 'nghìn đồng',
+          goi_y_1: 'Áp dụng công thức lãi đơn: Tiền lãi = Tiền gốc × (lãi suất / 100) × số năm.',
+          goi_y_2: `Tính ${goc} · ${ls} / 100 · ${nam}.`,
+          loi_giai: `Tiền lãi sau ${nam} năm:\n${goc} · (${ls} / 100) · ${nam} = ${lai} (nghìn đồng).`,
+        };
+      },
+    },
+    {
+      id: 'xh_giam_gia_so_sanh_vd', do_kho: 'van_dung', kieu: 'nhap',
+      sinh(rng) {
+        const gia = chon(rng, [200, 300, 400, 500, 600]);
+        const pct = chon(rng, [15, 20, 25, 30]);
+        const phaiTra = (gia * (100 - pct)) / 100;
+        const giam = gia - phaiTra;
+        return {
+          kieu: 'nhap',
+          de_bai: `Một chiếc ba lô đi học có giá niêm yết ${gia} nghìn đồng, đang được khuyến mãi giảm ${pct}%. Hỏi người mua cần trả bao nhiêu nghìn đồng?`,
+          dap_an: String(phaiTra), dap_an_hien_thi: `${phaiTra} nghìn đồng`, kieu_dap_an: 'so', don_vi: 'nghìn đồng',
+          goi_y_1: `Giảm ${pct}% nghĩa là người mua chỉ phải trả ${100 - pct}% giá niêm yết (hoặc tính tiền giảm rồi lấy giá gốc trừ đi).`,
+          goi_y_2: `Số tiền được giảm là ${gia} · ${pct}% = ${giam} nghìn đồng. Lấy ${gia} − ${giam}.`,
+          loi_giai: `Số tiền được giảm: ${gia} · ${pct} / 100 = ${giam} (nghìn đồng).\nGiá cần trả sau giảm: ${gia} − ${giam} = ${phaiTra} (nghìn đồng).`,
+        };
+      },
+    },
+    tn(
+      'xh_phishing_lua_dao_vd', 'van_dung',
+      'Bạn nhận được tin nhắn lạ: "Chúc mừng tài khoản của bạn trúng thưởng 50 triệu! Bấm ngay vào link này trong 5 phút và nhập mật khẩu + mã OTP để nhận quà". Cách xử lý AN TOÀN nhất là gì?',
+      [
+        'Nhận diện đây là lừa đảo (phishing), TUYỆT ĐỐI không bấm link, không cung cấp mật khẩu/OTP và báo cho bố mẹ biết',
+        'Bấm nhanh vào link nhập mã OTP kẻo hết 5 phút mất quà',
+        'Chuyển tiếp tin nhắn đó cho tất cả bạn bè trong lớp cùng thử',
+        'Trả lời tin nhắn kèm số điện thoại và địa chỉ nhà để hỏi rõ',
+      ], 0,
+      'Ba dấu hiệu kinh điển của lừa đảo mạng: quà tặng bất ngờ quá lớn + tạo áp lực thời gian gấp gáp + đòi mật khẩu hoặc mã OTP.',
+      'Xem mục An toàn mạng & Kỹ năng số trong Bài học tham khảo.',
+      'Đây là chiêu lừa đảo giả mạo (phishing) đánh vào tâm lý ham quà và vội vàng. Không tổ chức uy tín nào đòi mật khẩu hay mã OTP qua đường link lạ.'
+    ),
+    tn(
+      'xh_mat_khau_manh_vd', 'van_dung',
+      'Trong các mật khẩu sau đây, mật khẩu nào AN TOÀN và MẠNH NHẤT theo khuyến nghị an ninh mạng?',
+      [
+        'M3o_Chay!Tren#San2026 (dài, trộn chữ hoa, chữ thường, số, ký tự đặc biệt và bật 2FA)',
+        '12345678',
+        'ngaysinh2013',
+        'password',
+      ], 0,
+      'Mật khẩu mạnh cần đủ dài (≥ 12 ký tự), khó đoán, không dùng ngày sinh hay chuỗi số liên tiếp và kết hợp nhiều loại ký tự.',
+      'So sánh độ dài và sự đa dạng ký tự giữa 4 lựa chọn.',
+      'Mật khẩu mạnh phải dài ≥ 12 ký tự, kết hợp chữ hoa, chữ thường, chữ số và ký tự đặc biệt, không dùng thông tin cá nhân dễ đoán, đồng thời bật xác thực 2 lớp (2FA).'
+    ),
+    tn(
+      'xh_doc_nhan_dinh_duong_vd', 'van_dung',
+      'Trên nhãn một chai nước ngọt 500 ml ghi: "Khẩu phần (Serving size): 250 ml · Đường (Sugar): 27 g/khẩu phần". Nếu uống HẾT cả chai 500 ml, bạn đã nạp vào cơ thể bao nhiêu gam đường?',
+      [
+        '54 gam đường (gấp đôi vì cả chai bằng 2 khẩu phần)',
+        '27 gam đường vì nhãn chỉ ghi con số 27 g',
+        '13,5 gam đường vì chia đôi theo thể tích',
+        '0 gam đường vì nước uống không chứa đường',
+      ], 0,
+      'Đọc kỹ mục "Khẩu phần" (Serving size): 1 khẩu phần chỉ là 250 ml, còn cả chai là 500 ml!',
+      'Cả chai 500 ml = 2 × 250 ml (2 khẩu phần), nên lượng đường phải nhân đôi.',
+      'Một lỗi cực hay gặp khi đọc nhãn dinh dưỡng là quên kiểm tra số khẩu phần trong gói/chai. Cả chai 500 ml gồm 2 khẩu phần 250 ml ⇒ lượng đường nạp vào là 27 × 2 = 54 gam (rất cao so với khuyến nghị hằng ngày).'
+    ),
+    tn(
+      'xh_an_toan_giao_thong_vd', 'van_dung',
+      'Khi tham gia giao thông bằng xe đạp điện hoặc ngồi sau xe máy, cách đội mũ bảo hiểm nào mới thực sự bảo vệ an toàn cho vùng đầu?',
+      [
+        'Đội mũ đạt chuẩn vừa cỡ đầu, cài quai chắc chắn sao cho chỉ luồn vừa 1–2 ngón tay dưới cằm',
+        'Chỉ đặt mũ lên đầu cho có, không cần cài quai để đỡ nóng',
+        'Đội mũ lưỡi trai bằng vải vì nhẹ hơn',
+        'Đeo mũ bảo hiểm trên tay lái để khi nào thấy cảnh sát giao thông mới đội',
+      ], 0,
+      'Nếu không cài quai chắc chắn, khi xảy ra va chạm chiếc mũ sẽ văng ra khỏi đầu trước khi kịp bảo vệ.',
+      'Mũ bảo hiểm chỉ phát huy tác dụng khi đạt chuẩn và được cài quai đúng quy cách.',
+      'Mũ bảo hiểm phải đạt chuẩn chất lượng, vừa kích cỡ đầu và cài quai chắc chắn (luồn vừa 1–2 ngón tay dưới cằm) để không bị tuột văng khi va chạm.'
+    ),
+
+    // NANG CAO (5: 2 sinh dong + 3 trac nghiem)
+    {
+      id: 'xh_lai_kep_2_nam_nc', do_kho: 'nang_cao', kieu: 'nhap',
+      sinh(rng) {
+        const bo = chon(rng, [
+          { goc: 1000, ls: 10, nam1: 1100, nam2: 1210 },
+          { goc: 2000, ls: 10, nam1: 2200, nam2: 2420 },
+          { goc: 5000, ls: 10, nam1: 5500, nam2: 6050 },
+          { goc: 10000, ls: 10, nam1: 11000, nam2: 12100 },
+          { goc: 4000, ls: 5, nam1: 4200, nam2: 4410 },
+          { goc: 2000, ls: 5, nam1: 2100, nam2: 2205 },
+        ]);
+        return {
+          kieu: 'nhap',
+          de_bai: `Một khoản tiết kiệm ${bo.goc} nghìn đồng được gửi theo hình thức LÃI KÉP với lãi suất ${bo.ls}%/năm (tiền lãi năm thứ nhất nhập vào gốc để tiếp tục sinh lãi năm thứ hai). Hỏi sau đúng 2 năm, tổng số tiền nhận được là bao nhiêu nghìn đồng?`,
+          dap_an: String(bo.nam2), dap_an_hien_thi: `${bo.nam2} nghìn đồng`, kieu_dap_an: 'so', don_vi: 'nghìn đồng',
+          goi_y_1: 'Khác với lãi đơn! Tính tổng tiền cuối năm 1 trước, rồi lấy CHÍNH tổng tiền đó làm gốc tính thêm ' + bo.ls + '% cho năm 2.',
+          goi_y_2: `Cuối năm 1 có ${bo.goc} + ${bo.goc * bo.ls / 100} = ${bo.nam1} nghìn đồng. Năm 2 cộng thêm ${bo.ls}% của ${bo.nam1} nghìn đồng.`,
+          loi_giai: `Cuối năm 1: ${bo.goc} · (1 + ${bo.ls}/100) = ${bo.nam1} (nghìn đồng).\nCuối năm 2 (lãi kép): ${bo.nam1} · (1 + ${bo.ls}/100) = ${bo.nam2} (nghìn đồng).`,
+        };
+      },
+    },
+    {
+      id: 'xh_lam_phat_suc_mua_nc', do_kho: 'nang_cao', kieu: 'nhap',
+      sinh(rng) {
+        const bo = chon(rng, [
+          { giaCu: 50, pct: 10, giaMoi: 55, n: 4 },
+          { giaCu: 40, pct: 25, giaMoi: 50, n: 5 },
+          { giaCu: 100, pct: 10, giaMoi: 110, n: 3 },
+          { giaCu: 80, pct: 15, giaMoi: 92, n: 5 },
+          { giaCu: 60, pct: 20, giaMoi: 72, n: 5 },
+        ]);
+        const tongMoi = bo.giaMoi * bo.n;
+        const chenh = tongMoi - bo.giaCu * bo.n;
+        return {
+          kieu: 'nhap',
+          de_bai: `Năm ngoái một quyển sách giá ${bo.giaCu} nghìn đồng. Do lạm phát, năm nay giá mỗi quyển tăng ${bo.pct}%. Hỏi năm nay mua ${bo.n} quyển sách đó phải tốn thêm bao nhiêu nghìn đồng so với năm ngoái?`,
+          dap_an: String(chenh), dap_an_hien_thi: `${chenh} nghìn đồng`, kieu_dap_an: 'so', don_vi: 'nghìn đồng',
+          goi_y_1: `Tính số tiền tăng thêm của 1 quyển sách (${bo.pct}% của ${bo.giaCu} nghìn) rồi nhân với ${bo.n} quyển.`,
+          goi_y_2: `Mỗi quyển tăng ${bo.giaMoi - bo.giaCu} nghìn đồng. Nhân với ${bo.n} quyển.`,
+          loi_giai: `Giá tăng thêm của 1 quyển sách: ${bo.giaCu} · ${bo.pct}% = ${bo.giaMoi - bo.giaCu} (nghìn đồng).\nMua ${bo.n} quyển phải tốn thêm: ${bo.giaMoi - bo.giaCu} · ${bo.n} = ${chenh} (nghìn đồng).`,
+        };
+      },
+    },
+    tn(
+      'xh_tin_gia_kiem_chung_nc', 'nang_cao',
+      'Khi thấy một bài đăng giật gân trên mạng xã hội kêu gọi "Chia sẻ gấp cho 20 người để tránh tai hoạ" nhưng không ghi rõ nguồn, cách ứng xử thể hiện TƯ DUY PHẢN BIỆN là gì?',
+      [
+        'Dừng lại kiểm chứng nguồn gốc, đối chiếu với các trang báo/cơ quan chính thống trước khi tin và không chia sẻ thông tin chưa xác thực',
+        'Chia sẻ ngay lập tức vì "biết đâu là thật, chia sẻ đâu có mất gì"',
+        'Tin ngay nếu thấy bài đăng có nhiều lượt thả tim và bình luận',
+        'Tự viết thêm chi tiết giật gân hơn rồi đăng lại lên trang cá nhân',
+      ], 0,
+      'Số lượt thích/chia sẻ cao KHÔNG đồng nghĩa với sự thật — tin giả thường đánh vào nỗi sợ hãi để lan truyền nhanh.',
+      'Xem mục An toàn mạng & Tư duy phản biện trong Bài học tham khảo.',
+      'Tư duy phản biện trên không gian mạng đòi hỏi kiểm tra nguồn tin, đối chiếu cơ quan/báo chí uy tín và không tiếp tay phát tán tin giả chưa kiểm chứng.'
+    ),
+    tn(
+      'xh_fact_vs_opinion_nc', 'nang_cao',
+      'Trong tư duy phản biện, câu nào sau đây là SỰ THẬT CÓ THỂ KIỂM CHỨNG (Fact) chứ không phải Ý KIẾN CHỦ QUAN (Opinion)?',
+      [
+        'Nước tinh khiết sôi ở 100°C tại áp suất khí quyển tiêu chuẩn (1 atm)',
+        'Môn bóng đá là môn thể thao hay nhất thế giới mà ai cũng nên thích',
+        'Mùa đông lúc nào cũng đẹp và dễ chịu hơn mùa hè',
+        'Nhạc cổ điển chắc chắn nghe buồn tẻ hơn nhạc pop',
+      ], 0,
+      'Sự thật (Fact) có thể đo đạc, thí nghiệm hoặc kiểm chứng khách quan; Ý kiến (Opinion) phụ thuộc sở thích, cảm nhận cá nhân.',
+      'Tìm câu nói chứa dữ kiện khoa học có thể kiểm tra bằng nhiệt kế thay vì từ ngữ đánh giá cảm tính ("hay nhất", "đẹp hơn", "buồn tẻ").',
+      '"Nước tinh khiết sôi ở 100°C tại áp suất 1 atm" là dữ kiện khoa học khách quan kiểm chứng được (Fact); ba câu còn lại là cảm nhận cá nhân (Opinion).'
+    ),
+    tn(
+      'xh_hoc_di_vat_heimlich_nc', 'nang_cao',
+      'Một người đang ăn bỗng ôm chặt cổ, mặt tím tái, KHÔNG nói được và KHÔNG ho ra tiếng (dấu hiệu tắc nghẽn đường thở hoàn toàn do hóc dị vật). Hành động cấp cứu khẩn cấp nào là ĐÚNG?',
+      [
+        'Gọi cấp cứu 115 ngay và thực hiện nghiệm pháp Heimlich (đứng phía sau, vòng tay ép mạnh bụng hướng vào trong và lên trên)',
+        'Cho nạn nhân uống thật nhiều nước lọc hoặc nuốt thêm một miếng cơm nguội to',
+        'Bảo nạn nhân nằm im ngủ một giấc cho dị vật tự trôi xuống',
+        'Chọc ngón tay sâu vào cổ họng dù không nhìn thấy dị vật',
+      ], 0,
+      'Khi đường thở bị tắc hoàn toàn, người bị nạn có thể nguy hiểm tính mạng chỉ sau vài phút — cần tạo áp lực từ phổi đẩy dị vật ra ngoài.',
+      'Xem mục Sơ cứu cơ bản trong Bài học tham khảo về hóc dị vật.',
+      'Với người lớn/trẻ lớn bị tắc nghẽn đường thở hoàn toàn (không nói/ho được), phải gọi 115 ngay và làm nghiệm pháp Heimlich (ép bụng hướng lên trên) để đẩy dị vật ra; tuyệt đối không ép uống nước hay nuốt cơm.'
+    ),
+  ],
+};
+
+export function demSoMauMoRong() {
+  return Object.values(MAU_MO_RONG).reduce((tong, ds) => tong + ds.length, 0);
+}
+
+// ---------- Ham sinh bai cho 3 mon mo rong ----------
+export function sinhBaiMoRong({ chuyen_de, do_kho = 'hon_hop', dang_bai = '', loai_tru_dang = '', seed } = {}) {
+  const rng = seed !== undefined && seed !== null ? taoRng(seed) : ngauNhienMacDinh;
+  const cdMa = MA_CHUYEN_DE_MO_RONG.has(chuyen_de) ? chuyen_de : chon(rng, CHUYEN_DE_MO_RONG).ma;
+  const cdInfo = CHUYEN_DE_MO_RONG.find((c) => c.ma === cdMa);
+  const tatCaMau = MAU_MO_RONG[cdMa];
+
+  let ungVien = tatCaMau;
+  if (dang_bai) {
+    const khop = tatCaMau.filter((m) => m.id === dang_bai);
+    if (khop.length) ungVien = khop;
+  } else if (do_kho === 'co_ban' || do_kho === 'van_dung' || do_kho === 'nang_cao') {
+    const loc = tatCaMau.filter((m) => m.do_kho === do_kho);
+    if (loc.length) ungVien = loc;
+  }
+
+  // Tranh lap lai dung 1 cau tinh lien tiep neu co nhieu lua chon
+  if (loai_tru_dang && ungVien.length > 1) {
+    const khac = ungVien.filter((m) => m.id !== loai_tru_dang);
+    if (khac.length) ungVien = khac;
+  }
+
+  const mau = chon(rng, ungVien);
+  const b = mau.sinh(rng);
+  return {
+    mon: cdInfo.mon,
+    ten_mon: cdInfo.ten_mon,
+    kieu: b.kieu || mau.kieu || 'nhap',
+    chuyen_de: cdMa,
+    ten_chuyen_de: cdInfo.ten,
+    hoc_ky: 0,
+    do_kho: mau.do_kho,
+    dang_bai: mau.id,
+    de_bai: b.de_bai,
+    svg: b.svg || '',
+    don_vi: b.don_vi || '',
+    kieu_dap_an: b.kieu_dap_an || (b.kieu === 'trac_nghiem' ? 'trac_nghiem' : 'so'),
+    lua_chon: Array.isArray(b.lua_chon) ? b.lua_chon : null,
+    dap_an: String(b.dap_an),
+    dap_an_hien_thi: String(b.dap_an_hien_thi ?? b.dap_an),
+    goi_y_1: b.goi_y_1,
+    goi_y_2: b.goi_y_2,
+    loi_giai: b.loi_giai,
+    tai_lieu: TAI_LIEU_MO_RONG[cdMa],
+    bai_loi_van: false,
+    du_kien_ai: null,
+  };
+}

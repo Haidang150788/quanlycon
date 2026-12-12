@@ -336,12 +336,16 @@ test('Worker API hoc toan: phan quyen, chong F12, thuong 120/60/30s, chong doubl
   await goi(env, '/api/quy-choi/cai-dat', { cookie, body: { bat: true, phut_ngay: 10, tran_phut: 0 } });
   await goi(env, '/api/cau-hinh', { cookie, body: { bat: true, chi_cho_phep: true, web_cho: ['google.com'] } });
 
-  // 1. Bo mo /api/hoc-bo/tong-quan => tu sinh ma_hoc 6 ky tu + 5 chuyen de HK1 mac dinh
+  // 1. Bo mo /api/hoc-bo/tong-quan => tu sinh ma_hoc 6 ky tu + 5 chuyen de HK1 Toan + 6 chuyen de 3 mon mo rong mac dinh
   const tq = await goi(env, '/api/hoc-bo/tong-quan', { method: 'GET', cookie });
   assert.equal(tq.status, 200);
   const maHoc = tq.data.cau_hinh.ma_hoc;
   assert.match(maHoc, /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/);
-  assert.deepEqual(tq.data.cau_hinh.chuyen_de, CHUYEN_DE_MAC_DINH);
+  for (const cdMacDinh of CHUYEN_DE_MAC_DINH) {
+    assert.ok(tq.data.cau_hinh.chuyen_de.includes(cdMacDinh), `phai bat mac dinh chuyen de Toan ${cdMacDinh}`);
+  }
+  assert.deepEqual(tq.data.cau_hinh.mon_bat, ['toan', 'lich_su', 'khoa_hoc', 'xa_hoi']);
+  assert.equal(tq.data.cau_hinh.ty_le_toan, 50);
   assert.equal(tq.data.cau_hinh.thuong_khong_goi_y, 120);
   assert.equal(tq.data.cau_hinh.thuong_goi_y_1, 60);
   assert.equal(tq.data.cau_hinh.thuong_goi_y_2, 30);

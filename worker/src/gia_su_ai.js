@@ -1,4 +1,4 @@
-// Gia su AI Gemini Flash cho he thong luyen tap Toan 7.
+// Gia su AI Gemini Flash cho he thong luyen tap 4 mon (Toan 7, Lich su, Khoa hoc, Hieu biet xa hoi).
 // Tuan thu quy tac thiet ke AI:
 //   - AI KHONG cham diem, KHONG tinh dap so, KHONG nam moc thuong/tran ngay (code quyet 100%).
 //   - Cong gioi han luot goi (60 luot/ngay/gia dinh theo +07:00) nam o CODE, khong giao AI tu dung.
@@ -6,7 +6,7 @@
 
 import { ngayVN } from './luat.js';
 import { khoaCaiDat } from './giadinh.js';
-import { giaiThichLoiSaiCode } from './toan7.js';
+import { giaiThichLoiSaiTong } from './hoc_tap.js';
 
 // Ly do chon model (bat buoc ghi canh khai bao model):
 // (1) Sai thi ai tra gia: AI khong cham diem va khong tinh dap so (code tinh & cham 100%); AI chi
@@ -49,10 +49,26 @@ function chuaSoDocLap(vanBan, tok) {
   return re.test(vanBan);
 }
 
-// Loc chan AI lo mieng nhac dap an cuoi trong loi giai thich / goi y.
+// Loc chan AI lo mieng nhac dap an cuoi trong loi giai thich / goi y (ca nhap so lan trac nghiem).
 export function coLoDapAn(vanBan, bai) {
   const txt = String(vanBan || '').replace(/[\u2212\u2013\u2014]/g, '-');
   if (!txt || !bai || !bai.dap_an) return false;
+
+  if (bai.kieu === 'trac_nghiem') {
+    const maDung = String(bai.dap_an || '').trim().toUpperCase();
+    if (/^[A-D]$/.test(maDung)) {
+      const reChu = new RegExp(`(?:đáp\\s*án|phương\\s*án|lựa\\s*chọn|câu|chọn)\\s*(?:đúng\\s*)?(?:là\\s*)?${maDung}(?![a-zA-ZÀ-ỹ0-9])`, 'i');
+      if (reChu.test(txt)) return true;
+    }
+    const ds = Array.isArray(bai.lua_chon) ? bai.lua_chon : [];
+    const optDung = ds.find((o) => o.ma === maDung);
+    if (optDung && optDung.noi_dung) {
+      const nd = optDung.noi_dung.trim();
+      if (nd.length >= 4 && txt.toLowerCase().includes(nd.toLowerCase())) return true;
+    }
+    return false;
+  }
+
   const de = String(bai.de_bai || '').replace(/[\u2212\u2013\u2014]/g, '-');
   const tokens = String(bai.dap_an).split(';').map((x) => x.trim()).filter(Boolean);
 
@@ -138,9 +154,9 @@ async function goiGeminiFlash(env, prompt, { fetchImpl = fetch, jsonMode = false
   }
 }
 
-// Chuc nang 1: Giai thich loi sai ca nhan hoa khi con nop sai (cam lo dap an).
+// Chuc nang 1: Giai thich loi sai ca nhan hoa khi con nop sai cho ca 4 mon (cam lo dap an).
 export async function giaiThichLoiSaiAI(env, gd, bai, traLoiCon, nowMs = Date.now(), opts = {}) {
-  const fallback = giaiThichLoiSaiCode(bai, traLoiCon);
+  const fallback = giaiThichLoiSaiTong(bai, traLoiCon);
   const key = String((env && env.GEMINI_API_KEY) || '').trim();
   if (!key) return { text: fallback, nguon: 'code' };
 
@@ -149,15 +165,32 @@ export async function giaiThichLoiSaiAI(env, gd, bai, traLoiCon, nowMs = Date.no
     return { text: fallback, nguon: 'code' };
   }
 
+  const tenMon = bai.ten_mon || 'Toán 7';
+  const tomTatBaiHoc = bai.tai_lieu
+    ? `${bai.tai_lieu.tieu_de || ''}: ${bai.tai_lieu.tom_tat || ''}`.trim()
+    : '';
+  let moTaTraLoi = String(traLoiCon || '').slice(0, 80);
+  let moTaDapAn = String(bai.dap_an || '');
+  if (bai.kieu === 'trac_nghiem' && Array.isArray(bai.lua_chon)) {
+    const chonObj = bai.lua_chon.find((o) => o.ma === String(traLoiCon || '').toUpperCase());
+    const dungObj = bai.lua_chon.find((o) => o.ma === String(bai.dap_an || '').toUpperCase());
+    if (chonObj) moTaTraLoi = `${chonObj.ma}. ${chonObj.noi_dung}`;
+    if (dungObj) moTaDapAn = `${dungObj.ma}. ${dungObj.noi_dung}`;
+  }
+
   const prompt = [
-    'Bạn là gia sư Toán lớp 7 thân thiện tại Việt Nam.',
-    'Học sinh vừa nộp đáp số chưa đúng. Hãy viết 2 đến 3 câu ngắn gọn bằng tiếng Việt chỉ ra lỗi dễ mắc dựa trên câu trả lời của học sinh và gợi ý cách tự sửa.',
-    'QUY TẮC BẮT BUỘC: TUYỆT ĐỐI KHÔNG nêu đáp số cuối cùng, không tính ra kết quả cuối, không mắng học sinh.',
+    `Bạn là gia sư môn ${tenMon} lớp 7 thân thiện tại Việt Nam.`,
+    bai.kieu === 'trac_nghiem'
+      ? 'Học sinh vừa chọn một phương án trắc nghiệm chưa đúng. Hãy viết 2 đến 3 câu ngắn gọn bằng tiếng Việt giải thích vì sao lựa chọn đó chưa chính xác và nhắc học sinh xem lại Bài học tham khảo để tự tìm đáp án đúng.'
+      : 'Học sinh vừa nộp đáp số chưa đúng. Hãy viết 2 đến 3 câu ngắn gọn bằng tiếng Việt chỉ ra lỗi dễ mắc dựa trên câu trả lời của học sinh và gợi ý cách tự sửa.',
+    'QUY TẮC BẮT BUỘC: TUYỆT ĐỐI KHÔNG nêu đáp án đúng (không nêu chữ cái hay nội dung đáp án đúng, không tính ra kết quả cuối), không mắng học sinh.',
+    `Môn học: ${tenMon}`,
     `Chuyên đề: ${bai.ten_chuyen_de || bai.chuyen_de}`,
+    tomTatBaiHoc ? `Tóm tắt Bài học tham khảo: ${tomTatBaiHoc}` : '',
     `Đề bài: ${bai.de_bai}`,
-    `Đáp án đúng (chỉ để bạn đối chiếu lỗi sai, CẤM viết ra): ${bai.dap_an}`,
-    `Câu trả lời học sinh vừa nhập: ${String(traLoiCon || '').slice(0, 60)}`,
-  ].join('\n');
+    `Đáp án đúng (chỉ để bạn đối chiếu lỗi sai, CẤM viết ra): ${moTaDapAn}`,
+    `Câu trả lời học sinh vừa chọn/nhập: ${moTaTraLoi}`,
+  ].filter(Boolean).join('\n');
 
   await tangLuotAI(env, gd, luot.ngay, luot.dem + 1);
   const raw = await goiGeminiFlash(env, prompt, opts);

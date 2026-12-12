@@ -25,6 +25,123 @@ export const NGUONG_QUA_NHANH_GIAY = {
   nang_cao: 50, // <= 50s dung khong goi y => qua nhanh (rat vung)
 };
 
+export const NGUONG_QUA_NHANH_TRAC_NGHIEM_GIAY = {
+  co_ban: 12,   // <= 12s trac nghiem co ban dung khong goi y => qua nhanh
+  van_dung: 20, // <= 20s trac nghiem van dung dung khong goi y => qua nhanh
+  nang_cao: 30, // <= 30s trac nghiem nang cao dung khong goi y => qua nhanh
+};
+
+export const TAI_LIEU_TOAN7 = {
+  so_huu_ti: {
+    tieu_de: 'Số hữu tỉ & Luỹ thừa (Toán 7)',
+    tom_tat: 'Số hữu tỉ viết được dưới dạng phân số a/b (với a, b ∈ ℤ, b ≠ 0). Nắm vững quy tắc dấu, thứ tự thực hiện phép tính, quy tắc chuyển vế và công thức luỹ thừa.',
+    diem_chinh: [
+      'Cộng/trừ phân số: quy đồng mẫu dương chung rồi cộng/trừ tử số; nhân hai phân số lấy tử × tử, mẫu × mẫu; chia phân số thì nhân với phân số nghịch đảo.',
+      'Quy tắc chuyển vế: chuyển một số hạng từ vế này sang vế kia phải đổi dấu (+ thành −, − thành +).',
+      'Thứ tự phép tính: ngoặc ( ) → [ ] → { } trước, rồi luỹ thừa → nhân/chia → cộng/trừ.',
+      'Công thức luỹ thừa: a^m · a^n = a^(m+n); a^m : a^n = a^(m−n) (a ≠ 0); (a^m)^n = a^(m·n); a^0 = 1 (a ≠ 0).',
+      'Giảm giá p%: giá mới = giá gốc × (100% − p%). Giảm 2 lần liên tiếp thì nhân liên tiếp hai hệ số (không cộng thẳng phần trăm).',
+    ],
+    vi_du: 'Ví dụ: Tìm x biết (2/3)x − 1/2 = 5/6.\nBước 1: Chuyển −1/2 sang vế phải: (2/3)x = 5/6 + 1/2 = 5/6 + 3/6 = 8/6 = 4/3.\nBước 2: Chia hai vế cho 2/3: x = (4/3) · (3/2) = 2.',
+  },
+  so_thuc: {
+    tieu_de: 'Số thực, Căn bậc hai số học & Giá trị tuyệt đối |x|',
+    tom_tat: 'Căn bậc hai số học √a của số không âm a là số không âm x sao cho x² = a. Giá trị tuyệt đối |A| luôn không âm và phương trình |A| = k (k > 0) có đúng 2 trường hợp.',
+    diem_chinh: [
+      'Căn bậc hai số học: với a ≥ 0, √a ≥ 0 và (√a)² = a. Ví dụ: √49 = 7 (không lấy −7).',
+      'Tính chất giá trị tuyệt đối: |A| = A nếu A ≥ 0; |A| = −A nếu A < 0. Luôn có |A| ≥ 0.',
+      'Giải |A| = k (với k > 0): tách thành 2 trường hợp A = k HOẶC A = −k, giải từng trường hợp rồi kết luận cả hai nghiệm.',
+      'Làm tròn số: nhìn chữ số ngay sau hàng cần làm tròn; nếu < 5 thì giữ nguyên, nếu ≥ 5 thì cộng thêm 1 vào hàng làm tròn.',
+      'So sánh căn bậc hai: với 0 ≤ a < b thì √a < √b. Để tìm số nguyên giữa √m và √n, hãy so sánh với bình phương các số nguyên (1, 4, 9, 16, 25, 36, 49, 64, 81, 100...).',
+    ],
+    vi_du: 'Ví dụ: Tìm x biết |x − 4| = 6.\nTrường hợp 1: x − 4 = 6 ⇒ x = 10.\nTrường hợp 2: x − 4 = −6 ⇒ x = −2.\nVậy x ∈ {−2; 10}.',
+  },
+  goc_song_song: {
+    tieu_de: 'Góc ở vị trí đặc biệt & Hai đường thẳng song song',
+    tom_tat: 'Nhận biết mối quan hệ giữa các góc kề bù, đối đỉnh, tia phân giác và các cặp góc tạo bởi một đường thẳng cắt hai đường thẳng song song.',
+    diem_chinh: [
+      'Hai góc kề bù có tổng số đo bằng 180°. Hai góc phụ nhau có tổng bằng 90°.',
+      'Hai góc đối đỉnh thì bằng nhau.',
+      'Tia phân giác của một góc chia góc đó thành hai góc bằng nhau, mỗi góc bằng một nửa góc ban đầu.',
+      'Khi hai đường thẳng song song a // b bị đường thẳng c cắt: các góc so le trong bằng nhau, các góc đồng vị bằng nhau, các góc trong cùng phía bù nhau (tổng 180°).',
+      'Mẹo nâng cao với đường gãy khúc giữa a // b: kẻ thêm đường thẳng phụ song song với a và b đi qua đỉnh gấp khúc để tách thành các cặp góc so le trong / trong cùng phía.',
+    ],
+    vi_du: 'Ví dụ: Cho a // b và một góc nhọn tạo bởi cát tuyến bằng 55°.\nGóc đồng vị và góc so le trong với nó đều bằng 55°.\nGóc trong cùng phía với nó bằng 180° − 55° = 125°.',
+  },
+  tam_giac: {
+    tieu_de: 'Tổng ba góc trong tam giác, Tam giác cân & Tam giác bằng nhau',
+    tom_tat: 'Mọi tam giác đều có tổng ba góc trong bằng 180°. Hiểu tính chất góc ngoài, tam giác cân/đều và tương ứng đỉnh của hai tam giác bằng nhau.',
+    diem_chinh: [
+      'Tổng 3 góc trong tam giác ABC: ∠A + ∠B + ∠C = 180°. Tam giác vuông có hai góc nhọn phụ nhau (tổng 90°).',
+      'Định lí góc ngoài: mỗi góc ngoài của tam giác bằng tổng hai góc trong không kề với nó.',
+      'Tam giác cân tại A: AB = AC và hai góc ở đáy bằng nhau (∠B = ∠C = (180° − ∠A) / 2). Tam giác đều có 3 cạnh bằng nhau và 3 góc bằng 60°.',
+      'Nếu ΔABC = ΔDEF (đúng thứ tự đỉnh) thì các cạnh tương ứng bằng nhau (AB = DE, BC = EF, AC = DF) và các góc tương ứng bằng nhau (∠A = ∠D, ∠B = ∠E, ∠C = ∠F).',
+      'Mẹo giao hai tia phân giác I của ∠B và ∠C trong ΔABC: ∠BIC = 90° + ∠A / 2.',
+    ],
+    vi_du: 'Ví dụ: Tam giác ABC cân tại A có góc ở đỉnh ∠A = 40°. Tính ∠B.\nVì ΔABC cân tại A nên ∠B = ∠C = (180° − 40°) / 2 = 70°.',
+  },
+  thong_ke: {
+    tieu_de: 'Biểu đồ hình quạt tròn & Biểu đồ đoạn thẳng / cột',
+    tom_tat: 'Đọc số liệu từ biểu đồ, chuyển đổi linh hoạt giữa tỉ lệ phần trăm (%) và số lượng thực tế.',
+    diem_chinh: [
+      'Tổng tỉ lệ phần trăm của tất cả các hình quạt trong một biểu đồ hình quạt tròn luôn bằng 100%.',
+      'Tìm giá trị một phần khi biết tổng N và tỉ lệ p%: Giá trị = N × p / 100.',
+      'Bài toán ngược — tìm tổng N khi biết một phần có giá trị k chiếm p%: Tổng N = k : (p / 100) = (k × 100) / p.',
+      'Tính tỉ lệ phần trăm tăng/giảm từ số cũ A sang số mới B: % thay đổi = (|B − A| / A) × 100%.',
+      'Khi đọc biểu đồ cột/đoạn thẳng: kiểm tra kỹ đơn vị trên trục tung (người, triệu đồng, sản phẩm...) và so sánh đúng mốc thời gian.',
+    ],
+    vi_du: 'Ví dụ: Trong biểu đồ quạt tròn khảo sát 200 học sinh, nhóm thích đọc sách chiếm 35%.\nSố học sinh thích đọc sách là: 200 × 35 / 100 = 70 (học sinh).',
+  },
+  ti_le: {
+    tieu_de: 'Tỉ lệ thức, Dãy tỉ số bằng nhau & Đại lượng tỉ lệ',
+    tom_tat: 'Dùng tính chất dãy tỉ số bằng nhau để giải bài toán chia theo tỉ lệ, phân biệt rõ đại lượng tỉ lệ thuận và tỉ lệ nghịch.',
+    diem_chinh: [
+      'Tỉ lệ thức a/b = c/d ⇔ a · d = b · c (tích ngoại tỉ bằng tích trung tỉ).',
+      'Tính chất dãy tỉ số bằng nhau: x/a = y/b = z/c = (x + y + z)/(a + b + c) = (k₁x + k₂y)/(k₁a + k₂b).',
+      'Đại lượng tỉ lệ thuận (y = k·x): tỉ số y/x luôn không đổi (x tăng bao nhiêu lần thì y tăng bấy nhiêu lần).',
+      'Đại lượng tỉ lệ nghịch (x·y = a): tích x·y luôn không đổi (số người tăng gấp đôi thì thời gian làm xong giảm một nửa).',
+      'Mẹo chia theo tỉ lệ nghịch với a, b, c: chuyển thành tỉ lệ thuận với 1/a, 1/b, 1/c rồi quy đồng tử/mẫu để dùng dãy tỉ số bằng nhau.',
+    ],
+    vi_du: 'Ví dụ: Tìm x, y biết x/3 = y/5 và x + y = 32.\nÁp dụng dãy tỉ số bằng nhau: x/3 = y/5 = (x + y)/(3 + 5) = 32/8 = 4.\nSuy ra x = 3 · 4 = 12 và y = 5 · 4 = 20.',
+  },
+  da_thuc: {
+    tieu_de: 'Đa thức một biến: Bậc, Hệ số & Nghiệm',
+    tom_tat: 'Thu gọn đa thức một biến theo lũy thừa giảm dần của x, xác định bậc, hệ số cao nhất, hệ số tự do và tìm nghiệm.',
+    diem_chinh: [
+      'Thu gọn đa thức: cộng/trừ hệ số của các đơn thức đồng dạng (cùng số mũ của biến x).',
+      'Bậc của đa thức (đã thu gọn, khác 0) là số mũ lớn nhất của biến x có hệ số khác 0.',
+      'Hệ số cao nhất là hệ số đi với lũy thừa bậc cao nhất; hệ số tự do là hạng tử không chứa biến x (chính là P(0)).',
+      'Tính giá trị P(a): thay mọi vị trí của x bằng số a (nhớ đặt ngoặc khi a là số âm, vd (−2)² = 4).',
+      'Nghiệm của đa thức P(x): số a là nghiệm của P(x) khi và chỉ khi P(a) = 0.',
+    ],
+    vi_du: 'Ví dụ: Cho P(x) = 3x² − 2x + 5. Tính P(−1).\nThay x = −1: P(−1) = 3·(−1)² − 2·(−1) + 5 = 3·1 + 2 + 5 = 10.',
+  },
+  xac_suat: {
+    tieu_de: 'Xác suất của biến cố ngẫu nhiên',
+    tom_tat: 'Khi các kết quả có khả năng xảy ra như nhau (đồng khả năng), xác suất của biến cố bằng tỉ số giữa số kết quả thuận lợi và tổng số kết quả có thể.',
+    diem_chinh: [
+      'Công thức: P(A) = (Số kết quả thuận lợi cho biến cố A) / (Tổng số kết quả có thể xảy ra). Luôn rút gọn phân số.',
+      'Giá trị xác suất luôn nằm từ 0 đến 1: biến cố không thể có P = 0, biến cố chắc chắn có P = 1.',
+      'Gieo 1 xúc xắc cân đối có 6 kết quả {1, 2, 3, 4, 5, 6}. Gieo 2 xúc xắc có 6 × 6 = 36 cặp kết quả có thứ tự (a, b).',
+      'Quy tắc biến cố đối: P(không A) = 1 − P(A).',
+      'Quy tắc bao hàm – loại trừ (chia hết cho a HOẶC b): Số phần tử = (chia hết cho a) + (chia hết cho b) − (chia hết cho BCNN(a, b)).',
+    ],
+    vi_du: 'Ví dụ: Một hộp có 3 bi đỏ và 5 bi xanh (cùng kích thước). Lấy ngẫu nhiên 1 bi.\nTổng số bi: 3 + 5 = 8. Xác suất lấy được bi đỏ là 3/8.',
+  },
+  hinh_khoi: {
+    tieu_de: 'Hình hộp chữ nhật, Hình lập phương & Lăng trụ đứng tam giác',
+    tom_tat: 'Tính diện tích xung quanh, diện tích toàn phần và thể tích của các hình khối thường gặp trong thực tiễn.',
+    diem_chinh: [
+      'Hình hộp chữ nhật kích thước a, b, c: S_xq = 2(a + b)c; V = a · b · c. Chú ý thùng KHÔNG NẮP chỉ có 1 đáy (5 mặt).',
+      'Hình lập phương cạnh a: S_xq = 4a²; S_tp = 6a²; V = a³.',
+      'Hình lăng trụ đứng tam giác (chu vi đáy C_đáy, diện tích đáy S_đáy, chiều cao h): S_xq = C_đáy · h; S_tp = S_xq + 2·S_đáy; V = S_đáy · h.',
+      'Đổi đơn vị thể tích hay dùng: 1 dm³ = 1 lít = 1000 cm³; 1 m³ = 1000 lít.',
+      'Bài toán đổ nước vào bể: chiều cao mực nước dâng thêm = (Thể tích nước đổ thêm) / (Diện tích đáy bể).',
+    ],
+    vi_du: 'Ví dụ: Hình hộp chữ nhật dài 5 dm, rộng 4 dm, cao 3 dm.\nDiện tích xung quanh: 2·(5 + 4)·3 = 54 dm².\nThể tích: 5 · 4 · 3 = 60 dm³ = 60 lít.',
+  },
+};
+
 export const GIOI_HAN_OUTLIER_GIAY = 600; // > 10 phut: loai khi tinh TB toc do / danh gia do kho
 export const TOI_DA_LICH_SU_BAI = 50;
 
@@ -108,12 +225,13 @@ export function tinhThoiGianLamBaiGiay(batDauLuc, nopLuc) {
   return Math.max(1, Math.round((np - bd) / 1000));
 }
 
-export function laQuaNhanh({ do_kho, thoi_gian_giay, dung, goi_y }) {
+export function laQuaNhanh({ do_kho, thoi_gian_giay, dung, goi_y, kieu }) {
   if (dung !== true) return false;
   if ((Number(goi_y) || 0) > 0) return false;
   const tg = Number(thoi_gian_giay);
   if (!Number.isFinite(tg) || tg <= 0) return false;
-  const nguong = NGUONG_QUA_NHANH_GIAY[do_kho] ?? NGUONG_QUA_NHANH_GIAY.van_dung;
+  const bang = kieu === 'trac_nghiem' ? NGUONG_QUA_NHANH_TRAC_NGHIEM_GIAY : NGUONG_QUA_NHANH_GIAY;
+  const nguong = bang[do_kho] ?? bang.van_dung;
   return tg <= nguong;
 }
 
@@ -181,7 +299,8 @@ export function capNhatMucDoChuyenDe(mucDoCu, ketQua, cfg = null) {
   let ganNhatSau = ganNhat;
 
   const dkHienTai = CAP_DO_KHO[cap];
-  const nguongHienTai = NGUONG_QUA_NHANH_GIAY[dkHienTai] || 35;
+  const bangNguong = ketQua.kieu === 'trac_nghiem' ? NGUONG_QUA_NHANH_TRAC_NGHIEM_GIAY : NGUONG_QUA_NHANH_GIAY;
+  const nguongHienTai = bangNguong[dkHienTai] || bangNguong.van_dung;
 
   // 1. Kiem tra TU TANG BAC (1 -> 2 hoac 2 -> 3)
   if (cap < 3) {
@@ -377,9 +496,16 @@ function boDonVi(raw, kieu) {
     s = s.replace(/\s*(°|độ|do)\s*$/i, '').trim();
   } else if (kieu === 'phan_tram') {
     s = s.replace(/\s*(%|phần trăm|phan tram)\s*$/i, '').trim();
+  } else if (kieu === 'gio') {
+    s = s.replace(/^\s*(?:lúc|luc)\s+/i, '').trim();
+    s = s.replace(/\s*:\s*00\s*$/, '').trim();
+    s = s.replace(/\s*(giờ|gio|h)\s*$/i, '').trim();
+  } else if (kieu === 'nam') {
+    s = s.replace(/^\s*(?:năm|nam)\s+/i, '').trim();
+    s = s.replace(/\s*(năm|nam)\s*$/i, '').trim();
   } else {
-    // Bo don vi pho bien neu con go kem (vd "170 nghìn đồng", "24 cm", "12 cm²")
-    s = s.replace(/\s*(cm[²³23]?|dm[²³23]?|m[²³23]?|mm|km|lít|lit|học sinh|hs|nghìn đồng|đồng|người|ngày|giờ|phút|quả|quyển|cây|°|%)\s*$/i, '').trim();
+    // Bo don vi pho bien neu con go kem (vd "170 nghìn đồng", "24 cm", "12 cm²", "36 km/h", "10 m/s")
+    s = s.replace(/\s*(km\/h|km\/giờ|km\/gio|m\/s|m\/giây|m\/giay|người\/km[²2]|nguoi\/km[²2]|nghìn đồng|nghin dong|triệu đồng|trieu dong|cm[²³23]?|dm[²³23]?|m[²³23]?|mm|km|lít|lit|học sinh|hs|đồng|dong|đ|người|nguoi|ngày|ngay|giờ|gio|phút|phut|giây|giay|năm|nam|quả|quyển|cây|hạt|hat|amu|hz|kg|g|s|h|°|%)\s*$/i, '').trim();
   }
   return s;
 }
@@ -2402,6 +2528,9 @@ export function sinhBaiToan7({ chuyen_de, do_kho = 'hon_hop', dang_bai = '', see
   const mau = chon(rng, ungVien);
   const b = mau.sinh(rng);
   return {
+    mon: 'toan',
+    ten_mon: 'Toán 7',
+    kieu: 'nhap',
     chuyen_de: cdMa,
     ten_chuyen_de: cdInfo.ten,
     hoc_ky: cdInfo.hoc_ky,
@@ -2416,6 +2545,7 @@ export function sinhBaiToan7({ chuyen_de, do_kho = 'hon_hop', dang_bai = '', see
     goi_y_1: b.goi_y_1,
     goi_y_2: b.goi_y_2,
     loi_giai: b.loi_giai,
+    tai_lieu: TAI_LIEU_TOAN7[cdMa],
     bai_loi_van: !!b.bai_loi_van,
     du_kien_ai: b.du_kien_ai || null,
   };
