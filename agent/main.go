@@ -31,7 +31,7 @@ import (
 	"time"
 )
 
-const PhienBan = "1.8.3"
+const PhienBan = "1.8.4"
 
 // Gan luc build (scripts/build-exe.sh): -X main.ServerMacDinh=https://... -X main.CauHoiBo=...
 // Bo trong thi luc cai se hoi dia chi server.

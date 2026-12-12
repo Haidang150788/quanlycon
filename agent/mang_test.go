@@ -9,8 +9,9 @@ import (
 )
 
 func TestPhienBan183GiuNguyenHelper181(t *testing.T) {
-	if PhienBan != "1.8.3" {
-		t.Fatalf("PhienBan=%q, muon 1.8.3", PhienBan)
+	cmp, err := SoSanhSemVer(PhienBan, "1.8.3")
+	if err != nil || cmp < 0 {
+		t.Fatalf("PhienBan=%q, phai >= 1.8.3 (err=%v)", PhienBan, err)
 	}
 	if PhienBanHelper != "1.8.1" {
 		t.Fatalf("PhienBanHelper=%q, muon 1.8.1 de OTA khong dung QuanLyCon.app", PhienBanHelper)
@@ -214,8 +215,8 @@ func TestCacheVaGuiThongTinMangLenHoiServer(t *testing.T) {
 	if nhan["gateway_mac"] != "aa:bb:cc:01:02:03" {
 		t.Fatalf("payload gateway_mac=%v, muon aa:bb:cc:01:02:03", nhan["gateway_mac"])
 	}
-	if nhan["phien_ban"] != "1.8.3" {
-		t.Fatalf("payload phien_ban=%v, muon 1.8.3", nhan["phien_ban"])
+	if nhan["phien_ban"] != PhienBan {
+		t.Fatalf("payload phien_ban=%v, muon %s", nhan["phien_ban"], PhienBan)
 	}
 }
 
