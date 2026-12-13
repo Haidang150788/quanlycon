@@ -205,6 +205,9 @@ func (k *KhoaCai) xet(tt TienTrinh, b *Ban, phien uint32, now time.Time) {
 	if !laStore && coTienTo(p, k.heThong) {
 		return
 	}
+	if !laStore && laCapNhatPhanMemHopLe(ct.DuongDan) {
+		return
+	}
 	if coTienTo(p, k.nen) || coTienTo(p, b.ChoThuMuc) {
 		return
 	}

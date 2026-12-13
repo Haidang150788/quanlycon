@@ -73,6 +73,227 @@ func PhanTichDongPS(raw string) []TienTrinhLenh {
 	return ds
 }
 
+// Trich duong dan file thuc thi goc tu dong args cua `ps` (giu nguyen khoang trang trong duong dan macOS
+// nhu /Library/Application Support/... va /Applications/.../Contents/MacOS/...).
+func trichDuongDanThucThi(args string) string {
+	s := strings.TrimSpace(args)
+	if s == "" {
+		return ""
+	}
+	if s[0] == '"' || s[0] == '\'' {
+		q := s[0]
+		if end := strings.IndexByte(s[1:], q); end > 0 {
+			return strings.TrimSpace(s[1 : 1+end])
+		}
+		s = strings.TrimLeft(s, `"'`)
+	}
+	lower := strings.ToLower(s)
+	// App bundle macOS: lay den het ten binary sau .app/Contents/MacOS/ (dung LastIndex cho bundle long nhau nhu ZoomUpdater.app).
+	if idx := strings.LastIndex(lower, ".app/contents/macos/"); idx > 0 {
+		prefixEnd := idx + len(".app/contents/macos/")
+		rest := s[prefixEnd:]
+		cut := len(rest)
+		for _, sep := range []string{" -", " /", "\t", `"`, `'`} {
+			if pos := strings.Index(rest, sep); pos >= 0 && pos < cut {
+				cut = pos
+			}
+		}
+		return strings.TrimSpace(s[:prefixEnd+cut])
+	}
+	if strings.HasPrefix(s, "/") {
+		cut := len(s)
+		for _, sep := range []string{" -", " /", "\t"} {
+			if pos := strings.Index(s[1:], sep); pos >= 0 && 1+pos < cut {
+				cut = 1 + pos
+			}
+		}
+		cand := strings.TrimSpace(s[:cut])
+		// Neu sau dau '/' cuoi cung con khoang trang (vd: `/Users/con/Library/Caches/.../ShipIt com.foo`), cat o khoang trang do.
+		if slash := strings.LastIndex(cand, "/"); slash >= 0 {
+			if sp := strings.IndexAny(cand[slash+1:], " \t"); sp > 0 {
+				cand = cand[:slash+1+sp]
+			}
+		}
+		return strings.Trim(cand, `"'`)
+	}
+	if sp := strings.IndexAny(s, " \t"); sp > 0 {
+		s = s[:sp]
+	}
+	return strings.Trim(s, `"'`)
+}
+
+// Kiem tra duong dan co dang `/users/<user>/<suffix>` (khong chap nhan path traversal).
+func sauThuMucHomeMac(pLower string) (string, bool) {
+	if !strings.HasPrefix(pLower, "/users/") {
+		return "", false
+	}
+	rest := pLower[len("/users/"):]
+	slash := strings.IndexByte(rest, '/')
+	if slash <= 0 {
+		return "", false
+	}
+	user := rest[:slash]
+	if user == "." || user == ".." || user == "shared" {
+		return "", false
+	}
+	return rest[slash:], true // bat dau bang "/" (vd: "/library/application support/...")
+}
+
+// laCapNhatPhanMemHopLe nhan dien cac tien trinh tu cap nhat phan mem chuan he thong/hang tren macOS
+// (ZoomUpdater, GoogleUpdater/Keystone, Microsoft AutoUpdate/EdgeUpdater/OneDrive, Sparkle Autoupdate,
+// Electron/Squirrel ShipIt, Adobe Updater, macOS softwareupdated/mobileassetd).
+// CHONG GIA MAO: TUYET DOI tra false neu binary nam trong ~/Downloads, ~/Desktop, ~/Documents, /tmp, /Volumes,
+// hoac bat ky thu muc la nao do con tu tai ve (du dat ten gia la GoogleUpdater / ZoomUpdater / ShipIt!).
+func laCapNhatPhanMemHopLe(duongDan string) bool {
+	p := strings.ToLower(filepath.ToSlash(strings.TrimSpace(duongDan)))
+	if p == "" || !strings.HasPrefix(p, "/") {
+		return false
+	}
+	// Chong path traversal & chan tuyet doi moi thu muc nguoi dung tu tai / thu muc tam / USB
+	for _, cam := range []string{
+		"/../", "/..",
+		"/downloads/", "/desktop/", "/documents/",
+		"/tmp/", "/private/tmp/", "/var/tmp/", "/private/var/tmp/",
+		"/volumes/",
+	} {
+		if strings.Contains(p, cam) || strings.HasSuffix(p, strings.TrimSuffix(cam, "/")) {
+			return false
+		}
+	}
+
+	base := strings.ToLower(filepath.Base(p))
+
+	// 1. Cap nhat he thong macOS (/System/..., /usr/libexec/...)
+	if strings.HasPrefix(p, "/system/") || strings.HasPrefix(p, "/usr/libexec/") {
+		switch base {
+		case "softwareupdated", "softwareupdate", "mobileassetd", "appstoreagent", "suhelperd", "macosbrain":
+			return true
+		}
+		if strings.Contains(base, "mobilesoftwareupdate") {
+			return true
+		}
+	}
+
+	// 2. Bo cap nhat nam BEN TRONG bundle ung dung o /Applications/*.app/Contents/... (chi Admin/root moi cai duoc vao /Applications)
+	if strings.HasPrefix(p, "/applications/") && strings.Contains(p, ".app/contents/") {
+		if strings.Contains(p, "/contents/library/launchagents/") ||
+			strings.Contains(p, "/contents/library/loginitems/") ||
+			strings.Contains(p, "/frameworks/sparkle.framework/") ||
+			strings.Contains(p, "/frameworks/squirrel.framework/") ||
+			strings.Contains(p, "/standaloneupdater.app/") ||
+			strings.Contains(p, "/autoupdate.app/") ||
+			strings.Contains(p, "/zoomupdater.app/") ||
+			strings.Contains(p, "/googleupdater.app/") ||
+			strings.Contains(p, "/chromeupdater.app/") ||
+			strings.Contains(p, "/edgeupdater.app/") {
+			return true
+		}
+		if base == "shipit" || base == "autoupdate" || base == "ksfetch" || base == "ksadmin" || base == "msupdate" ||
+			strings.Contains(base, "updater") || strings.Contains(base, "autoupdate") {
+			return true
+		}
+	}
+
+	// 3. GoogleUpdater / GoogleSoftwareUpdate (Keystone) o /Library/... hoac ~/Library/...
+	if strings.HasPrefix(p, "/library/application support/google/googleupdater/") ||
+		strings.HasPrefix(p, "/library/google/googlesoftwareupdate/") {
+		return true
+	}
+	if sub, ok := sauThuMucHomeMac(p); ok {
+		if strings.HasPrefix(sub, "/library/application support/google/googleupdater/") ||
+			strings.HasPrefix(sub, "/library/google/googlesoftwareupdate/") {
+			return true
+		}
+		// Microsoft EdgeUpdater / MAU trong ~/Library/Application Support/Microsoft/
+		if strings.HasPrefix(sub, "/library/application support/microsoft/edgeupdater/") ||
+			strings.HasPrefix(sub, "/library/application support/microsoft/mau") {
+			return true
+		}
+		// ZoomUpdater trong ~/Library/Application Support/zoom.us/
+		if strings.HasPrefix(sub, "/library/application support/zoom.us/") &&
+			(strings.Contains(base, "zoomupdater") || strings.Contains(base, "autoupdate")) {
+			return true
+		}
+		// Sparkle Autoupdate & Electron/Squirrel ShipIt trong ~/Library/Caches/ hoac ~/Library/Application Support/
+		if strings.HasPrefix(sub, "/library/caches/") {
+			if base == "shipit" && strings.Contains(sub, "shipit/") {
+				return true
+			}
+			if (strings.Contains(sub, "/org.sparkle-project.sparkle/") || strings.Contains(sub, "/autoupdate.app/contents/macos/")) &&
+				(base == "autoupdate" || strings.Contains(base, "updater")) {
+				return true
+			}
+		}
+		if strings.HasPrefix(sub, "/library/application support/") {
+			if strings.Contains(sub, "/frameworks/sparkle.framework/") ||
+				strings.Contains(sub, "/frameworks/squirrel.framework/") ||
+				(base == "shipit" && strings.Contains(sub, "shipit")) {
+				return true
+			}
+		}
+	}
+
+	// 4. Microsoft AutoUpdate (MAU2.0) / EdgeUpdater / OneDrive Updater o /Library/Application Support/Microsoft/
+	if strings.HasPrefix(p, "/library/application support/microsoft/mau") ||
+		strings.HasPrefix(p, "/library/application support/microsoft/edgeupdater/") {
+		return true
+	}
+	if strings.HasPrefix(p, "/library/application support/microsoft/") &&
+		(strings.Contains(base, "autoupdate") || strings.Contains(base, "updater") || base == "msupdate" || strings.Contains(base, "update assistant")) {
+		return true
+	}
+
+	// 5. Adobe Updater / AdobeARM o /Library/Application Support/Adobe/
+	if strings.HasPrefix(p, "/library/application support/adobe/") &&
+		(strings.Contains(p, "/armnext/") || strings.Contains(p, "/adobeupdater/") ||
+			strings.Contains(base, "adobearm") || strings.Contains(base, "updater")) {
+		return true
+	}
+
+	// 6. ZoomUpdater o /Library/Application Support/zoom.us/
+	if strings.HasPrefix(p, "/library/application support/zoom.us/") &&
+		(strings.Contains(base, "zoomupdater") || strings.Contains(base, "autoupdate")) {
+		return true
+	}
+
+	return false
+}
+
+// chuaDuongDanBaoVe chi khop duong dan o GOC he thong (vd `/library/launchagents` sau khoang trang / dau ngoac / dau dong),
+// KHONG khop chuoi con ben trong bundle khac nhu `/applications/zoom.us.app/contents/library/launchagents/...`.
+func chuaDuongDanBaoVe(argsLower, dp string) bool {
+	isTruocHopLe := func(b byte) bool {
+		switch b {
+		case ' ', '\t', '"', '\'', '=', ';', '|', '&', '(', ':', '\n':
+			return true
+		}
+		return false
+	}
+	isSauHopLe := func(b byte) bool {
+		switch b {
+		case '/', ' ', '\t', '"', '\'', ';', '|', '&', ')', '\n':
+			return true
+		}
+		return false
+	}
+	start := 0
+	for start < len(argsLower) {
+		rel := strings.Index(argsLower[start:], dp)
+		if rel < 0 {
+			return false
+		}
+		idx := start + rel
+		truocOK := idx == 0 || isTruocHopLe(argsLower[idx-1])
+		sauIdx := idx + len(dp)
+		sauOK := sauIdx == len(argsLower) || isSauHopLe(argsLower[sauIdx])
+		if truocOK && sauOK {
+			return true
+		}
+		start = idx + 1
+	}
+	return false
+}
+
 // Trich ten binary / lenh chinh tu dong args (xu ly duong dan co khoang trang nhu /Applications/Activity Monitor.app/Contents/MacOS/Activity Monitor).
 func tenLenhTuArgs(args string) string {
 	s := strings.TrimSpace(args)
@@ -242,6 +463,10 @@ func PhatHienVuotRaoTienTrinh(ds []TienTrinhLenh, selfPID int) []CanhBaoVuotRao 
 		if laHeThongMacVoHai(lower) {
 			continue
 		}
+		exePath := trichDuongDanThucThi(args)
+		if laCapNhatPhanMemHopLe(exePath) {
+			continue
+		}
 
 		commLower := strings.ToLower(strings.TrimSpace(tt.Comm))
 		if commLower == "" {
@@ -263,7 +488,7 @@ func PhatHienVuotRaoTienTrinh(ds []TienTrinhLenh, selfPID int) []CanhBaoVuotRao 
 		}
 
 		for _, dp := range duongDanBaoVe {
-			if strings.Contains(lower, dp) {
+			if chuaDuongDanBaoVe(lower, dp) {
 				them("nhom1:file_bao_ve_"+dp, 1, fmt.Sprintf("Truy cập/chỉnh sửa đường dẫn bảo vệ (%s): %s", dp, rutGonLenh(args, 140)))
 				break
 			}
