@@ -31,7 +31,7 @@ import (
 	"time"
 )
 
-const PhienBan = "1.8.6"
+const PhienBan = "1.8.7"
 
 // Gan luc build (scripts/build-exe.sh): -X main.ServerMacDinh=https://... -X main.CauHoiBo=...
 // Bo trong thi luc cai se hoi dia chi server.
@@ -120,6 +120,11 @@ type TacNhan struct {
 
 	// Ban 17 (1.8.5) — theo doi dau hieu vuot rao / chiem quyen thiet bi (chay ca trong gio choi)
 	vr *GiamSatVuotRao
+
+	// Ban 19 (1.8.7) — nhan biet bo me bam Mo tam / Tat chan lan nua khi da mo chan de kich reload Chrome
+	coMocBoMo  bool
+	batTruoc   bool
+	moTamTruoc int64
 }
 
 type trangXin struct {
@@ -429,6 +434,11 @@ func (t *TacNhan) nhip() {
 
 	k := khoaDanhSachChan(d)
 	apDungOK := true
+	kichLaiMoChan := t.coMocBoMo && !biChan && !lamBai && k == t.daApDung &&
+		((t.batTruoc && !b.Bat) || (b.MoTamDen > t.moTamTruoc && b.MoTamDen > now))
+	t.coMocBoMo = true
+	t.batTruoc = b.Bat
+	t.moTamTruoc = b.MoTamDen
 	if k != t.daApDung {
 		if err := apDungChan(d); err != nil {
 			apDungOK = false
@@ -456,6 +466,11 @@ func (t *TacNhan) nhip() {
 			} else {
 				t.suKien("ap_dung", "Mở chặn (giờ giải lao / cho chơi tạm / tắt chặn)")
 			}
+		}
+	} else if kichLaiMoChan {
+		// Bo me bam "Mo tam" hoac "Tat chan" them lan nua luc dang mo chan -> kich lai trigger policy & hosts (khong spam nhat ky).
+		if err := apDungChan(d); err != nil {
+			log.Printf("kich lai mo chan loi: %v", err)
 		}
 	}
 

@@ -274,22 +274,32 @@ func ghiChinhSachVaoFile(path string, p chinhSachTrinhDuyet) error {
 		delKey("BrowserGuestModeEnabled")
 	}
 
-	// Ghi URLAllowlist TRUOC URLBlocklist.
-	if len(p.UrlAllowlist) > 0 {
-		if err := setVal("URLAllowlist", mangXMLFragment(p.UrlAllowlist)); err != nil {
-			return err
-		}
-	} else {
-		delKey("URLAllowlist")
-		phaiXoa = append(phaiXoa, "URLAllowlist")
-	}
+	// Thu tu an toan:
+	//   - Khi BAT chan: ghi URLAllowlist TRUOC URLBlocklist.
+	//   - Khi GO chan: xoa URLBlocklist TRUOC URLAllowlist (tranh khoang trong xoa allowlist truoc khi go "*").
 	if len(p.UrlBlocklist) > 0 {
+		if len(p.UrlAllowlist) > 0 {
+			if err := setVal("URLAllowlist", mangXMLFragment(p.UrlAllowlist)); err != nil {
+				return err
+			}
+		} else {
+			delKey("URLAllowlist")
+			phaiXoa = append(phaiXoa, "URLAllowlist")
+		}
 		if err := setVal("URLBlocklist", mangXMLFragment(p.UrlBlocklist)); err != nil {
 			return err
 		}
 	} else {
 		delKey("URLBlocklist")
 		phaiXoa = append(phaiXoa, "URLBlocklist")
+		if len(p.UrlAllowlist) > 0 {
+			if err := setVal("URLAllowlist", mangXMLFragment(p.UrlAllowlist)); err != nil {
+				return err
+			}
+		} else {
+			delKey("URLAllowlist")
+			phaiXoa = append(phaiXoa, "URLAllowlist")
+		}
 	}
 	if len(p.ExtForcelist) > 0 {
 		if err := setVal("ExtensionInstallForcelist", mangXMLFragment(p.ExtForcelist)); err != nil {
@@ -314,18 +324,52 @@ func ghiChinhSachVaoFile(path string, p chinhSachTrinhDuyet) error {
 }
 
 // Kiem tra lai bang plutil rang moi khoa can xoa THUC SU da bi xoa khoi file plist;
-// neu `defaults delete` bo sot vi bat ky ly do nao, goi `plutil -remove` va kiem chung lai.
-func damBaoDaXoaKhoa(path string, keys []string) error {
+// neu `defaults delete` / CFPreferences bo sot vi bat ky ly do nao, goi `plutil -remove` va kiem chung lai.
+// Tra ve (daDungPlutil, err) de biet co phai sua file truc tiep (bo qua cfprefsd) hay khong.
+func damBaoDaXoaKhoaCoBao(path string, keys []string) (bool, error) {
+	if _, err := os.Stat(path); err != nil {
+		if os.IsNotExist(err) {
+			return false, nil
+		}
+		return false, err
+	}
+	daDungPlutil := false
 	for _, k := range keys {
 		if exec.Command("/usr/bin/plutil", "-extract", k, "raw", "-o", "/dev/null", path).Run() != nil {
 			continue
 		}
+		daDungPlutil = true
 		_ = exec.Command("/usr/bin/plutil", "-remove", k, path).Run()
 		if exec.Command("/usr/bin/plutil", "-extract", k, "raw", "-o", "/dev/null", path).Run() == nil {
-			return fmt.Errorf("khong xoa duoc khoa %s trong %s", k, path)
+			return daDungPlutil, fmt.Errorf("khong xoa duoc khoa %s trong %s", k, path)
 		}
 	}
-	return nil
+	return daDungPlutil, nil
+}
+
+func damBaoDaXoaKhoa(path string, keys []string) error {
+	_, err := damBaoDaXoaKhoaCoBao(path, keys)
+	return err
+}
+
+func dsKhoaPhaiXoaChoChinhSach(p chinhSachTrinhDuyet) []string {
+	var phaiXoa []string
+	if !p.ChongLach {
+		phaiXoa = append(phaiXoa, "DnsOverHttpsMode", "IncognitoModeAvailability", "InPrivateModeAvailability", "BrowserGuestModeEnabled")
+		if p.AnDanhKey != "" && p.AnDanhKey != "IncognitoModeAvailability" && p.AnDanhKey != "InPrivateModeAvailability" {
+			phaiXoa = append(phaiXoa, p.AnDanhKey)
+		}
+	}
+	if len(p.UrlBlocklist) == 0 {
+		phaiXoa = append(phaiXoa, "URLBlocklist")
+	}
+	if len(p.UrlAllowlist) == 0 {
+		phaiXoa = append(phaiXoa, "URLAllowlist")
+	}
+	if len(p.ExtForcelist) == 0 {
+		phaiXoa = append(phaiXoa, "ExtensionInstallForcelist", "DeveloperToolsAvailability", "ExtensionDeveloperModeSettings")
+	}
+	return phaiXoa
 }
 
 // Xoa cac khoa do QuanLyCon quan ly trong mot file plist qua `defaults delete` + kiem chung plutil
@@ -514,22 +558,27 @@ func dsNguoiDungHeThongVaManagedPrefs(usersRoot, mpRoot, consoleUser, bundleID s
 	return out
 }
 
-const khoaDongBoPolicyMac = "_qlc_policy_sync"
+const (
+	khoaDongBoPolicyMac     = "_qlc_policy_sync"
+	khoaTriggerManagedPrefs = "_qlc_trigger"
+)
 
 // Lenh lam moi cfprefsd tren macOS: dung SIGTERM (KHONG dung -HUP vi cfprefsd khong reload cache tren SIGHUP).
-// LaunchDaemon chay quyen root => `killall cfprefsd` dung sach ca cfprefsd daemon (root) lan cfprefsd agent (user).
+// CHI goi trong truong hop phuc hoi (don khoa cu <=1.8.5 / xoa ghi de nguoi dung / plutil fallback);
+// trong luong cap nhat binh thuong KHONG goi killall cfprefsd de tranh lam ngat ket noi shmem cua Chrome dang mo.
 func lenhLamMoiCfprefsd() (string, []string) {
 	return "/usr/bin/killall", []string{"cfprefsd"}
 }
 
-// Lenh IPC qua `launchctl asuser <uid> /usr/bin/defaults` de danh thuc user cfprefsd va tang bo dem shmem
-// sau `killall cfprefsd`: neu CHI chay `killall cfprefsd`, tien trinh dang chay (Chrome) VAN giu cache in-process cu
-// (da kiem chung thuc te tren macOS bang CFPreferencesAppSynchronize + CFPreferencesCopyAppValue).
+// Lenh IPC qua `launchctl asuser <uid> sudo -n -u #<uid> -H /usr/bin/defaults` de danh thuc DUNG user cfprefsd
+// va tang bo dem shmem cho user do. Lenh cu cua v1.8.6 goi `launchctl asuser <uid> /usr/bin/defaults` truc tiep
+// khong ha UID nen van chay voi UID 0 (root), khong bao gio cham duoc user cfprefsd!
 func lenhDongBoCfprefsdAsUser(uid uint32, bundleID, token string) [][]string {
 	uStr := strconv.FormatUint(uint64(uid), 10)
+	userSpec := "#" + uStr
 	return [][]string{
-		{"/bin/launchctl", "asuser", uStr, "/usr/bin/defaults", "write", bundleID, khoaDongBoPolicyMac, "-string", token},
-		{"/bin/launchctl", "asuser", uStr, "/usr/bin/defaults", "delete", bundleID, khoaDongBoPolicyMac},
+		{"/bin/launchctl", "asuser", uStr, "/usr/bin/sudo", "-n", "-u", userSpec, "-H", "/usr/bin/defaults", "write", bundleID, khoaDongBoPolicyMac, "-string", token},
+		{"/bin/launchctl", "asuser", uStr, "/usr/bin/sudo", "-n", "-u", userSpec, "-H", "/usr/bin/defaults", "delete", bundleID, khoaDongBoPolicyMac},
 	}
 }
 
@@ -541,6 +590,21 @@ func dongBoCfprefsdChoDomain(domain string) error {
 	}
 	_ = exec.Command("/usr/bin/defaults", "delete", domain, khoaDongBoPolicyMac).Run()
 	return nil
+}
+
+// Tao noi dung plist trigger SACH (KHONG chua bat ky khoa chinh sach Chrome/Edge nao):
+// PolicyLoaderMac chi duyet cac khoa nam trong Schema chinh sach Chrome nen bo qua _qlc_trigger,
+// con FilePathWatcherKQueue nhan NOTE_WRITE + NOTE_EXTEND + NOTE_ATTRIB + mtime tang de reload ngay.
+func taoPlistTriggerManagedPrefs(token string) []byte {
+	return []byte(fmt.Sprintf(`<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%s</key>
+	<string>%s</string>
+</dict>
+</plist>
+`, xmlEscape(khoaTriggerManagedPrefs), xmlEscape(token)))
 }
 
 // Cap nhat mtime tang nghiem ngat (luon lon hon mtime cu) de PolicyLoaderMac::LastModificationTime()
@@ -559,23 +623,78 @@ func chamFileManagedPrefs(paths []string) {
 	}
 }
 
+// Ghi file trigger /Library/Managed Preferences/<user>/<bundleID>.plist IN-PLACE (giu nguyen inode):
+//   1. Dam bao thu muc cha (/Library/Managed Preferences va /Library/Managed Preferences/<user>) co quyen 0755
+//      de Chrome/Edge (Standard user) mo duoc O_EVTONLY tren tung thanh phan duong dan.
+//   2. Neu file cu tu <=1.8.5 con sot URLBlocklist/URLAllowlist => xoa sach va tra daXoaCu=true.
+//   3. Ghi de noi dung XML sach chi chua `_qlc_trigger` bang os.WriteFile (KHONG os.Rename) de giu inode
+//      va phat NOTE_WRITE + NOTE_EXTEND + NOTE_ATTRIB + tang nghiem ngat mtime cho FilePathWatcherKQueue!
+func kichHoatTriggerManagedPrefs(path string) (bool, error) {
+	mpUserDir := filepath.Dir(path)
+	mpRootDir := filepath.Dir(mpUserDir)
+	if err := os.MkdirAll(mpUserDir, 0755); err != nil {
+		return false, err
+	}
+	_ = os.Chmod(mpRootDir, 0755)
+	_ = os.Chmod(mpUserDir, 0755)
+	if os.Geteuid() == 0 {
+		_ = os.Chown(mpRootDir, 0, 0)
+		_ = os.Chown(mpUserDir, 0, 0)
+	}
+
+	daXoaCu := false
+	var prevMtime time.Time
+	if st, err := os.Stat(path); err == nil {
+		prevMtime = st.ModTime()
+		for _, k := range khoaQuanLyTrinhDuyet {
+			if exec.Command("/usr/bin/plutil", "-extract", k, "raw", "-o", "/dev/null", path).Run() == nil {
+				daXoaCu = true
+				break
+			}
+		}
+	}
+
+	tok := strconv.FormatInt(time.Now().UnixNano(), 10)
+	data := taoPlistTriggerManagedPrefs(tok)
+	// Ghi in-place (O_WRONLY|O_CREATE|O_TRUNC) de giu nguyen inode va kich hoat NOTE_WRITE tren kqueue.
+	if err := os.WriteFile(path, data, 0644); err != nil {
+		return daXoaCu, err
+	}
+	if os.Geteuid() == 0 {
+		_ = os.Chown(path, 0, 0)
+	}
+	if err := os.Chmod(path, 0644); err != nil {
+		return daXoaCu, err
+	}
+	if !prevMtime.IsZero() {
+		if stAfter, err := os.Stat(path); err == nil && !stAfter.ModTime().After(prevMtime) {
+			next := prevMtime.Add(time.Second)
+			_ = os.Chtimes(path, next, next)
+		}
+	}
+	return daXoaCu, nil
+}
+
+// Phuc hoi cache cfprefsd (CHI goi khi phai don khoa cu/ghi de nguoi dung/plutil fallback).
 func lamMoiCfprefsd(mpPaths []string) {
 	if os.Geteuid() != 0 {
 		return
 	}
 	bin, args := lenhLamMoiCfprefsd()
 	_ = exec.Command(bin, args...).Run()
-	// Cho cfprefsd thoat gon roi danh thuc & tang shmem generation cho CA root cfprefsd (AnyUser)
-	// LAN tung user cfprefsd dang co phien GUI (Admin & Con) — khac phuc dut diem loi Chrome dang mo
-	// bi ket cache in-process URLBlocklist=["*"] sau khi tat chan / mo tam.
 	time.Sleep(250 * time.Millisecond)
 
 	tok := strconv.FormatInt(time.Now().UnixNano(), 10)
 	for _, td := range dsTrinhDuyetMac {
+		_ = datCFPrefChuoiMac(td.bundleID, khoaDongBoPolicyMac, tok, true)
+		_ = dongBoCFPrefMac(td.bundleID, true)
+		_ = xoaCFPrefKhoaMac(td.bundleID, khoaDongBoPolicyMac, true)
+		_ = dongBoCFPrefMac(td.bundleID, true)
 		sysPlist := filepath.Join("/Library/Preferences", td.bundleID+".plist")
-		_ = dongBoCfprefsdChoDomain(strings.TrimSuffix(sysPlist, ".plist"))
-		_ = os.Chown(sysPlist, 0, 0)
-		_ = os.Chmod(sysPlist, 0644)
+		if _, err := os.Stat(sysPlist); err == nil {
+			_ = os.Chown(sysPlist, 0, 0)
+			_ = os.Chmod(sysPlist, 0644)
+		}
 	}
 	for _, uid := range cacUIDPhienGUI() {
 		for _, td := range dsTrinhDuyetMac {
@@ -586,42 +705,15 @@ func lamMoiCfprefsd(mpPaths []string) {
 			}
 		}
 	}
-	if len(mpPaths) > 0 {
-		chamFileManagedPrefs(mpPaths)
+	for _, p := range mpPaths {
+		_, _ = kichHoatTriggerManagedPrefs(p)
 	}
 }
 
 // Giu /Library/Managed Preferences/<user>/<bundleID>.plist la file trigger SACH (KHONG chua URLBlocklist/URLAllowlist
-// hay bat ky khoa quan ly nao): Chrome PolicyLoaderMac chi theo doi file nay qua FilePathWatcher de kich hoat reload,
-// con gia tri chinh sach that doc tu /Library/Preferences/<bundleID>.plist (di thang qua root cfprefsd IPC).
-// Neu file tu ban cu (<=1.8.5) con chua URLBlocklist=["*"] => xoa sach va kiem chung bang plutil.
+// hay bat ky khoa quan ly nao): goi kichHoatTriggerManagedPrefs (ghi in-place + 0755/0644 + mtime tang).
 func donFileTriggerManagedPrefs(path string) (bool, error) {
-	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
-		return false, err
-	}
-	daXoa := false
-	if _, err := os.Stat(path); err != nil || exec.Command("/usr/bin/plutil", "-lint", path).Run() != nil {
-		data, err := taoPlistChinhSach(chinhSachTrinhDuyet{})
-		if err != nil {
-			return false, err
-		}
-		if err := os.WriteFile(path, data, 0644); err != nil {
-			return false, err
-		}
-	} else {
-		var err error
-		daXoa, err = xoaKhoaQuanLyTrongFile(path)
-		if err != nil {
-			return false, err
-		}
-		if err := damBaoDaXoaKhoa(path, khoaQuanLyTrinhDuyet); err != nil {
-			return false, err
-		}
-	}
-	if os.Geteuid() == 0 {
-		_ = os.Chown(path, 0, 0)
-	}
-	return daXoa, os.Chmod(path, 0644)
+	return kichHoatTriggerManagedPrefs(path)
 }
 
 // Don khoa quan ly trong /Users/<user>/Library/Preferences/ByHost/<bundleID>.*.plist (neu co).
@@ -646,23 +738,40 @@ func xoaKhoaChanByHost(homeDir, bundleID string) bool {
 	return daXoa
 }
 
-// Ap dung chinh sach cho Chrome + Edge (Ban 1.8.6 — 1 nguon su that duy nhat):
-//   1. Ghi /Library/Preferences/<bundleID>.plist qua `defaults` + kiem chung plutil (di thang qua root cfprefsd)
-//   2. Giu /Library/Managed Preferences/<user>/<bundleID>.plist la file trigger SACH (xoa sach moi URLBlocklist/URLAllowlist cu)
-//      cho TAT CA tai khoan local tren may (ca Admin lan Standard) de FilePathWatcher cua Chrome/Edge luon reload
-//   3. Xoa ghi de (neu co) trong /Users/<user>/Library/Preferences/<bundleID>.plist va ByHost/
-//   4. Tra ve danh sach file Managed Preferences trigger de lamMoiCfprefsd xa cache & cham mtime 1 lan
-func apDungChinhSachTrinhDuyet(td trinhDuyetMac, p chinhSachTrinhDuyet) ([]string, error) {
+// Ap dung chinh sach cho Chrome + Edge (Ban 1.8.7 — CoreFoundation native + in-place kqueue trigger):
+//   1. Ghi/xoa /Library/Preferences/<bundleID>.plist TRUC TIEP qua CoreFoundation
+//      CFPreferencesSetValue/Synchronize(bundleID, kCFPreferencesAnyUser, kCFPreferencesAnyHost)
+//      (tang shmem generation nguyen tu, KHONG killall cfprefsd trong luong thuong!)
+//   2. Kiem chung lai tren dia bang plutil (chi bat canLamMoiCache neu phai dung fallback plutil -remove)
+//   3. Ghi in-place file trigger SACH /Library/Managed Preferences/<user>/<bundleID>.plist (giu inode,
+//      phat NOTE_WRITE + NOTE_ATTRIB + tang mtime, 0755 thu muc cha, 0644 file) cho MOI tai khoan tren may
+//   4. Xoa ghi de (neu co) trong /Users/<user>/Library/Preferences/<bundleID>.plist va ByHost/
+func apDungChinhSachTrinhDuyet(td trinhDuyetMac, p chinhSachTrinhDuyet) (bool, []string, error) {
 	if os.Geteuid() != 0 {
 		log.Printf("(khong phai root) bo qua ghi chinh sach %s (block=%d allow=%d)", td.bundleID, len(p.UrlBlocklist), len(p.UrlAllowlist))
-		return nil, nil
+		return false, nil, nil
 	}
 	sysPlist := filepath.Join("/Library/Preferences", td.bundleID+".plist")
-	if err := ghiChinhSachVaoFile(sysPlist, p); err != nil {
-		return nil, err
+	canLamMoiCache := false
+	if err := ghiChinhSachCFPrefs(td.bundleID, p, true); err != nil {
+		// Du phong: neu CoreFoundation tra loi, quay ve ghiChinhSachVaoFile qua defaults + danh dau lam moi cache.
+		if err2 := ghiChinhSachVaoFile(sysPlist, p); err2 != nil {
+			return false, nil, fmt.Errorf("cfprefs (%v) va defaults (%w)", err, err2)
+		}
+		canLamMoiCache = true
+	} else {
+		daDungPlutil, err := damBaoDaXoaKhoaCoBao(sysPlist, dsKhoaPhaiXoaChoChinhSach(p))
+		if err != nil {
+			return false, nil, err
+		}
+		if daDungPlutil {
+			canLamMoiCache = true
+		}
 	}
-	_ = os.Chown(sysPlist, 0, 0)
-	_ = os.Chmod(sysPlist, 0644)
+	if _, err := os.Stat(sysPlist); err == nil {
+		_ = os.Chown(sysPlist, 0, 0)
+		_ = os.Chmod(sysPlist, 0644)
+	}
 
 	user, _ := nguoiDungManHinh()
 	users := dsNguoiDungHeThongVaManagedPrefs("/Users", "/Library/Managed Preferences", user, td.bundleID)
@@ -671,29 +780,37 @@ func apDungChinhSachTrinhDuyet(td trinhDuyetMac, p chinhSachTrinhDuyet) ([]strin
 	for _, u := range users {
 		mpDir := filepath.Join("/Library/Managed Preferences", u)
 		mpPlist := filepath.Join(mpDir, td.bundleID+".plist")
-		if _, err := donFileTriggerManagedPrefs(mpPlist); err != nil {
-			log.Printf("loi don file Managed Preferences %s: %v", mpPlist, err)
+		daXoaCu, err := kichHoatTriggerManagedPrefs(mpPlist)
+		if err != nil {
+			log.Printf("loi ghi file trigger Managed Preferences %s: %v", mpPlist, err)
 			if firstErr == nil {
 				firstErr = err
 			}
 		} else {
 			mpPaths = append(mpPaths, mpPlist)
+			if daXoaCu {
+				canLamMoiCache = true
+			}
 		}
 		if !p.BoQuaXoaGhiDe {
-			xoaGhiDeNguoiDung(u, td.bundleID, false)
+			if xoaGhiDeNguoiDung(u, td.bundleID, false) {
+				canLamMoiCache = true
+			}
 		}
 	}
 	// Don khoa quan ly cu neu tung ton tai o muc goc /Library/Managed Preferences/<bundleID>.plist
 	rootMP := filepath.Join("/Library/Managed Preferences", td.bundleID+".plist")
-	if _, err := xoaKhoaQuanLyTrongFile(rootMP); err != nil && firstErr == nil {
+	if daXoaRoot, err := xoaKhoaQuanLyTrongFile(rootMP); err != nil && firstErr == nil {
 		firstErr = err
+	} else if daXoaRoot {
+		canLamMoiCache = true
 	}
-	return mpPaths, firstErr
+	return canLamMoiCache, mpPaths, firstErr
 }
 
-func xoaGhiDeNguoiDung(user, bundleID string, lamMoi bool) {
+func xoaGhiDeNguoiDung(user, bundleID string, lamMoi bool) bool {
 	if !tenNguoiDungHopLeMac(user) {
-		return
+		return false
 	}
 	homeDir := filepath.Join("/Users", user)
 	userPlist := filepath.Join(homeDir, "Library/Preferences", bundleID+".plist")
@@ -712,6 +829,7 @@ func xoaGhiDeNguoiDung(user, bundleID string, lamMoi bool) {
 		}
 		lamMoiCfprefsd(paths)
 	}
+	return daXoa
 }
 
 func baoVeChinhSach() {
@@ -737,16 +855,18 @@ func datChongLach() error {
 	extC := append([]string{}, macExtChrome...)
 	extE := append([]string{}, macExtEdge...)
 	macChinhSachMu.Unlock()
-	mp1, err := apDungChinhSachTrinhDuyet(dsTrinhDuyetMac[0], chinhSachTrinhDuyet{
+	lm1, mp1, err := apDungChinhSachTrinhDuyet(dsTrinhDuyetMac[0], chinhSachTrinhDuyet{
 		AnDanhKey: dsTrinhDuyetMac[0].anDanhKey, ChongLach: true, ExtForcelist: extC,
 	})
 	if err != nil {
 		return err
 	}
-	mp2, err := apDungChinhSachTrinhDuyet(dsTrinhDuyetMac[1], chinhSachTrinhDuyet{
+	lm2, mp2, err := apDungChinhSachTrinhDuyet(dsTrinhDuyetMac[1], chinhSachTrinhDuyet{
 		AnDanhKey: dsTrinhDuyetMac[1].anDanhKey, ChongLach: true, ExtForcelist: extE,
 	})
-	lamMoiCfprefsd(append(mp1, mp2...))
+	if lm1 || lm2 {
+		lamMoiCfprefsd(append(mp1, mp2...))
+	}
 	return err
 }
 
@@ -783,12 +903,14 @@ func apDungChan(d DanhSachChan) error {
 	extE := append([]string{}, macExtEdge...)
 	macChinhSachMu.Unlock()
 
-	mp1, e2 := apDungChinhSachTrinhDuyet(dsTrinhDuyetMac[0], chinhSachChoTrinhDuyet(dsTrinhDuyetMac[0], d, extC))
-	mp2, errEdge := apDungChinhSachTrinhDuyet(dsTrinhDuyetMac[1], chinhSachChoTrinhDuyet(dsTrinhDuyetMac[1], d, extE))
+	lm1, mp1, e2 := apDungChinhSachTrinhDuyet(dsTrinhDuyetMac[0], chinhSachChoTrinhDuyet(dsTrinhDuyetMac[0], d, extC))
+	lm2, mp2, errEdge := apDungChinhSachTrinhDuyet(dsTrinhDuyetMac[1], chinhSachChoTrinhDuyet(dsTrinhDuyetMac[1], d, extE))
 	if errEdge != nil && e2 == nil {
 		e2 = errEdge
 	}
-	lamMoiCfprefsd(append(mp1, mp2...))
+	if lm1 || lm2 {
+		lamMoiCfprefsd(append(mp1, mp2...))
+	}
 	if e1 != nil {
 		return fmt.Errorf("hosts: %w", e1)
 	}
@@ -811,14 +933,16 @@ func datExtension(chrome, edge string) error {
 		return nil
 	}
 	if chrome != "" {
-		_ = exec.Command("/usr/bin/defaults", "write", "/Library/Preferences/com.google.Chrome", "ExtensionInstallForcelist", "-array", chrome).Run()
-		_ = exec.Command("/usr/bin/defaults", "write", "/Library/Preferences/com.google.Chrome", "DeveloperToolsAvailability", "-int", "2").Run()
-		_ = exec.Command("/usr/bin/defaults", "write", "/Library/Preferences/com.google.Chrome", "ExtensionDeveloperModeSettings", "-int", "1").Run()
+		_ = datCFPrefMangMac("com.google.Chrome", "ExtensionInstallForcelist", []string{chrome}, true)
+		_ = datCFPrefSoMac("com.google.Chrome", "DeveloperToolsAvailability", 2, true)
+		_ = datCFPrefSoMac("com.google.Chrome", "ExtensionDeveloperModeSettings", 1, true)
+		_ = dongBoCFPrefMac("com.google.Chrome", true)
 	}
 	if edge != "" {
-		_ = exec.Command("/usr/bin/defaults", "write", "/Library/Preferences/com.microsoft.edgemac", "ExtensionInstallForcelist", "-array", edge).Run()
-		_ = exec.Command("/usr/bin/defaults", "write", "/Library/Preferences/com.microsoft.edgemac", "DeveloperToolsAvailability", "-int", "2").Run()
-		_ = exec.Command("/usr/bin/defaults", "write", "/Library/Preferences/com.microsoft.edgemac", "ExtensionDeveloperModeSettings", "-int", "1").Run()
+		_ = datCFPrefMangMac("com.microsoft.edgemac", "ExtensionInstallForcelist", []string{edge}, true)
+		_ = datCFPrefSoMac("com.microsoft.edgemac", "DeveloperToolsAvailability", 2, true)
+		_ = datCFPrefSoMac("com.microsoft.edgemac", "ExtensionDeveloperModeSettings", 1, true)
+		_ = dongBoCFPrefMac("com.microsoft.edgemac", true)
 	}
 	return nil
 }
@@ -829,18 +953,34 @@ func boChinhSach() {
 	}
 	user, _ := nguoiDungManHinh()
 	var mpPaths []string
+	canLamMoi := false
 	for _, td := range dsTrinhDuyetMac {
-		_, _ = xoaKhoaQuanLyTrongFile(filepath.Join("/Library/Preferences", td.bundleID+".plist"))
+		if err := xoaKhoaQuanLyCFPrefs(td.bundleID, true); err != nil {
+			canLamMoi = true
+		}
+		sysPlist := filepath.Join("/Library/Preferences", td.bundleID+".plist")
+		if daDungPlutil, _ := damBaoDaXoaKhoaCoBao(sysPlist, khoaQuanLyTrinhDuyet); daDungPlutil {
+			canLamMoi = true
+		}
 		for _, u := range dsNguoiDungHeThongVaManagedPrefs("/Users", "/Library/Managed Preferences", user, td.bundleID) {
 			p := filepath.Join("/Library/Managed Preferences", u, td.bundleID+".plist")
-			if _, err := donFileTriggerManagedPrefs(p); err == nil {
+			if daXoaCu, err := kichHoatTriggerManagedPrefs(p); err == nil {
 				mpPaths = append(mpPaths, p)
+				if daXoaCu {
+					canLamMoi = true
+				}
 			}
-			xoaGhiDeNguoiDung(u, td.bundleID, false)
+			if xoaGhiDeNguoiDung(u, td.bundleID, false) {
+				canLamMoi = true
+			}
 		}
-		_, _ = xoaKhoaQuanLyTrongFile(filepath.Join("/Library/Managed Preferences", td.bundleID+".plist"))
+		if daXoaRoot, _ := xoaKhoaQuanLyTrongFile(filepath.Join("/Library/Managed Preferences", td.bundleID+".plist")); daXoaRoot {
+			canLamMoi = true
+		}
 	}
-	lamMoiCfprefsd(mpPaths)
+	if canLamMoi {
+		lamMoiCfprefsd(mpPaths)
+	}
 }
 
 // ---------- dong tien trinh tren macOS ----------

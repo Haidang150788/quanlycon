@@ -111,9 +111,114 @@ static int cfPrefDocBool(const char *appID, const char *key, int *out) {
 	CFRelease(app);
 	return ok;
 }
+
+static CFStringRef cfPrefUser(int anyUser) {
+	return anyUser ? kCFPreferencesAnyUser : kCFPreferencesCurrentUser;
+}
+
+static int cfPrefDatChuoi(const char *appID, const char *key, const char *val, int anyUser) {
+	CFStringRef app = CFStringCreateWithCString(NULL, appID, kCFStringEncodingUTF8);
+	CFStringRef k = CFStringCreateWithCString(NULL, key, kCFStringEncodingUTF8);
+	CFStringRef v = CFStringCreateWithCString(NULL, val, kCFStringEncodingUTF8);
+	if (!app || !k || !v) {
+		if (v) CFRelease(v);
+		if (k) CFRelease(k);
+		if (app) CFRelease(app);
+		return 0;
+	}
+	CFPreferencesSetValue(k, v, app, cfPrefUser(anyUser), kCFPreferencesAnyHost);
+	CFRelease(v);
+	CFRelease(k);
+	CFRelease(app);
+	return 1;
+}
+
+static int cfPrefDatSo(const char *appID, const char *key, long long val, int anyUser) {
+	CFStringRef app = CFStringCreateWithCString(NULL, appID, kCFStringEncodingUTF8);
+	CFStringRef k = CFStringCreateWithCString(NULL, key, kCFStringEncodingUTF8);
+	CFNumberRef num = CFNumberCreate(NULL, kCFNumberLongLongType, &val);
+	if (!app || !k || !num) {
+		if (num) CFRelease(num);
+		if (k) CFRelease(k);
+		if (app) CFRelease(app);
+		return 0;
+	}
+	CFPreferencesSetValue(k, num, app, cfPrefUser(anyUser), kCFPreferencesAnyHost);
+	CFRelease(num);
+	CFRelease(k);
+	CFRelease(app);
+	return 1;
+}
+
+static int cfPrefDatBool(const char *appID, const char *key, int val, int anyUser) {
+	CFStringRef app = CFStringCreateWithCString(NULL, appID, kCFStringEncodingUTF8);
+	CFStringRef k = CFStringCreateWithCString(NULL, key, kCFStringEncodingUTF8);
+	if (!app || !k) {
+		if (k) CFRelease(k);
+		if (app) CFRelease(app);
+		return 0;
+	}
+	CFPreferencesSetValue(k, val ? kCFBooleanTrue : kCFBooleanFalse, app, cfPrefUser(anyUser), kCFPreferencesAnyHost);
+	CFRelease(k);
+	CFRelease(app);
+	return 1;
+}
+
+static int cfPrefDatMang(const char *appID, const char *key, char **items, int count, int anyUser) {
+	CFStringRef app = CFStringCreateWithCString(NULL, appID, kCFStringEncodingUTF8);
+	CFStringRef k = CFStringCreateWithCString(NULL, key, kCFStringEncodingUTF8);
+	if (!app || !k) {
+		if (k) CFRelease(k);
+		if (app) CFRelease(app);
+		return 0;
+	}
+	CFMutableArrayRef arr = CFArrayCreateMutable(NULL, count, &kCFTypeArrayCallBacks);
+	if (!arr) {
+		CFRelease(k);
+		CFRelease(app);
+		return 0;
+	}
+	for (int i = 0; i < count; i++) {
+		CFStringRef s = CFStringCreateWithCString(NULL, items[i], kCFStringEncodingUTF8);
+		if (s) {
+			CFArrayAppendValue(arr, s);
+			CFRelease(s);
+		}
+	}
+	CFPreferencesSetValue(k, arr, app, cfPrefUser(anyUser), kCFPreferencesAnyHost);
+	CFRelease(arr);
+	CFRelease(k);
+	CFRelease(app);
+	return 1;
+}
+
+static int cfPrefXoaKhoa(const char *appID, const char *key, int anyUser) {
+	CFStringRef app = CFStringCreateWithCString(NULL, appID, kCFStringEncodingUTF8);
+	CFStringRef k = CFStringCreateWithCString(NULL, key, kCFStringEncodingUTF8);
+	if (!app || !k) {
+		if (k) CFRelease(k);
+		if (app) CFRelease(app);
+		return 0;
+	}
+	CFPreferencesSetValue(k, NULL, app, cfPrefUser(anyUser), kCFPreferencesAnyHost);
+	CFRelease(k);
+	CFRelease(app);
+	return 1;
+}
+
+static int cfPrefDongBo(const char *appID, int anyUser) {
+	CFStringRef app = CFStringCreateWithCString(NULL, appID, kCFStringEncodingUTF8);
+	if (!app) return 0;
+	Boolean ok = CFPreferencesSynchronize(app, cfPrefUser(anyUser), kCFPreferencesAnyHost);
+	CFRelease(app);
+	return ok ? 1 : 0;
+}
 */
 import "C"
-import "unsafe"
+import (
+	"fmt"
+	"unsafe"
+)
 
 // Doc mang chuoi qua dung API CoreFoundation (CFPreferencesAppSynchronize + CFPreferencesCopyAppValue)
 // giong het cach Google Chrome (PolicyLoaderMac) doc URLBlocklist / URLAllowlist.
@@ -191,4 +296,169 @@ func docCFPrefBoolMac(bundleID, key string) (bool, bool) {
 		return false, false
 	}
 	return out != 0, true
+}
+
+func cfPrefAnyInt(anyUser bool) C.int {
+	if anyUser {
+		return 1
+	}
+	return 0
+}
+
+func datCFPrefChuoiMac(bundleID, key, val string, anyUser bool) error {
+	cApp := C.CString(bundleID)
+	cKey := C.CString(key)
+	cVal := C.CString(val)
+	defer C.free(unsafe.Pointer(cApp))
+	defer C.free(unsafe.Pointer(cKey))
+	defer C.free(unsafe.Pointer(cVal))
+	if C.cfPrefDatChuoi(cApp, cKey, cVal, cfPrefAnyInt(anyUser)) == 0 {
+		return fmt.Errorf("CFPreferencesSetValue(%s, %s) that bai", bundleID, key)
+	}
+	return nil
+}
+
+func datCFPrefSoMac(bundleID, key string, val int64, anyUser bool) error {
+	cApp := C.CString(bundleID)
+	cKey := C.CString(key)
+	defer C.free(unsafe.Pointer(cApp))
+	defer C.free(unsafe.Pointer(cKey))
+	if C.cfPrefDatSo(cApp, cKey, C.longlong(val), cfPrefAnyInt(anyUser)) == 0 {
+		return fmt.Errorf("CFPreferencesSetValue(%s, %s) that bai", bundleID, key)
+	}
+	return nil
+}
+
+func datCFPrefBoolMac(bundleID, key string, val bool, anyUser bool) error {
+	cApp := C.CString(bundleID)
+	cKey := C.CString(key)
+	defer C.free(unsafe.Pointer(cApp))
+	defer C.free(unsafe.Pointer(cKey))
+	v := C.int(0)
+	if val {
+		v = 1
+	}
+	if C.cfPrefDatBool(cApp, cKey, v, cfPrefAnyInt(anyUser)) == 0 {
+		return fmt.Errorf("CFPreferencesSetValue(%s, %s) that bai", bundleID, key)
+	}
+	return nil
+}
+
+func datCFPrefMangMac(bundleID, key string, items []string, anyUser bool) error {
+	cApp := C.CString(bundleID)
+	cKey := C.CString(key)
+	defer C.free(unsafe.Pointer(cApp))
+	defer C.free(unsafe.Pointer(cKey))
+
+	cItems := make([]*C.char, len(items))
+	for i, s := range items {
+		cItems[i] = C.CString(s)
+		defer C.free(unsafe.Pointer(cItems[i]))
+	}
+	var ptr **C.char
+	if len(cItems) > 0 {
+		ptr = &cItems[0]
+	}
+	if C.cfPrefDatMang(cApp, cKey, ptr, C.int(len(cItems)), cfPrefAnyInt(anyUser)) == 0 {
+		return fmt.Errorf("CFPreferencesSetValue(%s, %s) mang that bai", bundleID, key)
+	}
+	return nil
+}
+
+func xoaCFPrefKhoaMac(bundleID, key string, anyUser bool) error {
+	cApp := C.CString(bundleID)
+	cKey := C.CString(key)
+	defer C.free(unsafe.Pointer(cApp))
+	defer C.free(unsafe.Pointer(cKey))
+	if C.cfPrefXoaKhoa(cApp, cKey, cfPrefAnyInt(anyUser)) == 0 {
+		return fmt.Errorf("CFPreferencesSetValue(%s, %s, NULL) that bai", bundleID, key)
+	}
+	return nil
+}
+
+func dongBoCFPrefMac(bundleID string, anyUser bool) error {
+	cApp := C.CString(bundleID)
+	defer C.free(unsafe.Pointer(cApp))
+	if C.cfPrefDongBo(cApp, cfPrefAnyInt(anyUser)) == 0 {
+		return fmt.Errorf("CFPreferencesSynchronize(%s, anyUser=%v) that bai", bundleID, anyUser)
+	}
+	return nil
+}
+
+// Ghi / xoa chinh sach trinh duyet TRUC TIEP qua CoreFoundation IPC
+// (CFPreferencesSetValue + CFPreferencesSynchronize tren dung bo (bundleID, AnyUser/CurrentUser, AnyHost)).
+// KHONG can killall cfprefsd: shmem generation counter cua cfprefsd duoc tang nguyen tu,
+// giu nguyen ket noi XPC/shmem song cua Chrome dang mo de PolicyLoaderMac::Load() doc ra ngay lap tuc.
+func ghiChinhSachCFPrefs(bundleID string, p chinhSachTrinhDuyet, anyUser bool) error {
+	if p.ChongLach {
+		if err := datCFPrefChuoiMac(bundleID, "DnsOverHttpsMode", "off", anyUser); err != nil {
+			return err
+		}
+		if p.AnDanhKey != "" {
+			if err := datCFPrefSoMac(bundleID, p.AnDanhKey, 1, anyUser); err != nil {
+				return err
+			}
+		}
+		if err := datCFPrefBoolMac(bundleID, "BrowserGuestModeEnabled", false, anyUser); err != nil {
+			return err
+		}
+	} else {
+		_ = xoaCFPrefKhoaMac(bundleID, "DnsOverHttpsMode", anyUser)
+		_ = xoaCFPrefKhoaMac(bundleID, "IncognitoModeAvailability", anyUser)
+		_ = xoaCFPrefKhoaMac(bundleID, "InPrivateModeAvailability", anyUser)
+		if p.AnDanhKey != "" && p.AnDanhKey != "IncognitoModeAvailability" && p.AnDanhKey != "InPrivateModeAvailability" {
+			_ = xoaCFPrefKhoaMac(bundleID, p.AnDanhKey, anyUser)
+		}
+		_ = xoaCFPrefKhoaMac(bundleID, "BrowserGuestModeEnabled", anyUser)
+	}
+
+	// Thu tu an toan:
+	//   - Khi BAT chan: ghi URLAllowlist TRUOC URLBlocklist (tranh khoang trong khoa luon trang duoc phep).
+	//   - Khi GO chan: xoa URLBlocklist TRUOC URLAllowlist (tranh khoang trong xoa allowlist truoc khi go "*").
+	if len(p.UrlBlocklist) > 0 {
+		if len(p.UrlAllowlist) > 0 {
+			if err := datCFPrefMangMac(bundleID, "URLAllowlist", p.UrlAllowlist, anyUser); err != nil {
+				return err
+			}
+		} else {
+			_ = xoaCFPrefKhoaMac(bundleID, "URLAllowlist", anyUser)
+		}
+		if err := datCFPrefMangMac(bundleID, "URLBlocklist", p.UrlBlocklist, anyUser); err != nil {
+			return err
+		}
+	} else {
+		_ = xoaCFPrefKhoaMac(bundleID, "URLBlocklist", anyUser)
+		if len(p.UrlAllowlist) > 0 {
+			if err := datCFPrefMangMac(bundleID, "URLAllowlist", p.UrlAllowlist, anyUser); err != nil {
+				return err
+			}
+		} else {
+			_ = xoaCFPrefKhoaMac(bundleID, "URLAllowlist", anyUser)
+		}
+	}
+
+	if len(p.ExtForcelist) > 0 {
+		if err := datCFPrefMangMac(bundleID, "ExtensionInstallForcelist", p.ExtForcelist, anyUser); err != nil {
+			return err
+		}
+		if err := datCFPrefSoMac(bundleID, "DeveloperToolsAvailability", 2, anyUser); err != nil {
+			return err
+		}
+		if err := datCFPrefSoMac(bundleID, "ExtensionDeveloperModeSettings", 1, anyUser); err != nil {
+			return err
+		}
+	} else {
+		_ = xoaCFPrefKhoaMac(bundleID, "ExtensionInstallForcelist", anyUser)
+		_ = xoaCFPrefKhoaMac(bundleID, "DeveloperToolsAvailability", anyUser)
+		_ = xoaCFPrefKhoaMac(bundleID, "ExtensionDeveloperModeSettings", anyUser)
+	}
+
+	return dongBoCFPrefMac(bundleID, anyUser)
+}
+
+func xoaKhoaQuanLyCFPrefs(bundleID string, anyUser bool) error {
+	for _, k := range khoaQuanLyTrinhDuyet {
+		_ = xoaCFPrefKhoaMac(bundleID, k, anyUser)
+	}
+	return dongBoCFPrefMac(bundleID, anyUser)
 }

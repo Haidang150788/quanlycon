@@ -169,15 +169,15 @@ func TestV186DonFileTriggerManagedPrefsVaByHost(t *testing.T) {
 func TestV186LenhDongBoCfprefsdAsUserVaOTA186GiuHelper181(t *testing.T) {
 	cmds := lenhDongBoCfprefsdAsUser(502, "com.google.Chrome", "12345")
 	want := [][]string{
-		{"/bin/launchctl", "asuser", "502", "/usr/bin/defaults", "write", "com.google.Chrome", khoaDongBoPolicyMac, "-string", "12345"},
-		{"/bin/launchctl", "asuser", "502", "/usr/bin/defaults", "delete", "com.google.Chrome", khoaDongBoPolicyMac},
+		{"/bin/launchctl", "asuser", "502", "/usr/bin/sudo", "-n", "-u", "#502", "-H", "/usr/bin/defaults", "write", "com.google.Chrome", khoaDongBoPolicyMac, "-string", "12345"},
+		{"/bin/launchctl", "asuser", "502", "/usr/bin/sudo", "-n", "-u", "#502", "-H", "/usr/bin/defaults", "delete", "com.google.Chrome", khoaDongBoPolicyMac},
 	}
 	if !reflect.DeepEqual(cmds, want) {
 		t.Fatalf("lenhDongBoCfprefsdAsUser=%v, muon %v", cmds, want)
 	}
 
-	if PhienBan != "1.8.6" {
-		t.Fatalf("PhienBan=%q, muon 1.8.6", PhienBan)
+	if cmp, err := SoSanhSemVer(PhienBan, "1.8.6"); err != nil || cmp < 0 {
+		t.Fatalf("PhienBan=%q, phai >= 1.8.6 (err=%v)", PhienBan, err)
 	}
 	if PhienBanHelper != "1.8.1" {
 		t.Fatalf("PhienBanHelper=%q, muon 1.8.1 de khong dong QuanLyCon.app va giu nguyen Screen Recording", PhienBanHelper)

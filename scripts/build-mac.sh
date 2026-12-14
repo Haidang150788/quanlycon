@@ -36,7 +36,7 @@ PHIEN_BAN_HELPER="$(sed -n 's/^[[:space:]]*PhienBanHelper = "\(.*\)"/\1/p' capnh
 PHIEN_BAN_HELPER="${PHIEN_BAN_HELPER:-$PHIEN_BAN}"
 MACOS_MIN="14.0"
 OTA_BASE_URL="${OTA_BASE_URL:-https://github.com/Haidang150788/quanlycon/releases/download/v${PHIEN_BAN}}"
-OTA_GHI_CHU="${OTA_GHI_CHU:-Bản ${PHIEN_BAN}: sửa dứt điểm lỗi tắt chặn/mở tạm vẫn bị Chrome chặn web (xả cache in-process cfprefsd cho mọi phiên GUI, gom toàn bộ user Admin/Con, dọn sạch Managed Preferences) và lọc sạch cảnh báo nhầm từ bộ tự cập nhật phần mềm (ZoomUpdater/GoogleUpdater/Sparkle/ShipIt/MAU, giữ nguyên QuanLyCon.app & Screen Recording)}"
+OTA_GHI_CHU="${OTA_GHI_CHU:-Bản ${PHIEN_BAN}: sửa dứt điểm lỗi Chrome đang mở không tự gỡ chặn web khi tắt chặn/mở tạm/chơi (ghi CoreFoundation CFPreferences AnyUser trực tiếp không gọi killall cfprefsd trong luồng thường, ghi in-place trigger Managed Preferences kích kqueue NOTE_WRITE giữ nguyên inode, sửa hạ quyền sudo -u cho user cfprefsd, kích lại trigger khi bấm Mở tạm/Tắt chặn; giữ nguyên QuanLyCon.app 1.8.1 & Screen Recording)}"
 OTA_INCLUDE_HELPER="${OTA_INCLUDE_HELPER:-}"
 
 # Kiem tra minos cua ca 2 lat arm64 va x86_64 khop chinh xac MACOS_MIN (tranh bi gan theo OS may build).
