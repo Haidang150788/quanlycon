@@ -530,7 +530,7 @@ function boDonVi(raw, kieu) {
   } else {
     // Bo don vi pho bien neu con go kem (vd "170 nghìn đồng", "24 cm", "12 cm²", "36 km/h", "10 m/s", "18 °C", "640 kcal")
     s = s.replace(/^\s*(?:thế kỷ|the ky)\s+/i, '').trim();
-    s = s.replace(/\s*(km\/h|km\/giờ|km\/gio|m\/s|m\/giây|m\/giay|người\/km[²2]|nguoi\/km[²2]|nghìn đồng|nghin dong|triệu đồng|trieu dong|độ c|do c|°c|kcal|calo|thế kỷ|the ky|proton|neutron|electron|cm[²³23]?|dm[²³23]?|m[²³23]?|mm|km|lít|lit|học sinh|hs|đồng|dong|đ|người|nguoi|ngày|ngay|giờ|gio|phút|phut|giây|giay|năm|nam|quả|quyển|cây|hạt|hat|máy|may|amu|hz|kg|g|s|h|°|%)\s*$/i, '').trim();
+    s = s.replace(/\s*(km\/h|km\/giờ|km\/gio|m\/s|m\/giây|m\/giay|người\/km[²2]|nguoi\/km[²2]|nghìn đồng|nghin dong|triệu đồng|trieu dong|số nguyên|so nguyen|độ c|do c|°c|kcal|calo|thế kỷ|the ky|proton|neutron|electron|cm[²³23]?|dm[²³23]?|m[²³23]?|mm|km|lít|lit|học sinh|hs|đồng|dong|đ|người|nguoi|ngày|ngay|giờ|gio|phút|phut|giây|giay|năm|nam|trang|quả|quyển|cây|hạt|hat|máy|may|amu|hz|kg|g|s|h|°|%)\s*$/i, '').trim();
   }
   return s;
 }

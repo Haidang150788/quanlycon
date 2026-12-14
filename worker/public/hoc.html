@@ -194,6 +194,71 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
   50%{background-color:#991b1b;box-shadow:0 -4px 10px rgba(153,27,27,.35)}
 }
 
+/* Dau truong 3 goi cau hoi */
+.mode-tabs{display:flex;gap:10px;margin-bottom:14px;background:var(--card);padding:6px;border-radius:14px;border:1px solid var(--line);box-shadow:0 2px 10px rgba(15,23,42,.04)}
+.mode-tab{flex:1;border:0;border-radius:10px;padding:11px 14px;background:transparent;color:var(--muted);font:inherit;font-size:15px;font-weight:800;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.mode-tab:hover{background:#f1f5f9;color:var(--ink)}
+.mode-tab.active{background:linear-gradient(135deg,#1d4ed8 0%,#2563eb 100%);color:#fff;box-shadow:0 3px 12px rgba(37,99,235,.28)}
+.mode-tab.active.arena{background:linear-gradient(135deg,#b45309 0%,#d97706 50%,#7c3aed 100%);box-shadow:0 3px 14px rgba(180,83,9,.28)}
+
+.dt-intro{background:linear-gradient(135deg,#fffbeb 0%,#eef2ff 100%);border:1.5px solid #fcd34d;border-radius:14px;padding:14px 18px;margin-bottom:16px;font-size:14px;color:#334155;line-height:1.55}
+.dt-intro b{color:#0f172a}
+.dt-goi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.dt-goi-card{position:relative;display:flex;flex-direction:column;justify-content:space-between;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px 18px;box-shadow:var(--shadow);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.dt-goi-card:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(15,23,42,.11)}
+.dt-goi-card.g10{border-color:#93c5fd;background:linear-gradient(180deg,#eff6ff 0%,#ffffff 42%)}
+.dt-goi-card.g15{border-color:#fdba74;background:linear-gradient(180deg,#fff7ed 0%,#ffffff 42%)}
+.dt-goi-card.g20{border-color:#c4b5fd;background:linear-gradient(180deg,#f5f3ff 0%,#fffbeb 48%,#ffffff 100%)}
+.dt-goi-icon{font-size:34px;line-height:1;margin-bottom:8px}
+.dt-goi-title{font-size:20px;font-weight:900;margin:0 0 6px;color:var(--ink)}
+.dt-goi-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.dt-goi-meta{font-size:13.5px;color:#475569;margin:0 0 14px;line-height:1.6}
+.dt-goi-meta b{color:var(--ink)}
+.dt-lv-note{font-size:12.5px;font-weight:700;color:#6d28d9;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:10px;padding:7px 10px;margin-bottom:12px}
+.btn-goi{width:100%;padding:12px 16px;font-size:15.5px;font-weight:800;border-radius:12px;border:0;cursor:pointer;color:#fff;transition:.15s}
+.btn-goi:disabled{opacity:.55;cursor:not-allowed}
+.btn-goi.g10{background:linear-gradient(135deg,#2563eb,#1d4ed8)}
+.btn-goi.g15{background:linear-gradient(135deg,#ea580c,#c2410c)}
+.btn-goi.g20{background:linear-gradient(135deg,#7c3aed,#d97706)}
+
+.dt-hud{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);color:#fff;border-radius:16px;padding:14px 18px;margin-bottom:14px;box-shadow:0 6px 22px rgba(15,23,42,.18)}
+.dt-clock{font-size:32px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.03em;padding:4px 14px;border-radius:12px;background:rgba(255,255,255,.12);color:#f8fafc;min-width:118px;text-align:center}
+.dt-clock.warn{background:rgba(245,158,11,.28);color:#fde68a;border:1px solid rgba(251,191,36,.55)}
+.dt-clock.danger{background:#dc2626;color:#ffffff;border:2px solid #fecaca;animation:dtPulse .55s ease-in-out infinite}
+@keyframes dtPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(220,38,38,.7)}50%{transform:scale(1.06);box-shadow:0 0 18px 4px rgba(239,68,68,.55)}}
+.dt-hud-mid{flex:1;min-width:170px}
+.dt-hud-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:700;margin-bottom:6px}
+.dt-hud-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}
+.dt-hud-fill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#22c55e);border-radius:99px;transition:width .3s ease}
+.dt-hud-pills{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.dt-pill{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:99px;font-size:13.5px;font-weight:800;background:rgba(255,255,255,.14);color:#fff}
+.dt-pill.score{background:#16a34a;color:#fff;transition:transform .2s ease}
+.dt-pill.score.up{transform:scale(1.14);background:#22c55e}
+.dt-pill.score.down{transform:scale(1.08);background:#dc2626}
+.dt-pill.star{background:rgba(251,191,36,.24);color:#fde68a;border:1px solid rgba(251,191,36,.5)}
+.dt-btn-hud{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:7px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.dt-btn-hud:hover{background:rgba(255,255,255,.2)}
+.dt-btn-hud.end{border-color:rgba(252,165,165,.55);color:#fecaca}
+
+.dt-star-stage{text-align:center;padding:30px 22px}
+.dt-star-stage h2{margin:8px 0 8px;font-size:23px;font-weight:900}
+.dt-star-stage p{margin:0 auto 20px;max-width:540px;color:#475569;font-size:15px}
+.dt-star-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.btn-star{background:linear-gradient(135deg,#f59e0b 0%,#ea580c 100%);color:#fff;font-size:16.5px;font-weight:900;padding:15px 24px;border-radius:14px;border:2px solid #fde68a;box-shadow:0 6px 20px rgba(234,88,12,.32);cursor:pointer;transition:.15s}
+.btn-star:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 24px rgba(234,88,12,.42)}
+.btn-star:disabled{opacity:.5;cursor:not-allowed}
+.dt-star-banner{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;margin:-6px 0 14px;border-radius:12px;background:linear-gradient(135deg,#fef3c7 0%,#ffedd5 100%);border:2px solid #f59e0b;color:#9a3412;font-size:15px;font-weight:900;box-shadow:0 3px 12px rgba(245,158,11,.22)}
+.dt-shortcut-note{margin-top:10px;font-size:12.5px;color:var(--muted);text-align:center}
+
+.dt-sum-card{text-align:center;padding:28px 22px}
+.dt-sum-card h2{margin:8px 0 6px;font-size:24px;font-weight:900}
+.dt-sum-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.dt-sum-tile{background:#f8fafc;border:1.5px solid var(--line);border-radius:14px;padding:14px 10px}
+.dt-sum-tile b{display:block;font-size:22px;font-weight:900;color:var(--ink)}
+.dt-sum-tile small{display:block;font-size:12px;color:var(--muted);margin-top:2px;font-weight:600}
+.dt-sum-tile.reward{background:#ecfdf5;border-color:#86efac}
+.dt-sum-tile.reward b{color:#15803d}
+
 @media (max-width:640px){
   body{padding-bottom:126px}
   .card{padding:18px}
@@ -201,6 +266,9 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
   .ans-input-box input{font-size:19px}
   .btn-primary{width:100%}
   .mc-grid{grid-template-columns:1fr}
+  .dt-goi-grid{grid-template-columns:1fr}
+  .dt-sum-grid{grid-template-columns:1fr 1fr}
+  .dt-clock{font-size:26px;min-width:96px}
   .canh-bao-gian-lan{font-size:13px;padding:10px 12px}
 }
 </style>
@@ -247,6 +315,156 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
     <div id="thanhKhoaLamBai" class="lock-bar an">
       <span>🔒 Đang bật Chế độ làm bài (chỉ mở trang học này, các web khác đang tạm khoá)</span>
       <button id="nutThoatLamBai" class="btn btn-danger" type="button">🔓 Thoát chế độ làm bài (mở lại các trang học)</button>
+    </div>
+
+    <div id="tabCheDo" class="mode-tabs an">
+      <button id="tabDauTruong" class="mode-tab active arena" type="button">🏆 Đấu trường gói 20 câu</button>
+      <button id="tabLuyenLe" class="mode-tab" type="button">📝 Luyện từng câu</button>
+    </div>
+
+    <div id="khuDauTruong" class="an">
+      <div id="dtChonGoi">
+        <div class="dt-intro">
+          <b>🏆 Luật Đấu trường:</b> Chọn 1 trong 3 gói — mỗi gói gồm <b>20 câu trắc nghiệm A/B/C/D</b> trong đúng <b>10 phút</b>.
+          Có <b>2 ⭐ Ngôi sao hi vọng</b> đặt <b>TRƯỚC khi mở câu</b> (Đúng <b>×2</b>, Sai/hết giờ <b>−1</b>, không trừ âm quỹ cũ).
+          Mọi câu đều có sẵn <b>📖 Bài học tham khảo miễn phí (0% giảm thưởng)</b>.
+        </div>
+        <div class="dt-goi-grid" id="dtLuoiGoi">
+          <div class="dt-goi-card g10">
+            <div>
+              <div class="dt-goi-icon">⚡</div>
+              <h3 class="dt-goi-title">Gói 10 phút</h3>
+              <div class="dt-goi-tags">
+                <span class="tag vd">Vận dụng</span>
+                <span class="tag">+30s / câu</span>
+              </div>
+              <div class="dt-goi-meta">
+                • <b>20 câu</b> trắc nghiệm trong <b>10 phút</b><br>
+                • Đúng 20/20 = <b>+10 phút</b> (+⭐ nhân đôi)<br>
+                • 2 ⭐ Ngôi sao hi vọng (+60s / −30s)
+              </div>
+            </div>
+            <button class="btn-goi g10" type="button" data-goi="goi_10">Bắt đầu Gói 10 phút →</button>
+          </div>
+
+          <div class="dt-goi-card g15">
+            <div>
+              <div class="dt-goi-icon">🔥</div>
+              <h3 class="dt-goi-title">Gói 15 phút</h3>
+              <div class="dt-goi-tags">
+                <span class="tag nc">🔥 Nâng cao</span>
+                <span class="tag">+45s / câu</span>
+              </div>
+              <div class="dt-goi-meta">
+                • <b>20 câu</b> trắc nghiệm trong <b>10 phút</b><br>
+                • Đúng 20/20 = <b>+15 phút</b> (+⭐ nhân đôi)<br>
+                • 2 ⭐ Ngôi sao hi vọng (+90s / −45s)
+              </div>
+            </div>
+            <button class="btn-goi g15" type="button" data-goi="goi_15">Bắt đầu Gói 15 phút →</button>
+          </div>
+
+          <div class="dt-goi-card g20">
+            <div>
+              <div class="dt-goi-icon">🏆</div>
+              <h3 class="dt-goi-title">Gói 20 phút</h3>
+              <div class="dt-goi-tags">
+                <span class="tag tt" id="dtTagCap20">🏆 Thử thách Lv.1</span>
+                <span class="tag">+60s / câu</span>
+              </div>
+              <div class="dt-goi-meta">
+                • <b>20 câu</b> trắc nghiệm HSG trong <b>10 phút</b><br>
+                • Đúng 20/20 = <b>+20 phút</b> (+⭐ nhân đôi)<br>
+                • 2 ⭐ Ngôi sao hi vọng (+120s / −60s)<br>
+                • <b>Tự tăng Lv</b> khi đạt 20/20 hoặc ≥18/20 trong ≤5p
+              </div>
+              <div id="dtLyDoCap20" class="dt-lv-note an"></div>
+            </div>
+            <button class="btn-goi g20" type="button" data-goi="goi_20">Bắt đầu Gói 20 phút →</button>
+          </div>
+        </div>
+        <div id="loiChonGoi" class="err-msg" style="text-align:center;margin-top:10px"></div>
+      </div>
+
+      <div id="dtDangThi" class="an">
+        <div class="dt-hud">
+          <div class="dt-clock" id="dtDongHo">10:00</div>
+          <div class="dt-hud-mid">
+            <div class="dt-hud-top">
+              <span id="dtTenGoiHud">Gói 10 phút</span>
+              <span id="dtTienDoTxt">Câu 1 / 20</span>
+            </div>
+            <div class="dt-hud-bar"><div class="dt-hud-fill" id="dtTienDoFill"></div></div>
+          </div>
+          <div class="dt-hud-pills">
+            <span class="dt-pill score" id="dtDiemPill" title="Điểm thưởng đang tích luỹ trong gói">+<span id="dtDiemTxt">00:00</span></span>
+            <span class="dt-pill star" id="dtSaoPill" title="Số Ngôi sao hi vọng còn lại">⭐ <span id="dtSaoTxt">2/2</span></span>
+            <button class="dt-btn-hud" id="nutAmThanh" type="button" title="Bật/tắt âm thanh countdown">🔊 Âm thanh</button>
+            <button class="dt-btn-hud end" id="nutNopGoiSom" type="button">Nộp sớm</button>
+          </div>
+        </div>
+
+        <div id="dtChoSao" class="card dt-star-stage an">
+          <div style="font-size:44px;line-height:1" id="dtStarStageIcon">⭐</div>
+          <h2 id="dtTieuDeChoSao">Câu 1 / 20 — Sẵn sàng mở đề?</h2>
+          <p id="dtMoTaChoSao">Bạn có muốn đặt <b>⭐ Ngôi sao hi vọng</b> cho câu tiếp theo <b>TRƯỚC khi xem đề</b> không?</p>
+          <div class="dt-star-actions">
+            <button id="nutMoCauSao" class="btn-star" type="button">⭐ Đặt Ngôi sao hi vọng (Đúng ×2 / Sai −1)</button>
+            <button id="nutMoCauThuong" class="btn btn-primary" type="button" style="font-size:16.5px;padding:15px 24px">Mở câu thường →</button>
+          </div>
+          <div id="loiMoCau" class="err-msg"></div>
+        </div>
+
+        <div id="dtCauHoi" class="card an">
+          <div id="dtBadgeSao" class="dt-star-banner an">⭐ NGÔI SAO HI VỌNG — Đúng ×2 / Sai −1</div>
+          <div class="card-meta">
+            <div class="tags">
+              <span class="tag mon-toan" id="dtNhanMon">📐 Toán 7</span>
+              <span class="tag" id="dtNhanCD">—</span>
+              <span class="tag vd" id="dtNhanDoKho">Vận dụng</span>
+              <span class="tag tt an" id="dtNhanCap20">Lv.1</span>
+            </div>
+            <span class="tag" id="dtThuongCauTag">+30s</span>
+          </div>
+
+          <div id="dtKhuTaiLieu" class="ref-wrap an">
+            <button id="nutDtTaiLieu" class="btn-ref" type="button" aria-expanded="false">
+              <span id="txtNutDtTaiLieu">📖 Xem bài học tham khảo (miễn phí — không giảm phút thưởng)</span>
+              <span class="ref-badge">0% giảm thưởng</span>
+            </button>
+            <div id="hopDtTaiLieu" class="ref-box an">
+              <div class="ref-title" id="dtTlTieuDe"></div>
+              <div class="ref-sum" id="dtTlTomTat"></div>
+              <ul class="ref-list" id="dtTlDiemChinh"></ul>
+              <div class="ref-ex" id="dtTlViDu"></div>
+            </div>
+          </div>
+
+          <div id="dtNoiDungDe" class="problem-text"></div>
+          <div id="dtKhungSvg" class="svg-wrap an"></div>
+          <div id="dtLuoiChon" class="mc-grid"></div>
+          <div class="dt-shortcut-note" id="dtGhiChuPhim">Mẹo nhanh: bấm phím <b>1 / 2 / 3 / 4</b> (hoặc <b>A / B / C / D</b>) để chọn đáp án tức thì.</div>
+          <div id="dtPhanHoi" class="fb an"></div>
+        </div>
+      </div>
+
+      <div id="dtTongKet" class="card dt-sum-card an">
+        <div style="font-size:50px;line-height:1" id="dtSumIcon">🏆</div>
+        <h2 id="dtSumTieuDe">Hoàn thành gói Đấu trường!</h2>
+        <p id="dtSumPhuDe" style="margin:0;color:var(--muted);font-size:15px"></p>
+        <div class="dt-sum-grid">
+          <div class="dt-sum-tile"><b id="dtSumDung">0/20</b><small>Câu trả lời đúng</small></div>
+          <div class="dt-sum-tile"><b id="dtSumSao">⭐ 0 / 0</b><small>Ngôi sao (Thắng / Thua)</small></div>
+          <div class="dt-sum-tile"><b id="dtSumThoiGian">00:00</b><small>Thời gian hoàn thành</small></div>
+          <div class="dt-sum-tile reward"><b id="dtSumThuong">+0p</b><small>Cộng vào Quỹ chơi</small></div>
+        </div>
+        <div id="dtSumGhiChu" style="font-size:13.5px;color:#9a3412;margin-bottom:10px;font-weight:700" class="an"></div>
+        <div id="dtCap20Banner" class="level-banner tt an" style="margin-bottom:16px"></div>
+        <div class="next-row" style="justify-content:center">
+          <button id="nutDtChoiLai" class="btn btn-green" type="button">🏆 Chọn gói Đấu trường mới</button>
+          <button id="nutDtSangLuyenLe" class="btn btn-soft" type="button">📝 Sang luyện từng câu</button>
+        </div>
+      </div>
     </div>
 
     <div class="subjects" id="dsMon"></div>
@@ -379,6 +597,110 @@ let BAT_DAU_BAI_LOCAL = 0;
 let CHO_MC_TIMER = null;
 let DANG_NOP = false;
 
+// Trang thai Dau truong 3 goi cau hoi
+let CHE_DO_TAB = 'dau_truong'; // 'dau_truong' | 'luyen_le'
+let GOI_HIEN_TAI = null;
+let CAU_DT_DA_TRA_LOI = false;
+let GOI_TIMER = null;
+let LAST_SEC_SHOWN = -1;
+let DANG_CHOT_GOI = false;
+let DANG_GOI_API_DT = false;
+
+// Module am thanh countdown thuan Web Audio API (khong tai file audio ngoai)
+const AM_THANH = (() => {
+  let ctx = null;
+  let bat = true;
+  try {
+    const luu = localStorage.getItem('qlc_am_thanh');
+    if (luu === '0') bat = false;
+  } catch {}
+  function damBaoCtx() {
+    if (!bat) return null;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!ctx) ctx = new AC();
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    } catch { return null; }
+  }
+  function phatNot(freq, dur, vol = 0.12, type = 'sine', delay = 0, freqEnd = null) {
+    const c = damBaoCtx();
+    if (!c) return;
+    try {
+      const t0 = c.currentTime + delay;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      if (freqEnd) osc.frequency.exponentialRampToValueAtTime(freqEnd, t0 + dur);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.02);
+    } catch {}
+  }
+  return {
+    laBat() { return bat; },
+    datBat(v) {
+      bat = !!v;
+      try { localStorage.setItem('qlc_am_thanh', bat ? '1' : '0'); } catch {}
+      if (bat) damBaoCtx();
+    },
+    moKhoa() { damBaoCtx(); },
+    tick(cuoi60s = false) {
+      phatNot(cuoi60s ? 920 : 660, 0.035, cuoi60s ? 0.065 : 0.028, 'triangle');
+    },
+    countdownBeep(giayCon) {
+      const f = giayCon <= 3 ? 1180 : giayCon <= 6 ? 980 : 840;
+      phatNot(f, 0.14, 0.16, 'square');
+    },
+    hetGio() {
+      phatNot(520, 0.28, 0.2, 'sawtooth', 0, 310);
+      phatNot(390, 0.45, 0.22, 'sawtooth', 0.28, 220);
+    },
+    moSao() {
+      phatNot(659, 0.1, 0.12, 'triangle', 0);
+      phatNot(987, 0.16, 0.14, 'triangle', 0.09);
+    },
+    dung(coSao = false) {
+      if (coSao) {
+        phatNot(523.25, 0.11, 0.16, 'triangle', 0);
+        phatNot(659.25, 0.11, 0.16, 'triangle', 0.1);
+        phatNot(783.99, 0.12, 0.18, 'triangle', 0.2);
+        phatNot(1046.5, 0.26, 0.2, 'triangle', 0.31);
+      } else {
+        phatNot(587.33, 0.09, 0.13, 'sine', 0);
+        phatNot(880, 0.16, 0.15, 'sine', 0.08);
+      }
+    },
+    sai(coSao = false) {
+      phatNot(coSao ? 240 : 290, 0.16, 0.15, 'sawtooth', 0, coSao ? 140 : 190);
+      if (coSao) phatNot(170, 0.22, 0.16, 'sawtooth', 0.15, 115);
+    },
+  };
+})();
+
+function capNhatNutAmThanh() {
+  const b = $('nutAmThanh');
+  if (!b) return;
+  b.textContent = AM_THANH.laBat() ? '🔊 Âm thanh' : '🔇 Tắt tiếng';
+}
+capNhatNutAmThanh();
+$('nutAmThanh').onclick = () => {
+  AM_THANH.datBat(!AM_THANH.laBat());
+  capNhatNutAmThanh();
+  if (AM_THANH.laBat()) AM_THANH.tick(true);
+};
+
+function dungDongHoGoi() {
+  if (GOI_TIMER) { clearInterval(GOI_TIMER); GOI_TIMER = null; }
+  LAST_SEC_SHOWN = -1;
+}
+
 const BIEU_TUONG_MON = { toan: '📐', lich_su: '🏛️', khoa_hoc: '🔬', xa_hoi: '🌍' };
 const TEN_MON_MAC_DINH = { toan: 'Toán 7', lich_su: 'Lịch sử', khoa_hoc: 'Khoa học', xa_hoi: 'Hiểu biết xã hội' };
 
@@ -457,6 +779,7 @@ async function goiApi(duong, body) {
 
 function hienManMa(loi = '') {
   dungDongHoBai();
+  dungDongHoGoi();
   dungChoMC();
   $('manHoc').classList.add('an');
   $('manMa').classList.remove('an');
@@ -756,6 +1079,7 @@ async function layBaiMoi(giongBaiTruoc = false) {
 async function taiTrangThai() {
   dungChoKhoa();
   dungDongHoBai();
+  dungDongHoGoi();
   dungChoMC();
   try {
     const r = await goiApi('trang-thai');
@@ -765,6 +1089,7 @@ async function taiTrangThai() {
     $('manHoc').classList.remove('an');
     capNhatHeader(r.quy_choi_giay, r.hom_nay);
     veMonVaChuyenDe();
+    capNhatThongTinGoi20UI(r.cap_goi_20 || 1, r.ly_do_cap_goi_20 || '');
 
     const anTatCa = () => {
       $('hopTat').classList.add('an');
@@ -774,17 +1099,21 @@ async function taiTrangThai() {
       $('hopChoMayKhoa').classList.add('an');
       $('theBai').classList.add('an');
       $('thanhKhoaLamBai').classList.add('an');
+      $('tabCheDo').classList.add('an');
+      $('khuDauTruong').classList.add('an');
       $('dsMon').classList.add('an');
       $('dsChuyenDe').classList.add('an');
     };
     anTatCa();
 
     if (!r.bat) {
+      GOI_HIEN_TAI = null;
       $('hopTat').classList.remove('an');
       return;
     }
     if (r.o_nha === false) {
       BAI = null;
+      GOI_HIEN_TAI = null;
       $('nutBatDauLamBai').disabled = true;
       $('nutNop').disabled = true;
       $('ndNgoaiMangNha').textContent = r.ly_do_mang || 'Chỉ được làm bài tập khi máy đang kết nối Wi-Fi ở nhà.';
@@ -802,6 +1131,7 @@ async function taiTrangThai() {
     $('nutNop').disabled = false;
     if (r.quy_choi_dang_choi) {
       BAI = null;
+      GOI_HIEN_TAI = null;
       $('hopDangChoi').classList.remove('an');
       return;
     }
@@ -811,12 +1141,14 @@ async function taiTrangThai() {
     if (batBuoc) {
       if (!cd.bat) {
         BAI = null;
+        GOI_HIEN_TAI = null;
         CHO_KHOA_TU = 0;
         $('hopBatDauKhoa').classList.remove('an');
         return;
       }
       if (!cd.da_xac_nhan_khoa) {
         BAI = null;
+        GOI_HIEN_TAI = null;
         if (!CHO_KHOA_TU) CHO_KHOA_TU = Date.now();
         $('hopChoMayKhoa').classList.remove('an');
         $('ghiChuChoKhoa').classList.toggle('an', Date.now() - CHO_KHOA_TU < 12000);
@@ -827,11 +1159,28 @@ async function taiTrangThai() {
       $('thanhKhoaLamBai').classList.remove('an');
     }
 
-    $('dsMon').classList.remove('an');
-    $('dsChuyenDe').classList.remove('an');
-    $('theBai').classList.remove('an');
-    if (r.bai_hien_tai) veBai(r.bai_hien_tai);
-    else await layBaiMoi(false);
+    $('tabCheDo').classList.remove('an');
+    GOI_HIEN_TAI = r.goi_hien_tai || null;
+    if (GOI_HIEN_TAI) {
+      CHE_DO_TAB = 'dau_truong';
+      hienTab('dau_truong', true);
+      veGoiDangThi(GOI_HIEN_TAI);
+      return;
+    }
+    if (r.goi_vua_chot) {
+      CHE_DO_TAB = 'dau_truong';
+      hienTab('dau_truong', true);
+      veTongKetGoi(r.goi_vua_chot);
+      return;
+    }
+    if (CHE_DO_TAB === 'luyen_le') {
+      hienTab('luyen_le', true);
+      if (r.bai_hien_tai) veBai(r.bai_hien_tai);
+      else await layBaiMoi(false);
+    } else {
+      hienTab('dau_truong', true);
+      hienManChonGoi();
+    }
   } catch (e) {
     if (e.message !== 'sai-ma') hienManMa(e.message);
   }
@@ -858,15 +1207,19 @@ $('nutBatDauLamBai').onclick = async () => {
 };
 
 async function thoatCheDoLamBai(boXacNhan = false) {
-  if (!boXacNhan && BAI && BAI.trang_thai === 'dang_lam') {
+  if (!boXacNhan && GOI_HIEN_TAI) {
+    if (!confirm('Bạn đang thi Đấu trường! Thoát chế độ làm bài sẽ chốt ngay gói hiện tại (nếu đang mở câu có ⭐ Ngôi sao hi vọng sẽ bị trừ điểm sao). Con chắc chắn muốn thoát?')) return;
+  } else if (!boXacNhan && BAI && BAI.trang_thai === 'dang_lam') {
     if (!confirm('Thoát chế độ làm bài sẽ huỷ bài đang làm dở và mở lại các trang học bình thường. Con chắc chắn muốn thoát?')) return;
   }
   dungChoKhoa();
   dungDongHoBai();
+  dungDongHoGoi();
   dungChoMC();
   try {
     await goiApi('ket-thuc-phien', {});
     BAI = null;
+    GOI_HIEN_TAI = null;
     danhThucMayCon();
     await taiTrangThai();
   } catch (e) {
@@ -1100,6 +1453,480 @@ $('nutDoiMa').onclick = () => {
   $('oMaHoc').value = MA_HOC;
   hienManMa('');
 };
+
+// ---------- Logic Dau truong 3 goi cau hoi ----------
+function capNhatThongTinGoi20UI(cap20, lyDo20) {
+  const cap = Number(cap20) || 1;
+  $('dtTagCap20').textContent = `🏆 Thử thách Lv.${cap}`;
+  const note = $('dtLyDoCap20');
+  if (cap >= 2 && lyDo20) {
+    note.textContent = '🚀 ' + lyDo20;
+    note.classList.remove('an');
+  } else if (cap >= 2) {
+    note.textContent = `🚀 Gói 20 phút đang ở độ khó tăng cường Lv.${cap}`;
+    note.classList.remove('an');
+  } else {
+    note.classList.add('an');
+  }
+}
+
+function hienTab(tab, tuDong = false) {
+  if (tab === 'luyen_le' && GOI_HIEN_TAI && !tuDong) {
+    alert('Bạn đang trong trận Đấu trường — hãy hoàn thành hoặc bấm "Nộp sớm" trước khi chuyển sang Luyện từng câu nhé!');
+    return;
+  }
+  CHE_DO_TAB = tab;
+  const laDt = tab === 'dau_truong';
+  $('tabDauTruong').classList.toggle('active', laDt);
+  $('tabDauTruong').classList.toggle('arena', laDt);
+  $('tabLuyenLe').classList.toggle('active', !laDt);
+  $('khuDauTruong').classList.toggle('an', !laDt);
+  $('dsMon').classList.toggle('an', laDt);
+  $('dsChuyenDe').classList.toggle('an', laDt);
+  $('theBai').classList.toggle('an', laDt);
+  if (!laDt) {
+    dungDongHoGoi();
+    if (!BAI && !tuDong) layBaiMoi(false);
+  }
+}
+$('tabDauTruong').onclick = () => {
+  hienTab('dau_truong', false);
+  if (!GOI_HIEN_TAI && $('dtTongKet').classList.contains('an')) hienManChonGoi();
+};
+$('tabLuyenLe').onclick = () => hienTab('luyen_le', false);
+
+function hienManChonGoi() {
+  dungDongHoGoi();
+  GOI_HIEN_TAI = null;
+  CAU_DT_DA_TRA_LOI = false;
+  $('dtChonGoi').classList.remove('an');
+  $('dtDangThi').classList.add('an');
+  $('dtTongKet').classList.add('an');
+  $('loiChonGoi').textContent = '';
+}
+
+function datTrangThaiDtTaiLieu(mo) {
+  $('hopDtTaiLieu').classList.toggle('an', !mo);
+  $('nutDtTaiLieu').setAttribute('aria-expanded', mo ? 'true' : 'false');
+  $('txtNutDtTaiLieu').textContent = mo
+    ? '📖 Ẩn bài học tham khảo (xem miễn phí — không giảm phút thưởng)'
+    : '📖 Xem bài học tham khảo (miễn phí — không giảm phút thưởng)';
+}
+$('nutDtTaiLieu').onclick = () => datTrangThaiDtTaiLieu($('hopDtTaiLieu').classList.contains('an'));
+
+function veDtTaiLieu(tl) {
+  if (!tl || !tl.tieu_de) {
+    $('dtKhuTaiLieu').classList.add('an');
+    return;
+  }
+  $('dtKhuTaiLieu').classList.remove('an');
+  $('dtTlTieuDe').textContent = tl.tieu_de;
+  $('dtTlTomTat').innerHTML = formatToan(tl.tom_tat || '');
+  const ul = $('dtTlDiemChinh');
+  ul.innerHTML = '';
+  for (const d of (tl.diem_chinh || [])) {
+    const li = document.createElement('li');
+    li.innerHTML = formatToan(d);
+    ul.appendChild(li);
+  }
+  const ex = $('dtTlViDu');
+  if (tl.vi_du) {
+    ex.innerHTML = formatToan(tl.vi_du);
+    ex.classList.remove('an');
+  } else {
+    ex.classList.add('an');
+  }
+  datTrangThaiDtTaiLieu(false);
+}
+
+function capNhatHudGoi(g, flashDir = '') {
+  const capTxt = g.loai_goi === 'goi_20' ? ` · Lv.${g.cap_goi_20 || 1}` : '';
+  $('dtTenGoiHud').textContent = `${g.ten_goi}${capTxt}`;
+  $('dtTienDoTxt').textContent = `Câu ${g.cau_so} / ${g.tong_cau} (Đúng ${g.so_dung || 0})`;
+  const pct = Math.min(100, Math.round(((g.so_cau_da_lam || 0) * 100) / Math.max(1, g.tong_cau || 20)));
+  $('dtTienDoFill').style.width = pct + '%';
+  $('dtDiemTxt').textContent = fmtGiay(g.diem_giay || 0);
+  $('dtSaoTxt').textContent = `${g.sao_con_lai}/${g.toi_da_sao || 2}`;
+  if (flashDir) {
+    const p = $('dtDiemPill');
+    p.classList.remove('up', 'down');
+    void p.offsetWidth;
+    p.classList.add(flashDir);
+    setTimeout(() => p.classList.remove('up', 'down'), 600);
+  }
+}
+
+function batDongHoGoi(hetGioServerMs) {
+  dungDongHoGoi();
+  const hetLocal = hetGioServerMs - LECH_GIO;
+  const el = $('dtDongHo');
+  const tickRender = () => {
+    const conMs = hetLocal - Date.now();
+    const conGiay = Math.max(0, Math.ceil(conMs / 1000));
+    el.textContent = fmtGiay(conGiay);
+    el.classList.toggle('warn', conGiay <= 60 && conGiay > 10);
+    el.classList.toggle('danger', conGiay <= 10);
+
+    if (conGiay !== LAST_SEC_SHOWN) {
+      const prev = LAST_SEC_SHOWN;
+      LAST_SEC_SHOWN = conGiay;
+      if (prev !== -1) {
+        if (conGiay === 0) {
+          AM_THANH.hetGio();
+        } else if (conGiay <= 10) {
+          AM_THANH.countdownBeep(conGiay);
+        } else if (conGiay <= 60) {
+          AM_THANH.tick(true);
+        } else {
+          AM_THANH.tick(false);
+        }
+      }
+    }
+
+    if (conGiay <= 0 && !DANG_CHOT_GOI && GOI_HIEN_TAI) {
+      dungDongHoGoi();
+      ketThucGoi(true);
+    }
+  };
+  tickRender();
+  GOI_TIMER = setInterval(tickRender, 250);
+}
+
+function veManChoDatSao(g) {
+  CAU_DT_DA_TRA_LOI = false;
+  $('dtChoSao').classList.remove('an');
+  $('dtCauHoi').classList.add('an');
+  $('loiMoCau').textContent = '';
+  const thuong = g.thuong_cau_giay || 30;
+  $('dtTieuDeChoSao').textContent = `Câu ${g.cau_so} / ${g.tong_cau} — Sẵn sàng mở đề?`;
+  const nutSao = $('nutMoCauSao');
+  const nutThuong = $('nutMoCauThuong');
+  if ((g.sao_con_lai || 0) > 0) {
+    $('dtStarStageIcon').textContent = '⭐';
+    $('dtMoTaChoSao').innerHTML = `Đặt <b>⭐ Ngôi sao hi vọng</b> <b>TRƯỚC khi xem đề</b>: trả lời đúng nhận <b>+${thuong * 2}s (×2)</b>, sai hoặc hết giờ bị trừ <b>−${thuong}s</b>!`;
+    nutSao.classList.remove('an');
+    nutSao.disabled = false;
+    nutSao.textContent = `⭐ Đặt Ngôi sao hi vọng (còn ${g.sao_con_lai} ⭐ · +${thuong * 2}s / −${thuong}s)`;
+    nutThuong.textContent = `Mở câu thường (+${thuong}s) →`;
+  } else {
+    $('dtStarStageIcon').textContent = '🎯';
+    $('dtMoTaChoSao').textContent = `Đã dùng hết ${g.toi_da_sao || 2} Ngôi sao hi vọng — bấm mở câu tiếp theo để tiếp tục ghi điểm (+${thuong}s/câu)!`;
+    nutSao.classList.add('an');
+    nutThuong.textContent = `Mở câu ${g.cau_so}/${g.tong_cau} →`;
+  }
+  nutThuong.disabled = false;
+}
+
+function veCauDauTruong(g) {
+  const c = g.cau_hien_tai;
+  if (!c) {
+    veManChoDatSao(g);
+    return;
+  }
+  CAU_DT_DA_TRA_LOI = false;
+  $('dtChoSao').classList.add('an');
+  $('dtCauHoi').classList.remove('an');
+  $('dtPhanHoi').className = 'fb an';
+  $('dtPhanHoi').innerHTML = '';
+  $('dtGhiChuPhim').classList.remove('an');
+
+  const thuong = g.thuong_cau_giay || 30;
+  const bSao = $('dtBadgeSao');
+  if (c.co_sao) {
+    bSao.textContent = `⭐ NGÔI SAO HI VỌNG — Đúng +${thuong * 2}s / Sai −${thuong}s`;
+    bSao.classList.remove('an');
+  } else {
+    bSao.classList.add('an');
+  }
+
+  const maMon = c.mon || 'toan';
+  $('dtNhanMon').textContent = `${BIEU_TUONG_MON[maMon] || '📚'} ${c.ten_mon || TEN_MON_MAC_DINH[maMon] || 'Toán 7'}`;
+  $('dtNhanMon').className = 'tag mon-' + maMon;
+  $('dtNhanCD').textContent = c.ten_chuyen_de || c.chuyen_de;
+  $('dtNhanDoKho').textContent = nhanDoKhoHoc(c.do_kho);
+  $('dtNhanDoKho').className = 'tag ' + lopDoKhoHoc(c.do_kho);
+  if (g.loai_goi === 'goi_20') {
+    $('dtNhanCap20').textContent = `Lv.${g.cap_goi_20 || 1}`;
+    $('dtNhanCap20').classList.remove('an');
+  } else {
+    $('dtNhanCap20').classList.add('an');
+  }
+  $('dtThuongCauTag').textContent = c.co_sao ? `⭐ +${thuong * 2}s / −${thuong}s` : `+${thuong}s`;
+
+  veDtTaiLieu(c.tai_lieu);
+  $('dtNoiDungDe').innerHTML = formatToan(c.de_bai || '');
+  const svgBox = $('dtKhungSvg');
+  if (c.svg) {
+    svgBox.innerHTML = c.svg;
+    svgBox.classList.remove('an');
+  } else {
+    svgBox.innerHTML = '';
+    svgBox.classList.add('an');
+  }
+
+  const luoi = $('dtLuoiChon');
+  luoi.innerHTML = '';
+  for (const opt of (c.lua_chon || [])) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mc-btn';
+    btn.dataset.dtId = opt.id;
+    btn.innerHTML = `<span class="mc-letter">${escapeHtml(opt.id)}</span><span>${formatToan(opt.text)}</span>`;
+    btn.onclick = () => traLoiCauGoi(opt.id);
+    luoi.appendChild(btn);
+  }
+}
+
+function veGoiDangThi(g) {
+  GOI_HIEN_TAI = g;
+  $('dtChonGoi').classList.add('an');
+  $('dtTongKet').classList.add('an');
+  $('dtDangThi').classList.remove('an');
+  capNhatHudGoi(g);
+  batDongHoGoi(g.het_gio_luc);
+  if (g.trang_thai_cau === 'dang_tra_loi' && g.cau_hien_tai) {
+    veCauDauTruong(g);
+  } else {
+    veManChoDatSao(g);
+  }
+}
+
+function veTongKetGoi(tk) {
+  dungDongHoGoi();
+  GOI_HIEN_TAI = null;
+  CAU_DT_DA_TRA_LOI = false;
+  $('dtChonGoi').classList.add('an');
+  $('dtDangThi').classList.add('an');
+  $('dtTongKet').classList.remove('an');
+
+  if (tk.quy_choi_giay !== undefined || tk.hom_nay) {
+    capNhatHeader(tk.quy_choi_giay, tk.hom_nay, (tk.giay_cong || 0) > 0);
+  }
+  if (tk.cap_goi_20_moi) {
+    capNhatThongTinGoi20UI(tk.cap_goi_20_moi, tk.ly_do_cap_goi_20 || '');
+    if (TRANG_THAI) {
+      TRANG_THAI.cap_goi_20 = tk.cap_goi_20_moi;
+      TRANG_THAI.ly_do_cap_goi_20 = tk.ly_do_cap_goi_20 || '';
+    }
+  }
+
+  const lyDoMap = {
+    hoan_thanh: 'Bạn đã hoàn thành đủ 20 câu hỏi!',
+    het_gio: '⏰ Đã hết 10 phút — hệ thống đã tự động chốt kết quả!',
+    nop_som: 'Đã nộp sớm và chốt thưởng vào Quỹ chơi!',
+    thoat_phien: 'Đã tự động chốt gói khi thoát chế độ làm bài.',
+  };
+  const capTxt = tk.loai_goi === 'goi_20' ? ` (Lv.${tk.cap_goi_20 || 1})` : '';
+  $('dtSumIcon').textContent = (tk.so_dung >= 18) ? '🏆' : (tk.so_dung >= 12) ? '🎉' : '💪';
+  $('dtSumTieuDe').textContent = `Tổng kết ${tk.ten_goi}${capTxt}`;
+  $('dtSumPhuDe').textContent = lyDoMap[tk.ly_do_ket_thuc] || 'Đã chốt kết quả gói Đấu trường!';
+  $('dtSumDung').textContent = `${tk.so_dung || 0}/${tk.tong_cau || 20}`;
+  $('dtSumSao').textContent = `⭐ +${tk.sao_thang || 0} / −${tk.sao_thua || 0}`;
+  $('dtSumThoiGian').textContent = fmtGiay(tk.tong_thoi_gian_giay || 0);
+  $('dtSumThuong').textContent = `+${fmtPhutDayDu(tk.giay_cong || 0)}`;
+
+  const ghiChu = [];
+  if (tk.mat_sao_dang_mo) ghiChu.push('Câu đang mở có ⭐ Ngôi sao hi vọng chưa kịp trả lời nên đã bị trừ điểm sao.');
+  if (tk.cham_tran) ghiChu.push(`Tổng điểm gói là +${fmtPhutDayDu(tk.diem_giay)}, đã kẹp theo trần thưởng ngày còn lại (+${fmtPhutDayDu(tk.giay_cong)}).`);
+  const gEl = $('dtSumGhiChu');
+  if (ghiChu.length) {
+    gEl.textContent = ghiChu.join(' ');
+    gEl.classList.remove('an');
+  } else {
+    gEl.classList.add('an');
+  }
+
+  const bCap = $('dtCap20Banner');
+  if (tk.thay_doi_cap_goi_20) {
+    bCap.className = 'level-banner ' + (tk.thay_doi_cap_goi_20.huong === 'tang' ? 'tt' : 'down');
+    bCap.textContent = (tk.thay_doi_cap_goi_20.huong === 'tang' ? '🚀 XUẤT SẮC! Gói 20 phút: ' : '💪 Gói 20 phút: ') + tk.thay_doi_cap_goi_20.ly_do;
+    bCap.classList.remove('an');
+  } else {
+    bCap.classList.add('an');
+  }
+
+  if ((tk.giay_cong || 0) > 0 || (tk.so_dung || 0) >= 15) {
+    banPhaoHoa();
+    AM_THANH.dung(true);
+  }
+}
+
+async function batDauGoi(loaiGoi) {
+  if (DANG_GOI_API_DT) return;
+  AM_THANH.moKhoa();
+  DANG_GOI_API_DT = true;
+  $('loiChonGoi').textContent = '';
+  document.querySelectorAll('[data-goi]').forEach((b) => { b.disabled = true; });
+  try {
+    const r = await goiApi('goi/bat-dau', { goi: loaiGoi });
+    if (r.now) LECH_GIO = r.now - Date.now();
+    veGoiDangThi(r.goi);
+  } catch (e) {
+    if (e.message !== 'sai-ma') {
+      if (e.status === 409 && e.data && e.data.goi_hien_tai) {
+        veGoiDangThi(e.data.goi_hien_tai);
+      } else if (e.status === 403 || e.status === 409 || e.status === 423) {
+        await taiTrangThai();
+      } else {
+        $('loiChonGoi').textContent = e.message;
+      }
+    }
+  } finally {
+    DANG_GOI_API_DT = false;
+    document.querySelectorAll('[data-goi]').forEach((b) => { b.disabled = false; });
+  }
+}
+
+document.querySelectorAll('[data-goi]').forEach((b) => {
+  b.onclick = () => batDauGoi(b.dataset.goi);
+});
+
+async function moCauTiep(datSao) {
+  if (!GOI_HIEN_TAI || DANG_GOI_API_DT) return;
+  AM_THANH.moKhoa();
+  if (datSao) AM_THANH.moSao();
+  DANG_GOI_API_DT = true;
+  $('nutMoCauSao').disabled = true;
+  $('nutMoCauThuong').disabled = true;
+  $('loiMoCau').textContent = '';
+  try {
+    const r = await goiApi('goi/mo-cau', { goi_id: GOI_HIEN_TAI.goi_id, dat_sao: !!datSao });
+    if (r.now) LECH_GIO = r.now - Date.now();
+    if (r.da_ket_thuc && r.tong_ket) {
+      veTongKetGoi(r.tong_ket);
+      return;
+    }
+    GOI_HIEN_TAI = r.goi;
+    capNhatHudGoi(GOI_HIEN_TAI);
+    veCauDauTruong(GOI_HIEN_TAI);
+  } catch (e) {
+    if (e.message !== 'sai-ma') {
+      if (e.status === 403 || e.status === 409 || e.status === 423) {
+        await taiTrangThai();
+      } else {
+        $('loiMoCau').textContent = e.message;
+        $('nutMoCauSao').disabled = false;
+        $('nutMoCauThuong').disabled = false;
+      }
+    }
+  } finally {
+    DANG_GOI_API_DT = false;
+  }
+}
+$('nutMoCauSao').onclick = () => moCauTiep(true);
+$('nutMoCauThuong').onclick = () => moCauTiep(false);
+
+async function traLoiCauGoi(chonId) {
+  if (!GOI_HIEN_TAI || CAU_DT_DA_TRA_LOI || DANG_GOI_API_DT) return;
+  AM_THANH.moKhoa();
+  DANG_GOI_API_DT = true;
+  CAU_DT_DA_TRA_LOI = true;
+  document.querySelectorAll('[data-dt-id]').forEach((b) => { b.disabled = true; });
+  try {
+    const r = await goiApi('goi/tra-loi', { goi_id: GOI_HIEN_TAI.goi_id, lua_chon_id: chonId });
+    if (r.now) LECH_GIO = r.now - Date.now();
+    if (r.het_gio && r.tong_ket && r.dung === undefined) {
+      AM_THANH.hetGio();
+      veTongKetGoi(r.tong_ket);
+      return;
+    }
+
+    // To mau dap an dung / sai
+    document.querySelectorAll('[data-dt-id]').forEach((b) => {
+      const id = b.dataset.dtId;
+      if (id === r.dap_an_dung_id) b.classList.add('correct');
+      else if (id === chonId && !r.dung) b.classList.add('wrong');
+    });
+
+    if (r.dung) AM_THANH.dung(!!r.co_sao);
+    else AM_THANH.sai(!!r.co_sao);
+
+    if (r.hom_nay) capNhatHeader(r.quy_choi_giay, r.hom_nay);
+    if (r.da_ket_thuc && r.tong_ket) {
+      const deltaTxt = r.delta_giay > 0 ? `+${r.delta_giay}s` : r.delta_giay < 0 ? `${r.delta_giay}s` : '+0s';
+      const fb = $('dtPhanHoi');
+      fb.className = 'fb ' + (r.dung ? 'ok' : 'done0');
+      fb.innerHTML = `<div class="fb-title"><span>${r.dung ? (r.co_sao ? '⭐ TRÚNG NGÔI SAO HI VỌNG!' : '🎉 Chính xác!') : (r.co_sao ? '💥 Trượt Ngôi sao hi vọng!' : 'Chưa đúng rồi!')} (${escapeHtml(deltaTxt)})</span><span>Đáp án: ${escapeHtml(r.dap_an_hien_thi || r.dap_an_dung_id)}</span></div>` +
+        `<div class="solution"><b>Lời giải ngắn</b>${formatToan(r.loi_giai || '')}</div>` +
+        `<div class="next-row"><button class="btn btn-green" id="nutDtXemTongKet" type="button">🏆 Xem bảng tổng kết →</button></div>`;
+      $('dtGhiChuPhim').classList.add('an');
+      const tkChot = r.tong_ket;
+      $('nutDtXemTongKet').onclick = () => veTongKetGoi(tkChot);
+      $('nutDtXemTongKet').focus();
+      dungDongHoGoi();
+      GOI_HIEN_TAI = null;
+      return;
+    }
+
+    GOI_HIEN_TAI = r.goi;
+    capNhatHudGoi(GOI_HIEN_TAI, r.delta_giay > 0 ? 'up' : r.delta_giay < 0 ? 'down' : '');
+    const deltaTxt = r.delta_giay > 0 ? `+${r.delta_giay}s` : r.delta_giay < 0 ? `${r.delta_giay}s` : '+0s';
+    const fb = $('dtPhanHoi');
+    fb.className = 'fb ' + (r.dung ? 'ok' : 'done0');
+    fb.innerHTML = `<div class="fb-title"><span>${r.dung ? (r.co_sao ? '⭐ TRÚNG NGÔI SAO HI VỌNG!' : '🎉 Chính xác!') : (r.co_sao ? '💥 Trượt Ngôi sao hi vọng!' : 'Chưa đúng rồi!')} (${escapeHtml(deltaTxt)})</span><span>Đáp án: ${escapeHtml(r.dap_an_hien_thi || r.dap_an_dung_id)}</span></div>` +
+      `<div class="solution"><b>Lời giải ngắn</b>${formatToan(r.loi_giai || '')}</div>` +
+      `<div class="next-row"><button class="btn btn-primary" id="nutDtCauTiep" type="button">Câu tiếp theo (${GOI_HIEN_TAI.cau_so}/${GOI_HIEN_TAI.tong_cau}) →</button></div>`;
+    $('dtGhiChuPhim').classList.add('an');
+    $('nutDtCauTiep').onclick = () => veManChoDatSao(GOI_HIEN_TAI);
+    $('nutDtCauTiep').focus();
+  } catch (e) {
+    CAU_DT_DA_TRA_LOI = false;
+    if (e.message !== 'sai-ma') {
+      if (e.status === 403 || e.status === 409 || e.status === 423) {
+        await taiTrangThai();
+      } else {
+        $('dtPhanHoi').className = 'fb err';
+        $('dtPhanHoi').textContent = e.message;
+        document.querySelectorAll('[data-dt-id]').forEach((b) => { b.disabled = false; });
+      }
+    }
+  } finally {
+    DANG_GOI_API_DT = false;
+  }
+}
+
+async function ketThucGoi(doHetGio = false) {
+  if (!GOI_HIEN_TAI || DANG_CHOT_GOI) return;
+  if (!doHetGio) {
+    const canhBaoSao = GOI_HIEN_TAI.trang_thai_cau === 'dang_tra_loi' && GOI_HIEN_TAI.cau_hien_tai && GOI_HIEN_TAI.cau_hien_tai.co_sao
+      ? ' Câu đang mở có ⭐ Ngôi sao hi vọng sẽ bị tính sai (trừ điểm sao).'
+      : '';
+    if (!confirm(`Nộp gói Đấu trường sớm và nhận thưởng các câu đã làm đúng?${canhBaoSao}`)) return;
+  }
+  DANG_CHOT_GOI = true;
+  dungDongHoGoi();
+  try {
+    const r = await goiApi('goi/ket-thuc', { goi_id: GOI_HIEN_TAI.goi_id });
+    if (r.now) LECH_GIO = r.now - Date.now();
+    if (r.tong_ket) veTongKetGoi(r.tong_ket);
+    else hienManChonGoi();
+  } catch (e) {
+    if (e.message !== 'sai-ma') {
+      await taiTrangThai();
+    }
+  } finally {
+    DANG_CHOT_GOI = false;
+  }
+}
+$('nutNopGoiSom').onclick = () => ketThucGoi(false);
+$('nutDtChoiLai').onclick = () => hienManChonGoi();
+$('nutDtSangLuyenLe').onclick = () => hienTab('luyen_le', false);
+
+// Phim tat 1/2/3/4 hoac A/B/C/D khi dang lam cau trac nghiem Dau truong
+document.addEventListener('keydown', (e) => {
+  if (CHE_DO_TAB !== 'dau_truong' || !GOI_HIEN_TAI) return;
+  const tag = (e.target && e.target.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if ($('dtCauHoi').classList.contains('an')) return;
+  if (!CAU_DT_DA_TRA_LOI && !DANG_GOI_API_DT) {
+    const mapKey = { '1': 'A', '2': 'B', '3': 'C', '4': 'D', a: 'A', b: 'B', c: 'C', d: 'D' };
+    const chon = mapKey[String(e.key || '').toLowerCase()];
+    if (chon) {
+      e.preventDefault();
+      traLoiCauGoi(chon);
+    }
+  }
+});
 
 // Khoi dong: lay ?ma= tu URL hoac localStorage
 (function init() {

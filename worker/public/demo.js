@@ -130,6 +130,12 @@
       { luc: now - 14 * p, mon: 'lich_su', ten_mon: 'Lịch sử', chuyen_de: 'ls_viet_nam', ten_chuyen_de: 'Lịch sử Việt Nam', muc_do: 'van_dung', thoi_gian_giay: 29, dung: true, goi_y: 0, qua_nhanh: false, phut_thuong: 2 },
       { luc: now - 20 * p, mon: 'xa_hoi', ten_mon: 'Hiểu biết xã hội', chuyen_de: 'xh_dia_ly', ten_chuyen_de: 'Địa lý Việt Nam & Thế giới', muc_do: 'van_dung', thoi_gian_giay: 36, dung: true, goi_y: 1, qua_nhanh: false, phut_thuong: 1 },
     ],
+    cap_goi_20: 2,
+    ly_do_cap_goi_20: 'Tự nâng lên Lv.2 vì giải siêu nhanh 19/20 trong 4p35s (TB 14s/câu)',
+    lich_su_goi: [
+      { goi_id: 'demo-g1', luc: now - 12 * p, loai_goi: 'goi_20', ten_goi: 'Gói 20 phút', muc_do: 'thu_thach', cap_goi_20: 1, so_dung: 19, so_sai: 1, tong_cau: 20, sao_thang: 2, sao_thua: 0, tong_thoi_gian_giay: 275, diem_giay: 1260, giay_cong: 1200, cham_tran: true, ly_do_ket_thuc: 'hoan_thanh' },
+      { goi_id: 'demo-g2', luc: now - 75 * p, loai_goi: 'goi_15', ten_goi: 'Gói 15 phút', muc_do: 'nang_cao', cap_goi_20: null, so_dung: 17, so_sai: 3, tong_cau: 20, sao_thang: 1, sao_thua: 1, tong_thoi_gian_giay: 412, diem_giay: 765, giay_cong: 765, cham_tran: false, ly_do_ket_thuc: 'hoan_thanh' },
+    ],
     danh_sach_mon: HOC_MON,
     danh_sach_chuyen_de: HOC_CD,
   };
@@ -220,6 +226,8 @@
     if (duong === 'hoc-bo/cai-dat') {
       Object.assign(HOC.cau_hinh, body);
       if (body.doi_ma_hoc) { HOC.cau_hinh.ma_hoc = 'DM' + String(Math.floor(1000 + Math.random() * 8999)); HOC.link_hoc = location.origin + '/hoc?ma=' + HOC.cau_hinh.ma_hoc; }
+      if (body.dat_lai_cap_goi_20 === true) { HOC.cap_goi_20 = 1; HOC.ly_do_cap_goi_20 = 'Bố mẹ đặt lại về Lv.1'; }
+      else if (Number.isInteger(Number(body.cap_goi_20))) { HOC.cap_goi_20 = Number(body.cap_goi_20); HOC.ly_do_cap_goi_20 = 'Bố mẹ điều chỉnh lên Lv.' + HOC.cap_goi_20; }
       const c = HOC.cau_hinh;
       const m = HOC.mang_may;
       const okWifi = !c.chi_hoc_o_nha || !c.wifi_cho_phep.length || c.wifi_cho_phep.some((w) => w.toLowerCase() === m.wifi_ssid.toLowerCase());

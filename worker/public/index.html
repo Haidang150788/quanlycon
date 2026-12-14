@@ -167,6 +167,9 @@ label.ck small{display:block;color:var(--mo)}
 .hoc-lydo{font-size:11.5px;color:#1d4ed8;margin-top:3px}
 .hoc-ls-hang{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--vien);font-size:12.5px}
 .hoc-ls-hang:first-child{border-top:0}
+.hoc-dt-box{margin-bottom:10px;border:1px solid rgba(124,58,237,.35);border-radius:12px;padding:10px 12px;background:rgba(124,58,237,.05)}
+.hoc-dt-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.hoc-dt-lv{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:800;background:linear-gradient(135deg,#6d28d9,#d97706);color:#fff}
 .hoc-o4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .hoc-o4 label{font-size:12px;color:var(--mo);display:block}
 .hoc-o4 input,.hoc-o4 select{width:100%;margin-top:4px;font:inherit;color:var(--chu);background:var(--nen);border:1px solid var(--vien);border-radius:10px;padding:8px}
@@ -301,6 +304,20 @@ label.ck small{display:block;color:var(--mo)}
       <summary style="cursor:pointer;font-weight:600;font-size:13px">10 bài làm gần nhất (<span id="hocDemLs">0</span>)</summary>
       <div id="hocLichSuDs" style="margin-top:6px"></div>
     </details>
+    <div id="hocDauTruongBox" class="hoc-dt-box">
+      <div class="hoc-dt-head">
+        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+          <b style="font-size:13.5px">🏆 Đấu trường gói 20 câu</b>
+          <span id="hocCapGoi20Badge" class="hoc-dt-lv">Gói 20p · Lv.1</span>
+        </div>
+        <button class="nut-phu" id="nutDatLaiCap20" type="button" style="padding:5px 10px;font-size:12px">Đặt lại Lv.1</button>
+      </div>
+      <div id="hocLyDoCap20" style="font-size:12px;color:var(--mo);margin-bottom:6px">Gói 20 phút tự tăng độ khó khi con đạt 20/20 hoặc ≥18/20 trong ≤5 phút.</div>
+      <details id="hocLichSuGoiWrap" class="an" style="border-top:1px solid var(--vien);padding-top:6px">
+        <summary style="cursor:pointer;font-weight:600;font-size:12.5px">10 gói Đấu trường gần nhất (<span id="hocDemGoi">0</span>)</summary>
+        <div id="hocLichSuGoiDs" style="margin-top:6px"></div>
+      </details>
+    </div>
     <div style="font-size:13px;color:var(--mo);margin-bottom:5px">Link học bài cho con (Mã học: <code id="hocMaHien" style="font-size:14px;font-weight:700;color:var(--chu)">—</code> · không dùng PIN bố mẹ):</div>
     <div class="hoc-link-row">
       <input type="text" id="hocLink" readonly onclick="this.select()">
@@ -1183,6 +1200,60 @@ function veHoc(giuForm) {
     $('hocLichSuWrap').classList.add('an');
   }
 
+  // Dau truong goi 20 cau (cap_goi_20 + 10 goi gan nhat)
+  const cap20 = Number(H.cap_goi_20) || 1;
+  $('hocCapGoi20Badge').textContent = `Gói 20p · Lv.${cap20}`;
+  $('hocLyDoCap20').textContent = H.ly_do_cap_goi_20
+    ? '↳ ' + H.ly_do_cap_goi_20
+    : 'Gói 20 phút tự tăng độ khó khi con đạt 20/20 hoặc ≥18/20 trong ≤5 phút.';
+  $('nutDatLaiCap20').disabled = cap20 <= 1;
+  const dsGoi = (H.lich_su_goi || []).slice(0, 10);
+  const goiBox = $('hocLichSuGoiDs');
+  goiBox.innerHTML = '';
+  $('hocDemGoi').textContent = String(dsGoi.length);
+  if (dsGoi.length) {
+    $('hocLichSuGoiWrap').classList.remove('an');
+    const fmtTgGoi = (s) => {
+      const n = Math.max(0, Math.round(Number(s) || 0));
+      const m = Math.floor(n / 60), g = n % 60;
+      return m > 0 ? `${m}p${String(g).padStart(2, '0')}s` : `${g}s`;
+    };
+    const fmtThuongGoi = (s) => {
+      const n = Math.max(0, Math.round(Number(s) || 0));
+      if (n === 0) return '+0p';
+      const m = Math.floor(n / 60), g = n % 60;
+      if (g === 0) return `+${m}p`;
+      return m > 0 ? `+${m}p${g}s` : `+${g}s`;
+    };
+    for (const g of dsGoi) {
+      const row = document.createElement('div');
+      row.className = 'hoc-ls-hang';
+      const trai = document.createElement('div');
+      const capTag = g.loai_goi === 'goi_20' ? ` Lv.${g.cap_goi_20 || 1}` : '';
+      const bGio = document.createElement('b');
+      bGio.textContent = fmtGioPhut(g.luc);
+      trai.appendChild(bGio);
+      trai.appendChild(document.createTextNode(` · ${g.ten_goi || g.loai_goi}${capTag}`));
+      const sub = document.createElement('div');
+      sub.style.fontSize = '11.5px';
+      sub.style.color = 'var(--mo)';
+      sub.textContent = `Đúng ${g.so_dung || 0}/${g.tong_cau || 20} · ⭐+${g.sao_thang || 0}/−${g.sao_thua || 0} · ${fmtTgGoi(g.tong_thoi_gian_giay)}`;
+      trai.appendChild(sub);
+
+      const phai = document.createElement('span');
+      phai.style.fontWeight = '700';
+      phai.style.whiteSpace = 'nowrap';
+      phai.style.color = (g.giay_cong || 0) > 0 ? 'var(--xanh)' : 'var(--mo)';
+      phai.textContent = fmtThuongGoi(g.giay_cong);
+
+      row.appendChild(trai);
+      row.appendChild(phai);
+      goiBox.appendChild(row);
+    }
+  } else {
+    $('hocLichSuGoiWrap').classList.add('an');
+  }
+
   const cdLm = H.che_do_lam_bai || {};
   if (cdLm.bat) {
     $('hocKhoaBanner').classList.remove('an');
@@ -1339,6 +1410,15 @@ async function dayTatCaDoKho(cap, ten) {
 }
 $('nutHocDayNangCao').onclick = () => dayTatCaDoKho('nang_cao', '🔥 Nâng cao');
 $('nutHocDayThuThach').onclick = () => dayTatCaDoKho('thu_thach', '🏆 Thử thách');
+$('nutDatLaiCap20').onclick = async () => {
+  if (!H) return;
+  if (!confirm('Đặt lại độ khó Gói 20 phút về Lv.1?')) return;
+  try {
+    H = await api('hoc-bo/cai-dat', { ...H.cau_hinh, dat_lai_cap_goi_20: true });
+    veHoc(false);
+    toast('Đã đặt lại Gói 20 phút về Lv.1');
+  } catch (e) { if (e.message !== 'chua-dang-nhap') toast(e.message); }
+};
 $('nutHocMoKhoa').onclick = async () => {
   try {
     H = await api('hoc-bo/mo-khoa-lam-bai', {});
