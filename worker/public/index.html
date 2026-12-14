@@ -140,6 +140,26 @@ label.ck small{display:block;color:var(--mo)}
 .hoc-mon-tag.lich_su{background:rgba(180,83,9,.14);color:#92400e}
 .hoc-mon-tag.khoa_hoc{background:rgba(15,118,110,.14);color:#115e59}
 .hoc-mon-tag.xa_hoi{background:rgba(124,58,237,.13);color:#5b21b6}
+.hoc-mon-tag.tuoi_moi_lon{background:rgba(13,148,136,.15);color:#0f766e}
+.tml-bo-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.tml-chart-14{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;align-items:end;background:var(--nen);border:1px solid var(--vien);border-radius:10px;padding:10px 6px 8px;margin-bottom:10px;min-height:92px}
+.tml-day-col{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.tml-day-bar{width:100%;max-width:16px;border-radius:5px 5px 2px 2px;background:var(--vien);transition:height .2s}
+.tml-day-ico{font-size:13px;line-height:1}
+.tml-day-lbl{font-size:9.5px;color:var(--mo);white-space:nowrap}
+.tml-chuoi-warn{background:rgba(220,38,38,.12);border:1px solid rgba(220,38,38,.4);color:#b91c1c;border-radius:10px;padding:8px 10px;font-size:12.5px;font-weight:700;margin-bottom:10px}
+.tml-bo-sub{border:1px solid var(--vien);border-radius:11px;padding:10px 11px;background:var(--nen);margin-bottom:10px}
+.tml-bo-msg{border-top:1px solid var(--vien);padding:9px 0}
+.tml-bo-msg:first-child{border-top:0;padding-top:0}
+.tml-bo-msg-hd{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;color:var(--mo);margin-bottom:4px}
+.tml-bo-msg-nd{font-size:13.5px;white-space:pre-wrap;line-height:1.45;margin-bottom:6px}
+.tml-bo-msg-rp{background:rgba(22,163,74,.1);border:1px solid rgba(22,163,74,.35);border-radius:8px;padding:6px 8px;font-size:12.5px;margin-bottom:6px;white-space:pre-wrap}
+.tml-bo-rp-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tml-bo-rp-row input{flex:1;min-width:140px;font:inherit;font-size:13px;color:var(--chu);background:var(--the);border:1px solid var(--vien);border-radius:8px;padding:7px 9px}
+.tml-bo-rp-row button{padding:7px 10px;font-size:12px}
+.tml-alert-ok{background:rgba(22,163,74,.12);border:1px solid rgba(22,163,74,.35);color:#15803d;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700}
+.tml-alert-red{background:rgba(220,38,38,.12);border:1px solid rgba(220,38,38,.45);color:#b91c1c;border-radius:10px;padding:9px 10px;font-size:13px;margin-top:6px}
+.tml-badge-unread{display:inline-flex;align-items:center;justify-content:center;padding:2px 8px;border-radius:99px;background:#dc2626;color:#fff;font-size:11.5px;font-weight:800}
 .hoc-tyle-box{background:var(--nen);border:1px solid var(--vien);border-radius:10px;padding:9px 11px;margin:8px 0 10px;font-size:13px}
 .hoc-tyle-box input[type=range]{width:100%;margin-top:6px;accent-color:var(--cam)}
 .hoc-yeu{background:var(--cam-nhat);border:1px solid var(--cam);border-radius:9px;padding:8px 10px;font-size:13px;margin-bottom:10px}
@@ -401,6 +421,37 @@ label.ck small{display:block;color:var(--mo)}
       <div class="loi" id="loiHoc"></div>
       <button class="nut-cam" id="nutHocLuu" type="button" style="width:100%">Lưu cài đặt bài tập</button>
     </details>
+  </section>
+
+  <section class="the" id="theTamLy">
+    <div class="tml-bo-head">
+      <h2 style="margin:0">🧭 Đồng hành tuổi mới lớn</h2>
+      <span id="tmlBadgeHomNay" class="hoc-badge chua-co">Chưa check-in hôm nay</span>
+    </div>
+    <div id="tmlChuoiCanhBao" class="tml-chuoi-warn an"></div>
+    <div style="font-size:12.5px;color:var(--mo);margin-bottom:6px">Biểu đồ tâm trạng 14 ngày gần nhất (nhìn nhanh trong 2 giây):</div>
+    <div id="tmlChart14" class="tml-chart-14"></div>
+
+    <div class="tml-bo-sub">
+      <div class="tml-bo-head" style="margin-bottom:6px">
+        <b style="font-size:13.5px">✉️ Hộp thư riêng Bố – Con</b>
+        <span id="tmlBadgeChuaDoc" class="tml-badge-unread an">0 tin mới</span>
+      </div>
+      <div id="tmlDsTinBo"><div style="font-size:12.5px;color:var(--mo)">Chưa có tin nhắn nào từ con.</div></div>
+    </div>
+
+    <div class="tml-bo-sub" style="margin-bottom:0">
+      <div class="cong-tac" style="margin-bottom:8px">
+        <div>
+          <b>🩺 Góc hỏi đáp khoa học tuổi teen</b>
+          <small id="tmlLuotHoiTuan">Tuần này: 0 lượt hỏi · Bố không xem câu hỏi bình thường của con</small>
+        </div>
+        <label class="sw"><input type="checkbox" id="tmlBatHoiTeen" checked><span></span></label>
+      </div>
+      <div id="tmlCanhBaoBox">
+        <div class="tml-alert-ok">✅ Chưa có cảnh báo an toàn nào</div>
+      </div>
+    </div>
   </section>
 
   <section class="the">
@@ -1536,6 +1587,184 @@ async function taiHoc(giuForm) {
     veHoc(giuForm);
   } catch (e) { if (e.message !== 'chua-dang-nhap') console.log('taiHoc:', e); }
 }
+
+let TL = null;
+function fmtGioNgayNgan(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${p(d.getHours())}:${p(d.getMinutes())} ${p(d.getDate())}/${p(d.getMonth() + 1)}`;
+}
+function veTamLy() {
+  if (!TL) return;
+  const ci = TL.checkin_hom_nay;
+  const bHomNay = $('tmlBadgeHomNay');
+  if (ci && ci.muc) {
+    bHomNay.textContent = `${ci.bieu_tuong || ''} Hôm nay: ${ci.nhan}`;
+    bHomNay.className = 'hoc-badge ' + (ci.muc === 'rat_on' || ci.muc === 'binh_thuong' ? 'vua-suc' : (ci.muc === 'cang_thang' ? 'hoi-kho' : 'qua-de'));
+  } else {
+    bHomNay.textContent = 'Chưa check-in hôm nay';
+    bHomNay.className = 'hoc-badge chua-co';
+  }
+
+  const chuoiEl = $('tmlChuoiCanhBao');
+  if (TL.co_canh_bao_chuoi) {
+    chuoiEl.textContent = `⚠️ Con đã ${TL.chuoi_cang_thang} ngày liên tiếp báo hơi mệt/căng thẳng — bố để ý hỏi thăm con nhé.`;
+    chuoiEl.classList.remove('an');
+  } else {
+    chuoiEl.classList.add('an');
+  }
+
+  const chart = $('tmlChart14');
+  chart.innerHTML = '';
+  const ds14 = Array.isArray(TL.checkin_14_ngay) ? TL.checkin_14_ngay : [];
+  for (const d of ds14) {
+    const col = document.createElement('div');
+    col.className = 'tml-day-col';
+    col.title = `${d.ngay}: ${d.nhan}`;
+    const ico = document.createElement('span');
+    ico.className = 'tml-day-ico';
+    ico.textContent = d.bieu_tuong || '·';
+    const bar = document.createElement('div');
+    bar.className = 'tml-day-bar';
+    const h = d.muc ? Math.max(12, (Number(d.diem) || 1) * 10) : 6;
+    bar.style.height = h + 'px';
+    if (d.mau) bar.style.background = d.mau;
+    const lbl = document.createElement('span');
+    lbl.className = 'tml-day-lbl';
+    lbl.textContent = d.ngay ? d.ngay.slice(8, 10) : '';
+    col.append(ico, bar, lbl);
+    chart.appendChild(col);
+  }
+
+  const unread = Number(TL.so_tin_chua_doc) || 0;
+  const bUnread = $('tmlBadgeChuaDoc');
+  if (unread > 0) {
+    bUnread.textContent = `${unread} tin chưa đọc`;
+    bUnread.classList.remove('an');
+  } else {
+    bUnread.classList.add('an');
+  }
+
+  const dsBox = $('tmlDsTinBo');
+  const dsTin = Array.isArray(TL.tin_nhan) ? TL.tin_nhan : [];
+  if (!dsTin.length) {
+    dsBox.innerHTML = '<div style="font-size:12.5px;color:var(--mo)">Chưa có tin nhắn riêng nào từ con.</div>';
+  } else {
+    dsBox.innerHTML = '';
+    for (const t of dsTin.slice(0, 15)) {
+      const item = document.createElement('div');
+      item.className = 'tml-bo-msg';
+      const hd = document.createElement('div');
+      hd.className = 'tml-bo-msg-hd';
+      const hdL = document.createElement('span');
+      hdL.textContent = `${t.bo_da_doc ? 'Đã đọc' : '🔴 Mới'} · ${fmtGioNgayNgan(t.tao_luc)}`;
+      const hdR = document.createElement('span');
+      hdR.textContent = t.bo_tra_loi ? 'Đã hồi âm' : (t.bo_noi_truc_tiep ? 'Sẽ nói trực tiếp' : '');
+      hd.append(hdL, hdR);
+
+      const nd = document.createElement('div');
+      nd.className = 'tml-bo-msg-nd';
+      nd.textContent = t.noi_dung;
+      item.append(hd, nd);
+
+      if (t.bo_tra_loi) {
+        const rp = document.createElement('div');
+        rp.className = 'tml-bo-msg-rp';
+        rp.textContent = `Bố đã nhắn (${fmtGioNgayNgan(t.bo_tra_loi_luc)}): ${t.bo_tra_loi}`;
+        item.appendChild(rp);
+      } else if (t.bo_noi_truc_tiep) {
+        const rp = document.createElement('div');
+        rp.className = 'tml-bo-msg-rp';
+        rp.textContent = '✅ Đã đánh dấu: Đã đọc / sẽ nói trực tiếp với con.';
+        item.appendChild(rp);
+      }
+
+      const row = document.createElement('div');
+      row.className = 'tml-bo-rp-row';
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.placeholder = t.bo_tra_loi ? 'Cập nhật lời nhắn cho con…' : 'Gõ lời nhắn lại cho con…';
+      const btnGui = document.createElement('button');
+      btnGui.type = 'button';
+      btnGui.className = 'nut-xanh';
+      btnGui.textContent = 'Trả lời';
+      btnGui.onclick = async () => {
+        const v = inp.value.trim();
+        if (!v) return toast('Nhập lời nhắn trước khi gửi');
+        try {
+          TL = await api('hoc-bo/tam-ly/tra-loi', { id: t.id, tra_loi: v });
+          veTamLy();
+          toast('Đã gửi hồi âm tới trang học của con');
+        } catch (e) { if (e.message !== 'chua-dang-nhap') toast(e.message); }
+      };
+      const btnTrucTiep = document.createElement('button');
+      btnTrucTiep.type = 'button';
+      btnTrucTiep.className = 'nut-phu';
+      btnTrucTiep.textContent = 'Đã đọc / nói trực tiếp';
+      btnTrucTiep.onclick = async () => {
+        try {
+          TL = await api('hoc-bo/tam-ly/tra-loi', { id: t.id, noi_truc_tiep: true });
+          veTamLy();
+          toast('Đã đánh dấu sẽ nói chuyện trực tiếp với con');
+        } catch (e) { if (e.message !== 'chua-dang-nhap') toast(e.message); }
+      };
+      row.append(inp, btnGui, btnTrucTiep);
+      item.appendChild(row);
+      dsBox.appendChild(item);
+    }
+  }
+
+  $('tmlBatHoiTeen').checked = TL.bat_hoi_tuoi_teen !== false;
+  $('tmlLuotHoiTuan').textContent = `Hôm nay: ${TL.so_luot_hoi_hom_nay || 0}/${TL.toi_da_luot_hoi_ngay || 15} · Tuần này: ${TL.so_luot_hoi_tuan || 0} lượt hỏi · Bố không đọc câu hỏi bình thường của con`;
+
+  const cbBox = $('tmlCanhBaoBox');
+  const dsCb = Array.isArray(TL.canh_bao_an_toan) ? TL.canh_bao_an_toan : [];
+  if (!dsCb.length) {
+    cbBox.innerHTML = '<div class="tml-alert-ok">✅ Chưa có cảnh báo an toàn nào</div>';
+  } else {
+    cbBox.innerHTML = '';
+    for (const c of dsCb) {
+      const div = document.createElement('div');
+      div.className = 'tml-alert-red';
+      const title = document.createElement('div');
+      title.style.fontWeight = '800';
+      title.textContent = `🚨 Cờ đỏ an toàn (${c.loai_co_do}) · ${fmtGioNgayNgan(c.luc)}${c.da_xem ? ' · Đã xem' : ''}`;
+      const body = document.createElement('div');
+      body.style.marginTop = '4px';
+      body.textContent = c.tom_tat_an_toan;
+      div.append(title, body);
+      if (!c.da_xem) {
+        const bt = document.createElement('button');
+        bt.type = 'button';
+        bt.className = 'nut-phu';
+        bt.style.marginTop = '6px';
+        bt.textContent = 'Đánh dấu đã xem';
+        bt.onclick = async () => {
+          try {
+            TL = await api('hoc-bo/tam-ly/cau-hinh', { da_xem_canh_bao_id: c.id });
+            veTamLy();
+          } catch (e) { if (e.message !== 'chua-dang-nhap') toast(e.message); }
+        };
+        div.appendChild(bt);
+      }
+      cbBox.appendChild(div);
+    }
+  }
+}
+async function taiTamLy() {
+  try {
+    TL = await api('hoc-bo/tam-ly');
+    veTamLy();
+  } catch (e) { if (e.message !== 'chua-dang-nhap') console.log('taiTamLy:', e); }
+}
+$('tmlBatHoiTeen').onchange = async () => {
+  try {
+    TL = await api('hoc-bo/tam-ly/cau-hinh', { bat_hoi_tuoi_teen: $('tmlBatHoiTeen').checked });
+    veTamLy();
+    toast(TL.bat_hoi_tuoi_teen ? 'Đã bật Góc hỏi đáp khoa học tuổi teen' : 'Đã tạm tắt Góc hỏi đáp khoa học tuổi teen');
+  } catch (e) { if (e.message !== 'chua-dang-nhap') toast(e.message); }
+};
 ['hocBat', 'hocDoKho', 'hocSanDoKho', 'hocTuDongDoKho', 'hocTyLeToan', 'hocTranPhut', 'hocT0', 'hocT1', 'hocT2', 'hocBatAi', 'hocBatBuocKhoa', 'hocChiONha', 'hocWifiChoPhep'].forEach((id) => {
   $(id).onchange = $(id).oninput = () => {
     hocBan = true;
@@ -1655,6 +1884,7 @@ async function tai(giuSua) {
     if (!giuSua || !ban) veCauHinh();
     veTrangThai();
     taiHoc(giuSua);
+    taiTamLy();
   } catch (e) { if (e.message !== 'chua-dang-nhap') toast(e.message); }
 }
 

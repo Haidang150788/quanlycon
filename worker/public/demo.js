@@ -51,6 +51,7 @@
     { ma: 'lich_su', ten: 'Lịch sử', ten_ngan: 'Lịch sử', bieu_tuong: '🏛️' },
     { ma: 'khoa_hoc', ten: 'Khoa học', ten_ngan: 'Khoa học', bieu_tuong: '🔬' },
     { ma: 'xa_hoi', ten: 'Hiểu biết xã hội', ten_ngan: 'Xã hội', bieu_tuong: '🌍' },
+    { ma: 'tuoi_moi_lon', ten: 'Bản lĩnh tuổi mới lớn', ten_ngan: 'Tuổi mới lớn', bieu_tuong: '🧭' },
   ];
   const HOC_CD = [
     { ma: 'so_huu_ti', mon: 'toan', ten_mon: 'Toán 7', bieu_tuong: '📐', ten: 'Số hữu tỉ & lũy thừa', hoc_ky: 1 },
@@ -68,6 +69,9 @@
     { ma: 'kh_sinh_vu_tru', mon: 'khoa_hoc', ten_mon: 'Khoa học', bieu_tuong: '🔬', ten: 'Sinh học, Trái Đất & Vũ trụ', hoc_ky: 0 },
     { ma: 'xh_dia_ly', mon: 'xa_hoi', ten_mon: 'Hiểu biết xã hội', bieu_tuong: '🌍', ten: 'Địa lý Việt Nam & Thế giới', hoc_ky: 0 },
     { ma: 'xh_doi_song', mon: 'xa_hoi', ten_mon: 'Hiểu biết xã hội', bieu_tuong: '🌍', ten: 'Tài chính, Sức khoẻ & Kỹ năng số', hoc_ky: 0 },
+    { ma: 'tml_day_thi', mon: 'tuoi_moi_lon', ten_mon: 'Bản lĩnh tuổi mới lớn', bieu_tuong: '🧭', ten: 'Khoa học cơ thể & Dậy thì', hoc_ky: 0 },
+    { ma: 'tml_an_toan_mang', mon: 'tuoi_moi_lon', ten_mon: 'Bản lĩnh tuổi mới lớn', bieu_tuong: '🧭', ten: 'An toàn mạng, Ranh giới cá nhân & Tự bảo vệ', hoc_ky: 0 },
+    { ma: 'tml_tam_ly_nao', mon: 'tuoi_moi_lon', ten_mon: 'Bản lĩnh tuổi mới lớn', bieu_tuong: '🧭', ten: 'Não bộ tuổi teen, Dopamine & Ổn định tâm lý', hoc_ky: 0 },
   ];
   const HOC_TK = HOC_CD.map((c) => {
     if (c.ma === 'so_huu_ti') {
@@ -101,9 +105,9 @@
   const HOC = {
     cau_hinh: {
       bat: true, ma_hoc: 'DEMO7A',
-      mon_bat: ['toan', 'lich_su', 'khoa_hoc', 'xa_hoi'],
+      mon_bat: ['toan', 'lich_su', 'khoa_hoc', 'xa_hoi', 'tuoi_moi_lon'],
       ty_le_toan: 50,
-      chuyen_de: ['so_huu_ti', 'so_thuc', 'goc_song_song', 'tam_giac', 'thong_ke', 'ls_viet_nam', 'ls_the_gioi', 'kh_vat_ly_hoa', 'kh_sinh_vu_tru', 'xh_dia_ly', 'xh_doi_song'],
+      chuyen_de: ['so_huu_ti', 'so_thuc', 'goc_song_song', 'tam_giac', 'thong_ke', 'ls_viet_nam', 'ls_the_gioi', 'kh_vat_ly_hoa', 'kh_sinh_vu_tru', 'xh_dia_ly', 'xh_doi_song', 'tml_day_thi', 'tml_an_toan_mang', 'tml_tam_ly_nao'],
       do_kho: 'tu_dong', san_do_kho: 'van_dung', tu_dong_do_kho: true, thuong_khong_goi_y: 120, thuong_goi_y_1: 60, thuong_goi_y_2: 30, tran_ngay_giay: 1200, bat_ai: true, bat_buoc_khoa_lam_bai: true,
       chi_hoc_o_nha: true, wifi_cho_phep: ['WifiNha', 'WifiNha 5G'], router_mac_nha: ['aa:bb:cc:11:22:33'], ip_nha_cho_phep: '203.0.113.10',
     },
@@ -155,6 +159,46 @@
     ],
     danh_sach_mon: HOC_MON,
     danh_sach_chuyen_de: HOC_CD,
+  };
+  const DEMO_MUC = [
+    { muc: 'rat_on', bieu_tuong: '😄', nhan: 'Rất ổn', diem: 5, mau: '#16a34a' },
+    { muc: 'binh_thuong', bieu_tuong: '🙂', nhan: 'Bình thường', diem: 4, mau: '#0ea5e9' },
+    { muc: 'hoi_met', bieu_tuong: '😮‍💨', nhan: 'Hơi mệt', diem: 2, mau: '#f59e0b' },
+    { muc: 'rat_on', bieu_tuong: '😄', nhan: 'Rất ổn', diem: 5, mau: '#16a34a' },
+  ];
+  const TAM_LY = {
+    now,
+    bat_hoi_tuoi_teen: true,
+    co_gemini_key: true,
+    checkin_14_ngay: Array.from({ length: 14 }, (_, idx) => {
+      const d = new Date(now - (13 - idx) * 864e5);
+      const ngay = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      if (idx < 3) return { ngay, muc: null, bieu_tuong: '·', nhan: 'Chưa check-in', diem: 0, mau: '', cap_nhat_luc: 0 };
+      const m = DEMO_MUC[idx % DEMO_MUC.length];
+      return { ngay, ...m, cap_nhat_luc: now - (13 - idx) * 864e5 };
+    }),
+    checkin_hom_nay: { ngay: 'demo', muc: 'rat_on', bieu_tuong: '😄', nhan: 'Rất ổn', diem: 5, mau: '#16a34a', cap_nhat_luc: now - 25 * p },
+    chuoi_cang_thang: 0,
+    co_canh_bao_chuoi: false,
+    tin_nhan: [
+      {
+        id: 'demo-tn1',
+        noi_dung: 'Bố ơi cuối tuần này bố chỉ con cách lập lịch ôn tập thi học kỳ nhé!',
+        tao_luc: now - 40 * p,
+        ngay: 'demo',
+        bo_da_doc: false,
+        bo_tra_loi: '',
+        bo_tra_loi_luc: 0,
+        bo_noi_truc_tiep: false,
+        con_da_doc_hoi_am: true,
+      },
+    ],
+    so_tin_chua_doc: 1,
+    so_luot_hoi_hom_nay: 2,
+    so_luot_hoi_tuan: 6,
+    toi_da_luot_hoi_ngay: 15,
+    canh_bao_an_toan: [],
+    so_canh_bao_an_toan: 0,
   };
   const anh = [
     { id: 1, ts: now - 18 * p, ly_do: 'định kỳ', kich_thuoc: 78456, cua_so: 'chrome.exe — cách vượt chặn web trên máy tính - Tìm trên Google - Google Chrome' },
@@ -223,6 +267,21 @@
       return S;
     }
     if (duong === 'hoc-bo/tong-quan') return HOC;
+    if (duong === 'hoc-bo/tam-ly') return TAM_LY;
+    if (duong === 'hoc-bo/tam-ly/cau-hinh') {
+      if (typeof body.bat_hoi_tuoi_teen === 'boolean') TAM_LY.bat_hoi_tuoi_teen = body.bat_hoi_tuoi_teen;
+      return TAM_LY;
+    }
+    if (duong === 'hoc-bo/tam-ly/tra-loi') {
+      const t = TAM_LY.tin_nhan.find((x) => x.id === body.id);
+      if (t) {
+        t.bo_da_doc = true;
+        if (body.tra_loi) { t.bo_tra_loi = body.tra_loi; t.bo_tra_loi_luc = Date.now(); t.bo_noi_truc_tiep = false; }
+        else if (body.noi_truc_tiep) { t.bo_noi_truc_tiep = true; t.bo_tra_loi_luc = Date.now(); }
+      }
+      TAM_LY.so_tin_chua_doc = TAM_LY.tin_nhan.filter((x) => !x.bo_da_doc).length;
+      return TAM_LY;
+    }
     if (duong === 'hoc-bo/mo-khoa-lam-bai') { HOC.che_do_lam_bai.bat = false; HOC.che_do_lam_bai.da_xac_nhan_khoa = false; return HOC; }
     if (duong === 'hoc-bo/dat-do-kho-tat-ca') {
       const cap = body.cap || 'nang_cao';

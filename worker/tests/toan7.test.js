@@ -344,7 +344,7 @@ test('Worker API hoc toan: phan quyen, chong F12, thuong 120/60/30s, chong doubl
   for (const cdMacDinh of CHUYEN_DE_MAC_DINH) {
     assert.ok(tq.data.cau_hinh.chuyen_de.includes(cdMacDinh), `phai bat mac dinh chuyen de Toan ${cdMacDinh}`);
   }
-  assert.deepEqual(tq.data.cau_hinh.mon_bat, ['toan', 'lich_su', 'khoa_hoc', 'xa_hoi']);
+  assert.deepEqual(tq.data.cau_hinh.mon_bat, ['toan', 'lich_su', 'khoa_hoc', 'xa_hoi', 'tuoi_moi_lon']);
   assert.equal(tq.data.cau_hinh.ty_le_toan, 50);
   assert.equal(tq.data.cau_hinh.thuong_khong_goi_y, 120);
   assert.equal(tq.data.cau_hinh.thuong_goi_y_1, 60);

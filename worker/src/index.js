@@ -57,6 +57,20 @@ import {
   THUONG_KY_LUC_GIAY, WPM_TOI_DA_HOP_LE, TOI_DA_LICH_SU_GO_PHIM,
   taoVanGoPhim, chamVanGoPhim, thongKeGoPhim,
 } from './go_phim.js';
+import {
+  TOI_DA_HOI_KHOA_HOC_NGAY,
+  chuanHoaTamLy,
+  ghiNhanCheckin,
+  themTinNhanCon,
+  danhDauConDaDocHoiAm,
+  boTraLoiTinNhan,
+  soLuotHoiHomNay,
+  tangBoDemHoiKhoaHoc,
+  themCanhBaoAnToan,
+  tomTatTamLyChoCon,
+  tomTatTamLyChoBo,
+  hoiKhoaHocTuoiTeenAI,
+} from './tam_ly.js';
 
 const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), {
@@ -2396,6 +2410,225 @@ async function hocBoDatDoKhoTatCa(req, env, gd, url) {
   return hocBoTongQuan(env, gd, url);
 }
 
+// ---------- Dong hanh tuoi moi lon: Check-in cam xuc, Hop thu 2 chieu & Goc hoi dap khoa hoc (KV `tam_ly_con`) ----------
+
+async function docTamLyCon(env, gd) {
+  const r = await env.DB.prepare('SELECT v FROM cai_dat WHERE k=?').bind(khoaCaiDat(gd, 'tam_ly_con')).first();
+  if (!r) return chuanHoaTamLy(null);
+  try { return chuanHoaTamLy(JSON.parse(r.v)); } catch { return chuanHoaTamLy(null); }
+}
+
+async function ghiTamLyCon(env, gd, st) {
+  await env.DB.prepare('INSERT INTO cai_dat(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v')
+    .bind(khoaCaiDat(gd, 'tam_ly_con'), JSON.stringify(chuanHoaTamLy(st))).run();
+}
+
+async function kiemTraCoBaiDangMo(env, gd, now) {
+  const [phien, goi, ochu, hangman, gophim] = await Promise.all([
+    docHocPhien(env, gd),
+    docGoiHienTai(env, gd),
+    docOChuHienTai(env, gd),
+    docHangmanHienTai(env, gd),
+    docGoPhimHienTai(env, gd),
+  ]);
+  if (goi && !goi.da_chot && now < (goi.het_gio_luc || 0)) return { dang_mo: true, loai: 'dau_truong' };
+  if (ochu) return { dang_mo: true, loai: 'o_chu' };
+  if (hangman) return { dang_mo: true, loai: 'hangman' };
+  if (gophim) return { dang_mo: true, loai: 'go_phim' };
+  if (phien && phien.trang_thai === 'dang_lam') return { dang_mo: true, loai: 'bai_dang_lam' };
+  return { dang_mo: false, loai: '' };
+}
+
+async function hocTamLyTrangThai(env, gd, cfg, reqIp = '') {
+  const now = Date.now();
+  const [st, mangMay, baiMo] = await Promise.all([
+    docTamLyCon(env, gd),
+    docMangMay(env, gd),
+    kiemTraCoBaiDangMo(env, gd, now),
+  ]);
+  const ktMang = kiemTraMangONha(cfg, mangMay, reqIp, now);
+  return json(tomTatTamLyChoCon(st, now, {
+    o_nha: ktMang.hop_le,
+    ly_do_mang: ktMang.ly_do,
+    dang_co_bai_mo: baiMo.dang_mo,
+    loai_bai_mo: baiMo.loai,
+  }));
+}
+
+async function hocTamLyCheckin(env, ctx, gd, cfg, body, reqIp = '') {
+  const now = Date.now();
+  if (cfg.chi_hoc_o_nha) {
+    const mangMay = await docMangMay(env, gd);
+    const ktMang = kiemTraMangONha(cfg, mangMay, reqIp, now);
+    if (!ktMang.hop_le) return json({ loi: ktMang.ly_do, can_o_nha: true, o_nha: false }, 403);
+  }
+  const cu = await docTamLyCon(env, gd);
+  const kq = ghiNhanCheckin(cu, String(body?.muc || '').trim(), now);
+  if (kq.loi) return loi(kq.loi, 400);
+
+  await ghiTamLyCon(env, gd, kq.data);
+  for (const p of kq.push_can_gui) {
+    baoSep(env, ctx, gd, { tieu_de: p.tieu_de, noi_dung: p.noi_dung, the: p.the });
+  }
+  const baiMo = await kiemTraCoBaiDangMo(env, gd, now);
+  return json({
+    ok: true,
+    checkin: kq.checkin,
+    chuoi_cang_thang: kq.chuoi_cang_thang,
+    da_gui_push: kq.push_can_gui.map((p) => p.loai),
+    ...tomTatTamLyChoCon(kq.data, now, {
+      o_nha: true,
+      ly_do_mang: '',
+      dang_co_bai_mo: baiMo.dang_mo,
+      loai_bai_mo: baiMo.loai,
+    }),
+  });
+}
+
+async function hocTamLyNhanBo(env, ctx, gd, cfg, body, reqIp = '') {
+  const now = Date.now();
+  if (cfg.chi_hoc_o_nha) {
+    const mangMay = await docMangMay(env, gd);
+    const ktMang = kiemTraMangONha(cfg, mangMay, reqIp, now);
+    if (!ktMang.hop_le) return json({ loi: ktMang.ly_do, can_o_nha: true, o_nha: false }, 403);
+  }
+  const cu = await docTamLyCon(env, gd);
+  const kq = themTinNhanCon(cu, body?.noi_dung, now);
+  if (kq.loi) return loi(kq.loi, kq.status || 400);
+
+  await ghiTamLyCon(env, gd, kq.data);
+  baoSep(env, ctx, gd, kq.push);
+  const baiMo = await kiemTraCoBaiDangMo(env, gd, now);
+  return json({
+    ok: true,
+    tin: kq.tin,
+    ...tomTatTamLyChoCon(kq.data, now, {
+      o_nha: true,
+      ly_do_mang: '',
+      dang_co_bai_mo: baiMo.dang_mo,
+      loai_bai_mo: baiMo.loai,
+    }),
+  });
+}
+
+async function hocTamLyDaDoc(env, gd, body) {
+  const now = Date.now();
+  const cu = await docTamLyCon(env, gd);
+  const moi = danhDauConDaDocHoiAm(cu, body?.id ? String(body.id) : '');
+  await ghiTamLyCon(env, gd, moi);
+  const tt = tomTatTamLyChoCon(moi, now);
+  return json({ ok: true, so_hoi_am_chua_doc: tt.so_hoi_am_chua_doc, tin_nhan: tt.tin_nhan });
+}
+
+async function hocTamLyHoiKhoaHoc(env, ctx, gd, cfg, body, reqIp = '') {
+  const now = Date.now();
+  if (cfg.chi_hoc_o_nha) {
+    const mangMay = await docMangMay(env, gd);
+    const ktMang = kiemTraMangONha(cfg, mangMay, reqIp, now);
+    if (!ktMang.hop_le) return json({ loi: ktMang.ly_do, can_o_nha: true, o_nha: false }, 403);
+  }
+  let st = await docTamLyCon(env, gd);
+  if (!st.bat_hoi_tuoi_teen) {
+    return loi('Bố mẹ đang tạm tắt Góc hỏi đáp khoa học tuổi mới lớn.', 403);
+  }
+
+  // Lop 1 chong gian lan bai tap: cam mo hoi dap khi dang co bat ky phien bai tap/tro choi chua nop nao!
+  const baiMo = await kiemTraCoBaiDangMo(env, gd, now);
+  if (baiMo.dang_mo) {
+    return json({
+      loi: 'Hãy nộp hoặc hoàn thành câu đang làm trước khi mở Góc hỏi đáp nhé.',
+      dang_co_bai_mo: true,
+      loai_bai_mo: baiMo.loai,
+    }, 409);
+  }
+
+  const cauHoi = String(body?.cau_hoi || '').trim();
+  if (cauHoi.length < 5) return loi('Câu hỏi cần ít nhất 5 ký tự nhé.', 400);
+  if (cauHoi.length > 600) return loi('Câu hỏi tối đa 600 ký tự nhé.', 400);
+
+  const daHoi = soLuotHoiHomNay(st, now);
+  if (daHoi >= TOI_DA_HOI_KHOA_HOC_NGAY) {
+    return loi(`Hôm nay con đã dùng hết ${TOI_DA_HOI_KHOA_HOC_NGAY} lượt hỏi đáp khoa học rồi — hẹn con ngày mai hoặc nhắn riêng cho bố nhé!`, 429);
+  }
+
+  const aiKq = await hoiKhoaHocTuoiTeenAI(env, cauHoi, {
+    fetchImpl: (env && env._fetchAI) || globalThis.fetch,
+  });
+
+  // QUYEN RIENG TU: KHONG bao gio luu noi dung cau_hoi/tra_loi binh thuong vao KV phia bo!
+  st = tangBoDemHoiKhoaHoc(st, now);
+
+  if (aiKq.co_do) {
+    const cbRes = themCanhBaoAnToan(st, {
+      loai_co_do: aiKq.loai_co_do,
+      tom_tat_an_toan: aiKq.tom_tat_an_toan,
+      nguon: aiKq.nguon_co_do || 'ai',
+    }, now);
+    st = cbRes.data;
+    baoSep(env, ctx, gd, {
+      tieu_de: '🚨 Cảnh báo an toàn từ Góc hỏi đáp',
+      noi_dung: 'Hệ thống phát hiện dấu hiệu cần bố quan tâm ngay — mở Quản lý con để xem tóm tắt an toàn',
+      the: 'tam-ly-co-do',
+    });
+  }
+
+  await ghiTamLyCon(env, gd, st);
+  const moiDem = soLuotHoiHomNay(st, now);
+  return json({
+    ok: true,
+    tra_loi: aiKq.tra_loi,
+    tu_choi_bai_tap: aiKq.tu_choi_bai_tap,
+    co_do: aiKq.co_do,
+    nguon: aiKq.nguon,
+    so_luot_hoi_hom_nay: moiDem,
+    toi_da_luot_hoi_ngay: TOI_DA_HOI_KHOA_HOC_NGAY,
+    con_luot_hoi_hom_nay: Math.max(0, TOI_DA_HOI_KHOA_HOC_NGAY - moiDem),
+  });
+}
+
+async function hocBoTamLy(env, gd) {
+  const now = Date.now();
+  const st = await docTamLyCon(env, gd);
+  return json(tomTatTamLyChoBo(st, now, {
+    co_gemini_key: !!String(env.GEMINI_API_KEY || '').trim(),
+  }));
+}
+
+async function hocBoTamLyTraLoi(req, env, gd) {
+  const b = await docBody(req);
+  const now = Date.now();
+  const cu = await docTamLyCon(env, gd);
+  const kq = boTraLoiTinNhan(cu, {
+    id: b.id,
+    tra_loi: b.tra_loi,
+    noi_truc_tiep: b.noi_truc_tiep === true,
+  }, now);
+  if (kq.loi) return loi(kq.loi, kq.status || 400);
+  await ghiTamLyCon(env, gd, kq.data);
+  return json(tomTatTamLyChoBo(kq.data, now, {
+    co_gemini_key: !!String(env.GEMINI_API_KEY || '').trim(),
+  }));
+}
+
+async function hocBoTamLyCauHinh(req, env, gd) {
+  const b = await docBody(req);
+  const now = Date.now();
+  const st = await docTamLyCon(env, gd);
+  if (typeof b.bat_hoi_tuoi_teen === 'boolean') {
+    st.bat_hoi_tuoi_teen = b.bat_hoi_tuoi_teen;
+  }
+  if (b.da_xem_canh_bao_id) {
+    const id = String(b.da_xem_canh_bao_id);
+    for (const c of st.canh_bao_an_toan) {
+      if (id === '*' || c.id === id) c.da_xem = true;
+    }
+  }
+  await ghiTamLyCon(env, gd, st);
+  return json(tomTatTamLyChoBo(st, now, {
+    co_gemini_key: !!String(env.GEMINI_API_KEY || '').trim(),
+  }));
+}
+
 // ---------- Cap nhat tu xa (OTA) trong bang cai_dat (khong can migration D1) ----------
 const CAP_NHAT_MAC_DINH = {
   tu_dong_cap_nhat: false,
@@ -3465,6 +3698,11 @@ export default {
         if (p === '/api/hoc/hangman/goi-y' && req.method === 'POST') return await hocHangmanGoiY(env, xtHoc.gd, xtHoc.cfg, bodyHoc || {}, reqIp);
         if (p === '/api/hoc/gophim/bat-dau' && req.method === 'POST') return await hocGoPhimBatDau(env, xtHoc.gd, xtHoc.cfg, bodyHoc || {}, reqIp);
         if (p === '/api/hoc/gophim/nop' && req.method === 'POST') return await hocGoPhimNop(env, xtHoc.gd, xtHoc.cfg, bodyHoc || {}, reqIp);
+        if (p === '/api/hoc/tam-ly/trang-thai' && req.method === 'GET') return await hocTamLyTrangThai(env, xtHoc.gd, xtHoc.cfg, reqIp);
+        if (p === '/api/hoc/tam-ly/checkin' && req.method === 'POST') return await hocTamLyCheckin(env, ctx, xtHoc.gd, xtHoc.cfg, bodyHoc || {}, reqIp);
+        if (p === '/api/hoc/tam-ly/nhan-bo' && req.method === 'POST') return await hocTamLyNhanBo(env, ctx, xtHoc.gd, xtHoc.cfg, bodyHoc || {}, reqIp);
+        if (p === '/api/hoc/tam-ly/da-doc' && req.method === 'POST') return await hocTamLyDaDoc(env, xtHoc.gd, bodyHoc || {});
+        if (p === '/api/hoc/tam-ly/hoi-khoa-hoc' && req.method === 'POST') return await hocTamLyHoiKhoaHoc(env, ctx, xtHoc.gd, xtHoc.cfg, bodyHoc || {}, reqIp);
         return loi('Không có API này', 404);
       }
       if (p === '/api/dang-nhap' && req.method === 'POST') return await dangNhap(req, env);
@@ -3488,6 +3726,9 @@ export default {
         if (p === '/api/hoc-bo/dat-do-kho-tat-ca' && req.method === 'POST') return await hocBoDatDoKhoTatCa(req, env, gd, url);
         if (p === '/api/hoc-bo/luu-mang-nha' && req.method === 'POST') return await hocBoLuuMangNha(req, env, gd, url);
         if (p === '/api/hoc-bo/mo-khoa-lam-bai' && req.method === 'POST') return await hocBoMoKhoaLamBai(env, gd, url);
+        if (p === '/api/hoc-bo/tam-ly' && req.method === 'GET') return await hocBoTamLy(env, gd);
+        if (p === '/api/hoc-bo/tam-ly/tra-loi' && req.method === 'POST') return await hocBoTamLyTraLoi(req, env, gd);
+        if (p === '/api/hoc-bo/tam-ly/cau-hinh' && req.method === 'POST') return await hocBoTamLyCauHinh(req, env, gd);
         if (p === '/api/cap-nhat/yeu-cau' && req.method === 'POST') return await yeuCauCapNhat(env, gd);
         if (p === '/api/cap-nhat/cai-dat' && req.method === 'POST') return await caiDatCapNhat(req, env, gd);
         if (p === '/api/cap-nhat/phat-hanh' && req.method === 'POST') return await luuPhatHanh(req, env, gd);

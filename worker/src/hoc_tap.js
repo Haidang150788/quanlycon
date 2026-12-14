@@ -1,9 +1,10 @@
-// Bo dieu phoi thong nhat cho 4 mon hoc:
+// Bo dieu phoi thong nhat cho 5 mon hoc:
 //   - Toan 7 (toan): 9 chuyen de (toan7.js)
 //   - Lich su (lich_su): 2 chuyen de (mon_mo_rong.js)
 //   - Khoa hoc (khoa_hoc): 2 chuyen de (mon_mo_rong.js)
 //   - Hieu biet xa hoi (xa_hoi): 2 chuyen de (mon_mo_rong.js)
-// Tong: 15 chuyen de, 100% bai co Bai hoc tham khao (tai_lieu) mien phi khong giam thuong.
+//   - Ban linh tuoi moi lon (tuoi_moi_lon): 3 chuyen de (tuoi_moi_lon.js)
+// Tong: 18 chuyen de, 100% bai co Bai hoc tham khao (tai_lieu) mien phi khong giam thuong.
 
 import {
   CHUYEN_DE_TOAN7,
@@ -33,6 +34,14 @@ import {
   sinhBaiMoRong,
 } from './mon_mo_rong.js';
 import {
+  MON_TUOI_MOI_LON,
+  CHUYEN_DE_TUOI_MOI_LON,
+  MA_CHUYEN_DE_TUOI_MOI_LON,
+  CHUYEN_DE_TUOI_MOI_LON_MAC_DINH,
+  TAI_LIEU_TUOI_MOI_LON,
+  sinhBaiTuoiMoiLon,
+} from './tuoi_moi_lon.js';
+import {
   chuanHoaDsWifi,
   chuanHoaDsMac,
   chuanHoaIp,
@@ -43,6 +52,7 @@ export const MON_HOC = [
   { ma: 'lich_su', ten: 'Lịch sử', ten_ngan: 'Lịch sử', bieu_tuong: '🏛️', mau: '#b45309' },
   { ma: 'khoa_hoc', ten: 'Khoa học', ten_ngan: 'Khoa học', bieu_tuong: '🔬', mau: '#0f766e' },
   { ma: 'xa_hoi', ten: 'Hiểu biết xã hội', ten_ngan: 'Xã hội', bieu_tuong: '🌍', mau: '#7c3aed' },
+  MON_TUOI_MOI_LON,
 ];
 
 export const MA_MON_HOP_LE = new Set(MON_HOC.map((m) => m.ma));
@@ -57,11 +67,16 @@ export const TAT_CA_CHUYEN_DE = [
     bieu_tuong: '📐',
   })),
   ...CHUYEN_DE_MO_RONG,
+  ...CHUYEN_DE_TUOI_MOI_LON,
 ];
 
 export const MA_TAT_CA_CHUYEN_DE = new Set(TAT_CA_CHUYEN_DE.map((c) => c.ma));
 export const CHUYEN_DE_MO_RONG_MAC_DINH = CHUYEN_DE_MO_RONG.filter((c) => c.mac_dinh).map((c) => c.ma);
-export const CHUYEN_DE_TAT_CA_MAC_DINH = [...CHUYEN_DE_TOAN7_MAC_DINH, ...CHUYEN_DE_MO_RONG_MAC_DINH];
+export const CHUYEN_DE_TAT_CA_MAC_DINH = [
+  ...CHUYEN_DE_TOAN7_MAC_DINH,
+  ...CHUYEN_DE_MO_RONG_MAC_DINH,
+  ...CHUYEN_DE_TUOI_MOI_LON_MAC_DINH,
+];
 
 export const HOC_CAU_HINH_TONG_MAC_DINH = {
   ...HOC_CAU_HINH_TOAN7_MAC_DINH,
@@ -85,12 +100,18 @@ export function thongTinChuyenDe(maCd) {
 export function layTaiLieuChuyenDe(maCd) {
   if (TAI_LIEU_TOAN7[maCd]) return TAI_LIEU_TOAN7[maCd];
   if (TAI_LIEU_MO_RONG[maCd]) return TAI_LIEU_MO_RONG[maCd];
+  if (TAI_LIEU_TUOI_MOI_LON[maCd]) return TAI_LIEU_TUOI_MOI_LON[maCd];
   return null;
 }
 
-// Chuan hoa cau hinh hoc tap (ho tro ca 4 mon + 15 chuyen de, tuong thich nguoc cau hinh cu chua co mon_bat).
+// Chuan hoa cau hinh hoc tap (ho tro ca 5 mon + 18 chuyen de, tuong thich nguoc cau hinh cu).
 export function chuanHoaHocCauHinhTong(v, cu = null) {
   const laBanCuChuaCoMon = !!(cu && typeof cu === 'object' && !Array.isArray(cu.mon_bat));
+  const laDocBanCuChuaCoTml = !!(
+    cu && typeof cu === 'object' && v === cu && !cu.da_nang_tml
+    && (!Array.isArray(cu.mon_bat) || !cu.mon_bat.includes('tuoi_moi_lon'))
+    && (!Array.isArray(cu.chuyen_de) || !cu.chuyen_de.some((m) => MA_CHUYEN_DE_TUOI_MOI_LON.has(m)))
+  );
   const goc = cu && typeof cu === 'object'
     ? { ...HOC_CAU_HINH_TONG_MAC_DINH, ...cu }
     : { ...HOC_CAU_HINH_TONG_MAC_DINH };
@@ -98,10 +119,13 @@ export function chuanHoaHocCauHinhTong(v, cu = null) {
 
   const bat = s.bat !== undefined ? s.bat === true : goc.bat === true;
 
-  // Mon bat: mac dinh bat du 4 mon; tuong thich nguoc khi doc ban cu chua co mon_bat.
-  const monIn = s.mon_bat !== undefined
+  // Mon bat: mac dinh bat du 5 mon; tuong thich nguoc khi doc ban cu chua co mon_bat hoac chua co tuoi_moi_lon.
+  let monIn = s.mon_bat !== undefined
     ? s.mon_bat
     : (Array.isArray(goc.mon_bat) ? goc.mon_bat : MON_BAT_MAC_DINH);
+  if (laDocBanCuChuaCoTml && Array.isArray(monIn) && !monIn.includes('tuoi_moi_lon')) {
+    monIn = [...monIn, 'tuoi_moi_lon'];
+  }
   const mon_bat = [...new Set((Array.isArray(monIn) ? monIn : []).filter((m) => MA_MON_HOP_LE.has(m)))];
   if (!mon_bat.length) return { loi: 'Cần bật ít nhất 1 môn học' };
 
@@ -113,18 +137,21 @@ export function chuanHoaHocCauHinhTong(v, cu = null) {
     return { loi: 'Tỉ lệ môn Toán phải là số nguyên từ 0 đến 100%' };
   }
 
-  // Chuyen de: giu nguyen chuyen de Toan cu + tu bat cac chuyen de mon moi khi nang cap tu cau hinh cu chua co mon_bat.
+  // Chuyen de: giu nguyen chuyen de cu + tu bat cac chuyen de mon moi khi nang cap tu cau hinh cu.
   let cdIn;
   if (s.chuyen_de !== undefined) {
     cdIn = s.chuyen_de;
-    // Khi dang doc cau hinh cu tu KV (v === cu va chua co mon_bat): tu bo sung 6 chuyen de 3 mon moi.
     if (laBanCuChuaCoMon && s === cu && Array.isArray(cdIn)) {
-      cdIn = [...cdIn, ...CHUYEN_DE_MO_RONG_MAC_DINH];
+      cdIn = [...cdIn, ...CHUYEN_DE_MO_RONG_MAC_DINH, ...CHUYEN_DE_TUOI_MOI_LON_MAC_DINH];
+    } else if (laDocBanCuChuaCoTml && Array.isArray(cdIn)) {
+      cdIn = [...cdIn, ...CHUYEN_DE_TUOI_MOI_LON_MAC_DINH];
     }
   } else {
     cdIn = laBanCuChuaCoMon && Array.isArray(goc.chuyen_de)
-      ? [...goc.chuyen_de, ...CHUYEN_DE_MO_RONG_MAC_DINH]
-      : goc.chuyen_de;
+      ? [...goc.chuyen_de, ...CHUYEN_DE_MO_RONG_MAC_DINH, ...CHUYEN_DE_TUOI_MOI_LON_MAC_DINH]
+      : (laDocBanCuChuaCoTml && Array.isArray(goc.chuyen_de)
+        ? [...goc.chuyen_de, ...CHUYEN_DE_TUOI_MOI_LON_MAC_DINH]
+        : goc.chuyen_de);
   }
 
   const chuyen_de = [...new Set((Array.isArray(cdIn) ? cdIn : []).filter((m) => MA_TAT_CA_CHUYEN_DE.has(m)))];
@@ -195,6 +222,7 @@ export function chuanHoaHocCauHinhTong(v, cu = null) {
       wifi_cho_phep,
       router_mac_nha,
       ip_nha_cho_phep,
+      da_nang_tml: true,
     },
   };
 }
@@ -274,8 +302,11 @@ export function chonChuyenDeTheoMon(cfg, tk = null, { monChiDinh = '', seed } = 
   return active[0];
 }
 
-// Sinh bai tap cho BAT KY chuyen de nao trong 15 chuyen de cua 4 mon.
+// Sinh bai tap cho BAT KY chuyen de nao trong 18 chuyen de cua 5 mon.
 export function sinhBaiTap({ chuyen_de, do_kho = 'hon_hop', dang_bai = '', loai_tru_dang = '', seed } = {}) {
+  if (MA_CHUYEN_DE_TUOI_MOI_LON.has(chuyen_de)) {
+    return sinhBaiTuoiMoiLon({ chuyen_de, do_kho, dang_bai, loai_tru_dang, seed });
+  }
   if (MA_CHUYEN_DE_MO_RONG.has(chuyen_de)) {
     return sinhBaiMoRong({ chuyen_de, do_kho, dang_bai, loai_tru_dang, seed });
   }
@@ -373,6 +404,9 @@ export function giaiThichLoiSaiTong(bai, traLoiCon) {
       kh_sinh_vu_tru: 'Phương án con chọn chưa chính xác. Con xem lại 📖 Bài học tham khảo (miễn phí) để đối chiếu đúng cơ chế sinh học hoặc quy luật Hệ Mặt Trời nhé!',
       xh_dia_ly: 'Phương án này chưa khớp với kiến thức địa lý. Con mở lại 📖 Bài học tham khảo (miễn phí) để kiểm tra lại vị trí, thủ đô hay đặc điểm tự nhiên rồi chọn lại nhé!',
       xh_doi_song: 'Lựa chọn này chưa phải cách xử trí tối ưu hoặc chưa đúng quy tắc an toàn/tài chính. Con mở lại 📖 Bài học tham khảo (miễn phí) đọc kỹ lại tình huống nhé!',
+      tml_day_thi: 'Phương án vừa chọn chưa chính xác về mặt sinh lý/y khoa. Con mở 📖 Bài học tham khảo (miễn phí, 0% giảm thưởng) để xem lại kiến thức cơ thể tuổi dậy thì rồi chọn lại nhé!',
+      tml_an_toan_mang: 'Lựa chọn này chưa phải cách tự bảo vệ an toàn nhất. Con mở 📖 Bài học tham khảo (miễn phí) đọc lại quy tắc ranh giới, dấu chân số và xử lý rủi ro mạng rồi thử lại nhé!',
+      tml_tam_ly_nao: 'Phương án này chưa khớp với cơ chế não bộ/tâm lý tuổi mới lớn. Con mở 📖 Bài học tham khảo (miễn phí) để đối chiếu lại rồi chọn lần 2 nhé!',
     };
     return theoCd[bai.chuyen_de] || 'Lựa chọn chưa chính xác. Con hãy mở 📖 Bài học tham khảo (miễn phí) để đối chiếu lại kiến thức trước khi chọn lần 2 nhé!';
   }

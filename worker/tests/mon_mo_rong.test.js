@@ -124,8 +124,8 @@ function giaLapBatDau(env, giayTruoc) {
 // ---------- 1. Du 4 mon, 15 chuyen de, >= 90 mau mo rong, 100% co tai_lieu o ca 3 bac ----------
 
 test('4 mon (15 chuyen de): sinh de hop le o CA 3 bac, 100% co tai_lieu day du, khong NaN/undefined', () => {
-  assert.equal(MON_HOC.length, 4);
-  assert.equal(TAT_CA_CHUYEN_DE.length, 15);
+  assert.equal(MON_HOC.length, 5);
+  assert.equal(TAT_CA_CHUYEN_DE.length, 18);
   assert.equal(CHUYEN_DE_MO_RONG.length, 6);
   assert.ok(demSoMauMoRong() >= 90, `can it nhat 90 mau 3 mon moi, hien co ${demSoMauMoRong()}`);
 
@@ -230,7 +230,7 @@ test('phan bo mon theo mon_bat & ty_le_toan va tuong thich nguoc cau hinh cu chu
   };
   const rCu = chuanHoaHocCauHinhTong(banCu, banCu);
   assert.equal(rCu.loi, undefined);
-  assert.deepEqual(rCu.cau_hinh.mon_bat, ['toan', 'lich_su', 'khoa_hoc', 'xa_hoi']);
+  assert.deepEqual(rCu.cau_hinh.mon_bat, ['toan', 'lich_su', 'khoa_hoc', 'xa_hoi', 'tuoi_moi_lon']);
   assert.equal(rCu.cau_hinh.ty_le_toan, 50);
   assert.deepEqual(rCu.cau_hinh.chuyen_de, CHUYEN_DE_TAT_CA_MAC_DINH);
 
@@ -281,8 +281,8 @@ test('Worker API: tai_lieu mien phi 0% giam thuong, trac_nghiem chong F12, dung 
   await goi(env, '/api/quy-choi/cai-dat', { cookie, body: { bat: true, phut_ngay: 0, tran_phut: 0 } });
   const tq0 = await goi(env, '/api/hoc-bo/tong-quan', { method: 'GET', cookie });
   const maHoc = tq0.data.cau_hinh.ma_hoc;
-  assert.equal(tq0.data.danh_sach_mon.length, 4);
-  assert.equal(tq0.data.danh_sach_chuyen_de.length, 15);
+  assert.equal(tq0.data.danh_sach_mon.length, 5);
+  assert.equal(tq0.data.danh_sach_chuyen_de.length, 18);
 
   await goi(env, '/api/hoc-bo/cai-dat', {
     cookie,

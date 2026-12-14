@@ -119,7 +119,7 @@ function giaLapBatDau(env, giayTruoc) {
 // ---------- 1. Sinh >= 25 bai bac thu_thach cho TAT CA 15/15 chuyen de cua 4 mon ----------
 
 test('thu_thach: sinh >= 25 bai cho TAT CA 15/15 chuyen de (4 mon), dap an chuan, du tai_lieu/goi_y/loi_giai, SVG hop le', () => {
-  assert.equal(TAT_CA_CHUYEN_DE.length, 15);
+  assert.equal(TAT_CA_CHUYEN_DE.length, 18);
   assert.deepEqual(CAP_DO_KHO, { 1: 'co_ban', 2: 'van_dung', 3: 'nang_cao', 4: 'thu_thach' });
   assert.deepEqual(DO_KHO_SANG_CAP, { co_ban: 1, van_dung: 2, nang_cao: 3, thu_thach: 4 });
 
@@ -184,8 +184,10 @@ test('thu_thach: sinh >= 25 bai cho TAT CA 15/15 chuyen de (4 mon), dap an chuan
     if (canSvg.has(cd.ma)) {
       assert.equal(demSvg, 25, `${cd.ma}: tat ca bai thu_thach phai co SVG (${demSvg}/25)`);
     }
-    // Tat ca 6 chuyen de mo rong o bac thu_thach deu phai co bai tu tinh toan nhieu buoc (nhap)
-    assert.ok(demNhap >= 1, `${cd.ma}: bac thu_thach can co bai tu tinh toan (nhap)`);
+    // Tat ca 15 chuyen de hoc thuat (Toan + 3 mon mo rong) o bac thu_thach deu phai co bai tu tinh toan nhieu buoc (nhap)
+    if (cd.mon !== 'tuoi_moi_lon') {
+      assert.ok(demNhap >= 1, `${cd.ma}: bac thu_thach can co bai tu tinh toan (nhap)`);
+    }
   }
 
   // Kiem chamDapAn voi cac don vi moi (°C, kcal, the ky, phut, m)

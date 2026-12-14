@@ -63,6 +63,44 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
 .tag.mon-lich_su{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
 .tag.mon-khoa_hoc{background:#ccfbf1;color:#115e59;border:1px solid #5eead4}
 .tag.mon-xa_hoi{background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd}
+.tag.mon-tuoi_moi_lon{background:#ccfbf1;color:#0f766e;border:1px solid #5eead4}
+
+/* Dong hanh tuoi moi lon: check-in 3 giay, hop thu 2 chieu & goc hoi dap khoa hoc */
+.tml-bar{background:#fff;border:1.5px solid #cbd5e1;border-radius:16px;padding:12px 14px;margin-bottom:14px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
+.tml-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tml-mood-q{font-size:14px;font-weight:700;color:var(--ink)}
+.tml-mood-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tml-mood-btn{border:1.5px solid #e2e8f0;background:#f8fafc;color:var(--ink);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
+.tml-mood-btn:hover{border-color:#0d9488;background:#f0fdfa}
+.tml-mood-btn.chon{border-color:#0d9488;background:#ccfbf1;color:#0f766e;font-weight:800}
+.tml-mood-done{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#0f766e;font-weight:700}
+.tml-mood-doi{border:1px solid #cbd5e1;background:#fff;color:var(--muted);border-radius:8px;padding:3px 9px;font-size:12px;font-weight:600;cursor:pointer}
+.tml-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tml-tool-btn{position:relative;display:inline-flex;align-items:center;gap:6px;border:1.5px solid #cbd5e1;background:#fff;color:var(--ink);border-radius:10px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s}
+.tml-tool-btn:hover:not(:disabled){border-color:#0d9488;background:#f0fdfa;color:#0f766e}
+.tml-tool-btn.qa{border-color:#99f6e4;background:#f0fdfa;color:#0f766e}
+.tml-tool-btn:disabled{opacity:.48;cursor:not-allowed}
+.tml-dot{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#ef4444;color:#fff;font-size:11px;font-weight:800}
+.tml-note-ok{font-size:12.5px;color:#0f766e;font-weight:600;margin-top:6px}
+.tml-modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:1200}
+.tml-modal-bg.an{display:none}
+.tml-modal{background:#fff;border-radius:20px;max-width:560px;width:100%;max-height:86vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(15,23,42,.25);overflow:hidden}
+.tml-modal-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);background:#f8fafc}
+.tml-modal-hd h3{margin:0;font-size:17px;font-weight:800;color:var(--ink)}
+.tml-modal-close{border:none;background:#e2e8f0;color:var(--ink);width:32px;height:32px;border-radius:10px;font-size:16px;font-weight:800;cursor:pointer}
+.tml-modal-bd{padding:16px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.tml-privacy{background:#f0fdfa;border:1.5px solid #99f6e4;color:#115e59;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.5}
+.tml-textarea{width:100%;min-height:84px;border:1.5px solid #cbd5e1;border-radius:12px;padding:10px 12px;font-family:inherit;font-size:14px;resize:vertical}
+.tml-textarea:focus{outline:none;border-color:#0d9488}
+.tml-msg-list{display:flex;flex-direction:column;gap:10px}
+.tml-msg-card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#f8fafc}
+.tml-msg-meta{font-size:11.5px;color:var(--muted);margin-bottom:4px;display:flex;justify-content:space-between;gap:8px}
+.tml-msg-body{font-size:14px;color:var(--ink);white-space:pre-wrap;line-height:1.5}
+.tml-reply-box{margin-top:8px;padding:8px 10px;border-radius:10px;background:#ecfdf5;border:1px solid #86efac;color:#14532d;font-size:13.5px;white-space:pre-wrap;line-height:1.5}
+.tml-qa-item{border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.55;white-space:pre-wrap}
+.tml-qa-item.q{background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;align-self:flex-end;max-width:92%}
+.tml-qa-item.a{background:#f8fafc;border:1px solid #cbd5e1;color:var(--ink)}
+.tml-qa-item.warn{background:#fef2f2;border:1.5px solid #fca5a5;color:#991b1b}
 .tag.vd{background:#f3e8ff;color:#7e22ce}
 .tag.cb{background:#ecfeff;color:#0e7490}
 .tag.nc{background:#ffedd5;color:#c2410c;border:1px solid #fdba74}
@@ -404,8 +442,8 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
 <div id="manMa" class="login-wrap an">
   <div class="login-card">
     <div style="font-size:44px">📚</div>
-    <h2>Luyện tập 4 môn đổi phút chơi</h2>
-    <p>Toán 7 · Lịch sử · Khoa học · Hiểu biết xã hội. Nhập <b>Mã học bài</b> gồm 6 ký tự (hoặc mở đúng link bố mẹ gửi) để bắt đầu.</p>
+    <h2>Luyện tập 5 môn đổi phút chơi</h2>
+    <p>Toán 7 · Lịch sử · Khoa học · Hiểu biết xã hội · Bản lĩnh tuổi mới lớn. Nhập <b>Mã học bài</b> gồm 6 ký tự (hoặc mở đúng link bố mẹ gửi) để bắt đầu.</p>
     <input id="oMaHoc" class="code-input" maxlength="8" autocomplete="off" placeholder="VD: K7M4P9">
     <button id="nutVaoHoc" class="btn btn-primary" style="width:100%">Bắt đầu học →</button>
     <div id="loiMa" class="err-msg"></div>
@@ -416,7 +454,7 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
   <header class="topbar">
     <div class="topbar-in">
       <div class="brand">
-        <h1>📚 Luyện tập 4 môn</h1>
+        <h1>📚 Luyện tập 5 môn</h1>
         <span>Đổi phút chơi</span>
       </div>
       <div class="stats">
@@ -438,6 +476,36 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
   </div>
 
   <main>
+    <div id="thanhTamLy" class="tml-bar an">
+      <div class="tml-top">
+        <div>
+          <div id="tmlMoodHoi" class="tml-mood-q">Hôm nay con thấy thế nào?</div>
+          <div id="tmlMoodDaChon" class="tml-mood-done an">
+            <span id="tmlMoodDaChonTxt">Hôm nay con thấy: 😄 Rất ổn</span>
+            <button id="nutDoiCheckin" class="tml-mood-doi" type="button">Đổi</button>
+          </div>
+        </div>
+        <div class="tml-tools">
+          <button id="nutMoHopThuBo" class="tml-tool-btn" type="button">
+            <span>✉️ Nhắn riêng cho Bố</span>
+            <span id="badgeHoiAmBo" class="tml-dot an">0</span>
+          </button>
+          <button id="nutMoHoiKhoaHoc" class="tml-tool-btn qa" type="button">
+            <span>🩺 Hỏi nhanh khoa học</span>
+            <span id="txtConLuotHoi" style="font-size:11.5px;opacity:.8"></span>
+          </button>
+        </div>
+      </div>
+      <div id="tmlMoodBtns" class="tml-mood-btns">
+        <button class="tml-mood-btn" type="button" data-mood="rat_on">😄 Rất ổn</button>
+        <button class="tml-mood-btn" type="button" data-mood="binh_thuong">🙂 Bình thường</button>
+        <button class="tml-mood-btn" type="button" data-mood="hoi_met">😮‍💨 Hơi mệt</button>
+        <button class="tml-mood-btn" type="button" data-mood="cang_thang">😣 Căng thẳng</button>
+        <button class="tml-mood-btn" type="button" data-mood="muon_noi_chuyen">💬 Muốn nói chuyện với bố</button>
+      </div>
+      <div id="tmlCheckinMsg" class="tml-note-ok an"></div>
+    </div>
+
     <div id="thanhKhoaLamBai" class="lock-bar an">
       <span>🔒 Đang bật Chế độ làm bài (chỉ mở trang học này, các web khác đang tạm khoá)</span>
       <button id="nutThoatLamBai" class="btn btn-danger" type="button">🔓 Thoát chế độ làm bài (mở lại các trang học)</button>
@@ -1052,6 +1120,46 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
   </main>
 </div>
 
+<div id="modalHopThuBo" class="tml-modal-bg an" role="dialog" aria-modal="true" aria-labelledby="tieuDeHopThuBo">
+  <div class="tml-modal">
+    <div class="tml-modal-hd">
+      <h3 id="tieuDeHopThuBo">✉️ Nhắn riêng cho Bố</h3>
+      <button id="nutDongHopThu" class="tml-modal-close" type="button" aria-label="Đóng">✕</button>
+    </div>
+    <div class="tml-modal-bd">
+      <div style="font-size:13px;color:var(--muted)">Con có thể chia sẻ tâm sự, câu hỏi hoặc điều muốn trao đổi với bố. Bố sẽ nhận thông báo trên điện thoại và nhắn lại tại đây (hoặc nói chuyện trực tiếp với con).</div>
+      <textarea id="oTinNhanBo" class="tml-textarea" maxlength="1000" placeholder="Viết điều con muốn nhắn riêng cho bố (tối thiểu 10 ký tự)…"></textarea>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <span id="demKyTuTin" style="font-size:12px;color:var(--muted)">0 / 1000 ký tự</span>
+        <button id="nutGuiTinBo" class="btn btn-primary" type="button" style="padding:9px 16px;font-size:14px">Gửi cho Bố ✉️</button>
+      </div>
+      <div id="loiGuiTinBo" class="err-msg"></div>
+      <div style="font-size:13px;font-weight:700;color:var(--ink);margin-top:4px">Hộp thư hai chiều Bố – Con</div>
+      <div id="dsTinNhanCon" class="tml-msg-list"></div>
+    </div>
+  </div>
+</div>
+
+<div id="modalHoiKhoaHoc" class="tml-modal-bg an" role="dialog" aria-modal="true" aria-labelledby="tieuDeHoiKhoaHoc">
+  <div class="tml-modal">
+    <div class="tml-modal-hd">
+      <h3 id="tieuDeHoiKhoaHoc">🩺 Hỏi nhanh khoa học tuổi mới lớn</h3>
+      <button id="nutDongHoiKhoaHoc" class="tml-modal-close" type="button" aria-label="Đóng">✕</button>
+    </div>
+    <div class="tml-modal-bd">
+      <div id="camKetRiengTuBox" class="tml-privacy">Góc hỏi đáp khoa học riêng tư: bố không đọc các câu hỏi bình thường của con. Hệ thống chỉ báo bố khi phát hiện nguy cơ mất an toàn (bị bắt nạt nặng, bị người lạ dụ dỗ, hoặc con đang quá buồn cần giúp đỡ).</div>
+      <div style="font-size:12.5px;color:var(--muted)">Chuyên gia giải đáp về dậy thì, sức khoẻ, cảm xúc, giấc ngủ và an toàn mạng (không giải bài tập hay chọn đáp án trắc nghiệm). <b id="txtHanMucHoiModal"></b></div>
+      <div id="luongHoiKhoaHoc" class="tml-msg-list"></div>
+      <textarea id="oCauHoiKhoaHoc" class="tml-textarea" maxlength="600" placeholder="Ví dụ: Vì sao tuổi dậy thì hay nổi mụn và khó ngủ sớm?"></textarea>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <span id="demKyTuHoi" style="font-size:12px;color:var(--muted)">0 / 600 ký tự</span>
+        <button id="nutGuiCauHoiKhoaHoc" class="btn btn-green" type="button" style="padding:9px 16px;font-size:14px">Gửi câu hỏi 🩺</button>
+      </div>
+      <div id="loiHoiKhoaHoc" class="err-msg"></div>
+    </div>
+  </div>
+</div>
+
 <div class="canh-bao-gian-lan" role="alert">Con không được sử dụng trợ giúp bên ngoài, bao gồm tất cả các model AI từ máy tính/điện thoại hay bất kỳ nguồn nào khác, nếu bị phát hiện sẽ phạt nặng</div>
 
 <script>
@@ -1235,8 +1343,8 @@ function dungDongHoGoi() {
   LAST_SEC_SHOWN = -1;
 }
 
-const BIEU_TUONG_MON = { toan: '📐', lich_su: '🏛️', khoa_hoc: '🔬', xa_hoi: '🌍' };
-const TEN_MON_MAC_DINH = { toan: 'Toán 7', lich_su: 'Lịch sử', khoa_hoc: 'Khoa học', xa_hoi: 'Hiểu biết xã hội' };
+const BIEU_TUONG_MON = { toan: '📐', lich_su: '🏛️', khoa_hoc: '🔬', xa_hoi: '🌍', tuoi_moi_lon: '🧭' };
+const TEN_MON_MAC_DINH = { toan: 'Toán 7', lich_su: 'Lịch sử', khoa_hoc: 'Khoa học', xa_hoi: 'Hiểu biết xã hội', tuoi_moi_lon: 'Bản lĩnh tuổi mới lớn' };
 
 function dungDongHoBai() {
   if (DONG_HO_TIMER) { clearInterval(DONG_HO_TIMER); DONG_HO_TIMER = null; }
@@ -1633,6 +1741,7 @@ async function taiTrangThai() {
     $('manMa').classList.add('an');
     $('manHoc').classList.remove('an');
     capNhatHeader(r.quy_choi_giay, r.hom_nay);
+    taiTrangThaiTamLy();
     veMonVaChuyenDe();
     capNhatThongTinGoi20UI(r.cap_goi_20 || 1, r.ly_do_cap_goi_20 || '');
     if (r.ky_luc_wpm !== undefined) capNhatKyLucGoPhimUI(r.ky_luc_wpm);
@@ -3893,6 +4002,271 @@ $('nutGpVeDauTruong').onclick = () => { hienTab('dau_truong', false); hienManCho
 document.querySelectorAll('[data-gophim]').forEach((b) => {
   b.onclick = () => batDauGoPhim(b.dataset.gophim);
 });
+
+// ---------- Dong hanh tuoi moi lon (Check-in, Hop thu Bo-Con, Goc hoi dap khoa hoc) ----------
+let TAM_LY_STATE = null;
+let MO_DOI_CHECKIN = false;
+let LUONG_HOI_PHIEN = [];
+let DANG_GUI_HOI_KHOA_HOC = false;
+
+function coBaiDangMoUI() {
+  if (BAI && BAI.trang_thai === 'dang_lam') return true;
+  if (GOI_HIEN_TAI && !GOI_HIEN_TAI.da_chot) return true;
+  if (OCHU_HIEN_TAI) return true;
+  if (HM_HIEN_TAI) return true;
+  if (GP_HIEN_TAI) return true;
+  if (TAM_LY_STATE && TAM_LY_STATE.dang_co_bai_mo) return true;
+  return false;
+}
+
+function capNhatNutHoiKhoaHoc() {
+  const nut = $('nutMoHoiKhoaHoc');
+  if (!nut) return;
+  if (TAM_LY_STATE && TAM_LY_STATE.bat_hoi_tuoi_teen === false) {
+    nut.classList.add('an');
+    return;
+  }
+  nut.classList.remove('an');
+  const biKhoa = coBaiDangMoUI();
+  const ngoaiNha = TAM_LY_STATE && TAM_LY_STATE.o_nha === false;
+  nut.disabled = biKhoa || ngoaiNha;
+  nut.title = biKhoa
+    ? 'Hãy nộp hoặc hoàn thành câu đang làm trước khi mở Góc hỏi đáp nhé'
+    : (ngoaiNha ? 'Chỉ dùng được khi đang kết nối Wi-Fi nhà' : 'Hỏi kiến thức khoa học tuổi mới lớn (riêng tư)');
+  const con = TAM_LY_STATE ? TAM_LY_STATE.con_luot_hoi_hom_nay : '';
+  const max = TAM_LY_STATE ? TAM_LY_STATE.toi_da_luot_hoi_ngay : 15;
+  if ($('txtConLuotHoi')) $('txtConLuotHoi').textContent = con !== '' ? `(${con}/${max})` : '';
+  if ($('txtHanMucHoiModal') && con !== '') $('txtHanMucHoiModal').textContent = `Còn ${con}/${max} lượt hôm nay.`;
+}
+
+function dinhDangLucNgan(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${p(d.getHours())}:${p(d.getMinutes())} · ${p(d.getDate())}/${p(d.getMonth() + 1)}`;
+}
+
+function veThanhTamLy() {
+  const bar = $('thanhTamLy');
+  if (!bar || !TAM_LY_STATE) return;
+  bar.classList.remove('an');
+  const ci = TAM_LY_STATE.checkin_hom_nay;
+  const daCheckin = !!(ci && ci.muc);
+  if (daCheckin && !MO_DOI_CHECKIN) {
+    $('tmlMoodHoi').classList.add('an');
+    $('tmlMoodBtns').classList.add('an');
+    $('tmlMoodDaChon').classList.remove('an');
+    $('tmlMoodDaChonTxt').textContent = `Hôm nay con thấy: ${ci.nhan_day_du || ci.muc}`;
+  } else {
+    $('tmlMoodHoi').classList.remove('an');
+    $('tmlMoodBtns').classList.remove('an');
+    $('tmlMoodDaChon').classList.add('an');
+  }
+  document.querySelectorAll('#tmlMoodBtns .tml-mood-btn').forEach((b) => {
+    b.classList.toggle('chon', daCheckin && b.dataset.mood === ci.muc);
+    b.disabled = TAM_LY_STATE.o_nha === false;
+  });
+
+  const chuaDoc = Number(TAM_LY_STATE.so_hoi_am_chua_doc) || 0;
+  const badge = $('badgeHoiAmBo');
+  if (chuaDoc > 0) {
+    badge.textContent = String(chuaDoc);
+    badge.classList.remove('an');
+  } else {
+    badge.classList.add('an');
+  }
+  if (TAM_LY_STATE.cam_ket_rieng_tu && $('camKetRiengTuBox')) {
+    $('camKetRiengTuBox').textContent = TAM_LY_STATE.cam_ket_rieng_tu;
+  }
+  capNhatNutHoiKhoaHoc();
+  veDsTinNhanCon();
+}
+
+function veDsTinNhanCon() {
+  const box = $('dsTinNhanCon');
+  if (!box) return;
+  const ds = (TAM_LY_STATE && Array.isArray(TAM_LY_STATE.tin_nhan)) ? TAM_LY_STATE.tin_nhan : [];
+  if (!ds.length) {
+    box.innerHTML = '<div style="font-size:13px;color:var(--muted);text-align:center;padding:12px">Chưa có tin nhắn nào. Khi nào có điều muốn chia sẻ, con cứ viết cho bố nhé!</div>';
+    return;
+  }
+  box.innerHTML = '';
+  for (const t of ds) {
+    const card = document.createElement('div');
+    card.className = 'tml-msg-card';
+    const meta = document.createElement('div');
+    meta.className = 'tml-msg-meta';
+    const left = document.createElement('span');
+    left.textContent = `Con gửi · ${dinhDangLucNgan(t.tao_luc)}`;
+    const right = document.createElement('span');
+    right.textContent = t.bo_tra_loi ? '✅ Bố đã nhắn lại' : (t.bo_noi_truc_tiep ? '💬 Bố sẽ nói trực tiếp' : (t.bo_da_doc ? '👀 Bố đã đọc' : '⏳ Chờ bố đọc'));
+    meta.append(left, right);
+    const body = document.createElement('div');
+    body.className = 'tml-msg-body';
+    body.textContent = t.noi_dung;
+    card.append(meta, body);
+    if (t.bo_tra_loi) {
+      const rp = document.createElement('div');
+      rp.className = 'tml-reply-box';
+      rp.textContent = `💬 Bố nhắn lại (${dinhDangLucNgan(t.bo_tra_loi_luc)}):\n${t.bo_tra_loi}`;
+      card.append(rp);
+    } else if (t.bo_noi_truc_tiep) {
+      const rp = document.createElement('div');
+      rp.className = 'tml-reply-box';
+      rp.textContent = '💬 Bố đã đọc và sẽ nói chuyện trực tiếp với con nhé!';
+      card.append(rp);
+    }
+    box.append(card);
+  }
+}
+
+function veLuongHoiKhoaHoc() {
+  const box = $('luongHoiKhoaHoc');
+  if (!box) return;
+  box.innerHTML = '';
+  for (const item of LUONG_HOI_PHIEN) {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'tml-qa-item q';
+    qDiv.textContent = item.q;
+    const aDiv = document.createElement('div');
+    aDiv.className = 'tml-qa-item ' + (item.co_do ? 'warn' : 'a');
+    aDiv.textContent = item.a;
+    box.append(qDiv, aDiv);
+  }
+}
+
+async function taiTrangThaiTamLy() {
+  if (!MA_HOC) return;
+  try {
+    const r = await goiApi('tam-ly/trang-thai');
+    TAM_LY_STATE = r;
+    veThanhTamLy();
+  } catch {}
+}
+
+document.querySelectorAll('#tmlMoodBtns .tml-mood-btn').forEach((btn) => {
+  btn.onclick = async () => {
+    const muc = btn.dataset.mood;
+    try {
+      const r = await goiApi('tam-ly/checkin', { muc });
+      TAM_LY_STATE = r;
+      MO_DOI_CHECKIN = false;
+      veThanhTamLy();
+      const note = $('tmlCheckinMsg');
+      note.textContent = muc === 'muon_noi_chuyen'
+        ? '💬 Đã báo cho bố biết con muốn nói chuyện rồi nhé!'
+        : '✅ Đã ghi nhận cảm xúc hôm nay của con. Cảm ơn con đã chia sẻ!';
+      note.classList.remove('an');
+      setTimeout(() => note.classList.add('an'), 4500);
+    } catch (e) {
+      if (e.message !== 'sai-ma') {
+        const note = $('tmlCheckinMsg');
+        note.textContent = '⚠️ ' + e.message;
+        note.classList.remove('an');
+      }
+    }
+  };
+});
+
+$('nutDoiCheckin').onclick = () => {
+  MO_DOI_CHECKIN = true;
+  veThanhTamLy();
+};
+
+$('nutMoHopThuBo').onclick = async () => {
+  $('loiGuiTinBo').textContent = '';
+  $('modalHopThuBo').classList.remove('an');
+  await taiTrangThaiTamLy();
+  if (TAM_LY_STATE && TAM_LY_STATE.so_hoi_am_chua_doc > 0) {
+    try {
+      const r = await goiApi('tam-ly/da-doc', {});
+      TAM_LY_STATE.so_hoi_am_chua_doc = r.so_hoi_am_chua_doc || 0;
+      if (Array.isArray(r.tin_nhan)) TAM_LY_STATE.tin_nhan = r.tin_nhan;
+      veThanhTamLy();
+    } catch {}
+  }
+};
+$('nutDongHopThu').onclick = () => $('modalHopThuBo').classList.add('an');
+$('modalHopThuBo').onclick = (e) => { if (e.target === $('modalHopThuBo')) $('modalHopThuBo').classList.add('an'); };
+
+$('oTinNhanBo').addEventListener('input', () => {
+  $('demKyTuTin').textContent = `${$('oTinNhanBo').value.length} / 1000 ký tự`;
+});
+
+$('nutGuiTinBo').onclick = async () => {
+  const txt = $('oTinNhanBo').value.trim();
+  $('loiGuiTinBo').textContent = '';
+  if (txt.length < 10) {
+    $('loiGuiTinBo').textContent = 'Tin nhắn cần ít nhất 10 ký tự nhé.';
+    return;
+  }
+  $('nutGuiTinBo').disabled = true;
+  try {
+    const r = await goiApi('tam-ly/nhan-bo', { noi_dung: txt });
+    TAM_LY_STATE = r;
+    $('oTinNhanBo').value = '';
+    $('demKyTuTin').textContent = '0 / 1000 ký tự';
+    veThanhTamLy();
+  } catch (e) {
+    if (e.message !== 'sai-ma') $('loiGuiTinBo').textContent = e.message;
+  } finally {
+    $('nutGuiTinBo').disabled = false;
+  }
+};
+
+$('nutMoHoiKhoaHoc').onclick = async () => {
+  if (coBaiDangMoUI()) {
+    alert('Hãy nộp hoặc hoàn thành câu đang làm trước khi mở Góc hỏi đáp nhé.');
+    return;
+  }
+  $('loiHoiKhoaHoc').textContent = '';
+  $('modalHoiKhoaHoc').classList.remove('an');
+  await taiTrangThaiTamLy();
+  veLuongHoiKhoaHoc();
+};
+$('nutDongHoiKhoaHoc').onclick = () => $('modalHoiKhoaHoc').classList.add('an');
+$('modalHoiKhoaHoc').onclick = (e) => { if (e.target === $('modalHoiKhoaHoc')) $('modalHoiKhoaHoc').classList.add('an'); };
+
+$('oCauHoiKhoaHoc').addEventListener('input', () => {
+  $('demKyTuHoi').textContent = `${$('oCauHoiKhoaHoc').value.length} / 600 ký tự`;
+});
+
+$('nutGuiCauHoiKhoaHoc').onclick = async () => {
+  if (DANG_GUI_HOI_KHOA_HOC) return;
+  const q = $('oCauHoiKhoaHoc').value.trim();
+  $('loiHoiKhoaHoc').textContent = '';
+  if (q.length < 5) {
+    $('loiHoiKhoaHoc').textContent = 'Câu hỏi cần ít nhất 5 ký tự nhé.';
+    return;
+  }
+  DANG_GUI_HOI_KHOA_HOC = true;
+  $('nutGuiCauHoiKhoaHoc').disabled = true;
+  $('nutGuiCauHoiKhoaHoc').textContent = 'Đang trả lời…';
+  try {
+    const r = await goiApi('tam-ly/hoi-khoa-hoc', { cau_hoi: q });
+    LUONG_HOI_PHIEN.push({ q, a: r.tra_loi, co_do: !!r.co_do });
+    $('oCauHoiKhoaHoc').value = '';
+    $('demKyTuHoi').textContent = '0 / 600 ký tự';
+    if (TAM_LY_STATE) {
+      TAM_LY_STATE.so_luot_hoi_hom_nay = r.so_luot_hoi_hom_nay;
+      TAM_LY_STATE.con_luot_hoi_hom_nay = r.con_luot_hoi_hom_nay;
+    }
+    capNhatNutHoiKhoaHoc();
+    veLuongHoiKhoaHoc();
+  } catch (e) {
+    if (e.message !== 'sai-ma') $('loiHoiKhoaHoc').textContent = e.message;
+    if (e.status === 409) capNhatNutHoiKhoaHoc();
+  } finally {
+    DANG_GUI_HOI_KHOA_HOC = false;
+    $('nutGuiCauHoiKhoaHoc').disabled = false;
+    $('nutGuiCauHoiKhoaHoc').textContent = 'Gửi câu hỏi 🩺';
+  }
+};
+
+// Tu dong cap nhat trang thai khoa nut Hoi khoa hoc moi 1.5s khi trang thai bai mo doi
+setInterval(() => {
+  if (TAM_LY_STATE) capNhatNutHoiKhoaHoc();
+}, 1500);
 
 // Khoi dong: lay ?ma= tu URL hoac localStorage
 (function init() {
