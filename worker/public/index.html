@@ -331,6 +331,21 @@ label.ck small{display:block;color:var(--mo)}
         <div id="hocLichSuOChuDs" style="margin-top:6px"></div>
       </details>
     </div>
+    <div id="hocGoPhimBox" class="hoc-dt-box">
+      <div class="hoc-dt-head">
+        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+          <b style="font-size:13.5px">⌨️ Luyện gõ phím</b>
+          <span id="hocGoPhimKyLucBadge" class="hoc-dt-lv">🏆 Kỷ lục: —</span>
+        </div>
+        <button class="nut-phu" id="nutDatLaiKyLucWpm" type="button" style="padding:5px 10px;font-size:12px">Đặt lại kỷ lục</button>
+      </div>
+      <div id="hocGoPhimTb" style="font-size:12px;color:var(--mo);margin-bottom:4px">TB: — WPM · Chính xác TB: —%</div>
+      <div style="font-size:11.5px;color:var(--mo);margin-bottom:6px">Chuẩn (≥30 WPM · +2p) &amp; Tốc độ cao (≥45 WPM · +3p) chung trần 20p/ngày · Phá kỷ lục +2 WPM (≥92%): <b>+5 phút (thưởng ngoài trần 20p/ngày)</b>.</div>
+      <details id="hocLichSuGoPhimWrap" class="an" style="border-top:1px solid var(--vien);padding-top:6px">
+        <summary style="cursor:pointer;font-weight:600;font-size:12.5px">10 ván Gõ phím gần nhất (<span id="hocDemGoPhim">0</span>)</summary>
+        <div id="hocLichSuGoPhimDs" style="margin-top:6px"></div>
+      </details>
+    </div>
     <div style="font-size:13px;color:var(--mo);margin-bottom:5px">Link học bài cho con (Mã học: <code id="hocMaHien" style="font-size:14px;font-weight:700;color:var(--chu)">—</code> · không dùng PIN bố mẹ):</div>
     <div class="hoc-link-row">
       <input type="text" id="hocLink" readonly onclick="this.select()">
@@ -1322,6 +1337,71 @@ function veHoc(giuForm) {
     $('hocLichSuOChuWrap').classList.add('an');
   }
 
+  // Luyen go phim (ky_luc_wpm, tb_wpm, tb_chinh_xac, 10 van gan nhat)
+  const kyLucWpm = Math.max(0, Math.floor(Number(H.ky_luc_wpm) || 0));
+  const tbWpm = H.tb_wpm !== null && H.tb_wpm !== undefined ? Number(H.tb_wpm) : null;
+  const tbCx = H.tb_chinh_xac !== null && H.tb_chinh_xac !== undefined ? Number(H.tb_chinh_xac) : null;
+  $('hocGoPhimKyLucBadge').textContent = kyLucWpm > 0 ? `🏆 Kỷ lục: ${kyLucWpm} WPM` : '🏆 Kỷ lục: Chưa có';
+  $('nutDatLaiKyLucWpm').disabled = kyLucWpm <= 0;
+  $('hocGoPhimTb').textContent = tbWpm !== null
+    ? `TB: ${tbWpm} WPM · Chính xác TB: ${tbCx !== null ? tbCx + '%' : '—'} (${H.so_van_go_phim || 0} ván)`
+    : 'Chưa có ván gõ phím nào.';
+  const dsGp = (H.lich_su_go_phim || []).slice(0, 10);
+  const gpBox = $('hocLichSuGoPhimDs');
+  gpBox.innerHTML = '';
+  $('hocDemGoPhim').textContent = String(dsGp.length);
+  if (dsGp.length) {
+    $('hocLichSuGoPhimWrap').classList.remove('an');
+    for (const gp of dsGp) {
+      const row = document.createElement('div');
+      row.className = 'hoc-ls-hang';
+      const trai = document.createElement('div');
+      const bGio = document.createElement('b');
+      bGio.textContent = fmtGioPhut(gp.luc);
+      trai.appendChild(bGio);
+      const tenGp = gp.loai === 'toc_do' ? 'Tốc độ cao' : 'Chuẩn';
+      trai.appendChild(document.createTextNode(` · ${tenGp} · ${gp.wpm || 0} WPM (${gp.chinh_xac || 0}%)`));
+      if (gp.lap_ky_luc) {
+        const badge = document.createElement('span');
+        badge.style.display = 'inline-block';
+        badge.style.marginLeft = '6px';
+        badge.style.padding = '1px 7px';
+        badge.style.borderRadius = '99px';
+        badge.style.fontSize = '11px';
+        badge.style.fontWeight = '700';
+        badge.style.background = '#fef3c7';
+        badge.style.color = '#92400e';
+        badge.style.border = '1px solid #f59e0b';
+        badge.textContent = '🏆 Kỷ lục mới';
+        trai.appendChild(badge);
+      }
+      const sub = document.createElement('div');
+      sub.style.fontSize = '11.5px';
+      sub.style.color = gp.nghi_gian_lan ? 'var(--do)' : 'var(--mo)';
+      if (gp.nghi_gian_lan) {
+        sub.textContent = `⚠️ Bất thường (${gp.ly_do_gian_lan || 'không tính thưởng'})`;
+      } else {
+        const phanThuong = [];
+        if ((gp.giay_thuong_vong || 0) > 0) phanThuong.push(`vòng ${fmtThuongOc(gp.giay_thuong_vong)}`);
+        if ((gp.giay_thuong_ky_luc || 0) > 0) phanThuong.push(`kỷ lục ${fmtThuongOc(gp.giay_thuong_ky_luc)} ngoài trần`);
+        sub.textContent = `${gp.so_tu_dung || 0} mục · ${fmtTgOc(gp.thoi_gian_s)}${phanThuong.length ? ' · ' + phanThuong.join(' + ') : ''}`;
+      }
+      trai.appendChild(sub);
+
+      const phai = document.createElement('span');
+      phai.style.fontWeight = '700';
+      phai.style.whiteSpace = 'nowrap';
+      phai.style.color = (gp.giay_thuong || 0) > 0 ? 'var(--xanh)' : 'var(--mo)';
+      phai.textContent = fmtThuongOc(gp.giay_thuong);
+
+      row.appendChild(trai);
+      row.appendChild(phai);
+      gpBox.appendChild(row);
+    }
+  } else {
+    $('hocLichSuGoPhimWrap').classList.add('an');
+  }
+
   const cdLm = H.che_do_lam_bai || {};
   if (cdLm.bat) {
     $('hocKhoaBanner').classList.remove('an');
@@ -1485,6 +1565,15 @@ $('nutDatLaiCap20').onclick = async () => {
     H = await api('hoc-bo/cai-dat', { ...H.cau_hinh, dat_lai_cap_goi_20: true });
     veHoc(false);
     toast('Đã đặt lại Gói 20 phút về Lv.1');
+  } catch (e) { if (e.message !== 'chua-dang-nhap') toast(e.message); }
+};
+$('nutDatLaiKyLucWpm').onclick = async () => {
+  if (!H) return;
+  if (!confirm('Đặt lại kỷ lục cá nhân WPM về 0 để con lập kỷ lục mới?')) return;
+  try {
+    H = await api('hoc-bo/cai-dat', { ...H.cau_hinh, dat_lai_ky_luc_wpm: true });
+    veHoc(false);
+    toast('Đã đặt lại kỷ lục gõ phím về 0 WPM');
   } catch (e) { if (e.message !== 'chua-dang-nhap') toast(e.message); }
 };
 $('nutHocMoKhoa').onclick = async () => {

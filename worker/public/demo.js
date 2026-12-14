@@ -143,6 +143,16 @@
       { ochu_id: 'demo-oc1', luc: now - 18 * p, kieu: 'crossword', loai: 'vua', ten_loai: 'Ô chữ Vừa', so_tu: 8, thoi_gian_giay: 245, so_goi_y: 1, giay_thuong: 225, ket_qua: 'hoan_thanh' },
       { ochu_id: 'demo-hm1', luc: now - 30 * p, kieu: 'hangman', loai: 'hangman_kho', ten_loai: 'Hangman Khó', so_tu: 1, tu: 'ALGORITHM', thoi_gian_giay: 39, so_goi_y: 0, sai: 2, giay_thuong: 75, ket_qua: 'hoan_thanh' },
     ],
+    ky_luc_wpm: 38,
+    ky_luc_luc: now - 8 * p,
+    tong_giay_ky_luc: 600,
+    so_van_go_phim: 2,
+    tb_wpm: 36,
+    tb_chinh_xac: 95,
+    lich_su_go_phim: [
+      { gophim_id: 'demo-gp1', luc: now - 8 * p, loai: 'chuan', ten_loai: 'Mức Chuẩn (Từ vựng rơi)', thoi_gian_s: 90, so_tu_dung: 39, ky_tu_dung: 285, phim_sai: 12, wpm: 38, chinh_xac: 96, dat_muc_tieu: true, lap_ky_luc: true, ky_luc_cu: 34, ky_luc_moi: 38, giay_thuong_vong: 120, giay_thuong_ky_luc: 300, giay_thuong: 420, cham_tran: false, nghi_gian_lan: false },
+      { gophim_id: 'demo-gp2', luc: now - 52 * p, loai: 'chuan', ten_loai: 'Mức Chuẩn (Từ vựng rơi)', thoi_gian_s: 90, so_tu_dung: 35, ky_tu_dung: 255, phim_sai: 16, wpm: 34, chinh_xac: 94, dat_muc_tieu: true, lap_ky_luc: false, ky_luc_cu: 34, ky_luc_moi: 34, giay_thuong_vong: 120, giay_thuong_ky_luc: 0, giay_thuong: 120, cham_tran: false, nghi_gian_lan: false },
+    ],
     danh_sach_mon: HOC_MON,
     danh_sach_chuyen_de: HOC_CD,
   };
@@ -235,6 +245,8 @@
       if (body.doi_ma_hoc) { HOC.cau_hinh.ma_hoc = 'DM' + String(Math.floor(1000 + Math.random() * 8999)); HOC.link_hoc = location.origin + '/hoc?ma=' + HOC.cau_hinh.ma_hoc; }
       if (body.dat_lai_cap_goi_20 === true) { HOC.cap_goi_20 = 1; HOC.ly_do_cap_goi_20 = 'Bố mẹ đặt lại về Lv.1'; }
       else if (Number.isInteger(Number(body.cap_goi_20))) { HOC.cap_goi_20 = Number(body.cap_goi_20); HOC.ly_do_cap_goi_20 = 'Bố mẹ điều chỉnh lên Lv.' + HOC.cap_goi_20; }
+      if (body.dat_lai_ky_luc_wpm === true) { HOC.ky_luc_wpm = 0; HOC.ky_luc_luc = 0; }
+      else if (body.ky_luc_wpm !== undefined && Number.isInteger(Number(body.ky_luc_wpm))) { HOC.ky_luc_wpm = Number(body.ky_luc_wpm); HOC.ky_luc_luc = Date.now(); }
       const c = HOC.cau_hinh;
       const m = HOC.mang_may;
       const okWifi = !c.chi_hoc_o_nha || !c.wifi_cho_phep.length || c.wifi_cho_phep.some((w) => w.toLowerCase() === m.wifi_ssid.toLowerCase());

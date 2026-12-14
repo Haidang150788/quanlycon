@@ -195,12 +195,65 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
 }
 
 /* Dau truong 3 goi cau hoi */
-.mode-tabs{display:flex;gap:10px;margin-bottom:14px;background:var(--card);padding:6px;border-radius:14px;border:1px solid var(--line);box-shadow:0 2px 10px rgba(15,23,42,.04)}
-.mode-tab{flex:1;border:0;border-radius:10px;padding:11px 14px;background:transparent;color:var(--muted);font:inherit;font-size:15px;font-weight:800;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.mode-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;background:var(--card);padding:6px;border-radius:14px;border:1px solid var(--line);box-shadow:0 2px 10px rgba(15,23,42,.04)}
+.mode-tab{flex:1;min-width:140px;border:0;border-radius:10px;padding:11px 12px;background:transparent;color:var(--muted);font:inherit;font-size:14.5px;font-weight:800;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .mode-tab:hover{background:#f1f5f9;color:var(--ink)}
 .mode-tab.active{background:linear-gradient(135deg,#1d4ed8 0%,#2563eb 100%);color:#fff;box-shadow:0 3px 12px rgba(37,99,235,.28)}
 .mode-tab.active.arena{background:linear-gradient(135deg,#b45309 0%,#d97706 50%,#7c3aed 100%);box-shadow:0 3px 14px rgba(180,83,9,.28)}
 .mode-tab.active.ochu{background:linear-gradient(135deg,#0f766e 0%,#0d9488 55%,#2563eb 100%);box-shadow:0 3px 14px rgba(13,148,136,.28)}
+.mode-tab.active.gophim{background:linear-gradient(135deg,#0f172a 0%,#1d4ed8 52%,#06b6d4 100%);box-shadow:0 3px 14px rgba(6,182,212,.34)}
+
+/* Game Go phim Arcade "Bao ve Tram Vu tru" */
+.gp-pb-hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 55%,#0c4a6e 100%);color:#f8fafc;border:2px solid #38bdf8;border-radius:18px;padding:18px 20px;margin-bottom:14px;box-shadow:0 10px 28px rgba(15,23,42,.24)}
+.gp-pb-badge{display:inline-flex;align-items:center;gap:8px;font-size:24px;font-weight:900;color:#fde047;text-shadow:0 2px 12px rgba(250,204,21,.35)}
+.gp-pb-sub{font-size:13.5px;color:#e0f2fe;line-height:1.5;margin-top:4px}
+.gp-pb-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:99px;background:rgba(250,204,21,.18);border:1.5px solid #facc15;color:#fef08a;font-size:13px;font-weight:800;white-space:nowrap}
+.gp-mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+.gp-mode-card{display:flex;flex-direction:column;justify-content:space-between;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px 18px;box-shadow:var(--shadow);transition:transform .16s ease,box-shadow .16s ease}
+.gp-mode-card:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(15,23,42,.11)}
+.gp-mode-card.chuan{border-color:#38bdf8;background:linear-gradient(180deg,#f0f9ff 0%,#ffffff 45%)}
+.gp-mode-card.tocdo{border-color:#c084fc;background:linear-gradient(180deg,#faf5ff 0%,#ffffff 45%)}
+.gp-homerow{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px 0 6px}
+.gp-hkey{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:44px;height:44px;border-radius:9px;border:2px solid #cbd5e1;background:#fff;font-weight:900;font-size:15px;color:#0f172a;position:relative}
+.gp-hkey.bump{border-color:#2563eb;background:#dbeafe;color:#1d4ed8}
+.gp-hkey.bump::after{content:'';position:absolute;bottom:4px;width:12px;height:2.5px;border-radius:2px;background:#1d4ed8}
+.gp-hkey.gap{width:18px;border:0;background:transparent}
+.gp-hud{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,#020617 0%,#0f172a 55%,#1e1b4b 100%);color:#f8fafc;border:1.5px solid #1e293b;border-radius:16px;padding:12px 16px;margin-bottom:12px;box-shadow:0 8px 24px rgba(2,6,23,.26)}
+.gp-hud-stats{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.gp-stat-pill{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:99px;font-size:13.5px;font-weight:800;background:rgba(255,255,255,.11);color:#f8fafc;font-variant-numeric:tabular-nums}
+.gp-stat-pill.wpm{background:rgba(56,189,248,.22);color:#7dd3fc;border:1px solid rgba(56,189,248,.45)}
+.gp-stat-pill.acc{background:rgba(34,197,94,.2);color:#86efac;border:1px solid rgba(34,197,94,.45)}
+.gp-stat-pill.combo{background:rgba(251,146,60,.24);color:#fdba74;border:1px solid rgba(251,146,60,.5)}
+.gp-arena{position:relative;height:390px;border-radius:18px;overflow:hidden;border:2px solid #1e3a8a;background:radial-gradient(ellipse at 50% 100%,#1e1b4b 0%,#0b1120 55%,#020617 100%);box-shadow:inset 0 0 40px rgba(56,189,248,.16),0 12px 32px rgba(2,6,23,.32);cursor:text;user-select:none}
+.gp-stars{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 12% 18%,#ffffff,transparent),radial-gradient(1.5px 1.5px at 28% 42%,#93c5fd,transparent),radial-gradient(2px 2px at 47% 14%,#fde68a,transparent),radial-gradient(1.5px 1.5px at 66% 32%,#e0f2fe,transparent),radial-gradient(2px 2px at 84% 22%,#c4b5fd,transparent),radial-gradient(1.5px 1.5px at 91% 58%,#ffffff,transparent),radial-gradient(1.5px 1.5px at 18% 72%,#bae6fd,transparent),radial-gradient(2px 2px at 74% 68%,#fef08a,transparent);opacity:.85}
+.gp-laser-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:12}
+.gp-thien-thach-layer{position:absolute;inset:0;bottom:56px;z-index:8;pointer-events:none}
+.gp-no-layer{position:absolute;inset:0;z-index:15;pointer-events:none}
+.gp-asteroid{position:absolute;transform:translateX(-50%);padding:8px 14px;border-radius:14px;background:rgba(15,23,42,.92);border:2px solid #475569;color:#e2e8f0;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:17px;font-weight:800;letter-spacing:.02em;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.45);transition:border-color .1s,box-shadow .1s}
+.gp-asteroid.sentence{font-size:15px;max-width:90%;white-space:normal;text-align:center;line-height:1.35;padding:9px 15px}
+.gp-asteroid.locked{border-color:#38bdf8;background:rgba(8,47,73,.96);box-shadow:0 0 22px rgba(56,189,248,.65),0 0 0 2px rgba(56,189,248,.28);z-index:10}
+.gp-asteroid.err{border-color:#ef4444;background:rgba(127,29,29,.95);box-shadow:0 0 20px rgba(239,68,68,.75);animation:ocShake .22s ease}
+.gp-asteroid.danger{border-color:#f97316;box-shadow:0 0 18px rgba(249,115,22,.6)}
+.gp-ast-vi{display:block;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:11px;font-weight:600;color:#94a3b8;margin-top:2px;letter-spacing:0}
+.gp-ch-ok{color:#4ade80;text-shadow:0 0 10px rgba(74,222,128,.85)}
+.gp-ch-next{color:#fde047;text-decoration:underline;text-underline-offset:3px}
+.gp-ch-rem{color:#f1f5f9}
+.gp-station{position:absolute;left:0;right:0;bottom:0;height:56px;z-index:11;display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(180deg,rgba(14,165,233,.18) 0%,rgba(15,23,42,.96) 55%);border-top:2.5px solid #38bdf8;box-shadow:0 -4px 20px rgba(56,189,248,.35);color:#bae6fd;font-size:13px;font-weight:800;letter-spacing:.04em}
+.gp-station.hit{border-top-color:#ef4444;box-shadow:0 -6px 26px rgba(239,68,68,.75);background:linear-gradient(180deg,rgba(239,68,68,.38) 0%,rgba(69,10,10,.96) 65%)}
+.gp-turret{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle,#38bdf8 0%,#1d4ed8 70%);border:2px solid #e0f2fe;font-size:18px;box-shadow:0 0 14px rgba(56,189,248,.8)}
+.gp-boom{position:absolute;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#fef08a 0%,#fb923c 45%,rgba(239,68,68,0) 75%);animation:gpBoom .42s ease-out forwards}
+@keyframes gpBoom{0%{transform:translate(-50%,-50%) scale(.6);opacity:1}100%{transform:translate(-50%,-50%) scale(5.2);opacity:0}}
+.gp-input-bar{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#0f172a;border:2px solid #334155;border-radius:14px;padding:10px 14px;transition:border-color .12s,box-shadow .12s}
+.gp-input-bar:focus-within{border-color:#38bdf8;box-shadow:0 0 0 4px rgba(56,189,248,.22)}
+.gp-input-bar.err{border-color:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.28)}
+.gp-input-bar input{flex:1;min-width:200px;border:0;background:transparent;color:#4ade80;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:20px;font-weight:800;outline:none;caret-color:#fde047}
+.gp-input-bar input::placeholder{color:#64748b;font-weight:600;font-size:15px}
+.gp-input-hint{font-size:12.5px;color:#94a3b8;font-weight:700;white-space:nowrap}
+.gp-pb-celebrate{background:linear-gradient(135deg,#fef08a 0%,#fde047 38%,#fb923c 100%);color:#451a03;border:3px solid #f59e0b;border-radius:16px;padding:16px 18px;margin-bottom:14px;font-size:19px;font-weight:900;box-shadow:0 10px 28px rgba(245,158,11,.36);animation:dtPulse .9s ease-in-out 3}
+.gp-reward-split{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:10px 0 14px}
+.gp-reward-chip{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:12px;font-size:14px;font-weight:800;border:1.5px solid var(--line);background:#f8fafc;color:var(--ink)}
+.gp-reward-chip.pb{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+.gp-reward-chip.vong{background:#ecfdf5;border-color:#86efac;color:#14532d}
 
 /* O chu Tieng Anh (Crossword & Hangman) */
 .oc-mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -332,6 +385,7 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
   .btn-primary{width:100%}
   .mc-grid{grid-template-columns:1fr}
   .dt-goi-grid{grid-template-columns:1fr}
+  .gp-mode-grid{grid-template-columns:1fr}
   .dt-sum-grid{grid-template-columns:1fr 1fr}
   .dt-clock{font-size:26px;min-width:96px}
   .oc-mode-grid{grid-template-columns:1fr}
@@ -392,6 +446,7 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
     <div id="tabCheDo" class="mode-tabs an">
       <button id="tabDauTruong" class="mode-tab active arena" type="button">🏆 Đấu trường 20 câu</button>
       <button id="tabOChu" class="mode-tab" type="button">🔤 Ô chữ Tiếng Anh</button>
+      <button id="tabGoPhim" class="mode-tab" type="button">⌨️ Đua gõ phím</button>
       <button id="tabLuyenLe" class="mode-tab" type="button">📝 Luyện từng câu</button>
     </div>
 
@@ -765,6 +820,125 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
       </div>
     </div>
 
+    <div id="khuGoPhim" class="an">
+      <div id="gpChonMuc">
+        <div class="gp-pb-hero">
+          <div>
+            <div class="gp-pb-badge">🏆 Kỷ lục cá nhân: <span id="gpKyLucHien">—</span></div>
+            <div class="gp-pb-sub">
+              🚀 <b>Bảo vệ Trạm Vũ trụ (90 giây):</b> Gõ đúng các từ/câu Tiếng Anh rơi xuống để bắn tia laser phá huỷ thiên thạch!<br>
+              🔥 <b>Phá kỷ lục +2 WPM (≥92% chính xác) nhận ngay +5 phút (thưởng ngoài trần 20p/ngày)!</b>
+            </div>
+          </div>
+          <span class="gp-pb-pill" id="gpMucKyLucTiep">🎯 Mốc đầu tiên: ≥25 WPM (+5p ngoài trần)</span>
+        </div>
+
+        <div class="ref-wrap">
+          <button id="nutGpTaiLieu" class="btn-ref" type="button" aria-expanded="false">
+            <span id="txtNutGpTaiLieu">📖 Hướng dẫn gõ 10 ngón (0% giảm thưởng)</span>
+            <span class="ref-badge">0% giảm thưởng</span>
+          </button>
+          <div id="hopGpTaiLieu" class="ref-box an">
+            <div class="ref-title" id="gpTlTieuDe">Hướng dẫn gõ 10 ngón chuẩn (miễn phí — 0% giảm thưởng)</div>
+            <div class="ref-sum" id="gpTlTomTat">Đặt đúng 8 ngón trên hàng cơ sở A S D F – J K L ;, giữ cổ tay thẳng và ưu tiên độ chính xác trước tốc độ.</div>
+            <div class="gp-homerow" aria-label="Hàng phím cơ sở A S D F – J K L ;">
+              <span class="gp-hkey">A</span><span class="gp-hkey">S</span><span class="gp-hkey">D</span><span class="gp-hkey bump" title="Ngón trỏ trái (có gờ nổi)">F</span>
+              <span class="gp-hkey gap"></span>
+              <span class="gp-hkey bump" title="Ngón trỏ phải (có gờ nổi)">J</span><span class="gp-hkey">K</span><span class="gp-hkey">L</span><span class="gp-hkey">;</span>
+            </div>
+            <ul class="ref-list" id="gpTlDiemChinh"></ul>
+            <div class="ref-ex" id="gpTlViDu"></div>
+          </div>
+        </div>
+
+        <div class="gp-mode-grid">
+          <div class="gp-mode-card chuan">
+            <div>
+              <div class="dt-goi-icon">☄️</div>
+              <h3 class="dt-goi-title">Mức Chuẩn (Từ vựng rơi)</h3>
+              <div class="dt-goi-tags">
+                <span class="tag vd">≥30 WPM · ≥92%</span>
+                <span class="tag">+2 phút</span>
+              </div>
+              <div class="dt-goi-meta">
+                • <b>65 từ vựng Tiếng Anh A2–B2</b> rơi trong <b>90 giây</b><br>
+                • Đạt <b>≥30 WPM</b> &amp; <b>≥92% chính xác</b> → thưởng vòng <b>+2 phút</b> (chung trần 20p/ngày)<br>
+                • Phá kỷ lục cá nhân → cộng thêm <b>+5 phút (thưởng ngoài trần 20p/ngày)</b>!
+              </div>
+            </div>
+            <button class="btn-goi g10" type="button" data-gophim="chuan">🚀 Bắt đầu Mức Chuẩn →</button>
+          </div>
+
+          <div class="gp-mode-card tocdo">
+            <div>
+              <div class="dt-goi-icon">🛸</div>
+              <h3 class="dt-goi-title">Mức Tốc độ cao (Câu học thuật)</h3>
+              <div class="dt-goi-tags">
+                <span class="tag tt">≥45 WPM · ≥95%</span>
+                <span class="tag">+3 phút</span>
+              </div>
+              <div class="dt-goi-meta">
+                • <b>24 câu Tiếng Anh học thuật ngắn</b> trong <b>90 giây</b><br>
+                • Đạt <b>≥45 WPM</b> &amp; <b>≥95% chính xác</b> → thưởng vòng <b>+3 phút</b> (chung trần 20p/ngày)<br>
+                • Phá kỷ lục cá nhân → cộng thêm <b>+5 phút (thưởng ngoài trần 20p/ngày)</b>!
+              </div>
+            </div>
+            <button class="btn-goi g20" type="button" data-gophim="toc_do">⚡ Bắt đầu Tốc độ cao →</button>
+          </div>
+        </div>
+        <div id="loiChonGoPhim" style="color:var(--red);font-weight:700;margin-top:10px;min-height:20px;text-align:center"></div>
+      </div>
+
+      <div id="gpDangChoi" class="an">
+        <div class="gp-hud">
+          <div id="gpDongHo" class="dt-clock">01:30</div>
+          <div class="gp-hud-stats">
+            <span class="gp-stat-pill wpm">⚡ <span id="gpWpmLive">0</span> WPM</span>
+            <span class="gp-stat-pill acc">🎯 <span id="gpChinhXacLive">100</span>%</span>
+            <span class="gp-stat-pill combo">🔥 Combo <span id="gpComboLive">0</span></span>
+            <span class="gp-stat-pill">💥 <span id="gpDaBanLive">0</span></span>
+            <button id="nutGpAmThanh" class="dt-btn-hud" type="button">🔊 Âm thanh</button>
+            <button id="nutGpNopSom" class="dt-btn-hud end" type="button">Nộp sớm</button>
+          </div>
+        </div>
+
+        <div id="gpSanChoi" class="gp-arena" aria-label="Sân chơi Bảo vệ Trạm Vũ trụ">
+          <div class="gp-stars"></div>
+          <svg id="gpLaserSvg" class="gp-laser-svg"></svg>
+          <div id="gpThienThachLayer" class="gp-thien-thach-layer"></div>
+          <div id="gpNoLayer" class="gp-no-layer"></div>
+          <div id="gpTramVuTru" class="gp-station">
+            <span class="gp-turret" id="gpPhaoLaser">🚀</span>
+            <span>TRẠM VŨ TRỤ — Gõ chữ cái đầu thiên thạch để khoá mục tiêu &amp; bắn tia laser!</span>
+          </div>
+        </div>
+
+        <div id="gpInputBar" class="gp-input-bar">
+          <input id="gpOInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Gõ ngay tại đây để khoá & bắn thiên thạch… (Esc bỏ khoá)">
+          <span id="gpTrangThaiMuc" class="gp-input-hint">Sẵn sàng khai hoả!</span>
+        </div>
+      </div>
+
+      <div id="gpTongKet" class="card dt-sum-card an">
+        <div id="gpBannerKyLuc" class="gp-pb-celebrate an">🏆 KỶ LỤC CÁ NHÂN MỚI!</div>
+        <div id="gpSumIcon" style="font-size:48px">🚀</div>
+        <h2 id="gpSumTieuDe">Hoàn thành nhiệm vụ Trạm Vũ trụ!</h2>
+        <div id="gpSumPhuDe" style="color:var(--muted);font-size:15px"></div>
+        <div class="dt-sum-grid">
+          <div class="dt-sum-tile"><b id="gpSumWpm">0 WPM</b><small>Tốc độ (Server chấm)</small></div>
+          <div class="dt-sum-tile"><b id="gpSumChinhXac">0%</b><small>Độ chính xác</small></div>
+          <div class="dt-sum-tile"><b id="gpSumSoTu">0</b><small>Thiên thạch đã phá</small></div>
+          <div class="dt-sum-tile reward"><b id="gpSumThuong">+0p</b><small>Tổng cộng vào Quỹ chơi</small></div>
+        </div>
+        <div id="gpRewardSplit" class="gp-reward-split"></div>
+        <div id="gpSumGhiChu" style="font-size:13.5px;color:#9a3412;margin-bottom:14px;font-weight:700" class="an"></div>
+        <div class="next-row" style="justify-content:center">
+          <button id="nutGpChoiLai" class="btn btn-green" type="button">🚀 Đua ván mới</button>
+          <button id="nutGpVeDauTruong" class="btn btn-soft" type="button">🏆 Về Đấu trường 20 câu</button>
+        </div>
+      </div>
+    </div>
+
     <div class="subjects" id="dsMon"></div>
     <div class="topics" id="dsChuyenDe"></div>
 
@@ -922,6 +1096,28 @@ let HM_BAT_DAU_LOCAL = 0;
 let HM_KET_THUC = false;
 let DANG_GOI_API_HM = false;
 
+// Trang thai Game Go phim Arcade "Bao ve Tram Vu tru"
+let GP_HIEN_TAI = null;
+let KY_LUC_WPM = 0;
+let TAI_LIEU_GO_PHIM_CACHE = null;
+let GP_RAF = null;
+let GP_TIMER = null;
+let GP_ASTEROIDS = [];
+let GP_LOCKED_ID = null;
+let GP_DA_GO = [];
+let GP_PHIM_SAI = 0;
+let GP_KY_TU_DUNG = 0;
+let GP_COMBO = 0;
+let GP_NEXT_IDX = 0;
+let GP_BAT_DAU_LOCAL = 0;
+let GP_HET_LOCAL = 0;
+let GP_LAST_FRAME = 0;
+let GP_LAST_SEC = -1;
+let GP_LAST_SPAWN = 0;
+let GP_DANG_NOP = false;
+let GP_DANG_GOI_API = false;
+let GP_UID_SEQ = 1;
+
 // Module am thanh countdown thuan Web Audio API (khong tai file audio ngoai)
 const AM_THANH = (() => {
   let ctx = null;
@@ -997,20 +1193,42 @@ const AM_THANH = (() => {
       phatNot(coSao ? 240 : 290, 0.16, 0.15, 'sawtooth', 0, coSao ? 140 : 190);
       if (coSao) phatNot(170, 0.22, 0.16, 'sawtooth', 0.15, 115);
     },
+    goPhim() {
+      phatNot(740, 0.03, 0.055, 'triangle', 0, 520);
+    },
+    goSai() {
+      phatNot(200, 0.09, 0.11, 'sawtooth', 0, 125);
+    },
+    laserNo(combo = 1) {
+      const pitch = Math.min(1350, 820 + Math.min(combo, 20) * 24);
+      phatNot(pitch, 0.11, 0.12, 'sine', 0, 260);
+      phatNot(520 + Math.min(combo, 15) * 25, 0.12, 0.09, 'triangle', 0.05, 880);
+    },
+    kyLucFanfare() {
+      phatNot(523.25, 0.11, 0.16, 'triangle', 0);
+      phatNot(659.25, 0.11, 0.16, 'triangle', 0.1);
+      phatNot(783.99, 0.12, 0.18, 'triangle', 0.2);
+      phatNot(1046.5, 0.15, 0.2, 'triangle', 0.31);
+      phatNot(1318.5, 0.32, 0.22, 'triangle', 0.45);
+    },
   };
 })();
 
 function capNhatNutAmThanh() {
+  const txt = AM_THANH.laBat() ? '🔊 Âm thanh' : '🔇 Tắt tiếng';
   const b = $('nutAmThanh');
-  if (!b) return;
-  b.textContent = AM_THANH.laBat() ? '🔊 Âm thanh' : '🔇 Tắt tiếng';
+  if (b) b.textContent = txt;
+  const bg = $('nutGpAmThanh');
+  if (bg) bg.textContent = txt;
 }
 capNhatNutAmThanh();
-$('nutAmThanh').onclick = () => {
+const toggleAmThanh = () => {
   AM_THANH.datBat(!AM_THANH.laBat());
   capNhatNutAmThanh();
   if (AM_THANH.laBat()) AM_THANH.tick(true);
 };
+$('nutAmThanh').onclick = toggleAmThanh;
+$('nutGpAmThanh').onclick = toggleAmThanh;
 
 function dungDongHoGoi() {
   if (GOI_TIMER) { clearInterval(GOI_TIMER); GOI_TIMER = null; }
@@ -1406,6 +1624,7 @@ async function taiTrangThai() {
   dungDongHoGoi();
   dungDongHoOChu();
   dungDongHoHm();
+  dungVongLapGoPhim();
   dungChoMC();
   try {
     const r = await goiApi('trang-thai');
@@ -1416,6 +1635,11 @@ async function taiTrangThai() {
     capNhatHeader(r.quy_choi_giay, r.hom_nay);
     veMonVaChuyenDe();
     capNhatThongTinGoi20UI(r.cap_goi_20 || 1, r.ly_do_cap_goi_20 || '');
+    if (r.ky_luc_wpm !== undefined) capNhatKyLucGoPhimUI(r.ky_luc_wpm);
+    if (r.tai_lieu_go_phim) {
+      TAI_LIEU_GO_PHIM_CACHE = r.tai_lieu_go_phim;
+      veTaiLieuGoPhim(r.tai_lieu_go_phim);
+    }
 
     const anTatCa = () => {
       $('hopTat').classList.add('an');
@@ -1428,6 +1652,7 @@ async function taiTrangThai() {
       $('tabCheDo').classList.add('an');
       $('khuDauTruong').classList.add('an');
       $('khuOChu').classList.add('an');
+      $('khuGoPhim').classList.add('an');
       $('dsMon').classList.add('an');
       $('dsChuyenDe').classList.add('an');
     };
@@ -1437,6 +1662,7 @@ async function taiTrangThai() {
       GOI_HIEN_TAI = null;
       OCHU_HIEN_TAI = null;
       HM_HIEN_TAI = null;
+      GP_HIEN_TAI = null;
       $('hopTat').classList.remove('an');
       return;
     }
@@ -1445,6 +1671,7 @@ async function taiTrangThai() {
       GOI_HIEN_TAI = null;
       OCHU_HIEN_TAI = null;
       HM_HIEN_TAI = null;
+      GP_HIEN_TAI = null;
       $('nutBatDauLamBai').disabled = true;
       $('nutNop').disabled = true;
       $('ndNgoaiMangNha').textContent = r.ly_do_mang || 'Chỉ được làm bài tập khi máy đang kết nối Wi-Fi ở nhà.';
@@ -1465,6 +1692,7 @@ async function taiTrangThai() {
       GOI_HIEN_TAI = null;
       OCHU_HIEN_TAI = null;
       HM_HIEN_TAI = null;
+      GP_HIEN_TAI = null;
       $('hopDangChoi').classList.remove('an');
       return;
     }
@@ -1477,6 +1705,7 @@ async function taiTrangThai() {
         GOI_HIEN_TAI = null;
         OCHU_HIEN_TAI = null;
         HM_HIEN_TAI = null;
+        GP_HIEN_TAI = null;
         CHO_KHOA_TU = 0;
         $('hopBatDauKhoa').classList.remove('an');
         return;
@@ -1486,6 +1715,7 @@ async function taiTrangThai() {
         GOI_HIEN_TAI = null;
         OCHU_HIEN_TAI = null;
         HM_HIEN_TAI = null;
+        GP_HIEN_TAI = null;
         if (!CHO_KHOA_TU) CHO_KHOA_TU = Date.now();
         $('hopChoMayKhoa').classList.remove('an');
         $('ghiChuChoKhoa').classList.toggle('an', Date.now() - CHO_KHOA_TU < 12000);
@@ -1531,6 +1761,9 @@ async function taiTrangThai() {
     } else if (CHE_DO_TAB === 'o_chu') {
       hienTab('o_chu', true);
       hienManChonOChu();
+    } else if (CHE_DO_TAB === 'go_phim') {
+      hienTab('go_phim', true);
+      hienManChonGoPhim();
     } else {
       hienTab('dau_truong', true);
       hienManChonGoi();
@@ -1565,6 +1798,8 @@ async function thoatCheDoLamBai(boXacNhan = false) {
     if (!confirm('Bạn đang thi Đấu trường! Thoát chế độ làm bài sẽ chốt ngay gói hiện tại (nếu đang mở câu có ⭐ Ngôi sao hi vọng sẽ bị trừ điểm sao). Con chắc chắn muốn thoát?')) return;
   } else if (!boXacNhan && (OCHU_HIEN_TAI || (HM_HIEN_TAI && !HM_KET_THUC))) {
     if (!confirm('Bạn đang chơi Ô chữ Tiếng Anh / Hangman! Thoát chế độ làm bài sẽ huỷ bảng đang làm dở (0p). Con chắc chắn muốn thoát?')) return;
+  } else if (!boXacNhan && GP_HIEN_TAI) {
+    if (!confirm('Bạn đang đua gõ phím Bảo vệ Trạm Vũ trụ! Thoát chế độ làm bài sẽ huỷ ván đang chơi (0p). Con chắc chắn muốn thoát?')) return;
   } else if (!boXacNhan && BAI && BAI.trang_thai === 'dang_lam') {
     if (!confirm('Thoát chế độ làm bài sẽ huỷ bài đang làm dở và mở lại các trang học bình thường. Con chắc chắn muốn thoát?')) return;
   }
@@ -1573,6 +1808,7 @@ async function thoatCheDoLamBai(boXacNhan = false) {
   dungDongHoGoi();
   dungDongHoOChu();
   dungDongHoHm();
+  dungVongLapGoPhim();
   dungChoMC();
   try {
     await goiApi('ket-thuc-phien', {});
@@ -1580,6 +1816,7 @@ async function thoatCheDoLamBai(boXacNhan = false) {
     GOI_HIEN_TAI = null;
     OCHU_HIEN_TAI = null;
     HM_HIEN_TAI = null;
+    GP_HIEN_TAI = null;
     danhThucMayCon();
     await taiTrangThai();
   } catch (e) {
@@ -1835,24 +2072,33 @@ function hienTab(tab, tuDong = false) {
     alert('Bạn đang trong trận Đấu trường — hãy hoàn thành hoặc bấm "Nộp sớm" trước khi chuyển chế độ khác nhé!');
     return;
   }
+  if (tab !== 'go_phim' && GP_HIEN_TAI && !tuDong) {
+    alert('Bạn đang trong ván Đua gõ phím — hãy hoàn thành hoặc bấm "Nộp sớm" trước khi chuyển chế độ khác nhé!');
+    return;
+  }
   CHE_DO_TAB = tab;
   const laDt = tab === 'dau_truong';
   const laOc = tab === 'o_chu';
+  const laGp = tab === 'go_phim';
   const laLe = tab === 'luyen_le';
   $('tabDauTruong').classList.toggle('active', laDt);
   $('tabDauTruong').classList.toggle('arena', laDt);
   $('tabOChu').classList.toggle('active', laOc);
   $('tabOChu').classList.toggle('ochu', laOc);
+  $('tabGoPhim').classList.toggle('active', laGp);
+  $('tabGoPhim').classList.toggle('gophim', laGp);
   $('tabLuyenLe').classList.toggle('active', laLe);
 
   $('khuDauTruong').classList.toggle('an', !laDt);
   $('khuOChu').classList.toggle('an', !laOc);
+  $('khuGoPhim').classList.toggle('an', !laGp);
   $('dsMon').classList.toggle('an', !laLe);
   $('dsChuyenDe').classList.toggle('an', !laLe);
   $('theBai').classList.toggle('an', !laLe);
 
   if (!laDt) dungDongHoGoi();
   if (!laOc) { dungDongHoOChu(); dungDongHoHm(); }
+  if (!laGp) dungVongLapGoPhim();
   if (laLe && !BAI && !tuDong) layBaiMoi(false);
 }
 $('tabDauTruong').onclick = () => {
@@ -1864,6 +2110,10 @@ $('tabOChu').onclick = () => {
   if (OCHU_HIEN_TAI) veBangOChuDangChoi(OCHU_HIEN_TAI);
   else if (HM_HIEN_TAI && !HM_KET_THUC) veVanHangmanDangChoi(HM_HIEN_TAI);
   else if ($('ocTongKet').classList.contains('an')) hienManChonOChu();
+};
+$('tabGoPhim').onclick = () => {
+  hienTab('go_phim', false);
+  if (!GP_HIEN_TAI && $('gpTongKet').classList.contains('an')) hienManChonGoPhim();
 };
 $('tabLuyenLe').onclick = () => hienTab('luyen_le', false);
 
@@ -3095,6 +3345,553 @@ $('nutHmGoiY').onclick = goiYHangman;
 $('nutHmQuayLai').onclick = () => hienManChonOChu();
 document.querySelectorAll('[data-hangman]').forEach((b) => {
   b.onclick = () => batDauHangman(b.dataset.hangman);
+});
+
+// ---------- Game Go phim Arcade "Bao ve Tram Vu tru" ----------
+function capNhatKyLucGoPhimUI(wpm) {
+  KY_LUC_WPM = Math.max(0, Math.floor(Number(wpm) || 0));
+  const el = $('gpKyLucHien');
+  const pill = $('gpMucKyLucTiep');
+  if (el) el.textContent = KY_LUC_WPM > 0 ? `${KY_LUC_WPM} WPM` : 'Chưa có';
+  if (pill) {
+    pill.textContent = KY_LUC_WPM > 0
+      ? `🎯 Phá kỷ lục: ≥${KY_LUC_WPM + 2} WPM (+5p ngoài trần)`
+      : '🎯 Mốc đầu tiên: ≥25 WPM (+5p ngoài trần)';
+  }
+}
+
+function veTaiLieuGoPhim(tl) {
+  if (!tl || !tl.tieu_de) return;
+  $('gpTlTieuDe').textContent = tl.tieu_de;
+  $('gpTlTomTat').textContent = tl.tom_tat || '';
+  const ul = $('gpTlDiemChinh');
+  ul.innerHTML = '';
+  for (const d of (tl.diem_chinh || [])) {
+    const li = document.createElement('li');
+    li.textContent = d;
+    ul.appendChild(li);
+  }
+  const ex = $('gpTlViDu');
+  if (tl.vi_du) {
+    ex.textContent = tl.vi_du;
+    ex.classList.remove('an');
+  } else {
+    ex.classList.add('an');
+  }
+}
+
+function datTrangThaiGpTaiLieu(mo) {
+  $('hopGpTaiLieu').classList.toggle('an', !mo);
+  $('nutGpTaiLieu').setAttribute('aria-expanded', mo ? 'true' : 'false');
+  $('txtNutGpTaiLieu').textContent = mo
+    ? '📖 Ẩn hướng dẫn gõ 10 ngón (0% giảm thưởng)'
+    : '📖 Hướng dẫn gõ 10 ngón (0% giảm thưởng)';
+}
+$('nutGpTaiLieu').onclick = () => datTrangThaiGpTaiLieu($('hopGpTaiLieu').classList.contains('an'));
+
+function dungVongLapGoPhim() {
+  if (GP_RAF) { cancelAnimationFrame(GP_RAF); GP_RAF = null; }
+  if (GP_TIMER) { clearInterval(GP_TIMER); GP_TIMER = null; }
+  GP_LAST_SEC = -1;
+}
+
+function hienManChonGoPhim() {
+  dungVongLapGoPhim();
+  GP_HIEN_TAI = null;
+  GP_ASTEROIDS = [];
+  GP_LOCKED_ID = null;
+  $('gpChonMuc').classList.remove('an');
+  $('gpDangChoi').classList.add('an');
+  $('gpTongKet').classList.add('an');
+  $('loiChonGoPhim').textContent = '';
+  capNhatKyLucGoPhimUI(KY_LUC_WPM);
+  if (TAI_LIEU_GO_PHIM_CACHE) veTaiLieuGoPhim(TAI_LIEU_GO_PHIM_CACHE);
+}
+
+function capNhatChiSoGoPhimLive() {
+  const elapsedS = Math.max(1, (Date.now() - GP_BAT_DAU_LOCAL) / 1000);
+  const wpm = GP_KY_TU_DUNG > 0 ? Math.round((GP_KY_TU_DUNG / 5) / (elapsedS / 60)) : 0;
+  const tongBam = GP_KY_TU_DUNG + GP_PHIM_SAI;
+  const acc = tongBam > 0 ? Math.round((100 * GP_KY_TU_DUNG) / tongBam) : 100;
+  $('gpWpmLive').textContent = String(wpm);
+  $('gpChinhXacLive').textContent = String(acc);
+  $('gpComboLive').textContent = String(GP_COMBO);
+  $('gpDaBanLive').textContent = String(GP_DA_GO.length);
+}
+
+function taoPhanTuThienThach(ast) {
+  const el = document.createElement('div');
+  el.className = 'gp-asteroid' + (ast.laCau ? ' sentence' : '');
+  el.style.left = ast.xPct + '%';
+  el.style.top = ast.y + 'px';
+  ast.el = el;
+  capNhatNoiDungThienThach(ast);
+  $('gpThienThachLayer').appendChild(el);
+}
+
+function capNhatNoiDungThienThach(ast) {
+  if (!ast || !ast.el) return;
+  const laKhoa = ast.uid === GP_LOCKED_ID;
+  ast.el.classList.toggle('locked', laKhoa);
+  const okTxt = ast.text.slice(0, ast.pos);
+  const nextCh = ast.text.slice(ast.pos, ast.pos + 1);
+  const remTxt = ast.text.slice(ast.pos + 1);
+  const nextHtml = nextCh
+    ? `<span class="gp-ch-next">${escapeHtml(nextCh === ' ' ? '␣' : nextCh)}</span>`
+    : '';
+  const viHtml = ast.vi ? `<span class="gp-ast-vi">${escapeHtml(ast.vi)}</span>` : '';
+  ast.el.innerHTML = `<span class="gp-ch-ok">${escapeHtml(okTxt)}</span>${nextHtml}<span class="gp-ch-rem">${escapeHtml(remTxt)}</span>${viHtml}`;
+}
+
+function chonViTriXKhongTrung(laCau) {
+  if (laCau) return 50;
+  const lanes = [18, 34, 50, 66, 82];
+  const dangDung = new Set(
+    GP_ASTEROIDS.filter((a) => a.y < 140).map((a) => a.xPct),
+  );
+  const trong = lanes.filter((x) => !dangDung.has(x));
+  const pool = trong.length ? trong : lanes;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function spawnThienThach() {
+  if (!GP_HIEN_TAI) return false;
+  const ds = GP_HIEN_TAI.danh_sach || [];
+  if (GP_NEXT_IDX >= ds.length) return false;
+  const laCau = GP_HIEN_TAI.loai === 'toc_do';
+  const maxTrenMan = laCau ? 2 : 4;
+  if (GP_ASTEROIDS.length >= maxTrenMan) return false;
+
+  const muc = ds[GP_NEXT_IDX++];
+  // Chon toc do roi cham vua phai de con kip doc va go chinh xac (px/giay)
+  const baseSpeed = laCau ? 13 : 22;
+  const speed = baseSpeed + Math.random() * (laCau ? 4 : 9);
+  const ast = {
+    uid: GP_UID_SEQ++,
+    idx: muc.idx,
+    text: muc.text,
+    vi: muc.vi || '',
+    laCau,
+    pos: 0,
+    xPct: chonViTriXKhongTrung(laCau),
+    y: -18,
+    speed,
+    batDauGoLuc: 0,
+    el: null,
+  };
+  GP_ASTEROIDS.push(ast);
+  taoPhanTuThienThach(ast);
+  GP_LAST_SPAWN = performance.now();
+  return true;
+}
+
+function banLaserVaNo(ast) {
+  const arena = $('gpSanChoi');
+  const svg = $('gpLaserSvg');
+  const noLayer = $('gpNoLayer');
+  if (!arena || !svg || !noLayer) return;
+  const w = arena.clientWidth || 720;
+  const h = arena.clientHeight || 390;
+  const x1 = w / 2;
+  const y1 = h - 38;
+  const x2 = (ast.xPct / 100) * w;
+  const y2 = Math.max(24, Math.min(h - 70, ast.y + 20));
+
+  const ns = 'http://www.w3.org/2000/svg';
+  const line = document.createElementNS(ns, 'line');
+  line.setAttribute('x1', String(x1));
+  line.setAttribute('y1', String(y1));
+  line.setAttribute('x2', String(x2));
+  line.setAttribute('y2', String(y2));
+  line.setAttribute('stroke', '#38bdf8');
+  line.setAttribute('stroke-width', '4');
+  line.setAttribute('stroke-linecap', 'round');
+  svg.appendChild(line);
+
+  const core = document.createElementNS(ns, 'line');
+  core.setAttribute('x1', String(x1));
+  core.setAttribute('y1', String(y1));
+  core.setAttribute('x2', String(x2));
+  core.setAttribute('y2', String(y2));
+  core.setAttribute('stroke', '#fef08a');
+  core.setAttribute('stroke-width', '1.8');
+  svg.appendChild(core);
+
+  const boom = document.createElement('div');
+  boom.className = 'gp-boom';
+  boom.style.left = x2 + 'px';
+  boom.style.top = y2 + 'px';
+  noLayer.appendChild(boom);
+
+  setTimeout(() => {
+    line.remove();
+    core.remove();
+    boom.remove();
+  }, 420);
+}
+
+function nhayLoiGoPhim(ast) {
+  const bar = $('gpInputBar');
+  if (bar) {
+    bar.classList.remove('err');
+    void bar.offsetWidth;
+    bar.classList.add('err');
+    setTimeout(() => bar.classList.remove('err'), 240);
+  }
+  if (ast && ast.el) {
+    ast.el.classList.remove('err');
+    void ast.el.offsetWidth;
+    ast.el.classList.add('err');
+    setTimeout(() => { if (ast.el) ast.el.classList.remove('err'); }, 240);
+  }
+}
+
+function xuLyKyTuGoPhim(ch) {
+  if (!GP_HIEN_TAI || GP_DANG_NOP) return;
+  let target = GP_ASTEROIDS.find((a) => a.uid === GP_LOCKED_ID) || null;
+
+  if (!target) {
+    // Tu dong khoa muc tieu thien thach thap nhat (gan tram nhat) khop ky tu dau
+    const ungVien = GP_ASTEROIDS
+      .filter((a) => a.text[0] === ch)
+      .sort((a, b) => b.y - a.y);
+    if (!ungVien.length) {
+      GP_PHIM_SAI += 1;
+      GP_COMBO = 0;
+      AM_THANH.goSai();
+      nhayLoiGoPhim(null);
+      capNhatChiSoGoPhimLive();
+      return;
+    }
+    target = ungVien[0];
+    GP_LOCKED_ID = target.uid;
+    target.batDauGoLuc = performance.now();
+  }
+
+  const kyVong = target.text[target.pos];
+  if (ch === kyVong) {
+    target.pos += 1;
+    GP_KY_TU_DUNG += 1;
+    if (!target.batDauGoLuc) target.batDauGoLuc = performance.now();
+    $('gpOInput').value = target.text.slice(0, target.pos);
+    capNhatNoiDungThienThach(target);
+
+    if (target.pos >= target.text.length) {
+      // Hoan thanh tu/cau -> ban tia laser + no tung thien thach!
+      const ms = Math.max(1, Math.round(performance.now() - target.batDauGoLuc));
+      GP_DA_GO.push({ idx: target.idx, text: target.text, ms });
+      GP_COMBO += 1;
+      AM_THANH.laserNo(GP_COMBO);
+      banLaserVaNo(target);
+      if (target.el) target.el.remove();
+      GP_ASTEROIDS = GP_ASTEROIDS.filter((a) => a.uid !== target.uid);
+      GP_LOCKED_ID = null;
+      $('gpOInput').value = '';
+      $('gpTrangThaiMuc').textContent = `💥 Đã phá ${GP_DA_GO.length}/${(GP_HIEN_TAI.danh_sach || []).length} · Combo ×${GP_COMBO}`;
+      capNhatChiSoGoPhimLive();
+
+      // Neu con muc trong danh sach thi tha thien thach tiep; het sach thi tu nop luon!
+      if (GP_ASTEROIDS.length === 0 && GP_NEXT_IDX >= (GP_HIEN_TAI.danh_sach || []).length) {
+        nopGoPhim(true);
+      } else {
+        spawnThienThach();
+      }
+    } else {
+      AM_THANH.goPhim();
+      $('gpTrangThaiMuc').textContent = `🎯 Đang khoá mục tiêu (${target.pos}/${target.text.length})`;
+      capNhatChiSoGoPhimLive();
+    }
+  } else {
+    GP_PHIM_SAI += 1;
+    GP_COMBO = 0;
+    AM_THANH.goSai();
+    nhayLoiGoPhim(target);
+    capNhatChiSoGoPhimLive();
+  }
+}
+
+function chayKhungHinhGoPhim(ts) {
+  if (!GP_HIEN_TAI || GP_DANG_NOP) return;
+  const dt = Math.min(0.1, Math.max(0.004, (ts - GP_LAST_FRAME) / 1000));
+  GP_LAST_FRAME = ts;
+
+  const arenaH = ($('gpSanChoi') && $('gpSanChoi').clientHeight) || 390;
+  const maxY = arenaH - 102;
+  const laCau = GP_HIEN_TAI.loai === 'toc_do';
+  const spawnInterval = laCau ? 5200 : 2100;
+
+  if ((GP_ASTEROIDS.length === 0 || (ts - GP_LAST_SPAWN >= spawnInterval)) && GP_NEXT_IDX < (GP_HIEN_TAI.danh_sach || []).length) {
+    spawnThienThach();
+  }
+
+  let chamTram = false;
+  const conLai = [];
+  for (const ast of GP_ASTEROIDS) {
+    ast.y += ast.speed * dt;
+    if (ast.y >= maxY) {
+      chamTram = true;
+      if (ast.el) ast.el.remove();
+      if (ast.uid === GP_LOCKED_ID) {
+        GP_LOCKED_ID = null;
+        $('gpOInput').value = '';
+      }
+      GP_COMBO = 0;
+      continue;
+    }
+    if (ast.el) {
+      ast.el.style.top = ast.y.toFixed(1) + 'px';
+      ast.el.classList.toggle('danger', ast.y > maxY * 0.72);
+    }
+    conLai.push(ast);
+  }
+  GP_ASTEROIDS = conLai;
+
+  if (chamTram) {
+    AM_THANH.goSai();
+    const st = $('gpTramVuTru');
+    if (st) {
+      st.classList.add('hit');
+      setTimeout(() => st.classList.remove('hit'), 320);
+    }
+    capNhatChiSoGoPhimLive();
+    if (GP_ASTEROIDS.length === 0 && GP_NEXT_IDX >= (GP_HIEN_TAI.danh_sach || []).length) {
+      nopGoPhim(true);
+      return;
+    }
+    spawnThienThach();
+  }
+
+  GP_RAF = requestAnimationFrame(chayKhungHinhGoPhim);
+}
+
+function batDongHoGoPhim() {
+  if (GP_TIMER) { clearInterval(GP_TIMER); GP_TIMER = null; }
+  const el = $('gpDongHo');
+  const tick = () => {
+    const conMs = GP_HET_LOCAL - Date.now();
+    const conGiay = Math.max(0, Math.ceil(conMs / 1000));
+    el.textContent = fmtGiay(conGiay);
+    el.classList.toggle('warn', conGiay <= 20 && conGiay > 10);
+    el.classList.toggle('danger', conGiay <= 10);
+    if (conGiay !== GP_LAST_SEC) {
+      const prev = GP_LAST_SEC;
+      GP_LAST_SEC = conGiay;
+      if (prev !== -1) {
+        if (conGiay === 0) AM_THANH.hetGio();
+        else if (conGiay <= 10) AM_THANH.countdownBeep(conGiay);
+      }
+      capNhatChiSoGoPhimLive();
+    }
+    if (conGiay <= 0 && GP_HIEN_TAI && !GP_DANG_NOP) {
+      nopGoPhim(true);
+    }
+  };
+  tick();
+  GP_TIMER = setInterval(tick, 200);
+}
+
+async function batDauGoPhim(loai) {
+  if (GP_DANG_GOI_API) return;
+  AM_THANH.moKhoa();
+  GP_DANG_GOI_API = true;
+  $('loiChonGoPhim').textContent = '';
+  document.querySelectorAll('[data-gophim]').forEach((b) => { b.disabled = true; });
+  try {
+    const r = await goiApi('gophim/bat-dau', { loai });
+    if (r.now) LECH_GIO = r.now - Date.now();
+    if (r.ky_luc_wpm !== undefined) capNhatKyLucGoPhimUI(r.ky_luc_wpm);
+    if (r.tai_lieu) {
+      TAI_LIEU_GO_PHIM_CACHE = r.tai_lieu;
+      veTaiLieuGoPhim(r.tai_lieu);
+    }
+    GP_HIEN_TAI = r;
+    GP_ASTEROIDS = [];
+    GP_LOCKED_ID = null;
+    GP_DA_GO = [];
+    GP_PHIM_SAI = 0;
+    GP_KY_TU_DUNG = 0;
+    GP_COMBO = 0;
+    GP_NEXT_IDX = 0;
+    GP_DANG_NOP = false;
+    GP_LAST_SEC = -1;
+
+    $('gpThienThachLayer').innerHTML = '';
+    $('gpLaserSvg').innerHTML = '';
+    $('gpNoLayer').innerHTML = '';
+    $('gpOInput').value = '';
+    $('gpTrangThaiMuc').textContent = `${r.ten_loai} · Mục tiêu ≥${r.muc_tieu_wpm} WPM & ≥${r.muc_tieu_chinh_xac}%`;
+
+    $('gpChonMuc').classList.add('an');
+    $('gpTongKet').classList.add('an');
+    $('gpDangChoi').classList.remove('an');
+
+    GP_BAT_DAU_LOCAL = (r.bat_dau_luc || Date.now()) - LECH_GIO;
+    GP_HET_LOCAL = GP_BAT_DAU_LOCAL + (r.thoi_gian_giay || 90) * 1000;
+    GP_LAST_FRAME = performance.now();
+
+    spawnThienThach();
+    if (r.loai === 'chuan') spawnThienThach();
+    capNhatChiSoGoPhimLive();
+    batDongHoGoPhim();
+    GP_RAF = requestAnimationFrame(chayKhungHinhGoPhim);
+    $('gpOInput').focus();
+  } catch (e) {
+    if (e.message !== 'sai-ma') {
+      if (e.status === 403 || e.status === 409 || e.status === 423) await taiTrangThai();
+      else $('loiChonGoPhim').textContent = e.message;
+    }
+  } finally {
+    GP_DANG_GOI_API = false;
+    document.querySelectorAll('[data-gophim]').forEach((b) => { b.disabled = false; });
+  }
+}
+
+function veTongKetGoPhim(r) {
+  dungVongLapGoPhim();
+  GP_HIEN_TAI = null;
+  $('gpChonMuc').classList.add('an');
+  $('gpDangChoi').classList.add('an');
+  $('gpTongKet').classList.remove('an');
+
+  if (r.ky_luc_moi !== undefined) capNhatKyLucGoPhimUI(r.ky_luc_moi);
+  if (r.quy_choi_giay !== undefined || r.hom_nay) {
+    capNhatHeader(r.quy_choi_giay, r.hom_nay, (r.giay_thuong || 0) > 0);
+  }
+
+  const pbBanner = $('gpBannerKyLuc');
+  const ghiChu = $('gpSumGhiChu');
+  const split = $('gpRewardSplit');
+  split.innerHTML = '';
+
+  if (r.nghi_gian_lan) {
+    pbBanner.classList.add('an');
+    $('gpSumIcon').textContent = '⚠️';
+    $('gpSumTieuDe').textContent = 'Phát hiện tốc độ bất thường — không tính thưởng';
+    $('gpSumPhuDe').textContent = r.ly_do_gian_lan || 'Hệ thống phát hiện dấu hiệu dán/tự động gõ nên không cộng thưởng và không ghi nhận kỷ lục.';
+    AM_THANH.sai(true);
+  } else if (r.lap_ky_luc) {
+    pbBanner.textContent = `🏆 KỶ LỤC CÁ NHÂN MỚI: ${r.ky_luc_moi} WPM (+5 PHÚT NGOÀI TRẦN 20P/NGÀY)!`;
+    pbBanner.classList.remove('an');
+    $('gpSumIcon').textContent = '🏆';
+    $('gpSumTieuDe').textContent = r.ky_luc_cu > 0
+      ? `Phá kỷ lục cũ ${r.ky_luc_cu} WPM → ${r.ky_luc_moi} WPM!`
+      : `Lập kỷ lục cá nhân đầu tiên: ${r.ky_luc_moi} WPM!`;
+    $('gpSumPhuDe').textContent = `${r.ten_loai || ''} · Thời gian ${fmtGiay(r.thoi_gian_s || 0)}`;
+    AM_THANH.kyLucFanfare();
+    banPhaoHoa();
+    setTimeout(banPhaoHoa, 450);
+  } else if (r.dat_muc_tieu) {
+    pbBanner.classList.add('an');
+    $('gpSumIcon').textContent = '🎉';
+    $('gpSumTieuDe').textContent = 'Xuất sắc! Bảo vệ thành công Trạm Vũ trụ!';
+    $('gpSumPhuDe').textContent = `${r.ten_loai || ''} · Đạt mục tiêu ≥${r.muc_tieu_wpm} WPM & ≥${r.muc_tieu_chinh_xac}%`;
+    AM_THANH.dung(false);
+    banPhaoHoa();
+  } else {
+    pbBanner.classList.add('an');
+    $('gpSumIcon').textContent = '🚀';
+    $('gpSumTieuDe').textContent = 'Cố lên! Thử lại ván nữa nhé!';
+    $('gpSumPhuDe').textContent = `${r.ten_loai || ''} · Cần ≥${r.muc_tieu_wpm} WPM, ≥${r.muc_tieu_chinh_xac}% chính xác (tối thiểu 20s & ≥15 mục hoặc ≥80 ký tự)`;
+  }
+
+  $('gpSumWpm').textContent = `${r.wpm || 0} WPM`;
+  $('gpSumChinhXac').textContent = `${r.chinh_xac || 0}%`;
+  $('gpSumSoTu').textContent = `${r.so_tu_dung || 0} mục`;
+  $('gpSumThuong').textContent = '+' + fmtPhutThuong(r.giay_thuong || 0);
+
+  // Hien tach bach thuong vong (trong tran 20p/ngay) va thuong ky luc (+5p ngoai tran)
+  const vongChip = document.createElement('span');
+  vongChip.className = 'gp-reward-chip' + ((r.giay_thuong_vong || 0) > 0 ? ' vong' : '');
+  const tranTxt = r.cham_tran ? ' (đã chạm trần 20p/ngày)' : ' (trong trần 20p/ngày)';
+  vongChip.textContent = `🎯 Thưởng vòng: +${fmtPhutThuong(r.giay_thuong_vong || 0)}${tranTxt}`;
+  split.appendChild(vongChip);
+
+  const pbChip = document.createElement('span');
+  pbChip.className = 'gp-reward-chip' + ((r.giay_thuong_ky_luc || 0) > 0 ? ' pb' : '');
+  pbChip.textContent = (r.giay_thuong_ky_luc || 0) > 0
+    ? `🏆 Thưởng kỷ lục WPM: +${fmtPhutThuong(r.giay_thuong_ky_luc)} (ngoài trần 20p/ngày)`
+    : (KY_LUC_WPM > 0
+      ? `🏆 Kỷ lục hiện tại: ${KY_LUC_WPM} WPM (cần ≥${KY_LUC_WPM + 2} WPM & ≥92% để nhận +5p ngoài trần)`
+      : '🏆 Đạt ≥25 WPM & ≥92% chính xác để lập kỷ lục đầu tiên (+5p ngoài trần)');
+  split.appendChild(pbChip);
+
+  if (r.cham_tran && (r.giay_thuong_ky_luc || 0) > 0) {
+    ghiChu.textContent = '💡 Hôm nay bạn đã chạm trần 20 phút/ngày ở thưởng vòng, nhưng thưởng phá kỷ lục +5 phút vẫn được cộng ĐỦ ngoài trần!';
+    ghiChu.classList.remove('an');
+  } else if (r.cham_tran) {
+    ghiChu.textContent = '💡 Hôm nay bạn đã chạm trần thưởng 20 phút/ngày (nhưng nếu phá kỷ lục WPM vẫn nhận +5 phút ngoài trần!).';
+    ghiChu.classList.remove('an');
+  } else {
+    ghiChu.classList.add('an');
+  }
+}
+
+async function nopGoPhim(tuDong = false) {
+  if (!GP_HIEN_TAI || GP_DANG_NOP) return;
+  if (!tuDong && !confirm('Nộp sớm ván gõ phím hiện tại để chấm WPM ngay?')) return;
+  GP_DANG_NOP = true;
+  dungVongLapGoPhim();
+  const payload = {
+    gophim_id: GP_HIEN_TAI.gophim_id,
+    da_go: GP_DA_GO.slice(),
+    phim_sai: GP_PHIM_SAI,
+  };
+  try {
+    const r = await goiApi('gophim/nop', payload);
+    if (r.now) LECH_GIO = r.now - Date.now();
+    veTongKetGoPhim(r);
+  } catch (e) {
+    if (e.message !== 'sai-ma') {
+      if (e.status === 403 || e.status === 409 || e.status === 423) await taiTrangThai();
+      else alert(e.message);
+    }
+  } finally {
+    GP_DANG_NOP = false;
+  }
+}
+
+// Chan tuyet doi paste, drop, contextmenu trong o nhap go phim!
+const gpInp = $('gpOInput');
+['paste', 'drop', 'contextmenu'].forEach((ev) => {
+  gpInp.addEventListener(ev, (e) => {
+    e.preventDefault();
+  });
+});
+gpInp.addEventListener('keydown', (e) => {
+  if (!GP_HIEN_TAI || GP_DANG_NOP) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') {
+    e.preventDefault();
+    return;
+  }
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    GP_LOCKED_ID = null;
+    gpInp.value = '';
+    GP_ASTEROIDS.forEach((a) => { a.pos = 0; capNhatNoiDungThienThach(a); });
+    $('gpTrangThaiMuc').textContent = 'Đã bỏ khoá mục tiêu — gõ chữ cái đầu thiên thạch khác!';
+    return;
+  }
+  if (e.key === 'Backspace' || e.key === 'Enter' || e.key === 'Tab') {
+    e.preventDefault();
+    return;
+  }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key && e.key.length === 1) {
+    e.preventDefault();
+    xuLyKyTuGoPhim(e.key);
+  }
+});
+// Du phong chong dan/dien tu dong vao o nhap
+gpInp.addEventListener('input', () => {
+  const target = GP_ASTEROIDS.find((a) => a.uid === GP_LOCKED_ID);
+  gpInp.value = target ? target.text.slice(0, target.pos) : '';
+});
+$('gpSanChoi').onclick = () => { if (GP_HIEN_TAI) gpInp.focus(); };
+$('nutGpNopSom').onclick = () => nopGoPhim(false);
+$('nutGpChoiLai').onclick = () => hienManChonGoPhim();
+$('nutGpVeDauTruong').onclick = () => { hienTab('dau_truong', false); hienManChonGoi(); };
+document.querySelectorAll('[data-gophim]').forEach((b) => {
+  b.onclick = () => batDauGoPhim(b.dataset.gophim);
 });
 
 // Khoi dong: lay ?ma= tu URL hoac localStorage
