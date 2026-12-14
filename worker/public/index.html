@@ -318,6 +318,19 @@ label.ck small{display:block;color:var(--mo)}
         <div id="hocLichSuGoiDs" style="margin-top:6px"></div>
       </details>
     </div>
+    <div id="hocOChuBox" class="hoc-dt-box">
+      <div class="hoc-dt-head">
+        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+          <b style="font-size:13.5px">🔤 Ô chữ Tiếng Anh</b>
+          <span id="hocOChuBadge" class="hoc-dt-lv">0 bảng · TB —</span>
+        </div>
+      </div>
+      <div id="hocOChuMoTa" style="font-size:12px;color:var(--mo);margin-bottom:6px">Crossword (Vừa +4p / Khó +7p) &amp; Hangman (Vừa +45s / Khó +75s) chung trần 20 phút/ngày.</div>
+      <details id="hocLichSuOChuWrap" class="an" style="border-top:1px solid var(--vien);padding-top:6px">
+        <summary style="cursor:pointer;font-weight:600;font-size:12.5px">10 bảng Ô chữ / Hangman gần nhất (<span id="hocDemOChu">0</span>)</summary>
+        <div id="hocLichSuOChuDs" style="margin-top:6px"></div>
+      </details>
+    </div>
     <div style="font-size:13px;color:var(--mo);margin-bottom:5px">Link học bài cho con (Mã học: <code id="hocMaHien" style="font-size:14px;font-weight:700;color:var(--chu)">—</code> · không dùng PIN bố mẹ):</div>
     <div class="hoc-link-row">
       <input type="text" id="hocLink" readonly onclick="this.select()">
@@ -1252,6 +1265,61 @@ function veHoc(giuForm) {
     }
   } else {
     $('hocLichSuGoiWrap').classList.add('an');
+  }
+
+  // O chu Tieng Anh (Crossword & Hangman: so bang giai, TB giay, 10 bang gan nhat)
+  const soBangOc = Number(H.so_bang_ochu) || 0;
+  const tbOc = H.tb_giay_ochu !== null && H.tb_giay_ochu !== undefined ? Number(H.tb_giay_ochu) : null;
+  const fmtTgOc = (s) => {
+    const n = Math.max(0, Math.round(Number(s) || 0));
+    const m = Math.floor(n / 60), g = n % 60;
+    return m > 0 ? `${m}p${String(g).padStart(2, '0')}s` : `${g}s`;
+  };
+  const fmtThuongOc = (s) => {
+    const n = Math.max(0, Math.round(Number(s) || 0));
+    if (n === 0) return '+0p';
+    const m = Math.floor(n / 60), g = n % 60;
+    if (g === 0) return `+${m}p`;
+    return m > 0 ? `+${m}p${g}s` : `+${g}s`;
+  };
+  $('hocOChuBadge').textContent = tbOc !== null
+    ? `${soBangOc} bảng · TB ${fmtTgOc(tbOc)}`
+    : `${soBangOc} bảng · TB —`;
+  const dsOc = (H.lich_su_ochu || []).slice(0, 10);
+  const ocBox = $('hocLichSuOChuDs');
+  ocBox.innerHTML = '';
+  $('hocDemOChu').textContent = String(dsOc.length);
+  if (dsOc.length) {
+    $('hocLichSuOChuWrap').classList.remove('an');
+    for (const oc of dsOc) {
+      const row = document.createElement('div');
+      row.className = 'hoc-ls-hang';
+      const trai = document.createElement('div');
+      const bGio = document.createElement('b');
+      bGio.textContent = fmtGioPhut(oc.luc);
+      trai.appendChild(bGio);
+      const tenLoai = oc.ten_loai || (oc.loai === 'kho' ? 'Ô chữ Khó' : oc.loai === 'vua' ? 'Ô chữ Vừa' : oc.loai === 'hangman_kho' ? 'Hangman Khó' : 'Hangman Vừa');
+      const tuPhu = oc.tu ? ` (${oc.tu})` : (oc.so_tu > 1 ? ` (${oc.so_tu} từ)` : '');
+      trai.appendChild(document.createTextNode(` · ${tenLoai}${tuPhu}`));
+      const sub = document.createElement('div');
+      sub.style.fontSize = '11.5px';
+      sub.style.color = 'var(--mo)';
+      const kqTxt = oc.ket_qua === 'hoan_thanh' ? '✓ Hoàn thành' : oc.ket_qua === 'thua' ? '✗ Hết 6 mạng' : 'Bỏ cuộc';
+      sub.textContent = `${kqTxt} · ${fmtTgOc(oc.thoi_gian_giay)} · ${oc.so_goi_y || 0} gợi ý`;
+      trai.appendChild(sub);
+
+      const phai = document.createElement('span');
+      phai.style.fontWeight = '700';
+      phai.style.whiteSpace = 'nowrap';
+      phai.style.color = (oc.giay_thuong || 0) > 0 ? 'var(--xanh)' : 'var(--mo)';
+      phai.textContent = fmtThuongOc(oc.giay_thuong);
+
+      row.appendChild(trai);
+      row.appendChild(phai);
+      ocBox.appendChild(row);
+    }
+  } else {
+    $('hocLichSuOChuWrap').classList.add('an');
   }
 
   const cdLm = H.che_do_lam_bai || {};

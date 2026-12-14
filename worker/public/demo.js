@@ -136,6 +136,13 @@
       { goi_id: 'demo-g1', luc: now - 12 * p, loai_goi: 'goi_20', ten_goi: 'Gói 20 phút', muc_do: 'thu_thach', cap_goi_20: 1, so_dung: 19, so_sai: 1, tong_cau: 20, sao_thang: 2, sao_thua: 0, tong_thoi_gian_giay: 275, diem_giay: 1260, giay_cong: 1200, cham_tran: true, ly_do_ket_thuc: 'hoan_thanh' },
       { goi_id: 'demo-g2', luc: now - 75 * p, loai_goi: 'goi_15', ten_goi: 'Gói 15 phút', muc_do: 'nang_cao', cap_goi_20: null, so_dung: 17, so_sai: 3, tong_cau: 20, sao_thang: 1, sao_thua: 1, tong_thoi_gian_giay: 412, diem_giay: 765, giay_cong: 765, cham_tran: false, ly_do_ket_thuc: 'hoan_thanh' },
     ],
+    so_bang_ochu: 2,
+    tong_luot_ochu: 2,
+    tb_giay_ochu: 142,
+    lich_su_ochu: [
+      { ochu_id: 'demo-oc1', luc: now - 18 * p, kieu: 'crossword', loai: 'vua', ten_loai: 'Ô chữ Vừa', so_tu: 8, thoi_gian_giay: 245, so_goi_y: 1, giay_thuong: 225, ket_qua: 'hoan_thanh' },
+      { ochu_id: 'demo-hm1', luc: now - 30 * p, kieu: 'hangman', loai: 'hangman_kho', ten_loai: 'Hangman Khó', so_tu: 1, tu: 'ALGORITHM', thoi_gian_giay: 39, so_goi_y: 0, sai: 2, giay_thuong: 75, ket_qua: 'hoan_thanh' },
+    ],
     danh_sach_mon: HOC_MON,
     danh_sach_chuyen_de: HOC_CD,
   };
