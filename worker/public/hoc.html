@@ -66,8 +66,10 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
 .tag.vd{background:#f3e8ff;color:#7e22ce}
 .tag.cb{background:#ecfeff;color:#0e7490}
 .tag.nc{background:#ffedd5;color:#c2410c;border:1px solid #fdba74}
+.tag.tt{background:linear-gradient(135deg,#6d28d9 0%,#9333ea 55%,#d97706 100%);color:#fffbeb;border:1.5px solid #f59e0b;box-shadow:0 2px 8px rgba(109,40,217,.28)}
 .timer-pill{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;padding:4px 10px;border-radius:99px;background:#f8fafc;border:1px solid var(--line);color:#334155}
 .level-banner{margin-top:10px;padding:10px 14px;border-radius:11px;font-size:14px;font-weight:700;background:linear-gradient(135deg,#fff7ed,#fef3c7);border:1.5px solid #fb923c;color:#9a3412}
+.level-banner.tt{background:linear-gradient(135deg,#f5f3ff 0%,#fef3c7 100%);border:2px solid #9333ea;color:#581c87;box-shadow:0 3px 12px rgba(109,40,217,.16)}
 .level-banner.down{background:#eff6ff;border-color:#93c5fd;color:#1e40af}
 .solve-time{margin-top:4px;font-size:13px;font-weight:600;color:#166534}
 
@@ -398,8 +400,8 @@ function batDongHoBai(batDauServer) {
   ve();
   DONG_HO_TIMER = setInterval(ve, 1000);
 }
-const nhanDoKhoHoc = (dk) => dk === 'nang_cao' ? '🔥 Vận dụng cao' : dk === 'van_dung' ? 'Vận dụng' : 'Cơ bản';
-const lopDoKhoHoc = (dk) => dk === 'nang_cao' ? 'nc' : dk === 'van_dung' ? 'vd' : 'cb';
+const nhanDoKhoHoc = (dk) => dk === 'thu_thach' ? '🏆 Thử thách' : dk === 'nang_cao' ? '🔥 Nâng cao' : dk === 'van_dung' ? 'Vận dụng' : 'Cơ bản';
+const lopDoKhoHoc = (dk) => dk === 'thu_thach' ? 'tt' : dk === 'nang_cao' ? 'nc' : dk === 'van_dung' ? 'vd' : 'cb';
 
 function danhThucMayCon() {
   try { fetch('http://127.0.0.1:47123/hoc/kich-hoi', { method: 'POST', mode: 'no-cors' }).catch(() => {}); } catch {}
@@ -922,13 +924,20 @@ function xuLyKetQuaNop(r) {
       : '';
     let capHtml = '';
     if (r.thay_doi_cap) {
-      const tenBac = nhanDoKhoHoc(r.thay_doi_cap.len).replace(/^🔥\s*/, '');
+      const tenBac = nhanDoKhoHoc(r.thay_doi_cap.len).replace(/^[🔥🏆]\s*/, '');
       const tenCd = r.thay_doi_cap.ten_chuyen_de || BAI.ten_chuyen_de || '';
       if (r.thay_doi_cap.huong === 'tang') {
-        capHtml = `<div class="level-banner">🚀 Lên bậc ${escapeHtml(tenBac)} chuyên đề ${escapeHtml(tenCd)} vì bạn giải siêu nhanh!</div>`;
+        if (r.thay_doi_cap.len === 'thu_thach') {
+          capHtml = `<div class="level-banner tt">🏆 XUẤT SẮC! Bạn vừa mở khoá bậc 🏆 Thử thách (HSG lớp 7) cho chuyên đề ${escapeHtml(tenCd)} — cực đỉnh!</div>`;
+        } else {
+          capHtml = `<div class="level-banner">🚀 Lên bậc ${escapeHtml(tenBac)} chuyên đề ${escapeHtml(tenCd)} vì bạn giải siêu nhanh!</div>`;
+        }
       } else {
         capHtml = `<div class="level-banner down">💪 Điều chỉnh nhẹ về mức ${escapeHtml(tenBac)} chuyên đề ${escapeHtml(tenCd)} để bạn luyện chắc tay hơn nhé!</div>`;
       }
+    }
+    if (r.fast_track && r.fast_track.so_chuyen_de > 0) {
+      capHtml += `<div class="level-banner tt">⚡ Phong độ siêu đỉnh! Toàn bộ ${escapeHtml(String(r.fast_track.so_chuyen_de))} chuyên đề môn ${escapeHtml(r.fast_track.ten_mon)} vừa được nâng thêm 1 bậc!</div>`;
     }
     fb.className = 'fb ok';
     fb.innerHTML = `<div class="fb-title"><span>${escapeHtml(tieuDe)}</span><span>Đáp án: ${escapeHtml(r.dap_an_hien_thi)}</span></div>` +
@@ -953,7 +962,7 @@ function xuLyKetQuaNop(r) {
     capNhatHeader(undefined, r.hom_nay);
     let capHtml = '';
     if (r.thay_doi_cap && r.thay_doi_cap.huong === 'giam') {
-      const tenBac = nhanDoKhoHoc(r.thay_doi_cap.len).replace(/^🔥\s*/, '');
+      const tenBac = nhanDoKhoHoc(r.thay_doi_cap.len).replace(/^[🔥🏆]\s*/, '');
       const tenCd = r.thay_doi_cap.ten_chuyen_de || BAI.ten_chuyen_de || '';
       capHtml = `<div class="level-banner down">💪 Điều chỉnh nhẹ về mức ${escapeHtml(tenBac)} chuyên đề ${escapeHtml(tenCd)} để bạn ôn vững lại nhé!</div>`;
     }

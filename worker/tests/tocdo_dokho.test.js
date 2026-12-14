@@ -112,45 +112,38 @@ test('tinhThoiGianLamBaiGiay & tinhTbGiayLocOutlier: toi thieu 1s va loai outlie
   assert.equal(tinhTbGiayLocOutlier([]), null);
 });
 
-test('laQuaNhanh: dung nguong <=20s (co_ban), <=35s (van_dung), <=50s (nang_cao) va CHI tinh khi dung khong goi y', () => {
-  assert.deepEqual(NGUONG_QUA_NHANH_GIAY, { co_ban: 20, van_dung: 35, nang_cao: 50 });
+test('laQuaNhanh: dung nguong 4 bac <=25s (co_ban), <=45s (van_dung), <=75s (nang_cao), <=110s (thu_thach) va CHI tinh khi dung khong goi y', () => {
+  assert.deepEqual(NGUONG_QUA_NHANH_GIAY, { co_ban: 25, van_dung: 45, nang_cao: 75, thu_thach: 110 });
 
-  // Co ban: <= 20s
-  assert.equal(laQuaNhanh({ do_kho: 'co_ban', thoi_gian_giay: 20, dung: true, goi_y: 0 }), true);
-  assert.equal(laQuaNhanh({ do_kho: 'co_ban', thoi_gian_giay: 21, dung: true, goi_y: 0 }), false);
+  // Co ban: <= 25s
+  assert.equal(laQuaNhanh({ do_kho: 'co_ban', thoi_gian_giay: 25, dung: true, goi_y: 0 }), true);
+  assert.equal(laQuaNhanh({ do_kho: 'co_ban', thoi_gian_giay: 26, dung: true, goi_y: 0 }), false);
   // Dung goi y 1 du chi mat 10s => KHONG tinh qua nhanh
   assert.equal(laQuaNhanh({ do_kho: 'co_ban', thoi_gian_giay: 10, dung: true, goi_y: 1 }), false);
   // Sai => KHONG tinh qua nhanh
   assert.equal(laQuaNhanh({ do_kho: 'co_ban', thoi_gian_giay: 5, dung: false, goi_y: 0 }), false);
 
-  // Van dung: <= 35s
-  assert.equal(laQuaNhanh({ do_kho: 'van_dung', thoi_gian_giay: 35, dung: true, goi_y: 0 }), true);
-  assert.equal(laQuaNhanh({ do_kho: 'van_dung', thoi_gian_giay: 36, dung: true, goi_y: 0 }), false);
+  // Van dung: <= 45s
+  assert.equal(laQuaNhanh({ do_kho: 'van_dung', thoi_gian_giay: 45, dung: true, goi_y: 0 }), true);
+  assert.equal(laQuaNhanh({ do_kho: 'van_dung', thoi_gian_giay: 46, dung: true, goi_y: 0 }), false);
 
-  // Nang cao: <= 50s
-  assert.equal(laQuaNhanh({ do_kho: 'nang_cao', thoi_gian_giay: 50, dung: true, goi_y: 0 }), true);
-  assert.equal(laQuaNhanh({ do_kho: 'nang_cao', thoi_gian_giay: 51, dung: true, goi_y: 0 }), false);
+  // Nang cao: <= 75s
+  assert.equal(laQuaNhanh({ do_kho: 'nang_cao', thoi_gian_giay: 75, dung: true, goi_y: 0 }), true);
+  assert.equal(laQuaNhanh({ do_kho: 'nang_cao', thoi_gian_giay: 76, dung: true, goi_y: 0 }), false);
+
+  // Thu thach: <= 110s
+  assert.equal(laQuaNhanh({ do_kho: 'thu_thach', thoi_gian_giay: 110, dung: true, goi_y: 0 }), true);
+  assert.equal(laQuaNhanh({ do_kho: 'thu_thach', thoi_gian_giay: 111, dung: true, goi_y: 0 }), false);
 });
 
 // ---------- 4. Co che tu dong tang / ha bac do kho theo chuyen de ----------
 
-test('capNhatMucDoChuyenDe: tu nang 1->2->3 khi 3 bai nhanh khong goi y, va tu ha khi sai/goi y 2', () => {
+test('capNhatMucDoChuyenDe: leo bac nhanh 1->2->3->4 va tu ha khi sai/goi y 2 (khong thap hon san_do_kho)', () => {
   let state = {};
   const t0 = 1_700_000_000_000;
 
-  // 2 bai co_ban nhanh => chua nang
+  // O co_ban: 1 bai dung nhanh khong goi y (<= 25s) => TU NANG NGAY 1 -> 2 (van_dung)
   let r = capNhatMucDoChuyenDe(state, { chuyen_de: 'so_huu_ti', ten_chuyen_de: 'Số hữu tỉ', do_kho: 'co_ban', thoi_gian_giay: 12, dung: true, goi_y: 0, luc: t0 + 1000 });
-  state = r.muc_do_chuyen_de;
-  assert.equal(r.thay_doi_cap, null);
-  assert.equal(state.so_huu_ti.cap, 1);
-
-  r = capNhatMucDoChuyenDe(state, { chuyen_de: 'so_huu_ti', ten_chuyen_de: 'Số hữu tỉ', do_kho: 'co_ban', thoi_gian_giay: 15, dung: true, goi_y: 0, luc: t0 + 2000 });
-  state = r.muc_do_chuyen_de;
-  assert.equal(r.thay_doi_cap, null);
-  assert.equal(state.so_huu_ti.cap, 1);
-
-  // Bai thu 3 co_ban nhanh => TU NANG 1 -> 2 (van_dung)
-  r = capNhatMucDoChuyenDe(state, { chuyen_de: 'so_huu_ti', ten_chuyen_de: 'Số hữu tỉ', do_kho: 'co_ban', thoi_gian_giay: 18, dung: true, goi_y: 0, luc: t0 + 3000 });
   state = r.muc_do_chuyen_de;
   assert.ok(r.thay_doi_cap);
   assert.equal(r.thay_doi_cap.huong, 'tang');
@@ -160,17 +153,13 @@ test('capNhatMucDoChuyenDe: tu nang 1->2->3 khi 3 bai nhanh khong goi y, va tu h
   assert.ok(state.so_huu_ti.ly_do_cap.includes('Vận dụng'));
 
   // 1 bai van_dung nhanh ngay sau khi len bac => KHONG nhay coc len 3
-  r = capNhatMucDoChuyenDe(state, { chuyen_de: 'so_huu_ti', ten_chuyen_de: 'Số hữu tỉ', do_kho: 'van_dung', thoi_gian_giay: 20, dung: true, goi_y: 0, luc: t0 + 4000 });
+  r = capNhatMucDoChuyenDe(state, { chuyen_de: 'so_huu_ti', ten_chuyen_de: 'Số hữu tỉ', do_kho: 'van_dung', thoi_gian_giay: 20, dung: true, goi_y: 0, luc: t0 + 2000 });
   state = r.muc_do_chuyen_de;
   assert.equal(r.thay_doi_cap, null);
   assert.equal(state.so_huu_ti.cap, 2);
 
-  // Them 2 bai van_dung nhanh (1 bai 40s + 1 bai 25s => 2/3 bai <=35s va TB = 28s <= 35s) => TU NANG 2 -> 3 (nang_cao)
-  r = capNhatMucDoChuyenDe(state, { chuyen_de: 'so_huu_ti', ten_chuyen_de: 'Số hữu tỉ', do_kho: 'van_dung', thoi_gian_giay: 40, dung: true, goi_y: 0, luc: t0 + 5000 });
-  state = r.muc_do_chuyen_de;
-  assert.equal(r.thay_doi_cap, null);
-
-  r = capNhatMucDoChuyenDe(state, { chuyen_de: 'so_huu_ti', ten_chuyen_de: 'Số hữu tỉ', do_kho: 'van_dung', thoi_gian_giay: 25, dung: true, goi_y: 0, luc: t0 + 6000 });
+  // Bai thu 2 van_dung nhanh lien tiep => TU NANG 2 -> 3 (nang_cao)
+  r = capNhatMucDoChuyenDe(state, { chuyen_de: 'so_huu_ti', ten_chuyen_de: 'Số hữu tỉ', do_kho: 'van_dung', thoi_gian_giay: 30, dung: true, goi_y: 0, luc: t0 + 3000 });
   state = r.muc_do_chuyen_de;
   assert.ok(r.thay_doi_cap);
   assert.equal(r.thay_doi_cap.huong, 'tang');
@@ -178,16 +167,16 @@ test('capNhatMucDoChuyenDe: tu nang 1->2->3 khi 3 bai nhanh khong goi y, va tu h
   assert.equal(r.thay_doi_cap.len, 'nang_cao');
   assert.equal(state.so_huu_ti.cap, 3);
 
-  // O bac 3, gap kho khan: 1 bai sai het + 1 bai dung goi y 2 + 1 bai dung goi y 1 => 2/3 bai kho => TU HA 3 -> 2
-  r = capNhatMucDoChuyenDe(state, { chuyen_de: 'so_huu_ti', ten_chuyen_de: 'Số hữu tỉ', do_kho: 'nang_cao', thoi_gian_giay: 90, dung: false, goi_y: 1, luc: t0 + 7000 });
+  // O bac 3, gap kho khan: 1 bai sai het + 1 bai dung goi y 1 + 1 bai dung goi y 2 => 2/3 bai kho => TU HA 3 -> 2
+  r = capNhatMucDoChuyenDe(state, { chuyen_de: 'so_huu_ti', ten_chuyen_de: 'Số hữu tỉ', do_kho: 'nang_cao', thoi_gian_giay: 90, dung: false, goi_y: 1, luc: t0 + 4000 });
   state = r.muc_do_chuyen_de;
   assert.equal(state.so_huu_ti.cap, 3);
 
-  r = capNhatMucDoChuyenDe(state, { chuyen_de: 'so_huu_ti', ten_chuyen_de: 'Số hữu tỉ', do_kho: 'nang_cao', thoi_gian_giay: 80, dung: true, goi_y: 1, luc: t0 + 8000 });
+  r = capNhatMucDoChuyenDe(state, { chuyen_de: 'so_huu_ti', ten_chuyen_de: 'Số hữu tỉ', do_kho: 'nang_cao', thoi_gian_giay: 80, dung: true, goi_y: 1, luc: t0 + 5000 });
   state = r.muc_do_chuyen_de;
   assert.equal(state.so_huu_ti.cap, 3);
 
-  r = capNhatMucDoChuyenDe(state, { chuyen_de: 'so_huu_ti', ten_chuyen_de: 'Số hữu tỉ', do_kho: 'nang_cao', thoi_gian_giay: 100, dung: true, goi_y: 2, luc: t0 + 9000 });
+  r = capNhatMucDoChuyenDe(state, { chuyen_de: 'so_huu_ti', ten_chuyen_de: 'Số hữu tỉ', do_kho: 'nang_cao', thoi_gian_giay: 100, dung: true, goi_y: 2, luc: t0 + 6000 });
   state = r.muc_do_chuyen_de;
   assert.ok(r.thay_doi_cap);
   assert.equal(r.thay_doi_cap.huong, 'giam');
@@ -195,22 +184,22 @@ test('capNhatMucDoChuyenDe: tu nang 1->2->3 khi 3 bai nhanh khong goi y, va tu h
   assert.equal(r.thay_doi_cap.len, 'van_dung');
   assert.equal(state.so_huu_ti.cap, 2);
 
-  // Test quy tac 4 bai lien tiep dung khong goi y du cham hon nguong => van tu nang
+  // Test quy tac 3 bai van_dung lien tiep dung khong goi y du cham hon nguong => van tu nang len 3
   let state2 = {};
-  for (let i = 1; i <= 4; i++) {
+  for (let i = 1; i <= 3; i++) {
     const res = capNhatMucDoChuyenDe(state2, {
       chuyen_de: 'tam_giac',
       ten_chuyen_de: 'Tam giác',
-      do_kho: 'co_ban',
-      thoi_gian_giay: 45, // cham hon 20s
+      do_kho: 'van_dung',
+      thoi_gian_giay: 70, // cham hon 45s
       dung: true,
       goi_y: 0,
       luc: t0 + i * 1000,
     });
     state2 = res.muc_do_chuyen_de;
-    if (i < 4) assert.equal(state2.tam_giac.cap, 1);
+    if (i < 3) assert.equal(state2.tam_giac.cap, 2);
     else {
-      assert.equal(state2.tam_giac.cap, 2);
+      assert.equal(state2.tam_giac.cap, 3);
       assert.ok(res.thay_doi_cap && res.thay_doi_cap.huong === 'tang');
     }
   }
@@ -219,10 +208,13 @@ test('capNhatMucDoChuyenDe: tu nang 1->2->3 khi 3 bai nhanh khong goi y, va tu h
 test('chonDoKhoChoBai ton trong khoa cung khi tat tu_dong_do_kho', () => {
   const md = { so_huu_ti: { cap: 3 } };
   assert.equal(chonDoKhoChoBai({ do_kho: 'tu_dong', tu_dong_do_kho: true }, md, 'so_huu_ti'), 'nang_cao');
-  assert.equal(chonDoKhoChoBai({ do_kho: 'tu_dong', tu_dong_do_kho: true }, md, 'tam_giac'), 'co_ban');
+  assert.equal(chonDoKhoChoBai({ do_kho: 'tu_dong', tu_dong_do_kho: true }, md, 'tam_giac'), 'van_dung');
+  assert.equal(chonDoKhoChoBai({ do_kho: 'tu_dong', san_do_kho: 'co_ban', tu_dong_do_kho: true }, md, 'tam_giac'), 'co_ban');
   assert.equal(chonDoKhoChoBai({ do_kho: 'co_ban', tu_dong_do_kho: false }, md, 'so_huu_ti'), 'co_ban');
   assert.equal(chonDoKhoChoBai({ do_kho: 'nang_cao', tu_dong_do_kho: false }, md, 'tam_giac'), 'nang_cao');
+  assert.equal(chonDoKhoChoBai({ do_kho: 'thu_thach', tu_dong_do_kho: false }, md, 'tam_giac'), 'thu_thach');
   assert.equal(CAP_DO_KHO[3], 'nang_cao');
+  assert.equal(CAP_DO_KHO[4], 'thu_thach');
 
   const dgQuaDe = danhGiaTocDoChung({
     hom_nay: { so_bai_dung: 4, so_bai_sai_het: 0, dung_goi_y_2: 0, so_qua_nhanh_hom_nay: 3 },
@@ -339,12 +331,12 @@ test('Worker API: do thoi gian server, loc outlier >600s, tu nang 1->2->3 va ha 
     body: { ...tq0.data.cau_hinh, bat_buoc_khoa_lam_bai: false, bat_ai: false },
   });
 
-  // 1. Lam 3 bai so_huu_ti (co_ban) trong 10s, 14s, 16s => tu nang len van_dung!
+  // 1. Mac dinh san_do_kho = 'van_dung': lam 2 bai so_huu_ti (van_dung) trong 20s, 25s => tu nang len nang_cao!
   let lastNop = null;
-  for (const giay of [10, 14, 16]) {
+  for (const giay of [20, 25]) {
     const bm = await goi(env, '/api/hoc/bai-moi', { maHoc, body: { chuyen_de: 'so_huu_ti' } });
     assert.equal(bm.status, 200);
-    assert.equal(bm.data.bai.do_kho, 'co_ban');
+    assert.equal(bm.data.bai.do_kho, 'van_dung');
     assert.equal(bm.data.bai.dap_an, undefined);
     assert.equal(bm.data.bai.loi_giai, undefined);
     assert.ok(bm.data.bai.bat_dau_luc > 0);
@@ -361,31 +353,31 @@ test('Worker API: do thoi gian server, loc outlier >600s, tu nang 1->2->3 va ha 
     assert.equal(nop.data.qua_nhanh, true);
     lastNop = nop.data;
   }
-  assert.ok(lastNop.thay_doi_cap, 'sau 3 bai co_ban qua nhanh phai tu nang len van_dung');
-  assert.equal(lastNop.thay_doi_cap.tu, 'co_ban');
-  assert.equal(lastNop.thay_doi_cap.len, 'van_dung');
+  assert.ok(lastNop.thay_doi_cap, 'sau 2 bai van_dung qua nhanh phai tu nang len nang_cao');
+  assert.equal(lastNop.thay_doi_cap.tu, 'van_dung');
+  assert.equal(lastNop.thay_doi_cap.len, 'nang_cao');
 
-  // 2. Bai tiep theo o so_huu_ti PHAI la van_dung! Lam 3 bai trong 20s, 25s, 30s => tu nang len nang_cao!
-  for (const giay of [20, 25, 30]) {
+  // 2. Bai tiep theo o so_huu_ti PHAI la nang_cao! Lam 2 bai trong 30s, 35s => tu nang len thu_thach!
+  for (const giay of [30, 35]) {
     const bm = await goi(env, '/api/hoc/bai-moi', { maHoc, body: { chuyen_de: 'so_huu_ti' } });
     assert.equal(bm.status, 200);
-    assert.equal(bm.data.bai.do_kho, 'van_dung');
+    assert.equal(bm.data.bai.do_kho, 'nang_cao');
     const p = giaLapThoiGianBatDau(env, giay);
     const nop = await goi(env, '/api/hoc/nop', { maHoc, body: { bai_id: bm.data.bai.bai_id, tra_loi: p.dap_an } });
     assert.equal(nop.data.dung, true);
     assert.equal(nop.data.qua_nhanh, true);
     lastNop = nop.data;
   }
-  assert.ok(lastNop.thay_doi_cap, 'sau 3 bai van_dung qua nhanh phai tu nang len nang_cao');
-  assert.equal(lastNop.thay_doi_cap.tu, 'van_dung');
-  assert.equal(lastNop.thay_doi_cap.len, 'nang_cao');
+  assert.ok(lastNop.thay_doi_cap, 'sau 2 bai nang_cao qua nhanh phai tu nang len thu_thach');
+  assert.equal(lastNop.thay_doi_cap.tu, 'nang_cao');
+  assert.equal(lastNop.thay_doi_cap.len, 'thu_thach');
 
-  // 3. Bai tiep theo o so_huu_ti PHAI la nang_cao! Gia lap 1 bai treo 900s (outlier > 600s) nop dung
-  const bmNc = await goi(env, '/api/hoc/bai-moi', { maHoc, body: { chuyen_de: 'so_huu_ti' } });
-  assert.equal(bmNc.status, 200);
-  assert.equal(bmNc.data.bai.do_kho, 'nang_cao');
+  // 3. Bai tiep theo o so_huu_ti PHAI la thu_thach! Gia lap 1 bai treo 900s (outlier > 600s) nop dung
+  const bmTt = await goi(env, '/api/hoc/bai-moi', { maHoc, body: { chuyen_de: 'so_huu_ti' } });
+  assert.equal(bmTt.status, 200);
+  assert.equal(bmTt.data.bai.do_kho, 'thu_thach');
   const pOut = giaLapThoiGianBatDau(env, 900);
-  const nopOut = await goi(env, '/api/hoc/nop', { maHoc, body: { bai_id: bmNc.data.bai.bai_id, tra_loi: pOut.dap_an } });
+  const nopOut = await goi(env, '/api/hoc/nop', { maHoc, body: { bai_id: bmTt.data.bai.bai_id, tra_loi: pOut.dap_an } });
   assert.equal(nopOut.data.dung, true);
   assert.ok(nopOut.data.thoi_gian_giay >= 899, 'phai luu thoi_gian_giay that >= 900s');
   assert.equal(nopOut.data.qua_nhanh, false);
@@ -393,44 +385,44 @@ test('Worker API: do thoi gian server, loc outlier >600s, tu nang 1->2->3 va ha 
   // Kiem tra /api/hoc-bo/tong-quan: outlier 900s co trong lich_su_bai nhung KHONG lam meo tb_giay!
   const tq1 = await goi(env, '/api/hoc-bo/tong-quan', { method: 'GET', cookie });
   assert.equal(tq1.status, 200);
-  // TB cua [10, 14, 16, 20, 25, 30] = 115 / 6 = 19s (neu dinh 900s se len ~145s!)
-  assert.ok(tq1.data.tb_giay_hom_nay >= 18 && tq1.data.tb_giay_hom_nay <= 21, `tb_giay_hom_nay=${tq1.data.tb_giay_hom_nay} phai loai outlier 900s`);
-  assert.equal(tq1.data.so_qua_nhanh_hom_nay, 6);
+  // TB cua [20, 25, 30, 35] = 110 / 4 = 28s (neu dinh 900s se len ~202s!)
+  assert.ok(tq1.data.tb_giay_hom_nay >= 26 && tq1.data.tb_giay_hom_nay <= 30, `tb_giay_hom_nay=${tq1.data.tb_giay_hom_nay} phai loai outlier 900s`);
+  assert.equal(tq1.data.so_qua_nhanh_hom_nay, 4);
   assert.match(tq1.data.danh_gia_chung, /quá dễ/i);
-  assert.ok(Array.isArray(tq1.data.lich_su_bai) && tq1.data.lich_su_bai.length === 7);
+  assert.ok(Array.isArray(tq1.data.lich_su_bai) && tq1.data.lich_su_bai.length === 5);
   assert.ok(tq1.data.lich_su_bai[0].thoi_gian_giay >= 899, 'lich_su_bai van giu so giay that cua bai outlier');
 
   const stSht = tq1.data.thong_ke_chuyen_de.find((c) => c.ma === 'so_huu_ti');
   assert.ok(stSht);
-  assert.equal(stSht.so_bai, 7);
-  assert.equal(stSht.so_dung, 7);
-  assert.equal(stSht.cap_hien_tai, 'nang_cao');
+  assert.equal(stSht.so_bai, 5);
+  assert.equal(stSht.so_dung, 5);
+  assert.equal(stSht.cap_hien_tai, 'thu_thach');
   assert.equal(stSht.canh_bao_qua_de, true);
-  assert.ok(stSht.tb_giay >= 18 && stSht.tb_giay <= 21);
-  assert.ok(stSht.nhanh_nhat_giay >= 9 && stSht.nhanh_nhat_giay <= 11);
-  assert.equal(stSht.so_qua_nhanh, 6);
-  assert.ok(stSht.ly_do_cap && stSht.ly_do_cap.includes('Nâng cao'));
+  assert.ok(stSht.tb_giay >= 26 && stSht.tb_giay <= 30);
+  assert.ok(stSht.nhanh_nhat_giay >= 19 && stSht.nhanh_nhat_giay <= 21);
+  assert.equal(stSht.so_qua_nhanh, 4);
+  assert.ok(stSht.ly_do_cap && stSht.ly_do_cap.includes('Thử thách'));
 
-  // 4. Lam 2 bai nang_cao tiep theo that bai / dung goi y 2 (tong 3 bai o bac 3: 1 dung + 1 sai het + 1 dung goi y 2) => tu ha 3 -> 2!
+  // 4. Lam 2 bai thu_thach tiep theo that bai / dung goi y 2 (tong 3 bai o bac 4: 1 dung + 1 sai het + 1 dung goi y 2) => tu ha 4 -> 3!
   const bmSai = await goi(env, '/api/hoc/bai-moi', { maHoc, body: { chuyen_de: 'so_huu_ti' } });
-  assert.equal(bmSai.data.bai.do_kho, 'nang_cao');
+  assert.equal(bmSai.data.bai.do_kho, 'thu_thach');
   giaLapThoiGianBatDau(env, 95);
   for (let i = 0; i < 3; i++) {
     await goi(env, '/api/hoc/nop', { maHoc, body: { bai_id: bmSai.data.bai.bai_id, tra_loi: '999999' } });
   }
   const bmGy2 = await goi(env, '/api/hoc/bai-moi', { maHoc, body: { chuyen_de: 'so_huu_ti' } });
-  assert.equal(bmGy2.data.bai.do_kho, 'nang_cao');
+  assert.equal(bmGy2.data.bai.do_kho, 'thu_thach');
   await goi(env, '/api/hoc/goi-y', { maHoc, body: { bai_id: bmGy2.data.bai.bai_id } });
   await goi(env, '/api/hoc/goi-y', { maHoc, body: { bai_id: bmGy2.data.bai.bai_id } });
   const pGy2 = giaLapThoiGianBatDau(env, 85);
   const nopGy2 = await goi(env, '/api/hoc/nop', { maHoc, body: { bai_id: bmGy2.data.bai.bai_id, tra_loi: pGy2.dap_an } });
-  assert.ok(nopGy2.data.thay_doi_cap, 'phai tu ha tu nang_cao ve van_dung');
+  assert.ok(nopGy2.data.thay_doi_cap, 'phai tu ha tu thu_thach ve nang_cao');
   assert.equal(nopGy2.data.thay_doi_cap.huong, 'giam');
-  assert.equal(nopGy2.data.thay_doi_cap.len, 'van_dung');
+  assert.equal(nopGy2.data.thay_doi_cap.len, 'nang_cao');
 
-  // Bai tiep theo se la van_dung
+  // Bai tiep theo se la nang_cao
   const bmSauHa = await goi(env, '/api/hoc/bai-moi', { maHoc, body: { chuyen_de: 'so_huu_ti' } });
-  assert.equal(bmSauHa.data.bai.do_kho, 'van_dung');
+  assert.equal(bmSauHa.data.bai.do_kho, 'nang_cao');
 
   // 5. Bo khoa cung do_kho = 'co_ban' va tat tu_dong_do_kho => LUON ra co_ban, khong tu tang!
   await goi(env, '/api/hoc-bo/cai-dat', {

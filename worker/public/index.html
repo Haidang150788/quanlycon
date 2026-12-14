@@ -154,6 +154,11 @@ label.ck small{display:block;color:var(--mo)}
 .hoc-cap.cb{background:rgba(14,116,144,.12);color:#0e7490}
 .hoc-cap.vd{background:rgba(126,34,206,.12);color:#7e22ce}
 .hoc-cap.nc{background:rgba(234,88,12,.15);color:#c2410c}
+.hoc-cap.tt{background:linear-gradient(135deg,rgba(109,40,217,.18),rgba(245,158,11,.22));color:#6d28d9;border:1px solid rgba(217,119,6,.45)}
+.hoc-day-row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.hoc-day-row button{flex:1;min-width:140px;padding:9px 10px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid var(--vien)}
+.nut-day-nc{background:rgba(234,88,12,.14);color:#c2410c;border-color:rgba(234,88,12,.4)!important}
+.nut-day-tt{background:linear-gradient(135deg,rgba(109,40,217,.16),rgba(245,158,11,.2));color:#5b21b6;border-color:rgba(147,51,234,.45)!important}
 .hoc-bang{margin:0 0 10px;border:1px solid var(--vien);border-radius:10px;overflow:hidden;font-size:13px}
 .hoc-bang-hang{padding:8px 10px;border-top:1px solid var(--vien);background:var(--nen)}
 .hoc-bang-hang:first-child{border-top:0}
@@ -286,6 +291,10 @@ label.ck small{display:block;color:var(--mo)}
     </div>
     <div id="hocBangWrap" class="an">
       <div style="font-size:12px;font-weight:700;color:var(--mo);margin:0 0 6px;text-transform:uppercase;letter-spacing:.03em">Tốc độ &amp; cấp độ theo môn / chuyên đề</div>
+      <div class="hoc-day-row">
+        <button class="nut-day-nc" id="nutHocDayNangCao" type="button">⚡ Đẩy tất cả lên Nâng cao</button>
+        <button class="nut-day-tt" id="nutHocDayThuThach" type="button">🏆 Đẩy tất cả lên Thử thách</button>
+      </div>
       <div id="hocBangCd" class="hoc-bang"></div>
     </div>
     <details id="hocLichSuWrap" class="an" style="margin-bottom:10px;border:1px solid var(--vien);border-radius:10px;padding:8px 10px;background:var(--nen)">
@@ -315,14 +324,15 @@ label.ck small{display:block;color:var(--mo)}
       </div>
       <div id="hocCdNhomWrap"></div>
       <div class="hoc-o4">
-        <label>Độ khó<select id="hocDoKho"><option value="tu_dong">Tự động theo tốc độ (Khuyên dùng)</option><option value="co_ban">Cơ bản</option><option value="van_dung">Vận dụng</option><option value="nang_cao">Nâng cao</option><option value="hon_hop">Hỗn hợp (3 bậc)</option></select></label>
+        <label>Độ khó<select id="hocDoKho"><option value="tu_dong">Tự động theo tốc độ (Khuyên dùng)</option><option value="co_ban">Cơ bản</option><option value="van_dung">Vận dụng</option><option value="nang_cao">🔥 Nâng cao</option><option value="thu_thach">🏆 Thử thách</option><option value="hon_hop">Hỗn hợp (4 bậc)</option></select></label>
+        <label>Sàn độ khó tối thiểu<select id="hocSanDoKho"><option value="van_dung">Vận dụng (Mặc định)</option><option value="nang_cao">🔥 Nâng cao</option><option value="thu_thach">🏆 Thử thách</option><option value="co_ban">Cơ bản</option></select></label>
         <label>Trần thưởng/ngày (phút)<input type="number" id="hocTranPhut" min="1" max="240" step="1" value="20"></label>
         <label>Tự làm đúng (phút)<input type="number" id="hocT0" min="0.5" max="30" step="0.5" value="2"></label>
         <label>Gợi ý 1 (phút)<input type="number" id="hocT1" min="0" max="30" step="0.5" value="1"></label>
         <label>Gợi ý 2 (phút)<input type="number" id="hocT2" min="0" max="30" step="0.5" value="0.5"></label>
         <label>Gia sư AI (Gemini Flash)<div style="margin-top:6px"><label class="ck"><input type="checkbox" id="hocBatAi"><span>Bật AI giải thích lỗi sai<small id="hocAiStatus">…</small></span></label></div></label>
       </div>
-      <label class="ck" style="margin:8px 0"><input type="checkbox" id="hocTuDongDoKho"><span><b>🚀 Tự động tăng độ khó khi con làm quá nhanh</b><small>Tự nâng bậc theo từng chuyên đề (Cơ bản → Vận dụng → Nâng cao) khi con giải đúng nhanh không cần gợi ý, và tự hạ nhẹ nếu con gặp khó.</small></span></label>
+      <label class="ck" style="margin:8px 0"><input type="checkbox" id="hocTuDongDoKho"><span><b>🚀 Tự động tăng độ khó khi con làm quá nhanh</b><small>Bắt đầu từ Sàn độ khó tối thiểu và tự nâng nhanh qua 4 bậc (Cơ bản → Vận dụng → Nâng cao → 🏆 Thử thách) theo từng chuyên đề &amp; nâng chéo toàn môn, không bao giờ hạ dưới sàn.</small></span></label>
       <label class="ck" style="margin:10px 0 8px"><input type="checkbox" id="hocBatBuocKhoa"><span><b>🔒 Bắt buộc khoá web khác khi làm bài (chống dùng AI)</b><small>Yêu cầu máy con (bản ≥ 1.8.2) xác nhận đã khoá toàn bộ web khác mới hiện đề &amp; chấm thưởng. Tạm tắt nếu muốn mở thử /hoc trên điện thoại.</small></span></label>
       <div class="hoc-wifi-box">
         <div class="hoc-wifi-head">
@@ -1004,8 +1014,8 @@ const fmtPhutG = (s) => {
   const p = Number(s || 0) / 60;
   return (Number.isInteger(p) ? String(p) : String(Math.round(p * 10) / 10).replace('.', ',')) + 'p';
 };
-const nhanCap = (c) => c === 'nang_cao' ? '🔥 Nâng cao' : c === 'van_dung' ? 'Vận dụng' : 'Cơ bản';
-const lopCap = (c) => c === 'nang_cao' ? 'nc' : c === 'van_dung' ? 'vd' : 'cb';
+const nhanCap = (c) => c === 'thu_thach' ? '🏆 Thử thách' : c === 'nang_cao' ? '🔥 Nâng cao' : c === 'van_dung' ? 'Vận dụng' : 'Cơ bản';
+const lopCap = (c) => c === 'thu_thach' ? 'tt' : c === 'nang_cao' ? 'nc' : c === 'van_dung' ? 'vd' : 'cb';
 const HOC_MON_INFO = {
   toan: { ten_ngan: 'Toán', ten: 'Toán 7', icon: '📐' },
   lich_su: { ten_ngan: 'Lịch sử', ten: 'Lịch sử', icon: '🏛️' },
@@ -1233,6 +1243,7 @@ function veHoc(giuForm) {
   if (giuForm && hocBan) return;
   $('hocBat').checked = cfg.bat !== false;
   $('hocDoKho').value = cfg.do_kho || 'tu_dong';
+  $('hocSanDoKho').value = cfg.san_do_kho || 'van_dung';
   $('hocTuDongDoKho').checked = cfg.tu_dong_do_kho !== false;
   const tyLe = cfg.ty_le_toan !== undefined ? cfg.ty_le_toan : 50;
   $('hocTyLeToan').value = String(tyLe);
@@ -1306,7 +1317,7 @@ async function taiHoc(giuForm) {
     veHoc(giuForm);
   } catch (e) { if (e.message !== 'chua-dang-nhap') console.log('taiHoc:', e); }
 }
-['hocBat', 'hocDoKho', 'hocTuDongDoKho', 'hocTyLeToan', 'hocTranPhut', 'hocT0', 'hocT1', 'hocT2', 'hocBatAi', 'hocBatBuocKhoa', 'hocChiONha', 'hocWifiChoPhep'].forEach((id) => {
+['hocBat', 'hocDoKho', 'hocSanDoKho', 'hocTuDongDoKho', 'hocTyLeToan', 'hocTranPhut', 'hocT0', 'hocT1', 'hocT2', 'hocBatAi', 'hocBatBuocKhoa', 'hocChiONha', 'hocWifiChoPhep'].forEach((id) => {
   $(id).onchange = $(id).oninput = () => {
     hocBan = true;
     if (id === 'hocTyLeToan') capNhatNhanTyLe($('hocTyLeToan').value);
@@ -1315,8 +1326,19 @@ async function taiHoc(giuForm) {
 $('hocDoKho').addEventListener('change', () => {
   const v = $('hocDoKho').value;
   if (v === 'tu_dong') $('hocTuDongDoKho').checked = true;
-  else if (v === 'co_ban' || v === 'van_dung' || v === 'nang_cao') $('hocTuDongDoKho').checked = false;
+  else if (v === 'co_ban' || v === 'van_dung' || v === 'nang_cao' || v === 'thu_thach') $('hocTuDongDoKho').checked = false;
 });
+async function dayTatCaDoKho(cap, ten) {
+  $('loiHoc').textContent = '';
+  try {
+    H = await api('hoc-bo/dat-do-kho-tat-ca', { cap, cap_nhat_san: true });
+    hocBan = false;
+    veHoc(false);
+    toast(`Đã đẩy toàn bộ chuyên đề lên ${ten}`);
+  } catch (e) { if (e.message !== 'chua-dang-nhap') toast(e.message); }
+}
+$('nutHocDayNangCao').onclick = () => dayTatCaDoKho('nang_cao', '🔥 Nâng cao');
+$('nutHocDayThuThach').onclick = () => dayTatCaDoKho('thu_thach', '🏆 Thử thách');
 $('nutHocMoKhoa').onclick = async () => {
   try {
     H = await api('hoc-bo/mo-khoa-lam-bai', {});
@@ -1369,6 +1391,7 @@ $('nutHocLuu').onclick = async () => {
     ty_le_toan: Math.round(Number($('hocTyLeToan').value)),
     chuyen_de,
     do_kho: $('hocDoKho').value,
+    san_do_kho: $('hocSanDoKho').value,
     tu_dong_do_kho: $('hocTuDongDoKho').checked,
     thuong_khong_goi_y: Math.round(Number($('hocT0').value) * 60),
     thuong_goi_y_1: Math.round(Number($('hocT1').value) * 60),

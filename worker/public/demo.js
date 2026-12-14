@@ -73,29 +73,29 @@
     if (c.ma === 'so_huu_ti') {
       return {
         ...c, so_bai: 6, so_dung: 6, dung: 6, sai: 0, tu_lam: 6, dung_goi_y: 0, ti_le_dung: 100,
-        tb_giay: 16, nhanh_nhat_giay: 11, so_qua_nhanh: 5, ty_le_qua_nhanh: 83,
-        cap_hien_tai: 'nang_cao', canh_bao_qua_de: true,
-        ly_do_cap: 'Tự nâng lên Nâng cao: 3 bài gần nhất TB 15s, không gợi ý', thay_doi_cap_luc: now - 10 * p,
+        tb_giay: 38, nhanh_nhat_giay: 22, so_qua_nhanh: 5, ty_le_qua_nhanh: 83,
+        cap_hien_tai: 'thu_thach', canh_bao_qua_de: true,
+        ly_do_cap: 'Tự nâng lên Thử thách: 2 bài liên tiếp nhanh (TB 40s), không gợi ý', thay_doi_cap_luc: now - 10 * p,
       };
     }
     if (c.ma === 'kh_vat_ly_hoa') {
       return {
         ...c, so_bai: 3, so_dung: 3, dung: 3, sai: 0, tu_lam: 3, dung_goi_y: 0, ti_le_dung: 100,
-        tb_giay: 24, nhanh_nhat_giay: 18, so_qua_nhanh: 1, ty_le_qua_nhanh: 33,
-        cap_hien_tai: 'van_dung', canh_bao_qua_de: false, ly_do_cap: '', thay_doi_cap_luc: 0,
+        tb_giay: 46, nhanh_nhat_giay: 32, so_qua_nhanh: 2, ty_le_qua_nhanh: 67,
+        cap_hien_tai: 'nang_cao', canh_bao_qua_de: false, ly_do_cap: 'Tự nâng lên Nâng cao: 2 bài liên tiếp nhanh, không gợi ý', thay_doi_cap_luc: now - 20 * p,
       };
     }
     if (c.ma === 'ls_viet_nam') {
       return {
         ...c, so_bai: 2, so_dung: 2, dung: 2, sai: 0, tu_lam: 2, dung_goi_y: 0, ti_le_dung: 100,
-        tb_giay: 19, nhanh_nhat_giay: 15, so_qua_nhanh: 0, ty_le_qua_nhanh: 0,
-        cap_hien_tai: 'co_ban', canh_bao_qua_de: false, ly_do_cap: '', thay_doi_cap_luc: 0,
+        tb_giay: 29, nhanh_nhat_giay: 24, so_qua_nhanh: 1, ty_le_qua_nhanh: 50,
+        cap_hien_tai: 'van_dung', canh_bao_qua_de: false, ly_do_cap: '', thay_doi_cap_luc: 0,
       };
     }
     return {
       ...c, so_bai: 0, so_dung: 0, dung: 0, sai: 0, tu_lam: 0, dung_goi_y: 0, ti_le_dung: null,
       tb_giay: null, nhanh_nhat_giay: null, so_qua_nhanh: 0, ty_le_qua_nhanh: 0,
-      cap_hien_tai: 'co_ban', canh_bao_qua_de: false, ly_do_cap: '', thay_doi_cap_luc: 0,
+      cap_hien_tai: 'van_dung', canh_bao_qua_de: false, ly_do_cap: '', thay_doi_cap_luc: 0,
     };
   });
   const HOC = {
@@ -104,7 +104,7 @@
       mon_bat: ['toan', 'lich_su', 'khoa_hoc', 'xa_hoi'],
       ty_le_toan: 50,
       chuyen_de: ['so_huu_ti', 'so_thuc', 'goc_song_song', 'tam_giac', 'thong_ke', 'ls_viet_nam', 'ls_the_gioi', 'kh_vat_ly_hoa', 'kh_sinh_vu_tru', 'xh_dia_ly', 'xh_doi_song'],
-      do_kho: 'tu_dong', tu_dong_do_kho: true, thuong_khong_goi_y: 120, thuong_goi_y_1: 60, thuong_goi_y_2: 30, tran_ngay_giay: 1200, bat_ai: true, bat_buoc_khoa_lam_bai: true,
+      do_kho: 'tu_dong', san_do_kho: 'van_dung', tu_dong_do_kho: true, thuong_khong_goi_y: 120, thuong_goi_y_1: 60, thuong_goi_y_2: 30, tran_ngay_giay: 1200, bat_ai: true, bat_buoc_khoa_lam_bai: true,
       chi_hoc_o_nha: true, wifi_cho_phep: ['WifiNha', 'WifiNha 5G'], router_mac_nha: ['aa:bb:cc:11:22:33'], ip_nha_cho_phep: '203.0.113.10',
     },
     che_do_lam_bai: { bat: false, bat_luc: 0, hoat_dong_cuoi: 0, het_han_luc: 0, may_xac_nhan_khoa_luc: 0, da_xac_nhan_khoa: false },
@@ -125,10 +125,10 @@
     thong_ke_chuyen_de: HOC_TK,
     theo_chuyen_de: HOC_TK,
     lich_su_bai: [
-      { luc: now - 6 * p, mon: 'toan', ten_mon: 'Toán 7', chuyen_de: 'so_huu_ti', ten_chuyen_de: 'Số hữu tỉ & lũy thừa', muc_do: 'nang_cao', thoi_gian_giay: 42, dung: true, goi_y: 0, qua_nhanh: true, phut_thuong: 2 },
-      { luc: now - 10 * p, mon: 'khoa_hoc', ten_mon: 'Khoa học', chuyen_de: 'kh_vat_ly_hoa', ten_chuyen_de: 'Vật lý & Hoá học lớp 7', muc_do: 'van_dung', thoi_gian_giay: 24, dung: true, goi_y: 0, qua_nhanh: false, phut_thuong: 2 },
-      { luc: now - 14 * p, mon: 'lich_su', ten_mon: 'Lịch sử', chuyen_de: 'ls_viet_nam', ten_chuyen_de: 'Lịch sử Việt Nam', muc_do: 'co_ban', thoi_gian_giay: 18, dung: true, goi_y: 0, qua_nhanh: false, phut_thuong: 2 },
-      { luc: now - 20 * p, mon: 'xa_hoi', ten_mon: 'Hiểu biết xã hội', chuyen_de: 'xh_dia_ly', ten_chuyen_de: 'Địa lý Việt Nam & Thế giới', muc_do: 'co_ban', thoi_gian_giay: 22, dung: true, goi_y: 1, qua_nhanh: false, phut_thuong: 1 },
+      { luc: now - 6 * p, mon: 'toan', ten_mon: 'Toán 7', chuyen_de: 'so_huu_ti', ten_chuyen_de: 'Số hữu tỉ & lũy thừa', muc_do: 'thu_thach', thoi_gian_giay: 85, dung: true, goi_y: 0, qua_nhanh: true, phut_thuong: 2 },
+      { luc: now - 10 * p, mon: 'khoa_hoc', ten_mon: 'Khoa học', chuyen_de: 'kh_vat_ly_hoa', ten_chuyen_de: 'Vật lý & Hoá học lớp 7', muc_do: 'nang_cao', thoi_gian_giay: 46, dung: true, goi_y: 0, qua_nhanh: true, phut_thuong: 2 },
+      { luc: now - 14 * p, mon: 'lich_su', ten_mon: 'Lịch sử', chuyen_de: 'ls_viet_nam', ten_chuyen_de: 'Lịch sử Việt Nam', muc_do: 'van_dung', thoi_gian_giay: 29, dung: true, goi_y: 0, qua_nhanh: false, phut_thuong: 2 },
+      { luc: now - 20 * p, mon: 'xa_hoi', ten_mon: 'Hiểu biết xã hội', chuyen_de: 'xh_dia_ly', ten_chuyen_de: 'Địa lý Việt Nam & Thế giới', muc_do: 'van_dung', thoi_gian_giay: 36, dung: true, goi_y: 1, qua_nhanh: false, phut_thuong: 1 },
     ],
     danh_sach_mon: HOC_MON,
     danh_sach_chuyen_de: HOC_CD,
@@ -201,6 +201,13 @@
     }
     if (duong === 'hoc-bo/tong-quan') return HOC;
     if (duong === 'hoc-bo/mo-khoa-lam-bai') { HOC.che_do_lam_bai.bat = false; HOC.che_do_lam_bai.da_xac_nhan_khoa = false; return HOC; }
+    if (duong === 'hoc-bo/dat-do-kho-tat-ca') {
+      const cap = body.cap || 'nang_cao';
+      const tenCap = cap === 'thu_thach' ? 'Thử thách' : cap === 'nang_cao' ? 'Nâng cao' : 'Vận dụng';
+      HOC.thong_ke_chuyen_de.forEach((c) => { c.cap_hien_tai = cap; c.ly_do_cap = 'Bố mẹ đẩy tất cả chuyên đề lên ' + tenCap; c.thay_doi_cap_luc = Date.now(); });
+      if (body.cap_nhat_san !== false) HOC.cau_hinh.san_do_kho = cap;
+      return HOC;
+    }
     if (duong === 'hoc-bo/luu-mang-nha') {
       const m = HOC.mang_may;
       if (m.wifi_ssid && !HOC.cau_hinh.wifi_cho_phep.some((w) => w.toLowerCase() === m.wifi_ssid.toLowerCase())) HOC.cau_hinh.wifi_cho_phep.push(m.wifi_ssid);

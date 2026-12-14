@@ -84,6 +84,7 @@ export const TAI_LIEU_MO_RONG = {
       'Nhà Hồ (1400–1407): Hồ Quý Ly lập nhà Hồ, đặt quốc hiệu Đại Ngu, thực hiện nhiều cải cách táo bạo (phát hành tiền giấy Thông bảo hội sao, hạn điền, hạn nô, đề cao chữ Nôm), nhưng chưa tạo được sự đồng lòng của toàn dân nên thất bại khi quân Minh xâm lược.',
       'Nhà Lê sơ (1428–1527): Lê Lợi lãnh đạo Khởi nghĩa Lam Sơn (1418–1427) đánh đuổi quân Minh; Nguyễn Trãi viết "Bình Ngô đại cáo" tuyên bố nền độc lập. Thời vua Lê Thánh Tông ban hành Bộ luật Hồng Đức (Quốc triều hình luật) — bộ luật tiến bộ có điều khoản bảo vệ quyền lợi phụ nữ và toàn vẹn lãnh thổ.',
       'Các mốc hiện đại trọng đại: Cách mạng Tháng Tám & Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập khai sinh nước Việt Nam Dân chủ Cộng hoà (2/9/1945); Chiến thắng Điện Biên Phủ "lừng lẫy năm châu, chấn động địa cầu" kết thúc kháng chiến chống Pháp (7/5/1954); Chiến dịch Hồ Chí Minh giải phóng miền Nam, thống nhất đất nước (30/4/1975).',
+      'Chiến lược & Quy tắc đổi thế kỷ: Lý Thường Kiệt áp dụng chiến lược "Tiên phát chế nhân" (chủ động tiến công trước vào căn cứ hậu cần quân Tống năm 1075 rồi rút về phòng thủ sông Như Nguyệt); nhà Trần áp dụng "vườn không nhà trống", rút khỏi kinh thành bảo toàn lực lượng rồi phản công quyết định. Thời nhà Hồ, Hồ Nguyên Trừng từng nói "Tôi không sợ đánh, chỉ sợ lòng dân không theo" phản ánh nguyên nhân mất nước năm 1407. Quy tắc tính thế kỷ: năm không chia hết cho 100 thì thế kỷ = phần nguyên(năm/100) + 1 (vd 1010 → thế kỷ XI / 11; 1288 → thế kỷ XIII / 13).',
     ],
     vi_du: 'Ví dụ cách tư duy sử học: Khi hỏi về nguyên nhân thắng lợi của nhà Trần trước quân Mông – Nguyên, hãy liên kết 3 yếu tố: sự đoàn kết vua–tôi–nhân dân (Hội nghị Diên Hồng), chiến lược rút lui bảo toàn lực lượng ("vườn không nhà trống"), và tận dụng địa hình sông nước (trận Bạch Đằng 1288).',
   },
@@ -96,7 +97,8 @@ export const TAI_LIEU_MO_RONG = {
       'Phong trào Văn hoá Phục hưng (thế kỷ XIV–XVII): khởi nguồn từ bán đảo Ý (Italy), đề cao tinh thần Nhân văn (giá trị con người, lý trí, khoa học). Tiêu biểu: Leonardo da Vinci (hoạ sĩ – nhà khoa học toàn tài), Nicolaus Copernicus & Galileo Galilei (thuyết Nhật tâm — Trái Đất quay quanh Mặt Trời), Johannes Gutenberg (máy in chữ rời kim loại giúp sách rẻ và tri thức lan rộng nhanh chóng).',
       'Các cuộc phát kiến địa lý (thế kỷ XV–XVI): bắt nguồn từ nhu cầu tìm đường biển sang phương Đông (Ấn Độ) mua hương liệu/vàng bạc khi đường bộ bị cản trở, nhờ tiến bộ la bàn, bản đồ và tàu caravel. Mốc lớn: Christopher Columbus đến châu Mỹ (1492), Vasco da Gama vòng qua mũi Hảo Vọng tới Ấn Độ (1498), đoàn thám hiểm Ferdinand Magellan đi vòng quanh Trái Đất (1519–1522) chứng minh Trái Đất hình cầu.',
       'Hệ quả của phát kiến địa lý có hai mặt: thúc đẩy giao lưu kinh tế–văn hoá toàn cầu và thương mại thế giới, đồng thời mở đầu thời kỳ xâm lược thuộc địa và buôn bán nô lệ châu Phi.',
-      'Cách mạng công nghiệp (cuối thế kỷ XVIII): khởi phát đầu tiên ở nước Anh (nhờ có vốn, nhân công, than sắt và tiến bộ kỹ thuật). Dấu mốc quyết định là James Watt hoàn thiện máy hơi nước (1784), chuyển từ lao động thủ công sang sản xuất bằng máy móc trong nhà máy, thúc đẩy đường sắt và đô thị hoá.',
+      'Cách mạng công nghiệp (cuối thế kỷ XVIII): khởi phát đầu tiên ở nước Anh (nhờ hội tụ đồng thời cách mạng tư sản sớm, tích luỹ tư bản từ thương mại, nguồn nhân công tự do từ phong trào rào đất và tài nguyên than đá – quặng sắt phong phú). Dấu mốc quyết định là James Watt hoàn thiện máy hơi nước (1784), chuyển từ lao động thủ công sang sản xuất bằng máy móc trong nhà máy, thúc đẩy đường sắt và đô thị hoá.',
+      'Trao đổi Columbus & Quy tắc đổi thế kỷ: Phát kiến địa lý tạo ra "Trao đổi Columbus" đưa cây trồng mới (khoai tây, ngô, cà chua) từ châu Mỹ sang Cựu Thế giới giúp tăng lương thực toàn cầu, nhưng cũng kéo theo dịch bệnh, sự suy vong của các nền văn minh bản địa châu Mỹ và nạn buôn bán nô lệ Đại Tây Dương. Đổi năm sang thế kỷ: 1492 → thế kỷ 15; 1522 → thế kỷ 16; 1784 → thế kỷ 18.',
     ],
     vi_du: 'Ví dụ cách liên kết nhân – quả: Phát minh máy in chữ rời của Gutenberg (khoảng giữa thế kỷ XV) đã hạ mạnh giá thành sách, nhờ đó tư tưởng khoa học và nghệ thuật thời Phục hưng lan rộng khắp châu Âu thay vì chỉ nằm trong tay một nhóm nhỏ.',
   },
@@ -110,6 +112,7 @@ export const TAI_LIEU_MO_RONG = {
       'Từ trường & Nam châm điện: nam châm hút sắt/thép/niken/coban; hai cực cùng tên đẩy nhau, khác tên hút nhau. Lực từ của nam châm điện mạnh hơn khi tăng cường độ dòng điện hoặc tăng số vòng dây quấn quanh lõi sắt non.',
       'Nguyên tử & Bảng tuần hoàn: nguyên tử gồm hạt nhân (proton mang điện tích dương + và neutron không mang điện) và lớp vỏ (electron mang điện tích âm −). Nguyên tử trung hoà điện nên số p = số e (= số hiệu nguyên tử Z). Khối lượng nguyên tử tập trung chủ yếu ở hạt nhân: A ≈ p + n (đơn vị amu). Bảng tuần hoàn xếp nguyên tố theo chiều tăng dần điện tích hạt nhân (Z).',
       'Liên kết hoá học: liên kết ion hình thành do lực hút tĩnh điện giữa ion trái dấu (thường giữa kim loại nhường e và phi kim nhận e, vd NaCl); liên kết cộng hoá trị hình thành do dùng chung cặp electron (thường giữa các phi kim, vd H₂O, CO₂).',
+      'Công thức nâng cao Vật lý & Hoá học:\n  • Hai xe đi ngược chiều: t = S / (v₁ + v₂). Xe 2 đuổi kịp xe 1 cách trước S₀: t = S₀ / (v₂ − v₁) (nhớ đổi cùng đơn vị km/h và giờ/phút!).\n  • Tiếng vang / siêu âm đo độ sâu: sóng đi rồi phản xạ về nên quãng đường gấp đôi độ sâu ⇒ s = (v · t) / 2 (âm trong không khí ~340 m/s, trong nước biển ~1500 m/s).\n  • Xoay gương phẳng: giữ nguyên tia tới, nếu xoay gương một góc β thì pháp tuyến xoay góc β ⇒ góc tới tăng/giảm β và góc hợp bởi tia tới với tia phản xạ bằng 2·i.\n  • Phân tử khối & % khối lượng: %X = (số nguyên tử X · M_X / M_hợp_chất) × 100%. Hệ tổng hạt nguyên tử: tổng hạt S = 2p + n; hiệu hạt mang điện và không mang điện D = 2p − n ⇒ 4p = S + D.',
     ],
     vi_du: 'Ví dụ đổi tốc độ & phản xạ:\n• Một ô tô chạy 72 km/h ⇒ tốc độ theo m/s là 72 : 3,6 = 20 m/s.\n• Tia sáng chiếu tới gương phẳng hợp với mặt gương góc 30° ⇒ góc tới i = 90° − 30° = 60° ⇒ góc phản xạ i′ = 60°.',
   },
@@ -124,6 +127,7 @@ export const TAI_LIEU_MO_RONG = {
       'Hệ Mặt Trời gồm 8 hành tinh theo thứ tự từ trong ra ngoài: Sao Thuỷ, Sao Kim, Trái Đất, Sao Hoả (4 hành tinh đất đá) → Sao Mộc, Sao Thổ, Sao Thiên Vương, Sao Hải Vương (4 hành tinh khí/băng). Sao Mộc lớn nhất; Sao Kim nóng nhất do khí quyển CO₂ cực dày gây hiệu ứng nhà kính mãnh liệt.',
       'Quy luật Trái Đất – Mặt Trăng: Trái Đất tự quay quanh trục (24 giờ) sinh ra ngày và đêm. Trái Đất quay quanh Mặt Trời (365,25 ngày) với trục nghiêng 23,5° sinh ra 4 mùa (KHÔNG phải do xa hay gần Mặt Trời). Nhật thực xảy ra ban ngày khi Mặt Trăng ở giữa Mặt Trời và Trái Đất; Nguyệt thực xảy ra đêm trăng tròn khi Trái Đất ở giữa Mặt Trời và Mặt Trăng.',
       'Khí hậu & Năng lượng: hiệu ứng nhà kính tăng mạnh do khí CO₂, CH₄ giữ nhiệt làm Trái Đất nóng lên. Năng lượng tái tạo (mặt trời, gió, thuỷ điện, địa nhiệt) ít phát thải hơn nhiên liệu hoá thạch (than đá, dầu mỏ, khí đốt).',
+      'Kiến thức nâng cao Sinh – Vũ trụ:\n  • Tốc độ ánh sáng & sóng radio trong chân không: c = 300.000 km/s = 18.000.000 km/phút (tín hiệu điều khiển đi và phản hồi về 2 chiều phải tính quãng đường 2·d!).\n  • Thực vật quang hợp chỉ diễn ra khi có ánh sáng, còn hô hấp tế bào diễn ra liên tục cả 24 giờ mỗi ngày ⇒ lượng CO₂ hấp thụ ròng = (CO₂ quang hợp ban ngày) − (CO₂ hô hấp 24 giờ).\n  • Không phải tháng nào cũng có nhật thực/nguyệt thực vì mặt phẳng quỹ đạo Mặt Trăng nghiêng khoảng 5° so với mặt phẳng quỹ đạo Trái Đất quanh Mặt Trời. Bắc và Nam Bán Cầu luôn có mùa trái ngược nhau; nếu trục Trái Đất không nghiêng (0°) sẽ không có 4 mùa rõ rệt.',
     ],
     vi_du: 'Ví dụ phân biệt ngày/đêm và 4 mùa: Ở Bắc Bán Cầu vào tháng 6 là mùa hè không phải vì Trái Đất gần Mặt Trời hơn, mà vì nửa cầu Bắc nghiêng về phía Mặt Trời nên nhận ánh sáng chiếu thẳng góc hơn và có ngày dài hơn.',
   },
@@ -137,7 +141,8 @@ export const TAI_LIEU_MO_RONG = {
       'Thủ đô dễ nhầm cần nhớ chính xác: Úc → Canberra (không phải Sydney); Hoa Kỳ → Washington, D.C. (không phải New York); Canada → Ottawa (không phải Toronto); Brazil → Brasília (không phải Rio de Janeiro); Nhật Bản → Tokyo; Pháp → Paris.',
       'Địa lý Việt Nam: 3/4 diện tích đất liền là đồi núi (chủ yếu đồi núi thấp); khí hậu nhiệt đới ẩm gió mùa; đường bờ biển dài khoảng 3.260 km; hai đồng bằng châu thổ lớn là Đồng bằng sông Hồng (phía Bắc) và Đồng bằng sông Cửu Long (phía Nam — vựa lúa lớn nhất cả nước).',
       'Chủ quyền biển đảo Việt Nam: Việt Nam có đầy đủ bằng chứng lịch sử và cơ sở pháp lý khẳng định chủ quyền đối với hai quần đảo Hoàng Sa (thuộc thành phố Đà Nẵng) và Trường Sa (thuộc tỉnh Khánh Hoà) trên Biển Đông.',
-      'Thiên tai & Biến đổi khí hậu: nước biển dâng gây xâm nhập mặn nghiêm trọng ở Đồng bằng sông Cửu Long; lũ quét và sạt lở đất thường xảy ra ở vùng núi dốc khi mưa lớn kéo dài.',
+      'Thiên tai & Biến đổi khí hậu: nước biển dâng gây xâm nhập mặn nghiêm trọng ở Đồng bằng sông Cửu Long (cộng hưởng với việc xây đập thuỷ điện thượng nguồn sông Mê Kông làm giảm dòng chảy nước ngọt/phù sa mùa khô và khai thác nước ngầm gây sụt lún); lũ quét và sạt lở đất thường xảy ra ở vùng núi dốc khi mưa lớn kéo dài.',
+      'Công thức Địa lý nâng cao:\n  • Chuyến bay xuyên múi giờ: Giờ địa phương lúc hạ cánh = (Giờ cất cánh + Thời gian bay + (UTC đích − UTC đi)) điều chỉnh theo chu kỳ 24 giờ (nếu ≥ 24 trừ 24; nếu < 0 cộng 24).\n  • Nhiệt độ theo độ cao (đai cao): càng lên cao 100 m nhiệt độ không khí giảm 0,6°C (tức lên 1.000 m giảm 6°C).\n  • Tỉ lệ bản đồ 1 : S: Khoảng cách thực tế (cm) = khoảng cách trên bản đồ (cm) × S; đổi sang km thì chia cho 100.000 (vì 1 km = 100.000 cm).',
     ],
     vi_du: 'Ví dụ tính múi giờ & mật độ dân số:\n• Khi Việt Nam (UTC+7) là 10 giờ, ở Tokyo (UTC+9) là 10 + (9 − 7) = 12 giờ cùng ngày.\n• Một địa phương có 120.000 dân và diện tích 400 km² ⇒ mật độ dân số = 120.000 : 400 = 300 người/km².',
   },
@@ -150,6 +155,7 @@ export const TAI_LIEU_MO_RONG = {
       'Sức khoẻ tuổi dậy thì (12–14 tuổi): cần ngủ đủ 8–10 tiếng mỗi đêm để phát triển chiều cao và trí nhớ; hạn chế màn hình điện tử 30–60 phút trước khi ngủ. Khi đọc nhãn dinh dưỡng cần chú ý khẩu phần (serving size), lượng đường bổ sung và lượng muối (natri/sodium).',
       'Sơ cứu cơ bản ĐÚNG khoa học:\n  • Bỏng nhiệt nhẹ: xả nước mát sạch chảy nhẹ lên vết bỏng 15–20 phút (KHÔNG chườm đá trực tiếp, KHÔNG bôi kem đánh răng hay nước mắm).\n  • Chảy máu cam: ngồi thẳng, hơi cúi đầu về phía trước, dùng ngón tay bóp nhẹ hai cánh mũi khoảng 10 phút và thở bằng miệng (KHÔNG ngửa đầu ra sau vì máu sẽ chảy xuống họng gây sặc/nôn).\n  • Hóc dị vật tắc đường thở nặng: thực hiện nghiệm pháp Heimlich (ép bụng hướng lên trên) và gọi cấp cứu 115 ngay.',
       'An toàn giao thông & Tư duy phản biện: đội mũ bảo hiểm đạt chuẩn có cài quai chắc chắn khi ngồi xe máy/xe đạp điện; phân biệt rõ Sự thật (fact — có số liệu, kiểm chứng được) với Ý kiến cá nhân (opinion — cảm nhận chủ quan).',
+      'Kiến thức nâng cao Tài chính, Dinh dưỡng & An toàn số:\n  • Giảm giá kép: giảm 20% rồi giảm tiếp 10% trên giá đã giảm chỉ bằng giảm 28% (vì 0,8 × 0,9 = 0,72), ít hơn giảm thẳng 30%. Lãi kép sau n năm: Tổng = Gốc × (1 + r)^n.\n  • Tính năng lượng thực phẩm (quy tắc 4–4–9): 1 g chất đạm (protein) = 4 kcal; 1 g chất bột đường (carbohydrate) = 4 kcal; 1 g chất béo (fat) = 9 kcal. Luôn nhân với số khẩu phần trong cả gói!\n  • Tư duy phản biện & Lừa đảo tinh vi: tránh ngụy biện số đông ("ai cũng làm thì chắc đúng") và nhầm tương quan thành nhân quả. Ổ khoá HTTPS chỉ mã hoá đường truyền — kẻ lừa đảo vẫn tạo được tên miền giả có HTTPS, nên phải kiểm tra chính xác tên miền gốc và gọi xác minh qua kênh khác khi gặp yêu cầu chuyển tiền/mượn tiền gấp (kể cả khi có giọng nói/video nghi giả mạo AI deepfake).',
     ],
     vi_du: 'Ví dụ tính lãi tiết kiệm & giảm giá:\n• Gửi tiết kiệm 200 nghìn đồng với lãi suất 6%/năm ⇒ sau 1 năm tiền lãi là 200 × 6 / 100 = 12 nghìn đồng, tổng nhận về 212 nghìn đồng.\n• Một quyển sách giá 100 nghìn được giảm 20% ⇒ giá còn 100 × (100% − 20%) = 80 nghìn đồng.',
   },
@@ -399,6 +405,105 @@ export const MAU_MO_RONG = {
       'Hãy loại trừ các đáp án sai thực tế về dân số, vị trí địa lý và trang bị vũ khí để tìm yếu tố cốt lõi về con người và chiến lược.',
       'Sức mạnh lớn nhất trong lịch sử giữ nước của Việt Nam là tinh thần yêu nước, đại đoàn kết toàn dân và nghệ thuật quân sự sáng tạo (lấy nhỏ thắng lớn, lấy ít địch nhiều, tận dụng địa hình).'
     ),
+
+    // THU THACH (5: 2 sinh dong tinh khoang cach/the ky + 3 trac nghiem phan tich chien luoc)
+    {
+      id: 'lsvn_tt_khoang_cach_moc_lich_su', do_kho: 'thu_thach', kieu: 'nhap',
+      sinh(rng) {
+        const bo = chon(rng, [
+          { sk1: 'chiến thắng Bạch Đằng của Ngô Quyền', n1: 938, sk2: 'khi Lý Công Uẩn ban Chiếu dời đô về Thăng Long', n2: 1010 },
+          { sk1: 'chiến thắng Bạch Đằng của Ngô Quyền', n1: 938, sk2: 'chiến thắng Bạch Đằng của Trần Hưng Đạo đánh quân Nguyên', n2: 1288 },
+          { sk1: 'khi Lý Công Uẩn ban Chiếu dời đô về Thăng Long', n1: 1010, sk2: 'chiến thắng Bạch Đằng thời nhà Trần', n2: 1288 },
+          { sk1: 'khi nhà Lý thành lập', n1: 1009, sk2: 'khi nhà Trần được thành lập', n2: 1225 },
+          { sk1: 'khi Khởi nghĩa Lam Sơn bùng nổ', n1: 1418, sk2: 'khi Lê Lợi lên ngôi lập nhà Lê sơ', n2: 1428 },
+          { sk1: 'ngày Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập', n1: 1945, sk2: 'ngày Giải phóng miền Nam, thống nhất đất nước', n2: 1975 },
+          { sk1: 'chiến thắng lịch sử Điện Biên Phủ', n1: 1954, sk2: 'ngày Giải phóng miền Nam, thống nhất đất nước', n2: 1975 },
+        ]);
+        const hieu = bo.n2 - bo.n1;
+        return {
+          kieu: 'nhap',
+          de_bai: `Tính khoảng cách thời gian (bao nhiêu năm) từ ${bo.sk1} đến ${bo.sk2}?`,
+          dap_an: String(hieu), dap_an_hien_thi: `${hieu} năm`, kieu_dap_an: 'so', don_vi: 'năm',
+          goi_y_1: 'Xác định chính xác hai mốc năm lịch sử của hai sự kiện trong Bài học tham khảo, sau đó lấy năm sau trừ năm trước.',
+          goi_y_2: `Mốc thứ nhất là năm ${bo.n1}, mốc thứ hai là năm ${bo.n2}. Thực hiện phép trừ ${bo.n2} − ${bo.n1}.`,
+          loi_giai: `• ${bo.sk1}: năm ${bo.n1}.\n• ${bo.sk2}: năm ${bo.n2}.\nKhoảng cách thời gian giữa hai sự kiện: ${bo.n2} − ${bo.n1} = ${hieu} (năm).`,
+        };
+      },
+    },
+    {
+      id: 'lsvn_tt_trieu_dai_the_ky', do_kho: 'thu_thach', kieu: 'nhap',
+      sinh(rng) {
+        if (rng() < 0.55) {
+          const td = chon(rng, [
+            { ten: 'nhà Lý', tu: 1009, den: 1225 },
+            { ten: 'nhà Trần', tu: 1225, den: 1400 },
+            { ten: 'nhà Lê sơ', tu: 1428, den: 1527 },
+          ]);
+          const soNam = td.den - td.tu;
+          return {
+            kieu: 'nhap',
+            de_bai: `Dựa trên mốc thành lập và kết thúc của ${td.ten} trong lịch sử Việt Nam, triều đại ${td.ten} đã tồn tại trong bao nhiêu năm?`,
+            dap_an: String(soNam), dap_an_hien_thi: `${soNam} năm`, kieu_dap_an: 'so', don_vi: 'năm',
+            goi_y_1: `Tra cứu năm thành lập và năm kết thúc của ${td.ten} trong Bài học tham khảo, rồi tính hiệu hai mốc năm.`,
+            goi_y_2: `${td.ten} trị vì từ năm ${td.tu} đến năm ${td.den}. Lấy ${td.den} − ${td.tu}.`,
+            loi_giai: `${td.ten} tồn tại từ năm ${td.tu} đến năm ${td.den}.\nTổng thời gian tồn tại: ${td.den} − ${td.tu} = ${soNam} (năm).`,
+          };
+        }
+        const sk = chon(rng, [
+          { ten: 'Lý Công Uẩn dời đô về Thăng Long', nam: 1010, tk: 11 },
+          { ten: 'Hội nghị Diên Hồng kháng chiến chống Mông – Nguyên', nam: 1285, tk: 13 },
+          { ten: 'Lê Lợi lập ra triều đại nhà Lê sơ', nam: 1428, tk: 15 },
+          { ten: 'Chiến thắng Điện Biên Phủ kết thúc kháng chiến chống Pháp', nam: 1954, tk: 20 },
+        ]);
+        return {
+          kieu: 'nhap',
+          de_bai: `Sự kiện "${sk.ten}" diễn ra vào thế kỷ thứ mấy (nhập số Ả Rập, ví dụ: 10, 11, 13)?`,
+          dap_an: String(sk.tk), dap_an_hien_thi: `Thế kỷ ${sk.tk}`, kieu_dap_an: 'so', don_vi: 'thế kỷ',
+          goi_y_1: 'Bước 1: Xác định năm diễn ra sự kiện (xem Bài học tham khảo). Bước 2: Dùng quy tắc đổi năm sang thế kỷ (với năm không chia hết cho 100: lấy 2 chữ số đầu + 1).',
+          goi_y_2: `Sự kiện diễn ra vào năm ${sk.nam}. Vì ${sk.nam} không chia hết cho 100 nên lấy phần trăm (${Math.floor(sk.nam / 100)}) cộng thêm 1.`,
+          loi_giai: `Sự kiện "${sk.ten}" diễn ra vào năm ${sk.nam}.\nTheo quy tắc tính thế kỷ: ${Math.floor(sk.nam / 100)} + 1 = ${sk.tk} (thế kỷ ${sk.tk}).`,
+        };
+      },
+    },
+    tn(
+      'lsvn_tt_so_sanh_ly_tran_tn', 'thu_thach',
+      'So sánh nghệ thuật quân sự của Lý Thường Kiệt (kháng chiến chống Tống 1075–1077) với nhà Trần (3 lần chống Mông – Nguyên 1258–1288), nhận định nào phản ánh ĐÚNG sự khác biệt về cách mở đầu chiến lược?',
+      [
+        'Lý Thường Kiệt chủ động "tiên phát chế nhân" đánh phủ đầu căn cứ hậu cần địch trước rồi rút về phòng tuyến sông Như Nguyệt; còn nhà Trần chủ động "vườn không nhà trống", rút khỏi Thăng Long bảo toàn lực lượng rồi phản công khi địch kiệt lương',
+        'Lý Thường Kiệt chỉ cố thủ bị động trong kinh thành Thăng Long, còn nhà Trần đưa quân vượt biên giới đánh thẳng vào kinh đô nhà Nguyên trước khi địch xuất quân',
+        'Cả Lý Thường Kiệt và nhà Trần đều tránh hoàn toàn các trận đánh trên sông và chỉ giao chiến trên vùng núi cao Tây Bắc',
+        'Lý Thường Kiệt dựa vào liên minh với Chiêm Thành để đánh Tống, còn nhà Trần nhờ viện binh từ các nước Đông Nam Á',
+      ], 0,
+      'Hãy đối chiếu chiến thuật "tiên phát chế nhân" (chủ động đánh chặn trước năm 1075) của nhà Lý với chiến thuật "vườn không nhà trống" rút khỏi kinh thành của nhà Trần.',
+      'Xem mục Nhà Lý, Nhà Trần và Chiến lược quân sự trong Bài học tham khảo để loại trừ các phương án sai bối cảnh.',
+      'Lý Thường Kiệt chủ động đánh phủ đầu căn cứ hậu cần Tống (1075) rồi lập phòng tuyến sông Như Nguyệt (1077); còn trước kỵ binh Mông – Nguyên cực mạnh, nhà Trần rút khỏi Thăng Long thực hiện "vườn không nhà trống" kéo giãn và làm địch kiệt sức rồi tổng phản công quyết định.'
+    ),
+    tn(
+      'lsvn_tt_nha_ho_that_bai_tn', 'thu_thach',
+      'Hồ Quý Ly xây dựng thành Tây Đô kiên cố, chế tạo súng thần cơ và tiến hành nhiều cải cách lớn (tiền giấy, hạn điền, chữ Nôm), nhưng nhà Hồ vẫn thất bại nhanh chóng trước quân Minh (1406–1407). Câu nói của Hồ Nguyên Trừng "Tôi không sợ đánh, chỉ sợ lòng dân không theo" chỉ ra nguyên nhân cốt lõi nào?',
+      [
+        'Các cải cách triển khai gấp gáp chưa giải quyết triệt để đời sống dân nghèo, việc lập triều mới gây chia rẽ nội bộ và chiến lược quá nặng về cố thủ thành luỹ nên không huy động được khối đại đoàn kết toàn dân',
+        'Quân đội nhà Hồ hoàn toàn không có vũ khí sắt và chưa từng xây dựng bất kỳ công trình phòng thủ nào',
+        'Nhà Hồ chủ động đầu hàng ngay từ đầu mà không tổ chức bất kỳ trận chiến nào chống lại quân Minh',
+        'Đại Ngu thời nhà Hồ bị thiên tai mất trắng lãnh thổ đồng bằng nên không còn dân cư sinh sống',
+      ], 0,
+      'Thành cao và vũ khí tốt chưa đủ để giữ nước nếu đánh mất yếu tố quyết định từng giúp nhà Trần ba lần chiến thắng: lòng dân.',
+      'Đọc kỹ câu nói của Hồ Nguyên Trừng và mục Nhà Hồ trong Bài học tham khảo để phân tích nguyên nhân nhân – quả.',
+      'Dù có thành Tây Đô và súng thần cơ, nhà Hồ thất bại vì chưa quy tụ được lòng dân (tác động của việc thay ngôi nhà Trần và cải cách gấp gáp chưa mang lại đồng thuận) lại quá thiên về phòng thủ thành luỹ thay vì chiến tranh nhân dân.'
+    ),
+    tn(
+      'lsvn_tt_luat_hong_duc_tn', 'thu_thach',
+      'Vì sao Bộ luật Hồng Đức (Quốc triều hình luật) thời vua Lê Thánh Tông được đánh giá là bộ luật tiến bộ bậc nhất trong lịch sử phong kiến Việt Nam và khu vực đương thời?',
+      [
+        'Vì bên cạnh bảo vệ nhà nước quân chủ, bộ luật có nhiều điều khoản nhân văn bảo vệ quyền thừa kế/tài sản của phụ nữ, bảo vệ sản xuất nông nghiệp và xử phạt rất nghiêm hành vi xâm phạm toàn vẹn lãnh thổ',
+        'Vì bộ luật đã xoá bỏ hoàn toàn chế độ vua quan để thiết lập chế độ bầu cử dân chủ ngay từ thế kỷ XV',
+        'Vì bộ luật chia đều toàn bộ ruộng đất của nhà nước thành tài sản tư nhân cho thương nhân nước ngoài',
+        'Vì đây là bộ luật đầu tiên được soạn thảo hoàn toàn bằng chữ Quốc ngữ Latinh',
+      ], 0,
+      'Hãy cân nhắc bối cảnh thế kỷ XV (chế độ phong kiến cực thịnh, chưa có chữ Quốc ngữ Latinh hay bầu cử hiện đại) để loại trừ các phương án sai thời kỳ.',
+      'Xem mục Nhà Lê sơ trong Bài học tham khảo về các nội dung đặc sắc của Bộ luật Hồng Đức.',
+      'Bộ luật Hồng Đức vẫn là luật của nhà nước phong kiến nhưng nổi bật vượt thời đại ở tinh thần dân tộc (bảo vệ chặt cương vực lãnh thổ), bảo vệ nông nghiệp và đặc biệt bảo vệ quyền lợi hợp pháp của phụ nữ và người yếu thế.'
+    ),
   ],
 
   // ==================== 2. LICH SU THE GIOI (15 mau) ====================
@@ -572,6 +677,87 @@ export const MAU_MO_RONG = {
       'Trước khi có máy in, mỗi cuốn sách phải chép tay mất nhiều tháng nên cực đắt và chỉ rất ít người được tiếp cận.',
       'Điểm giống nhau giữa máy in thế kỷ XV và Internet ngày nay nằm ở tốc độ và chi phí lan toả tri thức tới số đông.',
       'Máy in chữ rời giảm giá sách đi hàng chục lần và tăng tốc độ phổ biến kiến thức, thúc đẩy giáo dục, Phục hưng và cuộc cách mạng khoa học ở châu Âu.'
+    ),
+
+    // THU THACH (5: 2 sinh dong + 3 trac nghiem phan tich sau)
+    {
+      id: 'lstg_tt_khoang_cach_su_kien', do_kho: 'thu_thach', kieu: 'nhap',
+      sinh(rng) {
+        const bo = chon(rng, [
+          { sk1: 'chuyến đi của Columbus tới châu Mỹ', n1: 1492, sk2: 'khi Vasco da Gama vòng qua mũi Hảo Vọng tới Ấn Độ', n2: 1498 },
+          { sk1: 'chuyến đi của Columbus tới châu Mỹ', n1: 1492, sk2: 'khi đoàn Magellan hoàn thành hành trình vòng quanh Trái Đất', n2: 1522 },
+          { sk1: 'khi Vasco da Gama tới Ấn Độ', n1: 1498, sk2: 'khi James Watt hoàn thiện máy hơi nước mở màn công nghiệp hoá', n2: 1784 },
+          { sk1: 'chuyến đi của Columbus tới châu Mỹ', n1: 1492, sk2: 'khi James Watt hoàn thiện máy hơi nước', n2: 1784 },
+          { sk1: 'khi đoàn thám hiểm Magellan khởi hành vòng quanh Trái Đất', n1: 1519, sk2: 'khi James Watt hoàn thiện máy hơi nước', n2: 1784 },
+        ]);
+        const hieu = bo.n2 - bo.n1;
+        return {
+          kieu: 'nhap',
+          de_bai: `Tính khoảng cách thời gian (bao nhiêu năm) từ ${bo.sk1} đến ${bo.sk2}?`,
+          dap_an: String(hieu), dap_an_hien_thi: `${hieu} năm`, kieu_dap_an: 'so', don_vi: 'năm',
+          goi_y_1: 'Tra chính xác năm xảy ra từng sự kiện trong Bài học tham khảo, rồi lấy mốc năm sau trừ mốc năm trước.',
+          goi_y_2: `Sự kiện 1 diễn ra năm ${bo.n1}, sự kiện 2 diễn ra năm ${bo.n2}. Thực hiện phép tính ${bo.n2} − ${bo.n1}.`,
+          loi_giai: `• ${bo.sk1}: năm ${bo.n1}.\n• ${bo.sk2}: năm ${bo.n2}.\nKhoảng cách thời gian: ${bo.n2} − ${bo.n1} = ${hieu} (năm).`,
+        };
+      },
+    },
+    {
+      id: 'lstg_tt_doi_the_ky_su_kien', do_kho: 'thu_thach', kieu: 'nhap',
+      sinh(rng) {
+        const sk = chon(rng, [
+          { ten: 'Christopher Columbus vượt Đại Tây Dương đặt chân tới châu Mỹ', nam: 1492, tk: 15 },
+          { ten: 'Vasco da Gama vòng qua cực Nam châu Phi tới Ấn Độ', nam: 1498, tk: 15 },
+          { ten: 'Đoàn thám hiểm Magellan hoàn tất chuyến đi vòng quanh Trái Đất', nam: 1522, tk: 16 },
+          { ten: 'James Watt hoàn thiện máy hơi nước tạo bước ngoặt Cách mạng công nghiệp', nam: 1784, tk: 18 },
+        ]);
+        return {
+          kieu: 'nhap',
+          de_bai: `Sự kiện "${sk.ten}" diễn ra vào thế kỷ thứ mấy (nhập số Ả Rập, ví dụ: 15, 16, 18)?`,
+          dap_an: String(sk.tk), dap_an_hien_thi: `Thế kỷ ${sk.tk}`, kieu_dap_an: 'so', don_vi: 'thế kỷ',
+          goi_y_1: 'Xác định năm của sự kiện từ Bài học tham khảo, sau đó áp dụng quy tắc đổi năm sang thế kỷ (lấy 2 chữ số đầu + 1 với năm không tròn trăm).',
+          goi_y_2: `Sự kiện xảy ra năm ${sk.nam}. Ta có ${Math.floor(sk.nam / 100)} + 1 = ${sk.tk}.`,
+          loi_giai: `Sự kiện diễn ra vào năm ${sk.nam}, thuộc thế kỷ ${sk.tk} (vì ${Math.floor(sk.nam / 100)} + 1 = ${sk.tk}).`,
+        };
+      },
+    },
+    tn(
+      'lstg_tt_day_chuyen_phuc_hung_phat_kien_tn', 'thu_thach',
+      'Xét mối liên hệ nhân – quả giữa văn minh phương Đông, Văn hoá Phục hưng và các cuộc Phát kiến địa lý thế kỷ XV–XVI, chuỗi logic nào sau đây là CHÍNH XÁC nhất?',
+      [
+        'La bàn từ phương Đông kết hợp tinh thần khoa học Phục hưng (tin Trái Đất hình cầu, cải tiến bản đồ và tàu caravel) đã tạo tiền đề kỹ thuật cho các cuộc phát kiến địa lý vượt đại dương',
+        'Các cuộc phát kiến địa lý diễn ra trước rồi mới truyền la bàn ngược từ châu Mỹ sang Trung Quốc thời nhà Hán',
+        'Phong trào Phục hưng cấm tuyệt đối việc vẽ bản đồ hàng hải nên các nhà thám hiểm phải đi biển hoàn toàn không cần công cụ định hướng',
+        'Máy hơi nước của James Watt là động cơ chính giúp tàu của Columbus và Magellan vượt Đại Tây Dương trong thế kỷ XV',
+      ], 0,
+      'Kiểm tra kỹ trình tự thời gian (thế kỷ XV–XVI vs cuối thế kỷ XVIII) và chiều lan truyền phát minh từ phương Đông sang Tây Âu.',
+      'Xem các mục Văn minh phương Đông, Phục hưng và Phát kiến địa lý trong Bài học tham khảo.',
+      'La bàn (từ Trung Quốc truyền sang châu Âu qua thương nhân Ả Rập) cùng tiến bộ khoa học thời Phục hưng (thiên văn, bản đồ, tàu caravel) là điều kiện kỹ thuật trực tiếp giúp châu Âu thực hiện các cuộc phát kiến địa lý thế kỷ XV–XVI (còn máy hơi nước mãi năm 1784 mới hoàn thiện).'
+    ),
+    tn(
+      'lstg_tt_vi_sao_anh_cmcn_tn', 'thu_thach',
+      'Vì sao Cách mạng công nghiệp cuối thế kỷ XVIII lại khởi phát đầu tiên ở NƯỚC ANH chứ không phải các cường quốc châu Âu khác lúc bấy giờ?',
+      [
+        'Vì nước Anh hội tụ đồng thời nhiều điều kiện thuận lợi: cách mạng tư sản sớm, tích luỹ tư bản lớn từ thương mại, nguồn nhân công tự do dồi dào và mỏ than đá – quặng sắt phong phú gần hệ thống giao thông thuỷ',
+        'Vì nước Anh có diện tích rộng lớn nhất và dân số đông nhất toàn cầu trong thế kỷ XVIII',
+        'Vì nước Anh hoàn toàn không có nông nghiệp nên người dân buộc phải chế tạo máy hơi nước để đổi lấy lương thực',
+        'Vì các quốc gia châu Âu khác thời đó cấm sử dụng hoàn toàn than đá và sắt thép trong đời sống',
+      ], 0,
+      'Một cuộc cách mạng kinh tế – kỹ thuật lớn đòi hỏi đủ cả 4 yếu tố: thể chế, vốn (tư bản), lao động và tài nguyên/kỹ thuật.',
+      'Xem mục Cách mạng công nghiệp trong Bài học tham khảo để đối chiếu các điều kiện hội tụ ở nước Anh.',
+      'Nước Anh khởi phát Cách mạng công nghiệp sớm nhất vì hội tụ đồng thời thể chế tư sản sớm, vốn tích luỹ lớn, nguồn lao động tự do (sau phong trào rào đất) và tài nguyên than đá – quặng sắt phong phú thuận tiện vận chuyển.'
+    ),
+    tn(
+      'lstg_tt_hai_mat_trao_doi_columbus_tn', 'thu_thach',
+      'Khi đánh giá khách quan về các cuộc Phát kiến địa lý và "Trao đổi Columbus" (thế kỷ XV–XVI), nhận định nào phản ánh ĐẦY ĐỦ cả hai mặt tích cực và tiêu cực?',
+      [
+        'Kết nối thị trường toàn cầu và phổ biến nhiều cây trồng mới (khoai tây, ngô, cà chua) giúp tăng lương thực thế giới, nhưng đồng thời gây suy vong văn minh bản địa châu Mỹ và châm ngòi nạn buôn bán nô lệ Đại Tây Dương',
+        'Chỉ mang lại lợi ích hoàn toàn hoà bình cho tất cả các châu lục mà không gây ra bất kỳ tổn thất nhân mạng hay thuộc địa hoá nào',
+        'Làm sụp đổ hoàn toàn thương mại đường biển của châu Âu khiến nhân loại quay lại nền kinh tế lãnh địa khép kín',
+        'Chứng minh Trái Đất hình phẳng và ngăn cản hoàn toàn việc giao lưu cây trồng giữa các châu lục',
+      ], 0,
+      'Tư duy sử học luôn nhìn nhận sự kiện lớn một cách đa chiều: vừa thấy bước tiến giao lưu kinh tế – nông nghiệp, vừa thấy mặt tối của chủ nghĩa thực dân.',
+      'Xem mục Hệ quả của phát kiến địa lý và Trao đổi Columbus trong Bài học tham khảo.',
+      'Phát kiến địa lý và Trao đổi Columbus mở rộng thương mại thế giới, lan truyền nhiều cây trồng mới nuôi sống hàng trăm triệu người, nhưng mặt tối là chinh phục thuộc địa, dịch bệnh tàn phá cư dân bản địa châu Mỹ và buôn bán nô lệ châu Phi.'
     ),
   ],
 
@@ -894,6 +1080,154 @@ export const MAU_MO_RONG = {
       'Xem mục Liên kết hoá học trong Bài học tham khảo.',
       'Trong H₂O và O₂, các nguyên tử đều là phi kim nên có xu hướng góp chung electron tạo thành các cặp electron dùng chung — đó là liên kết cộng hoá trị.'
     ),
+
+    // THU THACH (5 bo sinh so dong nhieu buoc!)
+    {
+      id: 'kh_tt_hai_xe_gap_duoi', do_kho: 'thu_thach', kieu: 'nhap',
+      sinh(rng) {
+        if (rng() < 0.5) {
+          const bo = chon(rng, [
+            { v1: 54, v2Ms: 10, S: 45 }, // v2=36, sum=90 -> 30 phut
+            { v1: 48, v2Ms: 20, S: 90 }, // v2=72, sum=120 -> 45 phut
+            { v1: 36, v2Ms: 15, S: 60 }, // v2=54, sum=90 -> 40 phut
+            { v1: 42, v2Ms: 15, S: 48 }, // v2=54, sum=96 -> 30 phut
+            { v1: 60, v2Ms: 10, S: 80 }, // v2=36, sum=96 -> 50 phut
+          ]);
+          const v2 = bo.v2Ms * 3.6;
+          const tongV = bo.v1 + v2;
+          const phut = (bo.S * 60) / tongV;
+          return {
+            kieu: 'nhap',
+            de_bai: `Hai địa điểm A và B cách nhau ${bo.S} km. Cùng một lúc, xe thứ nhất đi từ A về B với tốc độ ${bo.v1} km/h, xe thứ hai đi từ B về A với tốc độ ${bo.v2Ms} m/s. Hỏi sau bao nhiêu PHÚT kể từ lúc xuất phát thì hai xe gặp nhau?`,
+            dap_an: String(phut), dap_an_hien_thi: `${phut} phút`, kieu_dap_an: 'so', don_vi: 'phút',
+            goi_y_1: `Cẩn thận đơn vị! Đổi tốc độ xe thứ hai từ m/s sang km/h trước (nhân 3,6), rồi tính thời gian gặp nhau t = S / (v₁ + v₂) theo giờ và đổi sang PHÚT (× 60).`,
+            goi_y_2: `v₂ = ${bo.v2Ms} × 3,6 = ${v2} km/h ⇒ tổng vận tốc = ${bo.v1} + ${v2} = ${tongV} km/h. Thời gian t = (${bo.S} / ${tongV}) × 60 phút.`,
+            loi_giai: `Đổi tốc độ xe 2: v₂ = ${bo.v2Ms} m/s = ${bo.v2Ms} × 3,6 = ${v2} (km/h).\nTổng tốc độ hai xe đi ngược chiều: v₁ + v₂ = ${bo.v1} + ${v2} = ${tongV} (km/h).\nThời gian gặp nhau: t = ${bo.S} / ${tongV} (giờ) = (${bo.S} × 60) / ${tongV} = ${phut} (phút).`,
+          };
+        }
+        const bo = chon(rng, [
+          { v1: 40, v2: 60, t0: 30 }, // d0=20, dv=20 -> 60 phut
+          { v1: 30, v2: 45, t0: 20 }, // d0=10, dv=15 -> 40 phut
+          { v1: 36, v2: 54, t0: 15 }, // d0=9, dv=18 -> 30 phut
+          { v1: 45, v2: 75, t0: 30 }, // d0=22.5, dv=30 -> 45 phut
+          { v1: 48, v2: 72, t0: 20 }, // d0=16, dv=24 -> 40 phut
+        ]);
+        const d0 = (bo.v1 * bo.t0) / 60;
+        const dv = bo.v2 - bo.v1;
+        const phut = (d0 * 60) / dv;
+        return {
+          kieu: 'nhap',
+          de_bai: `Xe A khởi hành từ điểm M với tốc độ ${bo.v1} km/h. Sau ${bo.t0} phút, xe B cũng xuất phát từ M đuổi theo xe A với tốc độ ${bo.v2} km/h. Hỏi sau bao nhiêu PHÚT kể từ lúc xe B xuất phát thì xe B đuổi kịp xe A?`,
+          dap_an: String(phut), dap_an_hien_thi: `${phut} phút`, kieu_dap_an: 'so', don_vi: 'phút',
+          goi_y_1: `Bước 1: Tính khoảng cách ban đầu S₀ mà xe A đã đi trước được trong ${bo.t0} phút. Bước 2: Tính thời gian đuổi kịp t = S₀ / (v₂ − v₁) rồi đổi sang phút.`,
+          goi_y_2: `Trong ${bo.t0} phút, xe A đi trước S₀ = ${bo.v1} × (${bo.t0}/60) = ${fmtVN(d0)} km. Hiệu tốc độ là ${bo.v2} − ${bo.v1} = ${dv} km/h. Tính (${fmtVN(d0)} / ${dv}) × 60.`,
+          loi_giai: `Quãng đường xe A đi trước trong ${bo.t0} phút: S₀ = ${bo.v1} · (${bo.t0}/60) = ${fmtVN(d0)} (km).\nHiệu tốc độ hai xe: v₂ − v₁ = ${bo.v2} − ${bo.v1} = ${dv} (km/h).\nThời gian xe B đuổi kịp xe A: t = (${fmtVN(d0)} / ${dv}) · 60 = ${phut} (phút).`,
+        };
+      },
+    },
+    {
+      id: 'kh_tt_tieng_vang_sieu_am', do_kho: 'thu_thach', kieu: 'nhap',
+      sinh(rng) {
+        if (rng() < 0.5) {
+          const t = chon(rng, [1.2, 1.6, 2, 2.4, 2.8, 3.2, 3.6]);
+          const s = (1500 * t) / 2;
+          return {
+            kieu: 'nhap',
+            de_bai: `Một tàu khảo sát phát sóng siêu âm thẳng đứng xuống đáy biển (tốc độ truyền âm trong nước biển là 1500 m/s). Sau ${fmtVN(t)} giây kể từ lúc phát, thiết bị trên tàu thu lại được tín hiệu phản xạ từ đáy biển. Tính độ sâu đáy biển tại vị trí đó (mét).`,
+            dap_an: String(s), dap_an_hien_thi: `${s} m`, kieu_dap_an: 'so', don_vi: 'm',
+            goi_y_1: 'Cẩn thận bẫy quen thuộc: sóng siêu âm phải đi từ tàu xuống đáy biển RỒI dội ngược lại tàu ⇒ tổng quãng đường âm đi được bằng 2 lần độ sâu!',
+            goi_y_2: `Áp dụng s = (v · t) / 2 = (1500 · ${fmtVN(t)}) / 2.`,
+            loi_giai: `Tổng quãng đường sóng siêu âm đi xuống và phản xạ lên: 2s = v · t = 1500 · ${fmtVN(t)} = ${1500 * t} (m).\nĐộ sâu đáy biển: s = ${1500 * t} : 2 = ${s} (m).`,
+          };
+        }
+        const t = chon(rng, [1.5, 2, 2.5, 3, 3.5, 4]);
+        const s = (340 * t) / 2;
+        return {
+          kieu: 'nhap',
+          de_bai: `Một người đứng trước một vách núi đá và hét lớn. Sau ${fmtVN(t)} giây người đó nghe thấy tiếng vang của chính mình (biết tốc độ truyền âm trong không khí là 340 m/s). Tính khoảng cách từ người đó đến vách núi (mét).`,
+          dap_an: String(s), dap_an_hien_thi: `${s} m`, kieu_dap_an: 'so', don_vi: 'm',
+          goi_y_1: 'Âm thanh truyền từ người đến vách núi rồi phản xạ quay lại tai người đó ⇒ quãng đường âm truyền gấp 2 lần khoảng cách cần tìm.',
+          goi_y_2: `Khoảng cách s = (v · t) / 2 = (340 · ${fmtVN(t)}) / 2.`,
+          loi_giai: `Quãng đường sóng âm đi và phản xạ về: 2s = 340 · ${fmtVN(t)} = ${340 * t} (m).\nKhoảng cách từ người đến vách núi: s = ${340 * t} : 2 = ${s} (m).`,
+        };
+      },
+    },
+    {
+      id: 'kh_tt_xoay_guong_phang', do_kho: 'thu_thach', kieu: 'nhap',
+      sinh(rng) {
+        const alpha = chon(rng, [25, 30, 35, 40, 45, 50, 55]);
+        const beta = chon(rng, [8, 10, 12, 15]);
+        const i1 = 90 - alpha;
+        const tang = rng() < 0.5;
+        const i2 = tang ? i1 + beta : i1 - beta;
+        const gocMoi = 2 * i2;
+        return {
+          kieu: 'nhap',
+          de_bai: `Một tia sáng chiếu tới gương phẳng hợp với mặt gương góc ${alpha}°. Giữ nguyên phương của tia tới, người ta xoay gương một góc ${beta}° theo chiều làm ${tang ? 'GIẢM góc hợp bởi tia tới với mặt gương đi' : 'TĂNG góc hợp bởi tia tới với mặt gương thêm'} ${beta}°. Hỏi sau khi xoay gương, góc hợp bởi tia tới và tia phản xạ bằng bao nhiêu độ?`,
+          dap_an: String(gocMoi), dap_an_hien_thi: `${gocMoi}°`, kieu_dap_an: 'goc', don_vi: '°',
+          goi_y_1: `Bước 1: Tìm góc hợp bởi tia tới và mặt gương sau khi xoay (${tang ? `${alpha}° − ${beta}°` : `${alpha}° + ${beta}°`}). Bước 2: Tính góc tới mới i′ = 90° − α_mới. Bước 3: Góc giữa tia tới và tia phản xạ bằng 2·i′!`,
+          goi_y_2: `Góc tới ban đầu i = 90° − ${alpha}° = ${i1}°. Sau khi xoay gương, góc tới mới là ${i1}° ${tang ? '+' : '−'} ${beta}° = ${i2}°. Nhân đôi để ra góc giữa tia tới và tia phản xạ.`,
+          loi_giai: `Góc hợp bởi tia tới và mặt gương sau khi xoay: α_mới = ${alpha}° ${tang ? '−' : '+'} ${beta}° = ${tang ? alpha - beta : alpha + beta}°.\nGóc tới mới (hợp với pháp tuyến): i_mới = 90° − ${tang ? alpha - beta : alpha + beta}° = ${i2}°.\nTheo định luật phản xạ ánh sáng (góc phản xạ = góc tới), góc hợp bởi tia tới và tia phản xạ mới là: 2 · ${i2}° = ${gocMoi}°.`,
+        };
+      },
+    },
+    {
+      id: 'kh_tt_phan_tu_khoi_phan_tram', do_kho: 'thu_thach', kieu: 'nhap',
+      sinh(rng) {
+        const bo = chon(rng, [
+          { ct: 'CaCO₃', ten: 'đá vôi', nt: 'O (oxygen)', mNt: 'Ca = 40, C = 12, O = 16', k: 3, mX: 16, M: 100, pct: 48 },
+          { ct: 'CaCO₃', ten: 'đá vôi', nt: 'Ca (calcium)', mNt: 'Ca = 40, C = 12, O = 16', k: 1, mX: 40, M: 100, pct: 40 },
+          { ct: 'MgO', ten: 'magnesium oxide', nt: 'Mg (magnesium)', mNt: 'Mg = 24, O = 16', k: 1, mX: 24, M: 40, pct: 60 },
+          { ct: 'SO₂', ten: 'sulfur dioxide', nt: 'S (lưu huỳnh)', mNt: 'S = 32, O = 16', k: 1, mX: 32, M: 64, pct: 50 },
+          { ct: 'SO₃', ten: 'sulfur trioxide', nt: 'O (oxygen)', mNt: 'S = 32, O = 16', k: 3, mX: 16, M: 80, pct: 60 },
+          { ct: 'Fe₂O₃', ten: 'sắt(III) oxide', nt: 'Fe (sắt)', mNt: 'Fe = 56, O = 16', k: 2, mX: 56, M: 160, pct: 70 },
+          { ct: 'CH₄', ten: 'khí methane', nt: 'C (carbon)', mNt: 'C = 12, H = 1', k: 1, mX: 12, M: 16, pct: 75 },
+          { ct: 'CuO', ten: 'đồng(II) oxide', nt: 'Cu (đồng)', mNt: 'Cu = 64, O = 16', k: 1, mX: 64, M: 80, pct: 80 },
+          { ct: 'NaOH', ten: 'sodium hydroxide', nt: 'Na (natri)', mNt: 'Na = 23, O = 16, H = 1', k: 1, mX: 23, M: 40, pct: 57.5 },
+          { ct: 'NH₄NO₃', ten: 'phân đạm ammonium nitrate', nt: 'N (nitrogen)', mNt: 'N = 14, H = 1, O = 16', k: 2, mX: 14, M: 80, pct: 35 },
+        ]);
+        return {
+          kieu: 'nhap',
+          de_bai: `Cho hợp chất ${bo.ten} có công thức hoá học là ${bo.ct} (biết khối lượng nguyên tử theo amu: ${bo.mNt}). Hãy tính phần trăm (%) về khối lượng của nguyên tố ${bo.nt} trong phân tử ${bo.ct}.`,
+          dap_an: String(bo.pct), dap_an_hien_thi: `${fmtVN(bo.pct)}%`, kieu_dap_an: 'phan_tram', don_vi: '%',
+          goi_y_1: `Bước 1: Tính phân tử khối M(${bo.ct}) bằng tổng khối lượng các nguyên tử trong công thức. Bước 2: % nguyên tố = (khối lượng nguyên tố đó trong 1 phân tử / M) × 100%.`,
+          goi_y_2: `M(${bo.ct}) = ${bo.M} amu. Trong 1 phân tử có ${bo.k} nguyên tử ${bo.nt} nặng ${bo.k}·${bo.mX} = ${bo.k * bo.mX} amu. Tính (${bo.k * bo.mX} / ${bo.M}) × 100%.`,
+          loi_giai: `Phân tử khối của ${bo.ct}: M = ${bo.M} (amu).\nKhối lượng nguyên tố ${bo.nt} trong 1 phân tử: ${bo.k} · ${bo.mX} = ${bo.k * bo.mX} (amu).\nPhần trăm khối lượng của ${bo.nt}: (${bo.k * bo.mX} / ${bo.M}) · 100% = ${fmtVN(bo.pct)}%.`,
+        };
+      },
+    },
+    {
+      id: 'kh_tt_tong_hat_hieu_hat', do_kho: 'thu_thach', kieu: 'nhap',
+      sinh(rng) {
+        const nt = chon(rng, [
+          { ten: 'Carbon (C)', p: 6, n: 6 },
+          { ten: 'Oxygen (O)', p: 8, n: 8 },
+          { ten: 'Sodium (Na)', p: 11, n: 12 },
+          { ten: 'Magnesium (Mg)', p: 12, n: 12 },
+          { ten: 'Aluminium (Al)', p: 13, n: 14 },
+          { ten: 'Phosphorus (P)', p: 15, n: 16 },
+          { ten: 'Sulfur (S)', p: 16, n: 16 },
+          { ten: 'Chlorine (Cl)', p: 17, n: 18 },
+          { ten: 'Calcium (Ca)', p: 20, n: 20 },
+        ]);
+        const S = 2 * nt.p + nt.n;
+        const D = 2 * nt.p - nt.n;
+        const hoi = chon(rng, ['p', 'n', 'A']);
+        const dapAn = hoi === 'p' ? nt.p : (hoi === 'n' ? nt.n : nt.p + nt.n);
+        const cauHoi = hoi === 'p'
+          ? 'số hạt PROTON (p)'
+          : (hoi === 'n' ? 'số hạt NEUTRON (n)' : 'khối lượng nguyên tử xấp xỉ A = p + n (amu)');
+        const dv = hoi === 'A' ? 'amu' : 'hạt';
+        return {
+          kieu: 'nhap',
+          de_bai: `Tổng số hạt cơ bản (proton, neutron, electron) trong một nguyên tử nguyên tố X là ${S} hạt. Biết số hạt MANG ĐIỆN nhiều hơn số hạt KHÔNG MANG ĐIỆN là ${D} hạt. Hãy tìm ${cauHoi} của nguyên tử X.`,
+          dap_an: String(dapAn), dap_an_hien_thi: `${dapAn} ${dv}`, kieu_dap_an: 'so', don_vi: dv,
+          goi_y_1: 'Nguyên tử trung hoà điện nên số p = số e ⇒ số hạt mang điện là 2p, số hạt không mang điện là n. Lập hệ 2p + n = S và 2p − n = D.',
+          goi_y_2: `Cộng hai vế: (2p + n) + (2p − n) = ${S} + ${D} ⇒ 4p = ${S + D} ⇒ p = ${nt.p}, suy ra n = 2·${nt.p} − ${D} = ${nt.n}.`,
+          loi_giai: `Vì nguyên tử trung hoà điện (p = e) nên:\n• Tổng số hạt: 2p + n = ${S}.\n• Hạt mang điện nhiều hơn hạt không mang điện: 2p − n = ${D}.\nCộng hai phương trình: 4p = ${S} + ${D} = ${S + D} ⇒ p = ${nt.p}.\nSuy ra n = 2·${nt.p} − ${D} = ${nt.n} (đây là nguyên tử ${nt.ten}).\nVậy ${cauHoi} là ${dapAn} ${dv}.`,
+        };
+      },
+    },
   ],
 
   // ==================== 4. KHOA HOC: SINH HOC, TRAI DAT & VU TRU (15 mau) ====================
@@ -1089,6 +1423,101 @@ export const MAU_MO_RONG = {
       'Hãy theo dõi chuỗi thức ăn: Thực vật → Động vật ăn cỏ → Động vật ăn thịt.',
       'Mất mắt xích kiểm soát ở đỉnh chuỗi thức ăn sẽ làm mắt xích ở giữa bùng nổ mất kiểm soát.',
       'Trong chuỗi thức ăn, loài ăn thịt kiểm soát số lượng loài ăn cỏ. Nếu loại bỏ hẳn thú ăn thịt, loài ăn cỏ phát triển quá mức sẽ tàn phá thảm thực vật, gây mất cân bằng nghiêm trọng cả hệ sinh thái.'
+    ),
+
+    // THU THACH (5: 2 sinh dong nhieu buoc + 3 trac nghiem phan tich co che)
+    {
+      id: 'khsv_tt_anh_sang_hanh_tinh', do_kho: 'thu_thach', kieu: 'nhap',
+      sinh(rng) {
+        const bo = chon(rng, [
+          { kieu: '1chieu', ten: 'Sao Kim', dTrieu: 108, kq: 6, mota: 'từ Mặt Trời truyền tới Sao Kim' },
+          { kieu: '1chieu', ten: 'Sao Hoả', dTrieu: 225, kq: 12.5, mota: 'từ Mặt Trời truyền tới Sao Hoả' },
+          { kieu: '1chieu', ten: 'Sao Thổ', dTrieu: 1440, kq: 80, mota: 'từ Mặt Trời truyền tới Sao Thổ' },
+          { kieu: '2chieu', ten: 'Sao Hoả (vị trí gần)', dTrieu: 90, kq: 10, mota: 'đi từ Trái Đất tới tàu tự hành trên Sao Hoả RỒI tín hiệu phản hồi truyền ngược về Trái Đất' },
+          { kieu: '2chieu', ten: 'Sao Hoả (vị trí trung bình)', dTrieu: 135, kq: 15, mota: 'đi từ Trái Đất tới tàu tự hành trên Sao Hoả RỒI tín hiệu phản hồi truyền ngược về Trái Đất' },
+        ]);
+        if (bo.kieu === '1chieu') {
+          return {
+            kieu: 'nhap',
+            de_bai: `Ánh sáng truyền trong chân không với tốc độ 300.000 km/giây. Biết khoảng cách từ Mặt Trời tới ${bo.ten} khoảng ${bo.dTrieu} triệu km. Hỏi ánh sáng đi ${bo.mota} mất bao nhiêu PHÚT?`,
+            dap_an: String(bo.kq), dap_an_hien_thi: `${fmtVN(bo.kq)} phút`, kieu_dap_an: 'so', don_vi: 'phút',
+            goi_y_1: 'Bước 1: Đổi tốc độ ánh sáng sang km/phút (300.000 × 60 = 18.000.000 km/phút = 18 triệu km/phút), hoặc chia lấy giây rồi chia tiếp cho 60.',
+            goi_y_2: `Lấy ${bo.dTrieu} triệu km chia cho 18 triệu km/phút (tức ${bo.dTrieu} : 18).`,
+            loi_giai: `Mỗi phút ánh sáng đi được: 300.000 × 60 = 18.000.000 km = 18 triệu km.\nThời gian ánh sáng truyền từ Mặt Trời tới ${bo.ten}: ${bo.dTrieu} : 18 = ${fmtVN(bo.kq)} (phút).`,
+          };
+        }
+        return {
+          kieu: 'nhap',
+          de_bai: `Sóng radio điều khiển tàu tự hành truyền với tốc độ ánh sáng 300.000 km/giây. Khi Sao Hoả cách Trái Đất ${bo.dTrieu} triệu km, một tín hiệu lệnh được gửi ${bo.mota}. Tổng thời gian chờ cả ĐI LẪN VỀ là bao nhiêu PHÚT?`,
+          dap_an: String(bo.kq), dap_an_hien_thi: `${fmtVN(bo.kq)} phút`, kieu_dap_an: 'so', don_vi: 'phút',
+          goi_y_1: 'Chú ý tín hiệu truyền 2 chiều (đi tới Sao Hoả + phản hồi ngược về Trái Đất) nên tổng quãng đường gấp 2 lần khoảng cách! Mỗi phút sóng radio đi được 18 triệu km.',
+          goi_y_2: `Tổng quãng đường 2 chiều là 2 × ${bo.dTrieu} = ${2 * bo.dTrieu} triệu km. Chia cho 18 triệu km/phút.`,
+          loi_giai: `Tổng quãng đường sóng radio truyền cả đi lẫn về: 2 · ${bo.dTrieu} = ${2 * bo.dTrieu} (triệu km).\nMỗi phút sóng radio đi được: 300.000 · 60 = 18 triệu km.\nTổng thời gian chờ hai chiều: ${2 * bo.dTrieu} : 18 = ${fmtVN(bo.kq)} (phút).`,
+        };
+      },
+    },
+    {
+      id: 'khsv_tt_quang_hop_ho_hap', do_kho: 'thu_thach', kieu: 'nhap',
+      sinh(rng) {
+        const bo = chon(rng, [
+          { hSang: 10, a: 18, b: 4, ngay: 5 },  // 180 - 96 = 84 -> x5 = 420
+          { hSang: 12, a: 15, b: 3, ngay: 4 },  // 180 - 72 = 108 -> x4 = 432
+          { hSang: 10, a: 22, b: 5, ngay: 3 },  // 220 - 120 = 100 -> x3 = 300
+          { hSang: 8, a: 25, b: 5, ngay: 5 },   // 200 - 120 = 80 -> x5 = 400
+          { hSang: 12, a: 20, b: 5, ngay: 7 },  // 240 - 120 = 120 -> x7 = 840
+        ]);
+        const hapThuNgay = bo.hSang * bo.a;
+        const thaiNgay = 24 * bo.b;
+        const rong1Ngay = hapThuNgay - thaiNgay;
+        const tong = rong1Ngay * bo.ngay;
+        return {
+          kieu: 'nhap',
+          de_bai: `Một cây xanh trong vườn quang hợp trung bình ${bo.hSang} giờ mỗi ngày (ban ngày), hấp thụ ${bo.a} gam khí CO₂ mỗi giờ. Tuy nhiên cây cũng hô hấp liên tục suốt cả ngày lẫn đêm (24 giờ/ngày), thải ra ${bo.b} gam CO₂ mỗi giờ. Hỏi sau ${bo.ngay} ngày, cây hấp thụ RÒNG (thực tế giữ lại) được bao nhiêu gam CO₂?`,
+          dap_an: String(tong), dap_an_hien_thi: `${tong} g`, kieu_dap_an: 'so', don_vi: 'g',
+          goi_y_1: `Cẩn thận bẫy sinh học! Quang hợp chỉ diễn ra trong ${bo.hSang} giờ có ánh sáng, còn hô hấp diễn ra đủ 24 giờ mỗi ngày (cả ngày lẫn đêm)!`,
+          goi_y_2: `Mỗi ngày cây hấp thụ ${bo.hSang}·${bo.a} = ${hapThuNgay} g CO₂ và thải ra 24·${bo.b} = ${thaiNgay} g CO₂ ⇒ hấp thụ ròng ${rong1Ngay} g/ngày. Nhân với ${bo.ngay} ngày.`,
+          loi_giai: `Lượng CO₂ quang hợp hấp thụ mỗi ngày: ${bo.hSang} · ${bo.a} = ${hapThuNgay} (g).\nLượng CO₂ hô hấp thải ra trong 24 giờ mỗi ngày: 24 · ${bo.b} = ${thaiNgay} (g).\nLượng CO₂ hấp thụ ròng mỗi ngày: ${hapThuNgay} − ${thaiNgay} = ${rong1Ngay} (g).\nSau ${bo.ngay} ngày: ${rong1Ngay} · ${bo.ngay} = ${tong} (g).`,
+        };
+      },
+    },
+    tn(
+      'khsv_tt_truc_nghieng_hai_ban_cau_tn', 'thu_thach',
+      'Trái Đất thực tế ở vị trí GẦN Mặt Trời nhất (điểm cận nhật) vào đầu tháng 1, nhưng khi đó miền Bắc Việt Nam (Bắc Bán Cầu) lại đang là MÙA ĐÔNG lạnh giá còn nước Úc (Nam Bán Cầu) lại là MÙA HÈ. Nguyên nhân khoa học nào giải thích ĐÚNG hiện tượng này?',
+      [
+        'Do trục Trái Đất nghiêng 23,5° không đổi hướng: vào tháng 1, Bắc Bán Cầu ngả ra xa Mặt Trời (góc chiếu xiên, ngày ngắn) nên lạnh, còn Nam Bán Cầu nghiêng về phía Mặt Trời (góc chiếu lớn, ngày dài) nên nóng',
+        'Do vào tháng 1 Mặt Trời tự giảm công suất phát sáng ở nửa trên và tăng công suất phát sáng ở nửa dưới',
+        'Do Mặt Trăng che chắn phần lớn ánh nắng chiếu xuống Bắc Bán Cầu suốt cả mùa đông',
+        'Do nước Úc nằm ở độ cao gần Mặt Trời hơn miền Bắc Việt Nam hàng triệu ki-lô-mét',
+      ], 0,
+      'Khoảng cách thay đổi nhỏ trên quỹ đạo gần tròn KHÔNG quyết định 4 mùa — yếu tố quyết định là góc chiếu của tia sáng Mặt Trời và độ dài ban ngày do độ nghiêng trục 23,5°.',
+      'Xem mục Quy luật Trái Đất – Mặt Trăng và Kiến thức nâng cao Sinh – Vũ trụ trong Bài học tham khảo.',
+      'Trục Trái Đất nghiêng 23,5° và giữ nguyên phương khi quay quanh Mặt Trời. Vào tháng 1, Nam Bán Cầu nghiêng về phía Mặt Trời nhận nhiều nhiệt lượng (mùa hè), trong khi Bắc Bán Cầu ngả ra xa nên ánh sáng chiếu xiên và ngày ngắn (mùa đông).'
+    ),
+    tn(
+      'khsv_tt_vi_sao_khong_nhat_thuc_moi_thang_tn', 'thu_thach',
+      'Mặt Trăng quay quanh Trái Đất mỗi tháng một vòng (nên tháng nào cũng có ngày không trăng và đêm trăng tròn), nhưng vì sao KHÔNG PHẢI tháng nào trên Trái Đất cũng xảy ra nhật thực và nguyệt thực?',
+      [
+        'Vì mặt phẳng quỹ đạo Mặt Trăng nghiêng khoảng 5° so với mặt phẳng quỹ đạo Trái Đất quanh Mặt Trời, nên đa số tháng bóng Mặt Trăng hoặc bóng Trái Đất bị lệch lên trên hoặc xuống dưới',
+        'Vì tốc độ ánh sáng Mặt Trời thay đổi thất thường nên nhiều tháng không tạo ra bóng tối',
+        'Vì Mặt Trăng chỉ quay qua phía ban ngày của Trái Đất đúng hai lần mỗi năm',
+        'Vì khí quyển Trái Đất hấp thụ toàn bộ bóng của Mặt Trăng trong hầu hết các tháng',
+      ], 0,
+      'Ba thiên thể Mặt Trời – Trái Đất – Mặt Trăng chỉ thẳng hàng tuyệt đối trong không gian 3 chiều khi Mặt Trăng đi qua giao tuyến hai mặt phẳng quỹ đạo.',
+      'Xem mục Kiến thức nâng cao Sinh – Vũ trụ trong Bài học tham khảo về góc nghiêng quỹ đạo Mặt Trăng.',
+      'Do mặt phẳng quỹ đạo của Mặt Trăng nghiêng khoảng 5° so với mặt phẳng hoàng đạo (quỹ đạo Trái Đất quanh Mặt Trời), đa số kỳ trăng non/trăng tròn Mặt Trăng nằm hơi cao hơn hoặc thấp hơn đường thẳng nối Mặt Trời – Trái Đất nên không xảy ra thực.'
+    ),
+    tn(
+      'khsv_tt_chu_trinh_carbon_he_sinh_thai_tn', 'thu_thach',
+      'Khi con người đồng thời đốt lượng lớn nhiên liệu hoá thạch (than, dầu) và phá rừng diện rộng trên toàn cầu, tác động kép nào xảy ra đối với chu trình carbon và khí hậu Trái Đất?',
+      [
+        'Nguồn phát thải CO₂ tăng vọt trong khi "bể hấp thụ" CO₂ qua quang hợp của rừng bị thu hẹp, khiến nồng độ CO₂ khí quyển tích tụ nhanh, gia tăng hiệu ứng nhà kính và làm axit hoá nước biển',
+        'Cây rừng giảm đi nên động vật không còn hô hấp nữa, làm tổng lượng CO₂ khí quyển giảm xuống gần bằng 0',
+        'Nhiên liệu hoá thạch cháy sẽ tạo thêm lớp ozon nhân tạo giúp Trái Đất lạnh dần đi thành kỷ băng hà',
+        'Lượng CO₂ tăng lên sẽ tự biến mất hoàn toàn vào vũ trụ chỉ sau vài giờ nên không ảnh hưởng khí hậu',
+      ], 0,
+      'Hãy phân tích cả hai phía của cán cân chu trình carbon: đầu vào (phát thải CO₂) và đầu ra (hấp thụ CO₂ nhờ quang hợp của rừng).',
+      'Kết hợp kiến thức về quang hợp, nhiên liệu hoá thạch và hiệu ứng nhà kính trong Bài học tham khảo.',
+      'Đốt nhiên liệu hoá thạch giải phóng lượng lớn carbon cổ đại thành CO₂, còn phá rừng làm mất đi lực lượng quang hợp hấp thụ CO₂; hậu quả kép là CO₂ tích tụ mạnh trong khí quyển gây nóng lên toàn cầu và hoà tan thêm vào đại dương gây axit hoá nước biển.'
     ),
   ],
 
@@ -1325,6 +1754,123 @@ export const MAU_MO_RONG = {
       'Cẩn thận với những thành phố du lịch/kinh tế cực nổi tiếng nhưng KHÔNG phải thủ đô (Toronto, Rio, Sydney, New York, Osaka).',
       'Xem mục Thủ đô dễ nhầm trong Bài học tham khảo.',
       'Thủ đô Canada là Ottawa (không phải Toronto) và thủ đô Brazil là Brasília (không phải Rio de Janeiro hay São Paulo).'
+    ),
+
+    // THU THACH (4: 3 bo sinh so dong nhieu buoc + 1 trac nghiem phan tich tong hop)
+    {
+      id: 'xh_tt_chuyen_bay_xuyen_mui_gio', do_kho: 'thu_thach', kieu: 'nhap',
+      sinh(rng) {
+        const bo = chon(rng, [
+          { tp: 'Tokyo (Nhật Bản, UTC+9)', utc: 9, h0: 21, T: 5 },   // 21+5+2=28 -> 4h
+          { tp: 'Sydney (Úc, UTC+10)', utc: 10, h0: 19, T: 9 },      // 19+9+3=31 -> 7h
+          { tp: 'London (Anh, UTC+0)', utc: 0, h0: 23, T: 13 },      // 23+13-7=29 -> 5h
+          { tp: 'London (Anh, UTC+0)', utc: 0, h0: 9, T: 12 },       // 9+12-7=14 -> 14h
+          { tp: 'Paris (Pháp, UTC+1)', utc: 1, h0: 22, T: 12 },      // 22+12-6=28 -> 4h
+          { tp: 'New York (Hoa Kỳ, UTC−5)', utc: -5, h0: 10, T: 18 },// 10+18-12=16 -> 16h
+          { tp: 'New York (Hoa Kỳ, UTC−5)', utc: -5, h0: 20, T: 17 },// 20+17-12=25 -> 1h
+          { tp: 'Dubai (UAE, UTC+4)', utc: 4, h0: 1, T: 7 },         // 1+7-3=5 -> 5h
+        ]);
+        const lech = bo.utc - 7;
+        const tong = bo.h0 + bo.T + lech;
+        const gioHaCanh = ((tong % 24) + 24) % 24;
+        return {
+          kieu: 'nhap',
+          de_bai: `Một chuyến bay cất cánh từ Hà Nội (UTC+7) lúc ${bo.h0} giờ địa phương, bay thẳng hết ${bo.T} giờ để tới ${bo.tp}. Hỏi lúc máy bay hạ cánh, đồng hồ giờ ĐỊA PHƯƠNG tại thành phố đích đang chỉ mấy giờ (theo hệ 24 giờ, 0–23)?`,
+          dap_an: String(gioHaCanh), dap_an_hien_thi: `${gioHaCanh} giờ`, kieu_dap_an: 'gio', don_vi: 'giờ',
+          goi_y_1: `Bước 1: Cộng thời gian bay (${bo.T} giờ) vào giờ cất cánh để ra giờ tại Hà Nội lúc hạ cánh. Bước 2: Cộng thêm độ lệch múi giờ (${bo.utc} − 7 = ${lech >= 0 ? '+' + lech : lech} giờ), rồi điều chỉnh theo vòng 24 giờ.`,
+          goi_y_2: `Tính ${bo.h0} + ${bo.T} + (${lech}) = ${tong}. ${tong >= 24 ? `Vì ${tong} ≥ 24 nên trừ 24.` : (tong < 0 ? `Vì ${tong} < 0 nên cộng 24.` : 'Kết quả nằm trong khoảng 0..23 giờ.')}`,
+          loi_giai: `Giờ Hà Nội lúc hạ cánh (tính cộng dồn): ${bo.h0} + ${bo.T} = ${bo.h0 + bo.T} (giờ).\nĐộ lệch múi giờ đích so với Hà Nội: ${bo.utc} − 7 = ${lech} (giờ).\nGiờ địa phương đích: ${bo.h0 + bo.T} + (${lech}) = ${tong} ⇒ ${tong >= 24 ? `${tong} − 24 = ${gioHaCanh}` : (tong < 0 ? `${tong} + 24 = ${gioHaCanh}` : String(gioHaCanh))} (giờ).`,
+        };
+      },
+    },
+    {
+      id: 'xh_tt_nhiet_do_dinh_nui', do_kho: 'thu_thach', kieu: 'nhap',
+      sinh(rng) {
+        if (rng() < 0.6) {
+          const bo = chon(rng, [
+            { h1: 200, h2: 2200, t1: 28 }, // dh=2000 -> giam 12 -> 16
+            { h1: 500, h2: 3000, t1: 26 }, // dh=2500 -> giam 15 -> 11
+            { h1: 100, h2: 3100, t1: 25 }, // dh=3000 -> giam 18 -> 7
+            { h1: 400, h2: 1900, t1: 30 }, // dh=1500 -> giam 9 -> 21
+            { h1: 300, h2: 2800, t1: 24 }, // dh=2500 -> giam 15 -> 9
+            { h1: 150, h2: 2650, t1: 22.5 }, // dh=2500 -> giam 15 -> 7.5
+          ]);
+          const dh = bo.h2 - bo.h1;
+          const giam = (dh / 100) * 0.6;
+          const t2 = Math.round((bo.t1 - giam) * 10) / 10;
+          return {
+            kieu: 'nhap',
+            de_bai: `Theo quy luật đai cao khí hậu, trung bình cứ lên cao 100 m nhiệt độ không khí giảm 0,6°C. Biết tại chân núi ở độ cao ${bo.h1} m nhiệt độ là ${fmtVN(bo.t1)}°C. Tính nhiệt độ không khí tại đỉnh núi ở độ cao ${bo.h2} m (°C).`,
+            dap_an: String(t2), dap_an_hien_thi: `${fmtVN(t2)}°C`, kieu_dap_an: 'so', don_vi: '°C',
+            goi_y_1: `Bước 1: Tính độ chênh lệch độ cao giữa đỉnh và chân núi (${bo.h2} − ${bo.h1} m). Bước 2: Chia cho 100 rồi nhân 0,6°C để ra mức nhiệt giảm đi, sau đó lấy nhiệt độ chân núi trừ mức giảm.`,
+            goi_y_2: `Chênh lệch độ cao Δh = ${dh} m ⇒ nhiệt độ giảm (${dh} / 100) × 0,6 = ${fmtVN(giam)}°C. Lấy ${fmtVN(bo.t1)} − ${fmtVN(giam)}.`,
+            loi_giai: `Chênh lệch độ cao từ chân lên đỉnh núi: ${bo.h2} − ${bo.h1} = ${dh} (m).\nNhiệt độ giảm đi: (${dh} : 100) · 0,6 = ${fmtVN(giam)} (°C).\nNhiệt độ tại đỉnh núi: ${fmtVN(bo.t1)} − ${fmtVN(giam)} = ${fmtVN(t2)} (°C).`,
+          };
+        }
+        const bo = chon(rng, [
+          { t1: 29, t2: 17, dh: 2000 },
+          { t1: 27, t2: 12, dh: 2500 },
+          { t1: 31, t2: 13, dh: 3000 },
+          { t1: 26, t2: 17, dh: 1500 },
+          { t1: 24, t2: 15, dh: 1500 },
+        ]);
+        const dt = bo.t1 - bo.t2;
+        return {
+          kieu: 'nhap',
+          de_bai: `Biết cứ lên cao 100 m nhiệt độ không khí giảm 0,6°C. Một ngày nắng ráo, người ta đo nhiệt độ ở chân núi là ${bo.t1}°C và tại đỉnh núi là ${bo.t2}°C. Hỏi đỉnh núi cao hơn chân núi bao nhiêu MÉT?`,
+          dap_an: String(bo.dh), dap_an_hien_thi: `${bo.dh} m`, kieu_dap_an: 'so', don_vi: 'm',
+          goi_y_1: `Tính độ chênh lệch nhiệt độ Δt = ${bo.t1} − ${bo.t2} (°C). Mỗi 0,6°C tương ứng với 100 m độ cao ⇒ Δh = (Δt / 0,6) × 100.`,
+          goi_y_2: `Δt = ${dt}°C ⇒ số lần 100 m là ${dt} : 0,6 = ${bo.dh / 100}. Nhân với 100 m.`,
+          loi_giai: `Chênh lệch nhiệt độ giữa chân và đỉnh núi: ${bo.t1} − ${bo.t2} = ${dt} (°C).\nĐỉnh núi cao hơn chân núi: (${dt} : 0,6) · 100 = ${bo.dh} (m).`,
+        };
+      },
+    },
+    {
+      id: 'xh_tt_ti_le_ban_do', do_kho: 'thu_thach', kieu: 'nhap',
+      sinh(rng) {
+        const bo = chon(rng, [
+          { tiLe: '1 : 500.000', S: 500000, dCm: 12, v: 60 },   // 60 km -> 1h (hoi km)
+          { tiLe: '1 : 1.000.000', S: 1000000, dCm: 18, v: 60 },// 180 km -> 3h
+          { tiLe: '1 : 2.000.000', S: 2000000, dCm: 15, v: 75 },// 300 km -> 4h
+          { tiLe: '1 : 2.500.000', S: 2500000, dCm: 8, v: 50 }, // 200 km -> 4h
+          { tiLe: '1 : 500.000', S: 500000, dCm: 24, v: 60 },   // 120 km -> 2h
+          { tiLe: '1 : 2.000.000', S: 2000000, dCm: 12, v: 80 },// 240 km -> 3h
+        ]);
+        const km = (bo.dCm * bo.S) / 100000;
+        const hoiGio = rng() < 0.5;
+        if (hoiGio) {
+          const gio = km / bo.v;
+          return {
+            kieu: 'nhap',
+            de_bai: `Trên một bản đồ địa lý có tỉ lệ ${bo.tiLe}, khoảng cách đo được giữa thành phố A và thành phố B là ${bo.dCm} cm. Nếu một ô tô đi thẳng từ A đến B với tốc độ trung bình ${bo.v} km/h thì hết bao nhiêu GIỜ?`,
+            dap_an: String(gio), dap_an_hien_thi: `${gio} giờ`, kieu_dap_an: 'so', don_vi: 'giờ',
+            goi_y_1: `Bước 1: Đổi tỉ lệ bản đồ ra thực tế: nhân ${bo.dCm} cm với ${bo.S.toLocaleString('en-US').replace(/,/g, '.')} rồi chia cho 100.000 (vì 1 km = 100.000 cm) để ra km. Bước 2: Tính thời gian t = s / v.`,
+            goi_y_2: `1 cm trên bản đồ ứng với ${bo.S / 100000} km thực tế ⇒ quãng đường AB = ${bo.dCm} × ${bo.S / 100000} = ${km} km. Chia cho ${bo.v} km/h.`,
+            loi_giai: `Tỉ lệ ${bo.tiLe} nghĩa là 1 cm trên bản đồ ứng với ${bo.S / 100000} km ngoài thực tế (vì 1 km = 100.000 cm).\nKhoảng cách thực tế AB: ${bo.dCm} · ${bo.S / 100000} = ${km} (km).\nThời gian ô tô đi từ A đến B: ${km} : ${bo.v} = ${gio} (giờ).`,
+          };
+        }
+        return {
+          kieu: 'nhap',
+          de_bai: `Trên một bản đồ Việt Nam có tỉ lệ ${bo.tiLe}, khoảng cách đo được giữa hai địa điểm là ${bo.dCm} cm. Hỏi khoảng cách thực tế ngoài đời giữa hai địa điểm đó là bao nhiêu ki-lô-mét (km)?`,
+          dap_an: String(km), dap_an_hien_thi: `${km} km`, kieu_dap_an: 'so', don_vi: 'km',
+          goi_y_1: 'Nhớ quy đổi: 1 km = 1.000 m = 100.000 cm (bỏ 5 chữ số 0 khi đổi từ cm sang km)!',
+          goi_y_2: `1 cm trên bản đồ ứng với ${bo.S / 100000} km thực tế. Nhân ${bo.dCm} với ${bo.S / 100000}.`,
+          loi_giai: `Khoảng cách thực tế theo cm: ${bo.dCm} · ${bo.S} = ${bo.dCm * bo.S} (cm).\nĐổi sang km (chia cho 100.000): ${bo.dCm * bo.S} : 100.000 = ${km} (km).`,
+        };
+      },
+    },
+    tn(
+      'xh_tt_xam_nhap_man_dbscl_tn', 'thu_thach',
+      'Vì sao tình trạng xâm nhập mặn ở Đồng bằng sông Cửu Long những năm gần đây ngày càng nghiêm trọng và cần giải pháp thích ứng tổng hợp?',
+      [
+        'Do tác động cộng hưởng của nước biển dâng (biến đổi khí hậu), các đập thuỷ điện thượng nguồn sông Mê Kông làm giảm lưu lượng nước ngọt/phù sa mùa khô và việc khai thác nước ngầm quá mức gây sụt lún nền đất',
+        'Do Đồng bằng sông Cửu Long nằm ở vùng núi cao trên 1.000 m nên nước mưa chảy hết xuống biển không đọng lại được',
+        'Do khu vực này không có hệ thống sông ngòi mà chỉ toàn sa mạc cát khô cằn quanh năm',
+        'Do nước biển Đông đột ngột đóng băng vào mùa khô làm chặn kín toàn bộ cửa sông',
+      ], 0,
+      'Xâm nhập mặn ở ĐBSCL không chỉ có 1 nguyên nhân duy nhất mà là sự cộng hưởng giữa biển (nước biển dâng), thượng nguồn (dòng chảy ngọt giảm) và nội tại (sụt lún đất).',
+      'Xem mục Thiên tai & Biến đổi khí hậu trong Bài học tham khảo.',
+      'ĐBSCL là đồng bằng thấp bị tác động kép: nước biển dâng đẩy nước mặn vào sâu, trong khi dòng chảy nước ngọt mùa khô từ thượng nguồn sông Mê Kông suy giảm và khai thác nước ngầm gây sụt lún mặt đất.'
     ),
   ],
 
@@ -1590,6 +2136,123 @@ export const MAU_MO_RONG = {
       'Xem mục Sơ cứu cơ bản trong Bài học tham khảo về hóc dị vật.',
       'Với người lớn/trẻ lớn bị tắc nghẽn đường thở hoàn toàn (không nói/ho được), phải gọi 115 ngay và làm nghiệm pháp Heimlich (ép bụng hướng lên trên) để đẩy dị vật ra; tuyệt đối không ép uống nước hay nuốt cơm.'
     ),
+
+    // THU THACH (5: 3 bo sinh so dong nhieu buoc + 2 trac nghiem nguy bien & lua dao tinh vi)
+    {
+      id: 'xh_tt_so_sanh_hai_uu_dai', do_kho: 'thu_thach', kieu: 'nhap',
+      sinh(rng) {
+        if (rng() < 0.55) {
+          const bo = chon(rng, [
+            { gia: 500, pThang: 30, p1: 20, p2: 10 }, // 350 vs 360 -> chenh 10
+            { gia: 1000, pThang: 30, p1: 20, p2: 10 },// 700 vs 720 -> chenh 20
+            { gia: 800, pThang: 35, p1: 20, p2: 15 }, // 520 vs 544 -> chenh 24
+            { gia: 600, pThang: 40, p1: 25, p2: 20 }, // 360 vs 360? No! Wait: 600*0.75*0.8 = 360 -> avoid 0!
+            { gia: 1000, pThang: 40, p1: 20, p2: 20 },// 600 vs 640 -> chenh 40
+            { gia: 400, pThang: 30, p1: 15, p2: 20 }, // 280 vs 272 -> chenh 8
+          ].filter((x) => Math.abs((x.gia * (100 - x.pThang)) / 100 - (x.gia * (100 - x.p1) * (100 - x.p2)) / 10000) > 0));
+          const giaA = (bo.gia * (100 - bo.pThang)) / 100;
+          const sau1 = (bo.gia * (100 - bo.p1)) / 100;
+          const giaB = (sau1 * (100 - bo.p2)) / 100;
+          const chenh = Math.abs(giaB - giaA);
+          const reHon = giaA < giaB ? 'Cửa hàng A' : 'Cửa hàng B';
+          return {
+            kieu: 'nhap',
+            de_bai: `Cùng một chiếc tai nghe có giá niêm yết ${bo.gia} nghìn đồng ở hai cửa hàng:\n• Cửa hàng A: giảm thẳng ${bo.pThang}%.\n• Cửa hàng B: giảm ${bo.p1}% rồi giảm tiếp ${bo.p2}% trên giá đã giảm.\nHỏi chọn mua ở cửa hàng RẺ HƠN sẽ tiết kiệm được bao nhiêu nghìn đồng so với cửa hàng kia?`,
+            dap_an: String(chenh), dap_an_hien_thi: `${chenh} nghìn đồng`, kieu_dap_an: 'so', don_vi: 'nghìn đồng',
+            goi_y_1: 'Cẩn thận bẫy giảm giá kép! Tính riêng giá cuối ở Cửa hàng A và giá cuối ở Cửa hàng B (nhân liên tiếp hai hệ số), rồi lấy số lớn trừ số nhỏ.',
+            goi_y_2: `Cửa hàng A: ${bo.gia} · ${100 - bo.pThang}% = ${giaA} nghìn. Cửa hàng B: ${bo.gia} · ${100 - bo.p1}% = ${sau1} nghìn, rồi giảm tiếp ${bo.p2}% còn ${giaB} nghìn. Tính |${giaB} − ${giaA}|.`,
+            loi_giai: `Giá ở Cửa hàng A: ${bo.gia} · (100% − ${bo.pThang}%) = ${giaA} (nghìn đồng).\nGiá ở Cửa hàng B: ${bo.gia} · (100% − ${bo.p1}%) · (100% − ${bo.p2}%) = ${sau1} · ${100 - bo.p2}% = ${giaB} (nghìn đồng).\n${reHon} rẻ hơn và tiết kiệm được: |${giaB} − ${giaA}| = ${chenh} (nghìn đồng).`,
+          };
+        }
+        const bo = chon(rng, [
+          { gia: 500, pA: 25, pB: 15, voucher: 60 }, // A=375, B=425-60=365 -> chenh 10
+          { gia: 800, pA: 20, pB: 10, voucher: 95 }, // A=640, B=720-95=625 -> chenh 15
+          { gia: 600, pA: 20, pB: 15, voucher: 45 }, // A=480, B=510-45=465 -> chenh 15
+          { gia: 1000, pA: 25, pB: 20, voucher: 80 },// A=750, B=800-80=720 -> chenh 30
+        ]);
+        const giaA = (bo.gia * (100 - bo.pA)) / 100;
+        const giaB = (bo.gia * (100 - bo.pB)) / 100 - bo.voucher;
+        const chenh = Math.abs(giaA - giaB);
+        return {
+          kieu: 'nhap',
+          de_bai: `Một bộ đồ thể thao giá niêm yết ${bo.gia} nghìn đồng có hai cách áp mã:\n• Cách 1: giảm trực tiếp ${bo.pA}%.\n• Cách 2: giảm ${bo.pB}% trước, sau đó trừ thêm voucher ${bo.voucher} nghìn đồng.\nHỏi chọn cách RẺ HƠN sẽ tiết kiệm được bao nhiêu nghìn đồng so với cách còn lại?`,
+          dap_an: String(chenh), dap_an_hien_thi: `${chenh} nghìn đồng`, kieu_dap_an: 'so', don_vi: 'nghìn đồng',
+          goi_y_1: 'Tính giá phải trả của từng cách riêng biệt rồi lấy giá cao hơn trừ giá thấp hơn.',
+          goi_y_2: `Cách 1: ${bo.gia} · ${100 - bo.pA}% = ${giaA} nghìn. Cách 2: ${bo.gia} · ${100 - bo.pB}% − ${bo.voucher} = ${giaB} nghìn. Tính hiệu hai số.`,
+          loi_giai: `Cách 1 phải trả: ${bo.gia} · ${100 - bo.pA}% = ${giaA} (nghìn đồng).\nCách 2 phải trả: ${bo.gia} · ${100 - bo.pB}% − ${bo.voucher} = ${(bo.gia * (100 - bo.pB)) / 100} − ${bo.voucher} = ${giaB} (nghìn đồng).\nChênh lệch tiết kiệm được: |${giaA} − ${giaB}| = ${chenh} (nghìn đồng).`,
+        };
+      },
+    },
+    {
+      id: 'xh_tt_lai_kep_hon_lai_don', do_kho: 'thu_thach', kieu: 'nhap',
+      sinh(rng) {
+        const bo = chon(rng, [
+          { goc: 2000, ls: 10, nam: 2, kep: 2420, don: 2400 },  // hon 20
+          { goc: 5000, ls: 10, nam: 2, kep: 6050, don: 6000 },  // hon 50
+          { goc: 10000, ls: 10, nam: 2, kep: 12100, don: 12000 },// hon 100
+          { goc: 4000, ls: 5, nam: 2, kep: 4410, don: 4400 },   // hon 10
+          { goc: 1000, ls: 10, nam: 3, kep: 1331, don: 1300 },  // hon 31
+          { goc: 2000, ls: 10, nam: 3, kep: 2662, don: 2600 },  // hon 62
+        ]);
+        const chenh = bo.kep - bo.don;
+        return {
+          kieu: 'nhap',
+          de_bai: `Bạn An gửi tiết kiệm ${bo.goc} nghìn đồng trong đúng ${bo.nam} năm với lãi suất ${bo.ls}%/năm. Hỏi nếu gửi theo hình thức LÃI KÉP (lãi mỗi năm nhập vào gốc cho năm sau) thì tổng số tiền nhận được nhiều hơn so với LÃI ĐƠN bao nhiêu nghìn đồng?`,
+          dap_an: String(chenh), dap_an_hien_thi: `${chenh} nghìn đồng`, kieu_dap_an: 'so', don_vi: 'nghìn đồng',
+          goi_y_1: `Tính hai kết quả riêng: Lãi đơn = Gốc × (1 + ${bo.nam}·${bo.ls}%); Lãi kép = Gốc × (1 + ${bo.ls}%)^${bo.nam}, rồi lấy lãi kép trừ lãi đơn.`,
+          goi_y_2: `Lãi đơn sau ${bo.nam} năm nhận ${bo.don} nghìn đồng. Lãi kép sau ${bo.nam} năm nhận ${bo.kep} nghìn đồng. Tính ${bo.kep} − ${bo.don}.`,
+          loi_giai: `• Theo lãi đơn: ${bo.goc} + ${bo.goc} · ${bo.ls}% · ${bo.nam} = ${bo.don} (nghìn đồng).\n• Theo lãi kép: ${bo.goc} · (1 + ${bo.ls}/100)^${bo.nam} = ${bo.kep} (nghìn đồng).\nLãi kép nhiều hơn lãi đơn: ${bo.kep} − ${bo.don} = ${chenh} (nghìn đồng).`,
+        };
+      },
+    },
+    {
+      id: 'xh_tt_nang_luong_khau_phan_kcal', do_kho: 'thu_thach', kieu: 'nhap',
+      sinh(rng) {
+        const bo = chon(rng, [
+          { soKp: 3, dam: 6, bot: 24, beo: 8 },  // 1 kp = 24+96+72 = 192 -> x3 = 576
+          { soKp: 4, dam: 5, bot: 20, beo: 10 }, // 1 kp = 20+80+90 = 190 -> x4 = 760
+          { soKp: 2, dam: 10, bot: 35, beo: 12 },// 1 kp = 40+140+108 = 288 -> x2 = 576
+          { soKp: 3, dam: 8, bot: 30, beo: 10 }, // 1 kp = 32+120+90 = 242 -> x3 = 726
+          { soKp: 5, dam: 4, bot: 16, beo: 8 },  // 1 kp = 16+64+72 = 152 -> x5 = 760
+        ]);
+        const kcal1 = bo.dam * 4 + bo.bot * 4 + bo.beo * 9;
+        const tong = kcal1 * bo.soKp;
+        return {
+          kieu: 'nhap',
+          de_bai: `Trên nhãn dinh dưỡng một gói bánh ghi: "Cả gói gồm ${bo.soKp} khẩu phần; MỖI khẩu phần chứa ${bo.dam} g chất đạm (protein), ${bo.bot} g tinh bột/đường (carb) và ${bo.beo} g chất béo (fat)". Biết 1 g đạm = 4 kcal, 1 g tinh bột = 4 kcal và 1 g chất béo = 9 kcal. Nếu ăn HẾT CẢ GÓI bánh đó thì cơ thể nạp vào tổng cộng bao nhiêu kcal?`,
+          dap_an: String(tong), dap_an_hien_thi: `${tong} kcal`, kieu_dap_an: 'so', don_vi: 'kcal',
+          goi_y_1: `Đừng quên bẫy khẩu phần! Bước 1: Tính năng lượng của 1 khẩu phần (đạm×4 + tinh bột×4 + chất béo×9). Bước 2: Nhân với ${bo.soKp} khẩu phần trong cả gói!`,
+          goi_y_2: `1 khẩu phần = ${bo.dam}·4 + ${bo.bot}·4 + ${bo.beo}·9 = ${kcal1} kcal. Nhân với ${bo.soKp} khẩu phần.`,
+          loi_giai: `Năng lượng trong 1 khẩu phần:\n${bo.dam} · 4 + ${bo.bot} · 4 + ${bo.beo} · 9 = ${bo.dam * 4} + ${bo.bot * 4} + ${bo.beo * 9} = ${kcal1} (kcal).\nĂn hết cả gói (${bo.soKp} khẩu phần): ${kcal1} · ${bo.soKp} = ${tong} (kcal).`,
+        };
+      },
+    },
+    tn(
+      'xh_tt_nguy_bien_logic_tn', 'thu_thach',
+      'Một bài đăng quảng cáo viết: "Thống kê cho thấy vào mùa hè, doanh số bán kem tăng vọt và số vụ đuối nước cũng tăng mạnh. Vì vậy ăn kem là nguyên nhân gây ra đuối nước!". Lập luận này mắc lỗi TƯ DUY PHẢN BIỆN nào?',
+      [
+        'Nhầm lẫn giữa sự tương quan (xảy ra cùng lúc) với quan hệ nhân – quả; cả hai hiện tượng thực ra cùng chịu tác động từ một yếu tố thứ ba là thời tiết nắng nóng mùa hè',
+        'Tính sai phép cộng vì mùa hè kéo dài tới 10 tháng trong một năm',
+        'Đưa ra quá nhiều số liệu thực nghiệm nên kết luận chắc chắn đúng 100%',
+        'Sử dụng lập luận khoa học hoàn toàn chính xác vì hai biểu đồ cùng đi lên',
+      ], 0,
+      'Hai sự kiện cùng tăng hoặc cùng giảm theo mùa KHÔNG có nghĩa sự kiện này gây ra sự kiện kia — hãy tìm nguyên nhân chung đứng sau cả hai!',
+      'Xem mục Tư duy phản biện trong Bài học tham khảo về lỗi nhầm tương quan thành nhân quả.',
+      'Đây là lỗi kinh điển "Tương quan không đồng nghĩa nhân quả" (Correlation ≠ Causation): trời nắng nóng mùa hè vừa khiến nhiều người ăn kem, vừa khiến nhiều người đi bơi hơn (làm tăng nguy cơ đuối nước), chứ ăn kem không gây đuối nước.'
+    ),
+    tn(
+      'xh_tt_lua_dao_https_deepfake_tn', 'thu_thach',
+      'Tài khoản mạng xã hội của một người quen bất ngờ nhắn tin nhờ chuyển gấp tiền hoặc gửi đường link "https://faceb00k-baomat-quatang.com" có biểu tượng Ổ KHOÁ XANH (HTTPS) bảo đăng nhập xác nhận. Phân tích an toàn mạng nào là CHÍNH XÁC?',
+      [
+        'Biểu tượng ổ khoá HTTPS chỉ có nghĩa đường truyền được mã hoá, kẻ lừa đảo vẫn tạo được cho tên miền giả mạo (faceb00k thay vì facebook.com); tuyệt đối không bấm/nhập mật khẩu và phải gọi điện xác minh trực tiếp qua kênh khác',
+        'Cứ có chữ "https://" và biểu tượng ổ khoá là chắc chắn 100% trang web chính chủ an toàn, có thể yên tâm nhập mật khẩu',
+        'Chỉ cần tin nhắn gửi từ đúng tài khoản người quen thì không bao giờ có khả năng bị kẻ xấu chiếm quyền (hack) để lừa đảo',
+        'Nên nhập thử mật khẩu và mã OTP một lần để kiểm tra xem link đó có thật hay không',
+      ], 0,
+      'Cẩn thận ngộ nhận phổ biến về HTTPS: kẻ lừa đảo hoàn toàn có thể đăng ký chứng chỉ SSL miễn phí cho tên miền nhái chữ "o" thành số "0"!',
+      'Xem mục Kiến thức nâng cao An toàn số trong Bài học tham khảo về bẫy ổ khoá HTTPS và xác minh đa kênh.',
+      'Ổ khoá HTTPS chỉ bảo vệ dữ liệu trên đường truyền, KHÔNG xác nhận trang web là chính chủ. Kẻ gian dùng tên miền nhái ("faceb00k-...") và chiếm tài khoản quen để lừa đảo; cách phòng vệ chuẩn là kiểm tra tên miền gốc chính xác và xác minh trực tiếp bằng cuộc gọi.'
+    ),
   ],
 };
 
@@ -1608,7 +2271,7 @@ export function sinhBaiMoRong({ chuyen_de, do_kho = 'hon_hop', dang_bai = '', lo
   if (dang_bai) {
     const khop = tatCaMau.filter((m) => m.id === dang_bai);
     if (khop.length) ungVien = khop;
-  } else if (do_kho === 'co_ban' || do_kho === 'van_dung' || do_kho === 'nang_cao') {
+  } else if (do_kho === 'co_ban' || do_kho === 'van_dung' || do_kho === 'nang_cao' || do_kho === 'thu_thach') {
     const loc = tatCaMau.filter((m) => m.do_kho === do_kho);
     if (loc.length) ungVien = loc;
   }

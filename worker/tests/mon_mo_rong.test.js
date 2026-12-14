@@ -386,13 +386,13 @@ test('Worker API: tai_lieu mien phi 0% giam thuong, trac_nghiem chong F12, dung 
 
 // ---------- 5. Do toc do & tu tang/ha bac do kho tren 3 mon moi ----------
 
-test('do toc do & tu nang/ha bac do kho hoat dong muot tren 3 mon moi (nguong rieng cho trac_nghiem)', async () => {
-  // Kiem tra nguong rieng trac_nghiem (12s/20s/30s) vs nhap (20s/35s/50s)
-  assert.deepEqual(NGUONG_QUA_NHANH_TRAC_NGHIEM_GIAY, { co_ban: 12, van_dung: 20, nang_cao: 30 });
-  assert.deepEqual(NGUONG_QUA_NHANH_GIAY, { co_ban: 20, van_dung: 35, nang_cao: 50 });
-  assert.equal(laQuaNhanh({ do_kho: 'co_ban', thoi_gian_giay: 12, dung: true, goi_y: 0, kieu: 'trac_nghiem' }), true);
-  assert.equal(laQuaNhanh({ do_kho: 'co_ban', thoi_gian_giay: 15, dung: true, goi_y: 0, kieu: 'trac_nghiem' }), false);
-  assert.equal(laQuaNhanh({ do_kho: 'co_ban', thoi_gian_giay: 15, dung: true, goi_y: 0, kieu: 'nhap' }), true);
+test('do toc do & tu nang/ha bac do kho hoat dong muot tren 3 mon moi (nguong rieng 4 bac cho trac_nghiem)', async () => {
+  // Kiem tra nguong rieng trac_nghiem (15s/25s/40s/55s) vs nhap (25s/45s/75s/110s)
+  assert.deepEqual(NGUONG_QUA_NHANH_TRAC_NGHIEM_GIAY, { co_ban: 15, van_dung: 25, nang_cao: 40, thu_thach: 55 });
+  assert.deepEqual(NGUONG_QUA_NHANH_GIAY, { co_ban: 25, van_dung: 45, nang_cao: 75, thu_thach: 110 });
+  assert.equal(laQuaNhanh({ do_kho: 'co_ban', thoi_gian_giay: 15, dung: true, goi_y: 0, kieu: 'trac_nghiem' }), true);
+  assert.equal(laQuaNhanh({ do_kho: 'co_ban', thoi_gian_giay: 18, dung: true, goi_y: 0, kieu: 'trac_nghiem' }), false);
+  assert.equal(laQuaNhanh({ do_kho: 'co_ban', thoi_gian_giay: 18, dung: true, goi_y: 0, kieu: 'nhap' }), true);
 
   const env = taoEnvGia();
   const dn = await goi(env, '/api/dang-nhap', { body: { pin: '246810' } });
@@ -404,11 +404,11 @@ test('do toc do & tu nang/ha bac do kho hoat dong muot tren 3 mon moi (nguong ri
     body: { ...tq0.data.cau_hinh, bat_buoc_khoa_lam_bai: false, bat_ai: false },
   });
 
-  // Lam 3 bai Lich su VN co_ban nhanh (8s, 9s, 10s) => tu nang len van_dung!
+  // Mac dinh khoi diem van_dung: lam 2 bai Lich su VN nhanh (15s, 18s) => tu nang len nang_cao!
   let last = null;
-  for (const giay of [8, 9, 10]) {
+  for (const giay of [15, 18]) {
     const bm = await goi(env, '/api/hoc/bai-moi', { maHoc, body: { chuyen_de: 'ls_viet_nam' } });
-    assert.equal(bm.data.bai.do_kho, 'co_ban');
+    assert.equal(bm.data.bai.do_kho, 'van_dung');
     assert.equal(bm.data.bai.mon, 'lich_su');
     const p = giaLapBatDau(env, giay);
     const nop = await goi(env, '/api/hoc/nop', { maHoc, body: { bai_id: bm.data.bai.bai_id, tra_loi: p.dap_an } });
@@ -416,18 +416,18 @@ test('do toc do & tu nang/ha bac do kho hoat dong muot tren 3 mon moi (nguong ri
     assert.equal(nop.data.qua_nhanh, true);
     last = nop.data;
   }
-  assert.ok(last.thay_doi_cap && last.thay_doi_cap.huong === 'tang' && last.thay_doi_cap.len === 'van_dung');
+  assert.ok(last.thay_doi_cap && last.thay_doi_cap.huong === 'tang' && last.thay_doi_cap.len === 'nang_cao');
 
-  // Bai tiep theo o ls_viet_nam PHAI la van_dung!
-  const bmVd = await goi(env, '/api/hoc/bai-moi', { maHoc, body: { chuyen_de: 'ls_viet_nam' } });
-  assert.equal(bmVd.data.bai.do_kho, 'van_dung');
+  // Bai tiep theo o ls_viet_nam PHAI la nang_cao!
+  const bmNc = await goi(env, '/api/hoc/bai-moi', { maHoc, body: { chuyen_de: 'ls_viet_nam' } });
+  assert.equal(bmNc.data.bai.do_kho, 'nang_cao');
 
   // Kiem /api/hoc-bo/tong-quan hien dung ten mon trong thong_ke_chuyen_de & lich_su_bai
   const tq1 = await goi(env, '/api/hoc-bo/tong-quan', { method: 'GET', cookie });
   const stLs = tq1.data.thong_ke_chuyen_de.find((c) => c.ma === 'ls_viet_nam');
   assert.equal(stLs.mon, 'lich_su');
   assert.equal(stLs.ten_mon, 'Lịch sử');
-  assert.equal(stLs.cap_hien_tai, 'van_dung');
+  assert.equal(stLs.cap_hien_tai, 'nang_cao');
   assert.equal(tq1.data.lich_su_bai[0].mon, 'lich_su');
   assert.equal(tq1.data.lich_su_bai[0].ten_mon, 'Lịch sử');
 });

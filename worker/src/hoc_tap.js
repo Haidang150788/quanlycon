@@ -13,6 +13,14 @@ import {
   TAI_LIEU_TOAN7,
   NGUONG_QUA_NHANH_GIAY,
   NGUONG_QUA_NHANH_TRAC_NGHIEM_GIAY,
+  CAP_DO_KHO,
+  DO_KHO_SANG_CAP,
+  TEN_DO_KHO,
+  DO_KHO_HOP_LE,
+  SAN_DO_KHO_HOP_LE,
+  SAN_DO_KHO_MAC_DINH,
+  capSanTheoCauHinh,
+  capKhoiDauTheoCauHinh,
   sinhBaiToan7,
   chamDapAn,
   giaiThichLoiSaiCode,
@@ -131,8 +139,13 @@ export function chuanHoaHocCauHinhTong(v, cu = null) {
   }
 
   const dk = s.do_kho !== undefined ? String(s.do_kho) : goc.do_kho;
-  if (!['co_ban', 'van_dung', 'nang_cao', 'hon_hop', 'tu_dong'].includes(dk)) {
+  if (!DO_KHO_HOP_LE.includes(dk)) {
     return { loi: 'Độ khó không hợp lệ' };
+  }
+
+  const san_do_kho = s.san_do_kho !== undefined ? String(s.san_do_kho) : (goc.san_do_kho || SAN_DO_KHO_MAC_DINH);
+  if (!SAN_DO_KHO_HOP_LE.includes(san_do_kho)) {
+    return { loi: 'Sàn độ khó không hợp lệ' };
   }
 
   let tu_dong_do_kho;
@@ -170,6 +183,7 @@ export function chuanHoaHocCauHinhTong(v, cu = null) {
       ty_le_toan: tyLeRaw,
       chuyen_de,
       do_kho: dk,
+      san_do_kho,
       tu_dong_do_kho,
       thuong_khong_goi_y: t0,
       thuong_goi_y_1: t1,
@@ -373,4 +387,80 @@ export function giaiThichLoiSaiTong(bai, traLoiCon) {
   return theoNhap[bai.chuyen_de] || 'Chưa chính xác rồi — con mở 📖 Bài học tham khảo (miễn phí) và tính cẩn thận lại nhé!';
 }
 
-export { NGUONG_QUA_NHANH_GIAY, NGUONG_QUA_NHANH_TRAC_NGHIEM_GIAY };
+// Nang bac cheo toan mon (Global Fast-Track):
+// Neu trong 4 bai gan nhat cua cung 1 mon (bat ke chuyen de nao), con lam dung 4/4 khong goi y
+// va co >= 3 bai qua_nhanh => tu nang toan bo chuyen de con dang duoi nang_cao cua mon do len them 1 bac (toi da nang_cao)!
+export function apDungNangBacCheoToanMon(mucDoCd, lichSuBai, maMon, cfg = null, luc = Date.now()) {
+  const goc = mucDoCd && typeof mucDoCd === 'object' ? { ...mucDoCd } : {};
+  if (!maMon || !MA_MON_HOP_LE.has(maMon) || !Array.isArray(lichSuBai)) {
+    return { muc_do_chuyen_de: goc, fast_track: null };
+  }
+
+  const ftMap = goc._fast_track_luc && typeof goc._fast_track_luc === 'object' ? { ...goc._fast_track_luc } : {};
+  const lanTruoc = Number(ftMap[maMon]) || 0;
+
+  const cuaMon = lichSuBai.filter((b) => {
+    if (!b) return false;
+    const monBai = b.mon || thongTinChuyenDe(b.chuyen_de)?.mon || 'toan';
+    if (monBai !== maMon) return false;
+    return (Number(b.luc) || 0) > lanTruoc;
+  });
+
+  const bonBai = cuaMon.slice(0, 4);
+  if (bonBai.length < 4) return { muc_do_chuyen_de: goc, fast_track: null };
+  if (!bonBai.every((b) => b.dung === true && (Number(b.goi_y) || 0) === 0)) {
+    return { muc_do_chuyen_de: goc, fast_track: null };
+  }
+  const soNhanh = bonBai.filter((b) => b.qua_nhanh === true).length;
+  if (soNhanh < 3) return { muc_do_chuyen_de: goc, fast_track: null };
+
+  const capSan = cfg ? capSanTheoCauHinh(cfg) : 2;
+  const cdCuaMon = TAT_CA_CHUYEN_DE.filter((c) => c.mon === maMon);
+  const daNang = [];
+  const monInfo = thongTinMon(maMon);
+  const lyDo = `Nâng bậc chéo toàn môn ${monInfo.ten}: 4/4 bài gần nhất đúng không gợi ý (${soNhanh}/4 siêu nhanh)`;
+
+  for (const c of cdCuaMon) {
+    const cu = goc[c.ma] && typeof goc[c.ma] === 'object' ? goc[c.ma] : null;
+    const capHienTai = cu && Number.isInteger(cu.cap) && cu.cap >= 1 && cu.cap <= 4
+      ? Math.max(cu.cap, capSan)
+      : capKhoiDauTheoCauHinh(cfg && cfg.do_kho, cfg && cfg.san_do_kho);
+    if (capHienTai < 3) {
+      const capMoi = Math.min(3, capHienTai + 1);
+      goc[c.ma] = {
+        cap: capMoi,
+        gan_nhat: [],
+        thay_doi_cap_luc: luc,
+        ly_do_cap: `${lyDo} → ${TEN_DO_KHO[CAP_DO_KHO[capMoi]]}`,
+      };
+      daNang.push({ ma: c.ma, ten: c.ten, tu: CAP_DO_KHO[capHienTai], len: CAP_DO_KHO[capMoi] });
+    }
+  }
+
+  if (!daNang.length) return { muc_do_chuyen_de: goc, fast_track: null };
+
+  ftMap[maMon] = luc;
+  goc._fast_track_luc = ftMap;
+  return {
+    muc_do_chuyen_de: goc,
+    fast_track: {
+      mon: maMon,
+      ten_mon: monInfo.ten,
+      so_chuyen_de: daNang.length,
+      chuyen_de_da_nang: daNang,
+      ly_do: lyDo,
+    },
+  };
+}
+
+export {
+  NGUONG_QUA_NHANH_GIAY,
+  NGUONG_QUA_NHANH_TRAC_NGHIEM_GIAY,
+  CAP_DO_KHO,
+  DO_KHO_SANG_CAP,
+  TEN_DO_KHO,
+  SAN_DO_KHO_HOP_LE,
+  DO_KHO_HOP_LE,
+  SAN_DO_KHO_MAC_DINH,
+  capSanTheoCauHinh,
+};

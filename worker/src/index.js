@@ -21,13 +21,16 @@ import {
   taoMaGiaDinh, taoIdMay, bam, bamPin, pinHopLe, khoaCaiDat, taoMaHoc, chuanHoaMaHoc,
 } from './giadinh.js';
 import {
-  NGUONG_QUA_NHANH_GIAY, NGUONG_QUA_NHANH_TRAC_NGHIEM_GIAY, GIOI_HAN_OUTLIER_GIAY, TOI_DA_LICH_SU_BAI, CAP_DO_KHO,
-  tinhThoiGianLamBaiGiay, laQuaNhanh, capKhoiDauTheoCauHinh, chonDoKhoChoBai, capNhatMucDoChuyenDe, danhGiaTocDoChung,
+  NGUONG_QUA_NHANH_GIAY, NGUONG_QUA_NHANH_TRAC_NGHIEM_GIAY, GIOI_HAN_OUTLIER_GIAY, TOI_DA_LICH_SU_BAI,
+  CAP_DO_KHO, DO_KHO_SANG_CAP, TEN_DO_KHO, SAN_DO_KHO_HOP_LE,
+  tinhThoiGianLamBaiGiay, laQuaNhanh, capSanTheoCauHinh, capKhoiDauTheoCauHinh,
+  chonDoKhoChoBai, capNhatMucDoChuyenDe, danhGiaTocDoChung,
 } from './toan7.js';
 import {
   MON_HOC, TAT_CA_CHUYEN_DE, HOC_CAU_HINH_TONG_MAC_DINH, chuanHoaHocCauHinhTong,
   dsChuyenDeHoatDong, chonChuyenDeTheoMon, sinhBaiTap, chamBaiTap, toiDaLuot,
   tinhThuongBai, giaiThichLoiSaiTong, layTaiLieuChuyenDe, thongTinChuyenDe,
+  apDungNangBacCheoToanMon,
 } from './hoc_tap.js';
 import {
   GEMINI_MODEL_MAC_DINH, TOI_DA_AI_NGAY, docLuotAIHomNay, giaiThichLoiSaiAI, bienTauLoiVanAI,
@@ -365,6 +368,7 @@ async function hocTrangThai(env, gd, cfg, reqIp = '') {
     ty_le_toan: cfg.ty_le_toan,
     chuyen_de_bat: cdHoatDong,
     do_kho: cfg.do_kho,
+    san_do_kho: cfg.san_do_kho || 'van_dung',
     tu_dong_do_kho: cfg.tu_dong_do_kho !== false,
     muc_thuong: {
       khong_goi_y: cfg.thuong_khong_goi_y,
@@ -678,6 +682,7 @@ async function hocNop(env, gd, cfg, body, reqIp = '') {
     }
 
     let thayDoiCap = null;
+    let fastTrack = null;
     if (cfg.tu_dong_do_kho) {
       const capNhat = capNhatMucDoChuyenDe(mucDoCu, {
         chuyen_de: phien.chuyen_de,
@@ -691,12 +696,21 @@ async function hocNop(env, gd, cfg, body, reqIp = '') {
         luc: now,
       }, cfg);
       thayDoiCap = capNhat.thay_doi_cap;
-      await ghiMucDoChuyenDe(env, gd, capNhat.muc_do_chuyen_de);
+      let mucDoMoi = capNhat.muc_do_chuyen_de;
+      if (laDung) {
+        const ft = apDungNangBacCheoToanMon(mucDoMoi, tk.lich_su_bai, maMon, cfg, now);
+        mucDoMoi = ft.muc_do_chuyen_de;
+        fastTrack = ft.fast_track;
+      }
+      await ghiMucDoChuyenDe(env, gd, mucDoMoi);
       if (thayDoiCap) {
         await ghiNhatKy(env, gd, null, 'hoc_toan', `Độ khó ${tenMon} (${phien.ten_chuyen_de}): ${thayDoiCap.ly_do}`, now);
       }
+      if (fastTrack) {
+        await ghiNhatKy(env, gd, null, 'hoc_toan', `${fastTrack.ly_do} (đã nâng ${fastTrack.so_chuyen_de} chuyên đề)`, now);
+      }
     }
-    return { thoiGianGiay, quaNhanh, thayDoiCap };
+    return { thoiGianGiay, quaNhanh, thayDoiCap, fastTrack };
   };
 
   if (kq.dung) {
@@ -722,7 +736,7 @@ async function hocNop(env, gd, cfg, body, reqIp = '') {
     if (muc === 0) stCd.tu_lam = (stCd.tu_lam || 0) + 1;
     else stCd.dung_goi_y = (stCd.dung_goi_y || 0) + 1;
 
-    const { thoiGianGiay, quaNhanh, thayDoiCap } = await ghiNhanKetThucBai(true, muc, giayThuong);
+    const { thoiGianGiay, quaNhanh, thayDoiCap, fastTrack } = await ghiNhanKetThucBai(true, muc, giayThuong);
 
     // Cong thang vao quy_choi bang ham chuan.
     let qMoi = q;
@@ -741,6 +755,7 @@ async function hocNop(env, gd, cfg, body, reqIp = '') {
       thoi_gian_giay: thoiGianGiay,
       qua_nhanh: quaNhanh,
       thay_doi_cap: thayDoiCap,
+      fast_track: fastTrack,
       dap_an_hien_thi: phien.dap_an_hien_thi,
       loi_giai: phien.loi_giai,
       quy_choi_giay: giayConLive(qMoi, now),
@@ -829,21 +844,22 @@ async function hocBoTongQuan(env, gd, url) {
     const r = (tk.ngay && tk.ngay[d]) || THONG_KE_NGAY_MAC_DINH();
     bayNgay.push({ ngay: d, giay_kiem: r.giay_kiem || 0, so_bai_dung: r.so_bai_dung || 0, tu_lam: r.tu_lam || 0, so_bai_sai_het: r.so_bai_sai_het || 0 });
   }
+  const capSan = capSanTheoCauHinh(cfg);
   const theoCd = TAT_CA_CHUYEN_DE.map((c) => {
     const s = (tk.theo_chuyen_de && tk.theo_chuyen_de[c.ma]) || { dung: 0, sai: 0, tu_lam: 0, dung_goi_y: 0 };
     const md = mucDoCd && mucDoCd[c.ma];
     const tong = (s.dung || 0) + (s.sai || 0);
-    const capNum = md && Number.isInteger(md.cap) && md.cap >= 1 && md.cap <= 3
-      ? md.cap
-      : capKhoiDauTheoCauHinh(cfg.do_kho);
+    const capNum = md && Number.isInteger(md.cap) && md.cap >= 1 && md.cap <= 4
+      ? Math.max(md.cap, capSan)
+      : capKhoiDauTheoCauHinh(cfg.do_kho, cfg.san_do_kho);
     const capHienTai = cfg.tu_dong_do_kho
-      ? (CAP_DO_KHO[capNum] || 'co_ban')
-      : (['co_ban', 'van_dung', 'nang_cao'].includes(cfg.do_kho) ? cfg.do_kho : (CAP_DO_KHO[capNum] || 'co_ban'));
+      ? (CAP_DO_KHO[capNum] || 'van_dung')
+      : (SAN_DO_KHO_HOP_LE.includes(cfg.do_kho) ? cfg.do_kho : (CAP_DO_KHO[capNum] || 'van_dung'));
     const soHopLe = s.so_bai_giay_hop_le || 0;
     const tbGiay = soHopLe > 0 ? Math.round((s.tong_giay_hop_le || 0) / soHopLe) : null;
     const soQuaNhanh = s.so_qua_nhanh || 0;
     const tyLeQuaNhanh = tong > 0 ? Math.round((soQuaNhanh * 100) / tong) : 0;
-    const nguong = NGUONG_QUA_NHANH_GIAY[capHienTai] || 35;
+    const nguong = NGUONG_QUA_NHANH_GIAY[capHienTai] || 45;
     const canhBaoQuaDe = tong >= 3 && (tyLeQuaNhanh >= 50 || (tbGiay !== null && tbGiay <= nguong && (s.dung || 0) * 2 > tong));
     return {
       ma: c.ma,
@@ -959,6 +975,41 @@ async function hocBoMoKhoaLamBai(env, gd, url) {
   if (res.da_tat || res.da_huy_bai_do) {
     await ghiNhatKy(env, gd, null, 'lam_bai', 'Bố mẹ tắt chế độ khoá web làm bài từ điện thoại', now);
   }
+  return hocBoTongQuan(env, gd, url);
+}
+
+async function hocBoDatDoKhoTatCa(req, env, gd, url) {
+  const b = await docBody(req);
+  const cap = String(b.cap || '').trim();
+  if (!['van_dung', 'nang_cao', 'thu_thach'].includes(cap)) {
+    return loi('Mức độ cần đặt phải là van_dung, nang_cao hoặc thu_thach', 400);
+  }
+  const now = Date.now();
+  const capNum = DO_KHO_SANG_CAP[cap];
+  const tenCap = TEN_DO_KHO[cap];
+  const [cuCfg, mucDoCu] = await Promise.all([docHocCauHinh(env, gd), docMucDoChuyenDe(env, gd)]);
+  const mucDoMoi = mucDoCu && typeof mucDoCu === 'object' ? { ...mucDoCu } : {};
+  const lyDo = `Bố mẹ đẩy tất cả chuyên đề lên ${tenCap}`;
+  for (const cd of TAT_CA_CHUYEN_DE) {
+    mucDoMoi[cd.ma] = {
+      cap: capNum,
+      gan_nhat: [],
+      thay_doi_cap_luc: now,
+      ly_do_cap: lyDo,
+    };
+  }
+  await ghiMucDoChuyenDe(env, gd, mucDoMoi);
+
+  const capNhatSan = b.cap_nhat_san !== false;
+  if (capNhatSan || !cuCfg.tu_dong_do_kho) {
+    const r = chuanHoaHocCauHinhTong({
+      ...cuCfg,
+      san_do_kho: capNhatSan ? cap : cuCfg.san_do_kho,
+      do_kho: cuCfg.tu_dong_do_kho ? cuCfg.do_kho : cap,
+    }, cuCfg);
+    if (!r.loi) await ghiHocCauHinh(env, gd, r.cau_hinh, cuCfg.ma_hoc);
+  }
+  await ghiNhatKy(env, gd, null, 'hoc_toan', `${lyDo}${capNhatSan ? ` (sàn độ khó = ${tenCap})` : ''}`, now);
   return hocBoTongQuan(env, gd, url);
 }
 
@@ -2038,6 +2089,7 @@ export default {
         if (p === '/api/quy-choi/dieu-chinh' && req.method === 'POST') return await boDieuChinhQuyChoi(req, env, gd);
         if (p === '/api/hoc-bo/tong-quan' && req.method === 'GET') return await hocBoTongQuan(env, gd, url);
         if (p === '/api/hoc-bo/cai-dat' && req.method === 'POST') return await hocBoCaiDat(req, env, gd, url);
+        if (p === '/api/hoc-bo/dat-do-kho-tat-ca' && req.method === 'POST') return await hocBoDatDoKhoTatCa(req, env, gd, url);
         if (p === '/api/hoc-bo/luu-mang-nha' && req.method === 'POST') return await hocBoLuuMangNha(req, env, gd, url);
         if (p === '/api/hoc-bo/mo-khoa-lam-bai' && req.method === 'POST') return await hocBoMoKhoaLamBai(env, gd, url);
         if (p === '/api/cap-nhat/yeu-cau' && req.method === 'POST') return await yeuCauCapNhat(env, gd);
