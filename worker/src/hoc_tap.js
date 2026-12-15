@@ -345,7 +345,7 @@ export function thuongTheoMucGoiY(cfg, mucGoiY) {
 }
 
 // He so thuong theo do kho, nhan tren muc thuong bo me dat. Chi sua o day.
-export const HE_SO_THUONG_DO_KHO = { co_ban: 0.5, van_dung: 1, nang_cao: 1.5, thu_thach: 2 };
+export const HE_SO_THUONG_DO_KHO = { co_ban: 0.5, van_dung: 1, nang_cao: 1.25, thu_thach: 1.5 };
 
 // Tinh thuong du kien/thuc te (giam theo goi y va lan sai truoc, roi nhan he so do kho, lam tron giay):
 // - Xem Bai hoc tham khao KHONG anh huong (0% giam thuong).

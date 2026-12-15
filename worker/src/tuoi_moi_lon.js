@@ -62,10 +62,10 @@ export const TAI_LIEU_TUOI_MOI_LON = {
       'Thay đổi sinh lý hoàn toàn bình thường: tăng chiều cao vọt (giai đoạn "growth spurt"), thanh quản phát triển khiến giọng nói bị vỡ tạm thời rồi trầm hơn, tuyến bã nhờn hoạt động mạnh dễ gây mụn trứng cá, mồ hôi nhiều hơn do tuyến mồ hôi vùng nách phát triển, và hiện tượng mộng tinh (xuất tinh khi ngủ ở nam) là cơ chế sinh lý hoàn toàn lành mạnh, KHÔNG phải bệnh.',
       'Tôn trọng thay đổi sinh lý của bạn nữ: chu kỳ kinh nguyệt là quá trình sinh lý hoàn toàn tự nhiên của cơ thể nữ giới, đôi khi đi kèm đau bụng hoặc mệt mỏi. Ứng xử văn minh là tuyệt đối không trêu chọc, không bình luận cơ thể người khác; nếu thấy bạn gặp sự cố trang phục hãy tế nhị báo nhỏ với bạn hoặc cô giáo.',
       'Chăm sóc da mụn & vệ sinh cá nhân đúng khoa học: rửa mặt dịu nhẹ 2 lần/ngày (không chà xát mạnh), KHÔNG tự nặn mụn bằng tay bẩn (dễ nhiễm trùng và để lại sẹo rỗ vĩnh viễn) và TUYỆT ĐỐI không dùng kem trộn không rõ nguồn gốc (thường chứa corticoid làm bào mòn da). Tắm hằng ngày sau vận động, vệ sinh vùng kín sạch sẽ bằng nước sạch/dung dịch dịu nhẹ rồi lau khô, thay đồ lót mỗi ngày và dùng lăn khử mùi an toàn nếu cần.',
-      'Giấc ngủ sâu 8–9 giờ/đêm là "vũ khí" tăng chiều cao số 1: hormone tăng trưởng (GH) tiết ra mạnh nhất trong các chu kỳ ngủ sâu ban đêm (đặc biệt khung 22h–2h). Thiếu ngủ mãn tính hoặc thức khuya xem màn hình ánh sáng xanh sẽ làm giảm melatonin và cản trở chiều cao lẫn trí nhớ.',
+      'Giấc ngủ sâu 8–10 giờ/đêm là "vũ khí" tăng chiều cao số 1: hormone tăng trưởng (GH) tiết ra mạnh nhất trong các chu kỳ ngủ sâu ban đêm (đặc biệt khung 22h–2h). Thiếu ngủ mãn tính hoặc thức khuya xem màn hình ánh sáng xanh sẽ làm giảm melatonin và cản trở chiều cao lẫn trí nhớ.',
       'Dinh dưỡng & vận động: ưu tiên đạm chất lượng (thịt, cá, trứng, sữa, đậu), canxi và vitamin D (ánh nắng sớm, thực phẩm giàu canxi), rau xanh, uống đủ nước; hạn chế nước ngọt có đường và đồ chiên rán quá nhiều. Vận động thể chất đều đặn 45–60 phút/ngày (bơi, bóng rổ, chạy bộ, xà đơn) giúp xương chắc khoẻ và tinh thần phấn chấn.',
     ],
-    vi_du: 'Ví dụ thực tế: Khi thức dậy thấy mộng tinh hoặc nổi mụn tuổi dậy thì, thái độ khoa học nhất là bình tĩnh hiểu đây là dấu hiệu hormone đang hoạt động bình thường — vệ sinh sạch sẽ, ngủ đủ 8–9 tiếng, không tự nặn mụn và trao đổi với bố mẹ/bác sĩ nếu mụn viêm nặng kéo dài.',
+    vi_du: 'Ví dụ thực tế: Khi thức dậy thấy mộng tinh hoặc nổi mụn tuổi dậy thì, thái độ khoa học nhất là bình tĩnh hiểu đây là dấu hiệu hormone đang hoạt động bình thường — vệ sinh sạch sẽ, ngủ đủ 8–10 tiếng, không tự nặn mụn và trao đổi với bố mẹ/bác sĩ nếu mụn viêm nặng kéo dài.',
   },
   tml_an_toan_mang: {
     tieu_de: 'An toàn mạng, Ranh giới cá nhân & Tự bảo vệ bản thân',
@@ -120,7 +120,7 @@ const NGAN_HANG_TUOI_MOI_LON = {
     {
       dang_bai: 'tml_dt_giac_ngu_gh_cb',
       do_kho: 'co_ban',
-      de_bai: 'Ở tuổi dậy thì (12–15 tuổi), ngủ đủ 8–9 tiếng mỗi đêm rất quan trọng cho chiều cao vì lý do khoa học nào?',
+      de_bai: 'Ở tuổi dậy thì (12–15 tuổi), ngủ đủ 8–10 tiếng mỗi đêm rất quan trọng cho chiều cao vì lý do khoa học nào?',
       lua_chon: [
         'Hormone tăng trưởng tiết ra mạnh nhất khi ngủ sâu vào ban đêm',
         'Khi nằm ngang, xương được kéo giãn và giữ nguyên độ dài đó',
@@ -243,15 +243,15 @@ const NGAN_HANG_TUOI_MOI_LON = {
       do_kho: 'van_dung',
       de_bai: 'Để tối ưu phát triển chiều cao và thể lực trong giai đoạn tăng tốc tuổi dậy thì, lựa chọn sinh hoạt nào hiệu quả nhất?',
       lua_chon: [
-        'Ăn đủ đạm, canxi, vitamin D, rau xanh; vận động 45–60 phút mỗi ngày và ngủ 8–9 giờ',
+        'Ăn đủ đạm, canxi, vitamin D, rau xanh; vận động 45–60 phút mỗi ngày và ngủ 8–10 giờ',
         'Uống thật nhiều sữa thay cho bữa chính; hạn chế chạy nhảy để dành năng lượng cho xương',
         'Ăn ít lại để người gọn nhẹ; tập tạ nặng mỗi tối và uống nước tăng lực cho có sức',
         'Ăn uống như cũ, thêm viên tăng chiều cao mua trên mạng và ngủ bù thật nhiều vào cuối tuần',
       ],
       dap_an: 0,
       goi_y_1: 'Chiều cao tối ưu cần bộ 3 nền tảng: dinh dưỡng cân bằng + vận động kích thích xương + ngủ sâu đủ giấc.',
-      goi_y_2: 'Không có viên thuốc thần kỳ nào thay thế được đạm/canxi/vitamin D, thể thao và giấc ngủ 8–9 giờ.',
-      loi_giai: 'Phát triển chiều cao tối ưu dựa vào dinh dưỡng cân bằng (đạm, canxi, vitamin D, kẽm), vận động đều đặn kích thích tạo xương và ngủ đủ 8–9 giờ để tiết GH.',
+      goi_y_2: 'Không có viên thuốc thần kỳ nào thay thế được đạm/canxi/vitamin D, thể thao và giấc ngủ 8–10 giờ.',
+      loi_giai: 'Phát triển chiều cao tối ưu dựa vào dinh dưỡng cân bằng (đạm, canxi, vitamin D, kẽm), vận động đều đặn kích thích tạo xương và ngủ đủ 8–10 giờ để tiết GH.',
     },
     // --- nang_cao (7) ---
     {
@@ -408,7 +408,7 @@ const NGAN_HANG_TUOI_MOI_LON = {
     {
       dang_bai: 'tml_dt_nhip_sinh_hoc_teen_tt',
       do_kho: 'thu_thach',
-      de_bai: 'Nghiên cứu khoa học chỉ ra ở tuổi dậy thì, nhịp sinh học melatonin có xu hướng dịch muộn hơn khoảng 1–2 giờ so với trẻ nhỏ (khiến tối khó buồn ngủ sớm hơn). Chiến lược thực tế nào giúp vẫn ngủ đủ 8–9 giờ để đi học sáng?',
+      de_bai: 'Nghiên cứu khoa học chỉ ra ở tuổi dậy thì, nhịp sinh học melatonin có xu hướng dịch muộn hơn khoảng 1–2 giờ so với trẻ nhỏ (khiến tối khó buồn ngủ sớm hơn). Chiến lược thực tế nào giúp vẫn ngủ đủ 8–10 giờ để đi học sáng?',
       lua_chon: [
         'Thức tới khi nào thật buồn ngủ thì ngủ, ngày thường ngủ 5–6 giờ rồi ngủ bù thật nhiều vào Chủ nhật',
         'Uống trà đặc buổi tối để học xong sớm, sau đó xem video nhẹ nhàng trên giường cho dễ vào giấc ngủ',
@@ -418,7 +418,7 @@ const NGAN_HANG_TUOI_MOI_LON = {
       dap_an: 3,
       goi_y_1: 'Ánh sáng tự nhiên buổi sáng và bóng tối/không màn hình buổi tối là hai tín hiệu mạnh nhất để đặt lại đồng hồ sinh học.',
       goi_y_2: 'Ngủ bù lệch giờ cuối tuần gây "lệch múi giờ xã hội"; giữ nhịp cố định + tắt màn hình sớm mới bền vững.',
-      loi_giai: 'Đón ánh sáng trời sớm vào buổi sáng, tránh ánh sáng xanh 45–60 phút trước ngủ và giữ khung giờ đều đặn giúp kéo nhịp melatonin về sớm hơn, bảo đảm đủ 8–9 giờ ngủ sâu.',
+      loi_giai: 'Đón ánh sáng trời sớm vào buổi sáng, tránh ánh sáng xanh 45–60 phút trước ngủ và giữ khung giờ đều đặn giúp kéo nhịp melatonin về sớm hơn, bảo đảm đủ 8–10 giờ ngủ sâu.',
     },
     {
       dang_bai: 'tml_dt_giai_ma_hieu_lam_chieu_cao_tt',

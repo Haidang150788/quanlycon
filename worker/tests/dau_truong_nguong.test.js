@@ -1,6 +1,7 @@
 // Dau truong chi thuong khi dung tu 50% tong so cau cua goi (cau bo trong = chua dung).
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { taoEnvGia, moNha } from './ho_tro/env_gia.js';
 import { chuyenSangTracNghiem } from '../src/dau_truong.js';
 import { sinhBaiTap } from '../src/hoc_tap.js';
@@ -66,15 +67,53 @@ test('dau truong: duoi 50% van xem duoc cau sai va loi giai', async () => {
   assert.ok(!('cau_sai' in (await n.bo('hoc-bo/tong-quan')).data.lich_su_goi[0]), 'lich su giu gon');
 });
 
-test('dau truong: chuoi ngay giu luat cu — lam du 20 cau, dung it nhat 1 van tinh mot tran', async () => {
+test('dau truong: chi tinh ngay hoc cho chuoi khi lam du 20 cau va dung tu 10', async () => {
+  for (const [soDung, tong, chuoi] of [[10, 20, 1], [9, 20, 0], [1, 20, 0], [12, 12, 0]]) {
+    const env = taoEnvGia();
+    const n = await moNha(env);
+    const st = (await choi(env, n, day(soDung, tong))).data.streak;
+    assert.equal(st.chuoi_hien_tai, chuoi, `${soDung}/${tong}`);
+    assert.equal(st.da_thap_lua_hom_nay, chuoi === 1);
+  }
+});
+
+test('dau truong: duong du 10 phut thuong hoc khong doi', async () => {
   const env = taoEnvGia();
-  const n = await moNha(env);
-  const r = await choi(env, n, day(5));
-  assert.equal(r.data.tong_ket.giay_cong, 0);
+  const n = await moNha(env, { do_kho: 'van_dung', tu_dong_do_kho: false, thuong_khong_goi_y: 600 });
+  assert.equal((await choi(env, n, day(5))).data.streak.da_thap_lua_hom_nay, false);
+  const b = (await n.con('bai-moi', { mon: 'toan' })).data.bai;
+  const r = await n.con('nop', { bai_id: b.bai_id, tra_loi: n.phien().dap_an });
+  assert.equal(r.data.giay_thuong, 600);
   assert.equal(r.data.streak.chuoi_hien_tai, 1);
-  const env2 = taoEnvGia();
-  const n2 = await moNha(env2);
-  assert.equal((await choi(env2, n2, day(5, 5))).data.streak.chuoi_hien_tai, 0);
+  assert.equal(r.data.streak_su_kien.ly_do_thap_lua, 'phut');
+});
+
+test('dau truong: ngay da thap lua theo luat cu, ca hom nay, giu nguyen chuoi, ky luc, khien', async () => {
+  mock.timers.enable({ apis: ['Date'], now: new Date('2026-01-05T09:00:00Z') });
+  try {
+    const env = taoEnvGia();
+    const n = await moNha(env);
+    const ngay = (ly) => ({ trang_thai: 'hoc', giay_hoc: 0, so_tran_dau_truong: 1, thap_lua_luc: 1, ly_do_thap_lua: ly });
+    env._caiDat.set('hoc_streak', JSON.stringify({
+      chuoi_hien_tai: 2, ky_luc_chuoi: 5, khien_bang: 1, ngay_hoc_cuoi: '2026-01-05', ngay_kiem_tra_cuoi: '2026-01-05',
+      moc_da_thuong: [], lich_su_ngay: { '2026-01-04': ngay('dau_truong'), '2026-01-05': ngay('dau_truong') },
+    }));
+    const kiem = (st) => assert.deepEqual([st.chuoi_hien_tai, st.ky_luc_chuoi, st.khien_bang, st.da_thap_lua_hom_nay], [2, 5, 1, true]);
+    kiem((await n.con('trang-thai')).data.streak);
+    kiem((await choi(env, n, day(3))).data.streak);
+    mock.timers.setTime(new Date('2026-01-06T09:00:00Z').getTime());
+    const st = (await choi(env, n, day(10))).data.streak;
+    assert.deepEqual([st.chuoi_hien_tai, st.ky_luc_chuoi, st.khien_bang], [3, 5, 1]);
+  } finally { mock.timers.reset(); }
+});
+
+test('dau truong: trang con, trang bo va loi nhac deu noi dung luat chuoi moi', () => {
+  for (const f of ['public/hoc.html', 'public/index.html', 'src/streak.js']) {
+    const s = fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+    const dong = s.split('\n').filter((d) => /(hoặc|xong)[^.]{0,30}1 trận Đấu trường/.test(d));
+    assert.ok(dong.length >= 2, f);
+    for (const d of dong) assert.match(d, /1 trận Đấu trường (<\/?b>)?đủ 20 câu, đúng từ 10/, `${f}: ${d.trim()}`);
+  }
 });
 
 test('dau truong: cham tran 20 phut thi chi nhan phan con lai', async () => {

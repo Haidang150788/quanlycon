@@ -219,3 +219,27 @@ test('o chu: khong thieu dau so huu', () => {
   assert.ok(!s.includes('are examples of an ___'));
   assert.ok(!s.includes('360 ___ units'));
 });
+
+// ---------- Noi dung suc khoe da chot ----------
+test('hoc di vat: goi nguoi giup va 115, vo lung 5 cai truoc, roi ep bung 5 cai, lap lai', () => {
+  const b = sinhBaiMoRong({ chuyen_de: 'xh_doi_song', dang_bai: 'xh_hoc_di_vat_heimlich_nc', seed: 1 });
+  const dung = b.lua_chon.find((o) => o.ma === b.dap_an).noi_dung;
+  const trinhTu = /115[\s\S]*vỗ lưng 5 cái[\s\S]*ép bụng 5 cái[\s\S]*lặp lại/i;
+  assert.match(b.de_bai, /còn tỉnh/);
+  assert.match(dung, trinhTu);
+  assert.match(b.loi_giai, trinhTu);
+  assert.match(b.tai_lieu.diem_chinh.join('\n'), trinhTu);
+  assert.equal(b.lua_chon.filter((o) => /vỗ lưng|ép bụng/i.test(o.noi_dung)).length, 1);
+});
+
+test('gio ngu: moi cho deu ghi 8–10, khong phuong an sai nao nam trong khoang do', () => {
+  for (const f of ['mon_mo_rong.js', 'tuoi_moi_lon.js', 'tam_ly.js', 'toan7.js']) {
+    const s = fs.readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
+    assert.doesNotMatch(s, /8\s*[–-]\s*9\s*(giờ|tiếng|h\b)/, f);
+  }
+  const b = sinhBaiMoRong({ chuyen_de: 'xh_doi_song', dang_bai: 'xh_giac_ngu_tuoi_day_thi_cb', seed: 1 });
+  for (const o of b.lua_chon) {
+    const [tu, den] = o.noi_dung.match(/\d+/g).map(Number);
+    assert.equal(tu <= 10 && den >= 8, o.ma === b.dap_an, o.noi_dung);
+  }
+});

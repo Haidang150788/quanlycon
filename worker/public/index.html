@@ -501,7 +501,7 @@ label.ck small,.cong-tac small{font-size:13px}
         <div class="hoc-st-o"><b id="hocStKyLuc">0 ngày</b><small>Kỷ lục dài nhất</small></div>
         <div class="hoc-st-o"><b id="hocStKhien">❄️ 1/2</b><small>Khiên băng</small></div>
       </div>
-      <div id="hocStTienDo" style="font-size:13px;color:var(--mo)">Hôm nay: 0 / 10 phút hoặc 1 trận Đấu trường để thắp lửa.</div>
+      <div id="hocStTienDo" style="font-size:13px;color:var(--mo)">Hôm nay: 0 / 10 phút hoặc 1 trận Đấu trường đủ 20 câu, đúng từ 10 câu để thắp lửa.</div>
       <div id="hocStLich7" class="hoc-st-days" aria-label="Lịch Streak 7 ngày gần nhất"></div>
       <div id="hocStDutGoiY" class="an" style="font-size:13px;color:#b45309;margin-bottom:6px;font-weight:600"></div>
       <button class="nut-xanh an" id="nutStKhoiPhucNhanh" type="button" style="width:100%">↩️ Khôi phục chuỗi</button>
@@ -723,7 +723,7 @@ label.ck small,.cong-tac small{font-size:13px}
         <label>Gợi ý 2 (phút)<input type="number" id="hocT2" min="0" max="30" step="0.5" value="0.5"></label>
         <label>Gia sư AI (Gemini Flash)<div style="margin-top:6px"><label class="ck"><input type="checkbox" id="hocBatAi"><span>Bật AI giải thích lỗi sai<small id="hocAiStatus">…</small></span></label></div></label>
       </div>
-      <div style="font-size:12px;color:var(--mo);margin:6px 0">Mức thưởng trên là cho câu Vận dụng. Cơ bản được 50%, Nâng cao 150%, Thử thách 200%, vẫn trong trần mỗi ngày.</div>
+      <div style="font-size:12px;color:var(--mo);margin:6px 0">Mức thưởng trên là cho câu Vận dụng. Cơ bản được 50%, Nâng cao 125%, Thử thách 150%, vẫn trong trần mỗi ngày.</div>
       <label class="ck" style="margin:8px 0"><input type="checkbox" id="hocTuDongDoKho"><span><b>🚀 Tự động tăng độ khó khi con làm quá nhanh</b><small>Bắt đầu từ Sàn độ khó tối thiểu và tự nâng nhanh qua 4 bậc (Cơ bản → Vận dụng → Nâng cao → 🏆 Thử thách) theo từng chuyên đề &amp; nâng chéo toàn môn, không bao giờ hạ dưới sàn.</small></span></label>
       <label class="ck" style="margin:10px 0 8px"><input type="checkbox" id="hocBatBuocKhoa"><span><b>🔒 Bắt buộc khoá web khác khi làm bài (chống dùng AI)</b><small>Yêu cầu máy con (bản ≥ 1.8.2) xác nhận đã khoá toàn bộ web khác mới hiện đề &amp; chấm thưởng. Tạm tắt nếu muốn mở thử /hoc trên điện thoại.</small></span></label>
       <div class="hoc-wifi-box">
@@ -1512,7 +1512,7 @@ function veHoc(giuForm) {
     } else {
       elTt.className = st.canh_bao_toi ? 'hoc-badge qua-de' : 'hoc-badge chua-co';
       elTt.textContent = st.canh_bao_toi ? '🦉 Sau 20h · Chưa thắp lửa' : 'Chưa thắp lửa hôm nay';
-      $('hocStTienDo').textContent = `Tiến độ hôm nay: ${fmtPhutG(st.giay_hoc_hom_nay || 0)} / ${fmtPhutG(st.nguong_giay || 600)} hoặc hoàn thành 1 trận Đấu trường.` + (st.moc_ke_tiep ? ` Mốc tới: ${st.moc_ke_tiep.ngay} ngày (${st.moc_ke_tiep.mo_ta}).` : '');
+      $('hocStTienDo').textContent = `Tiến độ hôm nay: ${fmtPhutG(st.giay_hoc_hom_nay || 0)} / ${fmtPhutG(st.nguong_giay || 600)} hoặc hoàn thành 1 trận Đấu trường đủ 20 câu, đúng từ 10 câu.` + (st.moc_ke_tiep ? ` Mốc tới: ${st.moc_ke_tiep.ngay} ngày (${st.moc_ke_tiep.mo_ta}).` : '');
     }
 
     const l7 = $('hocStLich7');

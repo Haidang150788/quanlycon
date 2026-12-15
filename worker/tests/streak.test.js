@@ -157,8 +157,11 @@ test('Streak unit: mac dinh co 1 Khien bang, < 600s khong thap lua, >= 600s thap
   assert.equal(r.giay_thuong_streak, 0);
 });
 
-test('Streak unit: Dau truong hop le (hoan_thanh 20/20 & >=1 dung) thap lua ke ca <10p; nop som/rong/0 dung KHONG thap lua', () => {
-  assert.equal(dauTruongHoanThanhHopLe({ ly_do_ket_thuc: 'hoan_thanh', so_cau_da_lam: 20, tong_cau: 20, so_dung: 1 }), true);
+test('Streak unit: Dau truong hop le (lam du 20 cau & dung tu 10) thap lua ke ca <10p; nop som/rong/duoi 10 dung KHONG thap lua', () => {
+  assert.equal(dauTruongHoanThanhHopLe({ ly_do_ket_thuc: 'hoan_thanh', so_cau_da_lam: 20, tong_cau: 20, so_dung: 10 }), true);
+  assert.equal(dauTruongHoanThanhHopLe({ ly_do_ket_thuc: 'hoan_thanh', so_cau_da_lam: 20, tong_cau: 20, so_dung: 9 }), false);
+  assert.equal(dauTruongHoanThanhHopLe({ ly_do_ket_thuc: 'hoan_thanh', so_cau_da_lam: 20, tong_cau: 20, so_dung: 1 }), false);
+  assert.equal(dauTruongHoanThanhHopLe({ ly_do_ket_thuc: 'nop_som', so_cau_da_lam: 12, tong_cau: 20, so_dung: 12 }), false);
   assert.equal(dauTruongHoanThanhHopLe({ ly_do_ket_thuc: 'hoan_thanh', so_cau_da_lam: 20, tong_cau: 20, so_dung: 0 }), false);
   assert.equal(dauTruongHoanThanhHopLe({ ly_do_ket_thuc: 'nop_som', so_cau_da_lam: 0, tong_cau: 20, so_dung: 0 }), false);
   assert.equal(dauTruongHoanThanhHopLe({ ly_do_ket_thuc: 'nop_som', so_cau_da_lam: 5, tong_cau: 20, so_dung: 5 }), false);
@@ -406,7 +409,7 @@ test('Worker API: Dau truong nop som rong KHONG thap lua; hoan thanh 20/20 thap 
   assert.equal(nopSom.data.streak.chuoi_hien_tai, 0);
 
   // B) Seed streak dang o 2 ngay (hoc hom qua) VA h.giay_kiem = 1200s (DA KICH TRAN 20p/ngay!)
-  // Sau do con hoan thanh tron ven 1 tran Dau truong Goi 10p (dung 5/20 => 150s < 600s, bi cat tran con 0s)
+  // Sau do con hoan thanh tron ven 1 tran Dau truong Goi 10p (dung 10/20 => 300s < 600s, bi cat tran con 0s)
   // => Van thap lua cham moc 3 ngay va NHAN DU +5 phut (+300s) NGOAI TRAN 20p/ngay!
   const homNay = ngayVN(Date.now());
   const homQua = congNgayISO(homNay, -1);
@@ -441,10 +444,10 @@ test('Worker API: Dau truong nop som rong KHONG thap lua; hoan thanh 20/20 thap 
     const goiSrv = JSON.parse(env._caiDat.get('goi_hien_tai'));
     const dungId = goiSrv.cau_hien_tai.dap_an_dung_id;
     const saiId = goiSrv.cau_hien_tai.lua_chon.find((o) => o.id !== dungId).id;
-    // Tra loi dung 5 cau dau, sai 15 cau sau => diem < 10p, bi tran 1200s => giay_cong = 0
+    // Tra loi dung 10 cau dau, sai 10 cau sau => diem < 10p, bi tran 1200s => giay_cong = 0
     const tl = await goi(env, '/api/hoc/goi/tra-loi', {
       maHoc,
-      body: { goi_id: goiId, lua_chon_id: i <= 5 ? dungId : saiId },
+      body: { goi_id: goiId, lua_chon_id: i <= 10 ? dungId : saiId },
     });
     assert.equal(tl.status, 200);
     kqCuoi = tl.data;

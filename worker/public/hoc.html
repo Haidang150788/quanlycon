@@ -601,7 +601,7 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
               <span class="st-num"><span id="stSoNgay">0</span> ngày</span>
               <span id="stBacLua" class="st-tier-tag" style="background:#f1f5f9;color:#475569;border-color:#cbd5e1">Chưa thắp lửa</span>
             </div>
-            <div id="stMoTaChuoi" class="st-sub">Kiếm ≥10 phút thưởng học hoặc xong 1 trận Đấu trường để thắp lửa hôm nay</div>
+            <div id="stMoTaChuoi" class="st-sub">Kiếm ≥10 phút thưởng học hoặc xong 1 trận Đấu trường đủ 20 câu, đúng từ 10 câu để thắp lửa hôm nay</div>
           </div>
         </div>
         <div class="st-pills">
@@ -612,7 +612,7 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
 
       <div id="stTodayBox" class="st-today">
         <div class="st-today-head">
-          <span id="stTodayText">Tiến độ thắp lửa hôm nay: <b>0 / 10 phút</b> hoặc <b>1 trận Đấu trường</b></span>
+          <span id="stTodayText">Tiến độ thắp lửa hôm nay: <b>0 / 10 phút</b> hoặc <b>1 trận Đấu trường đủ 20 câu, đúng từ 10 câu</b></span>
           <span id="stTodayPct" style="font-size:12px;color:var(--muted)">0%</span>
         </div>
         <div class="st-today-bar"><div id="stTodayFill" class="st-today-fill"></div></div>
@@ -688,7 +688,7 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
         <div class="dt-intro">
           <b>🏆 Luật Đấu trường:</b> Chọn 1 trong 3 gói — mỗi gói gồm <b>20 câu trắc nghiệm A/B/C/D</b> trong đúng <b>10 phút</b>.
           Có <b>2 ⭐ Ngôi sao hi vọng</b> đặt <b>TRƯỚC khi mở câu</b> (Đúng <b>×2</b>, Sai/hết giờ <b>−1</b>, không trừ âm quỹ cũ).
-          <b>Đúng từ 10/20 câu trở lên mới được cộng phút.</b> Dưới 10 câu đúng thì được 0 phút, nhưng vẫn xem được câu sai và lời giải. Câu bỏ trống tính là chưa đúng.
+          <b>Đúng từ 10/20 câu trở lên mới được cộng phút.</b> Dưới 10 câu đúng thì được 0 phút và chưa tính vào chuỗi ngày, nhưng vẫn xem được câu sai và lời giải. Câu bỏ trống tính là chưa đúng.
           Mọi câu đều có sẵn <b>📖 Bài học tham khảo miễn phí (0% giảm thưởng)</b>.
         </div>
         <div class="dt-goi-grid" id="dtLuoiGoi">
@@ -1697,8 +1697,8 @@ function capNhatNhacToiStreak() {
   }
   const msg = STREAK_DATA.thong_diep_nhac_toi || (
     STREAK_DATA.chuoi_hien_tai > 0
-      ? `Đã qua 20:00 rồi! Còn thiếu ${fmtThieuStreak(STREAK_DATA.giay_con_thieu)} thưởng học hoặc hoàn thành 1 trận Đấu trường để giữ chuỗi ${STREAK_DATA.chuoi_hien_tai} ngày hôm nay.`
-      : `Đã qua 20:00 rồi! Chỉ cần kiếm thêm ${fmtThieuStreak(STREAK_DATA.giay_con_thieu)} thưởng học hoặc hoàn thành 1 trận Đấu trường để thắp lại ngọn lửa hôm nay!`
+      ? `Đã qua 20:00 rồi! Còn thiếu ${fmtThieuStreak(STREAK_DATA.giay_con_thieu)} thưởng học hoặc hoàn thành 1 trận Đấu trường đủ 20 câu, đúng từ 10 câu để giữ chuỗi ${STREAK_DATA.chuoi_hien_tai} ngày hôm nay.`
+      : `Đã qua 20:00 rồi! Chỉ cần kiếm thêm ${fmtThieuStreak(STREAK_DATA.giay_con_thieu)} thưởng học hoặc hoàn thành 1 trận Đấu trường đủ 20 câu, đúng từ 10 câu để thắp lại ngọn lửa hôm nay!`
   );
   $('stNhacToiTxt').textContent = msg;
   box.classList.remove('an');
@@ -1812,10 +1812,10 @@ function capNhatStreakUI(st, suKien = null) {
   } else {
     todayBox.className = 'st-today';
     const thieuTxt = fmtThieuStreak(st.giay_con_thieu);
-    $('stTodayText').innerHTML = `Tiến độ thắp lửa hôm nay: <b>${fmtPhutDayDu(giayHoc)} / ${fmtPhutDayDu(nguong)}</b> (thiếu ${thieuTxt}) hoặc <b>1 trận Đấu trường</b>`;
+    $('stTodayText').innerHTML = `Tiến độ thắp lửa hôm nay: <b>${fmtPhutDayDu(giayHoc)} / ${fmtPhutDayDu(nguong)}</b> (thiếu ${thieuTxt}) hoặc <b>1 trận Đấu trường đủ 20 câu, đúng từ 10 câu</b>`;
     $('stMoTaChuoi').textContent = (st.chuoi_hien_tai || 0) > 0
-      ? `Hôm nay chưa thắp lửa — kiếm đủ 10 phút học hoặc xong 1 trận Đấu trường để nối dài chuỗi ${st.chuoi_hien_tai} ngày!`
-      : 'Kiếm ≥10 phút thưởng học (từ 4 chế độ) hoặc hoàn thành 1 trận Đấu trường để bắt đầu chuỗi mới!';
+      ? `Hôm nay chưa thắp lửa — kiếm đủ 10 phút học hoặc xong 1 trận Đấu trường đủ 20 câu, đúng từ 10 câu để nối dài chuỗi ${st.chuoi_hien_tai} ngày!`
+      : 'Kiếm ≥10 phút thưởng học (từ 4 chế độ) hoặc hoàn thành 1 trận Đấu trường đủ 20 câu, đúng từ 10 câu để bắt đầu chuỗi mới!';
   }
 
   // Lich 7 ngay trong tuan T2..CN
@@ -2892,7 +2892,7 @@ function veTongKetGoi(tk) {
   $('dtSumThuong').textContent = `+${fmtPhutDayDu(tk.giay_cong || 0)}`;
 
   const ghiChu = [];
-  if (tk.du_nua === false) ghiChu.push(`Con đúng ${tk.so_dung || 0} câu, cần đúng từ ${tk.so_dung_can} câu mới được cộng phút. Con xem lại các câu dưới đây rồi thử gói khác nhé!`);
+  if (tk.du_nua === false) ghiChu.push(`Con đúng ${tk.so_dung || 0} câu, cần đúng từ ${tk.so_dung_can} câu mới được cộng phút và tính vào chuỗi ngày. Con xem lại các câu dưới đây rồi thử gói khác nhé!`);
   if (tk.mat_sao_dang_mo) ghiChu.push('Câu đang mở có ⭐ Ngôi sao hi vọng chưa kịp trả lời nên đã bị trừ điểm sao.');
   if (tk.cham_tran) ghiChu.push(`Tổng điểm gói là +${fmtPhutDayDu(tk.diem_giay)}, đã kẹp theo trần thưởng ngày còn lại (+${fmtPhutDayDu(tk.giay_cong)}).`);
   const gEl = $('dtSumGhiChu');

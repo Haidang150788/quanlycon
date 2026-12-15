@@ -3,6 +3,7 @@
 // Moi phep tinh ngay/gio dung gio Viet Nam (UTC+7).
 
 import { ngayVN, phutTrongNgayVN } from './luat.js';
+import { soDungCanDuocThuong } from './dau_truong.js';
 
 export const NGUONG_THAP_LUA_GIAY = 600; // >= 10 phut (600s) thuong hoc tu 4 che do
 export const KHIEN_MAC_DINH = 1; // khoi tao tang san 1 Khien bang
@@ -255,13 +256,13 @@ export function dsHuyHieu(chuoi, kyLuc) {
   return ds;
 }
 
-// Kiem tra tran Dau truong co hoan thanh tron ven & hop le de thap lua khong (tranh bam nop rong / nop som / 0 dung).
+// Kiem tra tran Dau truong co hoan thanh tron ven & hop le de thap lua khong (lam du so cau va dung tu 50%, cung nguong voi thuong phut).
 export function dauTruongHoanThanhHopLe(info) {
   if (!info || typeof info !== 'object') return false;
   const tongCau = Math.trunc(Number(info.tong_cau) || 0);
   const daLam = Math.trunc(Number(info.so_cau_da_lam) || 0);
   const soDung = Math.trunc(Number(info.so_dung) || 0);
-  return info.ly_do_ket_thuc === 'hoan_thanh' && tongCau > 0 && daLam >= tongCau && soDung >= 1;
+  return info.ly_do_ket_thuc === 'hoan_thanh' && tongCau > 0 && daLam >= tongCau && soDung >= soDungCanDuocThuong(tongCau);
 }
 
 // Lazy reconcile idempotent theo gio VN (UTC+7):
@@ -663,9 +664,9 @@ export function tomTatStreak(stIn, nowMs, giayHocHomNayTk = 0) {
       const ghiChuKhien = st.khien_bang > 0
         ? ` (hiện có ${st.khien_bang}/${KHIEN_TOI_DA} Khiên băng dự phòng)`
         : ' (đã hết Khiên băng — sẽ đứt chuỗi nếu bỏ lỡ hôm nay!)';
-      thongDiepNhacToi = `Đã qua 20:00 rồi! Còn thiếu ${thieuTxt} thưởng học hoặc hoàn thành 1 trận Đấu trường để giữ chuỗi ${st.chuoi_hien_tai} ngày hôm nay${ghiChuKhien}.`;
+      thongDiepNhacToi = `Đã qua 20:00 rồi! Còn thiếu ${thieuTxt} thưởng học hoặc hoàn thành 1 trận Đấu trường đủ 20 câu, đúng từ 10 câu để giữ chuỗi ${st.chuoi_hien_tai} ngày hôm nay${ghiChuKhien}.`;
     } else {
-      thongDiepNhacToi = `Đã qua 20:00 rồi! Chỉ cần kiếm thêm ${thieuTxt} thưởng học hoặc hoàn thành 1 trận Đấu trường để thắp lại ngọn lửa hôm nay!`;
+      thongDiepNhacToi = `Đã qua 20:00 rồi! Chỉ cần kiếm thêm ${thieuTxt} thưởng học hoặc hoàn thành 1 trận Đấu trường đủ 20 câu, đúng từ 10 câu để thắp lại ngọn lửa hôm nay!`;
     }
   }
 

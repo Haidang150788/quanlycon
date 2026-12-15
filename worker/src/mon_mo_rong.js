@@ -154,7 +154,7 @@ export const TAI_LIEU_MO_RONG = {
       'Tài chính cá nhân: phân biệt Nhu cầu thiết yếu (Needs: ăn uống, học tập, đi lại, y tế) với Mong muốn (Wants: đồ chơi, trà sữa, skin game). Quy tắc ngân sách 50–30–20: 50% Nhu cầu, 30% Mong muốn, 20% Tiết kiệm/Dự phòng. Lãi đơn: Tiền lãi = Tiền gốc × lãi suất (%/năm) × số năm. Lãi kép: tiền lãi năm trước nhập vào gốc để sinh lãi năm sau. Lạm phát làm giá hàng hoá tăng nên cùng một số tiền sẽ mua được ít hàng hơn.',
       'An toàn mạng & Kỹ năng số: mật khẩu mạnh dài ≥ 12 ký tự (gồm chữ hoa, chữ thường, số, ký tự đặc biệt) và bật xác thực 2 bước (2FA). Nhận diện lừa đảo phishing: thúc giục gấp, hứa quà lớn, đường link giả mạo, yêu cầu mật khẩu hoặc mã OTP (TUYỆT ĐỐI không chia sẻ mã OTP cho bất kỳ ai). Kiểm chứng tin giả bằng cách xem nguồn gốc, tác giả và đối chiếu nhiều báo chính thống.',
       'Sức khoẻ tuổi dậy thì (12–14 tuổi): cần ngủ đủ 8–10 tiếng mỗi đêm để phát triển chiều cao và trí nhớ; hạn chế màn hình điện tử 30–60 phút trước khi ngủ. Khi đọc nhãn dinh dưỡng cần chú ý khẩu phần (serving size), lượng đường bổ sung và lượng muối (natri/sodium).',
-      'Sơ cứu cơ bản ĐÚNG khoa học:\n  • Bỏng nhiệt nhẹ: xả nước mát sạch chảy nhẹ lên vết bỏng 15–20 phút (KHÔNG chườm đá trực tiếp, KHÔNG bôi kem đánh răng hay nước mắm).\n  • Chảy máu cam: ngồi thẳng, hơi cúi đầu về phía trước, dùng ngón tay bóp nhẹ hai cánh mũi khoảng 10 phút và thở bằng miệng (KHÔNG ngửa đầu ra sau vì máu sẽ chảy xuống họng gây sặc/nôn).\n  • Hóc dị vật tắc đường thở nặng: thực hiện nghiệm pháp Heimlich (ép bụng hướng lên trên) và gọi cấp cứu 115 ngay.',
+      'Sơ cứu cơ bản ĐÚNG khoa học:\n  • Bỏng nhiệt nhẹ: xả nước mát sạch chảy nhẹ lên vết bỏng 15–20 phút (KHÔNG chườm đá trực tiếp, KHÔNG bôi kem đánh răng hay nước mắm).\n  • Chảy máu cam: ngồi thẳng, hơi cúi đầu về phía trước, dùng ngón tay bóp nhẹ hai cánh mũi khoảng 10 phút và thở bằng miệng (KHÔNG ngửa đầu ra sau vì máu sẽ chảy xuống họng gây sặc/nôn).\n  • Hóc dị vật tắc đường thở nặng (còn tỉnh nhưng không ho, không nói, không thở được): gọi người giúp và gọi 115 ngay; vỗ lưng 5 cái giữa hai bả vai, nếu chưa ra thì ép bụng 5 cái (Heimlich: ép vào trong và hướng lên trên), lặp lại đến khi dị vật ra. Trẻ dưới 1 tuổi làm cách khác, KHÔNG ép bụng.',
       'An toàn giao thông & Tư duy phản biện: đội mũ bảo hiểm đạt chuẩn có cài quai chắc chắn khi ngồi xe máy/xe đạp điện; phân biệt rõ Sự thật (fact — có số liệu, kiểm chứng được) với Ý kiến cá nhân (opinion — cảm nhận chủ quan).',
       'Kiến thức nâng cao Tài chính, Dinh dưỡng & An toàn số:\n  • Giảm giá kép: giảm 20% rồi giảm tiếp 10% trên giá đã giảm chỉ bằng giảm 28% (vì 0,8 × 0,9 = 0,72), ít hơn giảm thẳng 30%. Lãi kép sau n năm: Tổng = Gốc × (1 + r)^n.\n  • Tính năng lượng thực phẩm (quy tắc 4–4–9): 1 g chất đạm (protein) = 4 kcal; 1 g chất bột đường (carbohydrate) = 4 kcal; 1 g chất béo (fat) = 9 kcal. Luôn nhân với số khẩu phần trong cả gói!\n  • Tư duy phản biện & Lừa đảo tinh vi: tránh ngụy biện số đông ("ai cũng làm thì chắc đúng") và nhầm tương quan thành nhân quả. Ổ khoá HTTPS chỉ mã hoá đường truyền — kẻ lừa đảo vẫn tạo được tên miền giả có HTTPS, nên phải kiểm tra chính xác tên miền gốc và gọi xác minh qua kênh khác khi gặp yêu cầu chuyển tiền/mượn tiền gấp (kể cả khi có giọng nói/video nghi giả mạo AI deepfake).',
     ],
@@ -2241,16 +2241,16 @@ export const MAU_MO_RONG = {
     ),
     tn(
       'xh_hoc_di_vat_heimlich_nc', 'nang_cao',
-      'Một người đang ăn bỗng ôm chặt cổ, mặt tím tái, KHÔNG nói được và KHÔNG ho ra tiếng (dấu hiệu tắc nghẽn đường thở hoàn toàn do hóc dị vật). Hành động cấp cứu khẩn cấp nào là ĐÚNG?',
+      'Một bạn đang ăn bỗng ôm chặt cổ, mặt tím tái, còn tỉnh nhưng KHÔNG ho, KHÔNG nói và KHÔNG thở được (dấu hiệu dị vật làm tắc đường thở). Cách sơ cứu nào là ĐÚNG?',
       [
-        'Gọi 115 và ép bụng kiểu Heimlich: đứng phía sau, vòng tay ép mạnh vào trong và hướng lên trên',
-        'Gọi 115 và cho người đó uống từng ngụm nước nhỏ để dị vật trôi xuống trong lúc chờ xe cấp cứu',
-        'Đỡ người đó nằm ngửa, kê gối dưới đầu và chờ dị vật tự trôi xuống, chưa cần gọi cấp cứu ngay',
+        'Gọi người giúp và gọi 115; vỗ lưng 5 cái giữa hai bả vai, rồi ép bụng 5 cái, lặp lại',
+        'Gọi người giúp và gọi 115; cho bạn uống từng ngụm nước nhỏ để dị vật trôi xuống bụng',
+        'Đỡ bạn nằm ngửa, kê gối dưới đầu và chờ dị vật tự trôi xuống, chưa cần gọi 115 ngay',
         'Dùng ngón tay móc sâu vào họng để lấy dị vật ra, kể cả khi không nhìn thấy dị vật nằm ở đâu',
       ], 0,
       'Khi đường thở bị tắc hoàn toàn, người bị nạn có thể nguy hiểm tính mạng chỉ sau vài phút — cần tạo áp lực từ phổi đẩy dị vật ra ngoài.',
       'Xem mục Sơ cứu cơ bản trong Bài học tham khảo về hóc dị vật.',
-      'Với người lớn/trẻ lớn bị tắc nghẽn đường thở hoàn toàn (không nói/ho được), phải gọi 115 ngay và làm nghiệm pháp Heimlich (ép bụng hướng lên trên) để đẩy dị vật ra; tuyệt đối không ép uống nước hay nuốt cơm.'
+      'Người còn tỉnh mà không ho, không nói, không thở được: gọi người giúp và gọi 115 ngay. Cho người đó cúi về phía trước, vỗ lưng 5 cái giữa hai bả vai. Chưa ra thì đứng phía sau ép bụng 5 cái (Heimlich), ép vào trong và hướng lên trên. Lặp lại vỗ lưng và ép bụng đến khi dị vật ra. Không cho uống nước, không móc họng khi không nhìn thấy dị vật.'
     ),
 
     // THU THACH (5: 3 bo sinh so dong nhieu buoc + 2 trac nghiem nguy bien & lua dao tinh vi)
