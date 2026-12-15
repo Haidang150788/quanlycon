@@ -7,6 +7,7 @@
 
 import { locCauGanDay } from './chon_cau.js';
 import { taoRng } from './toan7.js';
+import { CAU_LICH_SU } from './cau_lich_su.js';
 
 export const CHUYEN_DE_MO_RONG = [
   {
@@ -81,11 +82,20 @@ export const TAI_LIEU_MO_RONG = {
     diem_chinh: [
       'Ngô Quyền (938): dùng trận địa cọc gỗ bịt sắt nhọn lợi dụng thuỷ triều trên sông Bạch Đằng đánh tan quân Nam Hán, chấm dứt hơn 1.000 năm Bắc thuộc, mở ra kỷ nguyên độc lập tự chủ.',
       'Nhà Lý (1009–1225): năm 1010, Lý Công Uẩn (Lý Thái Tổ) ban Chiếu dời đô từ Hoa Lư (vùng núi chật hẹp) ra thành Đại La và đổi tên thành Thăng Long (trung tâm đồng bằng rộng lớn, giao thông thuận lợi). Lý Thường Kiệt xây phòng tuyến sông Như Nguyệt chống Tống (1075–1077), gắn với bài thơ thần "Nam quốc sơn hà".',
-      'Nhà Trần (1225–1400): 3 lần đại thắng quân xâm lược Mông – Nguyên (1258, 1285, 1288). Năm 1285 họp Hội nghị Diên Hồng hỏi ý các bô lão (đồng thanh hô "Đánh!"). Trần Hưng Đạo viết Hịch tướng sĩ, áp dụng kế "vườn không nhà trống", và năm 1288 chỉ huy trận Bạch Đằng đánh tan đoàn thuyền lương và thuỷ quân Nguyên.',
+      'Nhà Trần (1225–1400; Lý Chiêu Hoàng nhường ngôi tháng 12 âm lịch năm 1225, tính theo dương lịch là đầu năm 1226 nên sách giáo khoa ghi 1226): 3 lần đại thắng quân xâm lược Mông – Nguyên (1258, 1285, 1288). Năm 1285 họp Hội nghị Diên Hồng hỏi ý các bô lão (đồng thanh hô "Đánh!"). Trần Hưng Đạo viết Hịch tướng sĩ, áp dụng kế "vườn không nhà trống", và năm 1288 chỉ huy trận Bạch Đằng đánh tan đoàn thuyền lương và thuỷ quân Nguyên.',
       'Nhà Hồ (1400–1407): Hồ Quý Ly lập nhà Hồ, đặt quốc hiệu Đại Ngu, thực hiện nhiều cải cách táo bạo (phát hành tiền giấy Thông bảo hội sao, hạn điền, hạn nô, đề cao chữ Nôm), nhưng chưa tạo được sự đồng lòng của toàn dân nên thất bại khi quân Minh xâm lược.',
       'Nhà Lê sơ (1428–1527): Lê Lợi lãnh đạo Khởi nghĩa Lam Sơn (1418–1427) đánh đuổi quân Minh; Nguyễn Trãi viết "Bình Ngô đại cáo" tuyên bố nền độc lập. Thời vua Lê Thánh Tông ban hành Bộ luật Hồng Đức (Quốc triều hình luật) — bộ luật tiến bộ có điều khoản bảo vệ quyền lợi phụ nữ và toàn vẹn lãnh thổ.',
       'Các mốc hiện đại trọng đại: Cách mạng Tháng Tám & Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập khai sinh nước Việt Nam Dân chủ Cộng hoà (2/9/1945); Chiến thắng Điện Biên Phủ "lừng lẫy năm châu, chấn động địa cầu" kết thúc kháng chiến chống Pháp (7/5/1954); Chiến dịch Hồ Chí Minh giải phóng miền Nam, thống nhất đất nước (30/4/1975).',
       'Chiến lược & Quy tắc đổi thế kỷ: Lý Thường Kiệt áp dụng chiến lược "Tiên phát chế nhân" (chủ động tiến công trước vào căn cứ hậu cần quân Tống năm 1075 rồi rút về phòng thủ sông Như Nguyệt); nhà Trần áp dụng "vườn không nhà trống", rút khỏi kinh thành bảo toàn lực lượng rồi phản công quyết định. Thời nhà Hồ, Hồ Nguyên Trừng từng nói "Tôi không sợ đánh, chỉ sợ lòng dân không theo" phản ánh nguyên nhân mất nước năm 1407. Quy tắc tính thế kỷ: năm không chia hết cho 100 thì thế kỷ = phần nguyên(năm/100) + 1 (vd 1010 → thế kỷ XI / 11; 1288 → thế kỷ XIII / 13).',
+      'Buổi đầu độc lập (905–1009): Khúc Thừa Dụ giành quyền tự chủ (905) nhưng vẫn mang danh Tiết độ sứ, một chức quan của nhà Đường. Năm 939 Ngô Quyền bỏ chức đó, xưng vương, đóng đô ở Cổ Loa. Ông mất năm 944, triều đình yếu dần, nhà Ngô sụp đổ năm 965, các hào trưởng chiếm giữ từng vùng (12 sứ quân). Đinh Bộ Lĩnh dẹp yên cuối năm 967, lên ngôi năm 968, đặt tên nước Đại Cồ Việt, đóng đô ở Hoa Lư, đúc tiền riêng. Năm 979 Đinh Tiên Hoàng bị giết, vua mới 6 tuổi, quân Tống sắp sang nên Lê Hoàn được tôn làm vua (980) và đánh thắng năm 981.',
+      'Nhà Lý xây dựng đất nước: ban hành Hình thư (1042), bộ luật thành văn đầu tiên; đổi tên nước là Đại Việt (1054); dựng Văn Miếu thờ Khổng Tử (1070), mở khoa thi đầu tiên (1075), lập Quốc Tử Giám (1076). Vua cày tịch điền để khuyến khích nghề nông, phạt nặng việc giết trâu bò vì đó là sức kéo. "Ngụ binh ư nông": lính thay phiên nhau về cày ruộng, có giặc thì gọi đủ quân. Gả công chúa cho tù trưởng miền núi để giữ yên biên giới. Phật giáo rất thịnh, nhà sư Vạn Hạnh góp phần đưa Lý Công Uẩn lên ngôi.',
+      'Kháng chiến chống Tống (1075–1077): Lý Thường Kiệt đánh phá kho lương ở Ung Châu để tự vệ rồi rút ngay về nước. Ông lập phòng tuyến ở bờ nam sông Như Nguyệt, nơi sông chắn ngang đường bộ từ phía bắc về Thăng Long; thuỷ quân Tống bị chặn ở vùng biển Đông Bắc nên không giúp được quân bộ vượt sông. Khi giặc kiệt sức, ông chủ động giảng hoà để bớt đổ máu và giữ quan hệ yên ổn.',
+      'Nhà Trần xây dựng đất nước: nhà Lý suy yếu, Lý Chiêu Hoàng nhường ngôi cho chồng là Trần Cảnh. Vua sớm nhường ngôi cho con, làm Thái thượng hoàng để chỉ bảo. Đặt Hà đê sứ coi việc đắp đê; năm 1266 cho vương hầu chiêu tập dân nghèo khai hoang, lập điền trang. Lê Văn Hưu soạn "Đại Việt sử ký" (1272), Trần Nhân Tông lập Thiền phái Trúc Lâm. Cuối thế kỷ XIV, vua quan ăn chơi, mất mùa, ruộng đất dồn vào tay quý tộc, nông dân nổi dậy nhiều nơi.',
+      'Ba lần chống Mông – Nguyên: năm 1258 thắng ở Đông Bộ Đầu; Mông Cổ còn bận đánh Nam Tống đến năm 1279 nên năm 1285 mới đánh lần hai. Hội nghị Bình Than bàn kế với vương hầu, quan tướng; Hội nghị Diên Hồng hỏi ý bô lão; "Hịch tướng sĩ" thúc giục tướng sĩ luyện tập. Lần ba, Trần Khánh Dư đánh tan thuyền lương ở Vân Đồn, rồi quân ta thắng lớn ở Bạch Đằng (1288). Trần Quốc Tuấn gạt thù nhà, đoàn kết với Trần Quang Khải, và dặn vua "khoan thư sức dân". Thắng lợi còn chặn quân Nguyên tiến xuống Đông Nam Á.',
+      'Hồ Quý Ly và khởi nghĩa Lam Sơn: Hồ Quý Ly phát hành tiền giấy (1396), dời đô vào Tây Đô ở Thanh Hoá và đặt phép hạn điền (1397) để giảm thế lực quý tộc nhà Trần. Lê Lợi cùng 18 người thề ở Lũng Nhai (1416), xưng Bình Định Vương và khởi nghĩa (1418), tạm hoà với quân Minh để củng cố lực lượng (1423), theo kế Nguyễn Chích vào Nghệ An (1424), thắng ở Tốt Động – Chúc Động (1426). Năm 1427 nghĩa quân vây thành Đông Quan, diệt viện binh Liễu Thăng ở Chi Lăng – Xương Giang, Mộc Thạnh bỏ chạy; Hội thề Đông Quan kết thúc chiến tranh, quân Minh được cấp thuyền, ngựa, lương ăn để về nước.',
+      'Nhà Lê sơ (1428–1527): phép quân điền định kỳ chia ruộng công làng xã cho dân cày. Nho giáo giữ địa vị cao nhất, Phật giáo và Đạo giáo bị hạn chế. Dựng bia tiến sĩ để tôn vinh người tài; cả thời kỳ có 989 tiến sĩ, riêng đời Lê Thánh Tông 501 người. Lê Thánh Tông bỏ chức Tể tướng để trực tiếp nắm sáu bộ, mỗi đạo có ba ti (Đô ti, Thừa ti, Hiến ti), lập hội Tao đàn. Lương Thế Vinh viết "Đại thành toán pháp", Ngô Sĩ Liên soạn "Đại Việt sử ký toàn thư" (1479). Thơ chữ Nôm phát triển, gốm Chu Đậu được chở bán xa bằng đường biển.',
+      'Chăm-pa và Nam Bộ: vương triều Vi-giay-a (từ 988) đóng đô ở vùng Bình Định, thịnh đạt nhất từ năm 1220 đến năm 1353, sau khi thoát khỏi sự chiếm đóng của Chân Lạp. Người Chăm trồng lúa, đi biển, buôn bán qua các cảng Đại Chiêm, Thị Nại và xây đền tháp bằng gạch. Vùng Nam Bộ từ thế kỷ X đến đầu thế kỷ XIV trên danh nghĩa thuộc Chân Lạp, nhưng dân cư thưa và khó quản lí.',
+      'Cách đọc sử: phân biệt sự kiện (tra cứu được đúng sai) với ý kiến đánh giá (khen, chê, so sánh). Sách viết sau sự kiện nhiều năm vẫn quý nhưng nên đối chiếu với nguồn khác và hiện vật khảo cổ. Chỉ kết luận trong phạm vi bằng chứng cho phép, và kiểm tra xem việc nào xảy ra trước, việc nào xảy ra sau.',
     ],
     vi_du: 'Ví dụ cách tư duy sử học: Khi hỏi về nguyên nhân thắng lợi của nhà Trần trước quân Mông – Nguyên, hãy liên kết 3 yếu tố: sự đoàn kết vua–tôi–nhân dân (Hội nghị Diên Hồng), chiến lược rút lui bảo toàn lực lượng ("vườn không nhà trống"), và tận dụng địa hình sông nước (trận Bạch Đằng 1288).',
   },
@@ -100,6 +110,15 @@ export const TAI_LIEU_MO_RONG = {
       'Hệ quả của phát kiến địa lý có hai mặt: thúc đẩy giao lưu kinh tế–văn hoá toàn cầu và thương mại thế giới, đồng thời mở đầu thời kỳ xâm lược thuộc địa và buôn bán nô lệ châu Phi.',
       'Cách mạng công nghiệp (cuối thế kỷ XVIII): khởi phát đầu tiên ở nước Anh (nhờ hội tụ đồng thời cách mạng tư sản sớm, tích luỹ tư bản từ thương mại, nguồn nhân công tự do từ phong trào rào đất và tài nguyên than đá – quặng sắt phong phú). Dấu mốc quyết định là James Watt hoàn thiện máy hơi nước (1784), chuyển từ lao động thủ công sang sản xuất bằng máy móc trong nhà máy, thúc đẩy đường sắt và đô thị hoá.',
       'Trao đổi Columbus & Quy tắc đổi thế kỷ: Phát kiến địa lý tạo ra "Trao đổi Columbus" đưa cây trồng mới (khoai tây, ngô, cà chua) từ châu Mỹ sang Cựu Thế giới giúp tăng lương thực toàn cầu, nhưng cũng kéo theo dịch bệnh, sự suy vong của các nền văn minh bản địa châu Mỹ và nạn buôn bán nô lệ Đại Tây Dương. Đổi năm sang thế kỷ: 1492 → thế kỷ 15; 1522 → thế kỷ 16; 1784 → thế kỷ 18.',
+      'Phong kiến Tây Âu: năm 476 đế quốc Tây La Mã sụp đổ, người Giéc-man lập các vương quốc mới. Lãnh chúa có ruộng đất, quân đội, toà án, luật lệ riêng nên vua khó can thiệp (phân quyền). Nông nô nhận đất của lãnh chúa, phải làm không công, nộp tô và nhiều khoản khác, nhưng có gia đình và công cụ riêng. Lãnh địa tự cấp, tự túc, chỉ mua từ ngoài vài thứ như muối, sắt.',
+      'Thành thị trung đại: thợ thủ công rời lãnh địa, đến nơi đông người qua lại để mở xưởng và bán hàng. Cư dân chủ yếu là thợ thủ công và thương nhân, lập phường hội, thương hội để giữ nghề và bảo vệ nhau. Ở nhiều nơi, nông nô sống trong thành thị đủ một năm một ngày thì được tự do. Thành thị phá vỡ kinh tế khép kín, ủng hộ vua thống nhất đất nước và là nơi các trường đại học ra đời. Giữa thế kỷ XIV, dịch hạch làm thiếu người lao động, chế độ nông nô càng suy yếu.',
+      'Sau phát kiến địa lí: Bồ Đào Nha và Tây Ban Nha đi đầu. Columbus tưởng đã tới Ấn Độ nên gọi cư dân châu Mỹ là "Indians", dù họ đã sống ở đó hàng nghìn năm. Magellan mất dọc đường (1521), chỉ 18 người về cùng tàu Victoria. Các cảng bên Đại Tây Dương vươn lên thay Địa Trung Hải; năm 1511 Bồ Đào Nha chiếm Ma-lắc-ca. Vốn từ buôn bán, thuộc địa và nhân công là nông dân mất đất làm nảy sinh chủ nghĩa tư bản: chủ xưởng bỏ vốn (tư sản), thợ làm thuê (vô sản).',
+      'Phục hưng và Cải cách tôn giáo: Phục hưng bắt đầu ở Ý vì nơi đây có thành thị giàu sớm và nhiều di sản La Mã; phong trào học tinh hoa cổ đại để tạo nền văn hoá mới của giai cấp tư sản. Năm 1517 Martin Luther viết 95 luận đề phản đối bán thẻ miễn tội, cho rằng con người được cứu rỗi nhờ đức tin. Nhờ máy in, tư tưởng của ông lan nhanh hơn nhiều so với Jan Hus năm 1415. Đạo Tin Lành bớt lễ nghi tốn kém, hợp với người làm ăn buôn bán.',
+      'Trung Quốc: nhà Đường (618–907) có kinh đô Trường An sầm uất, chọn quan qua khoa thi, có Lý Bạch, Đỗ Phủ, nhà sư Huyền Trang; loạn An Lộc Sơn (755) nổ ra vì tướng biên giới nắm quá nhiều quyền. Nhà Tống (960–1279) có tiền giấy và chữ rời bằng đất sét của Tất Thăng (khoảng 1040). Hốt Tất Liệt lập nhà Nguyên (1271), phân biệt đối xử với người Hán nên bị khởi nghĩa lật đổ. Nhà Minh (từ 1368) xây Tử Cấm Thành, cử Trịnh Hoà đi biển (1405–1433) chủ yếu để thể hiện uy thế.',
+      'Ấn Độ: vương triều Gúp-ta (thế kỷ IV–VI) do người Ấn lập, là thời kỳ hoàng kim về kinh tế, văn học, khoa học; Ka-li-đa-sa viết kịch "Sơ-kun-tơ-la". Vương triều Hồi giáo Đê-li (1206–1526) do người Hồi giáo từ ngoài vào lập, phân biệt đối xử với người theo Hin-đu nên mâu thuẫn tăng cao. Năm 1526 vương triều Mô-gôn thay thế Đê-li.',
+      'Đông Nam Á: thương nhân và nhà tu hành đưa tôn giáo, chữ viết Ấn Độ tới; người bản địa tiếp thu có sáng tạo (chữ Khơ-me, chữ Thái, chữ Lào; người Việt tạo chữ Nôm từ chữ Hán). Thuyền buôn chờ gió mùa ở các cảng, Ma-lắc-ca giàu nhờ nằm bên eo biển, đạo Hồi theo thương nhân vào vùng đảo. Thế kỷ XIII người Thái dời xuống phía nam khi quân Mông – Nguyên tấn công. Các mốc: Su-khô-thay của người Thái (1238), Mô-giô-pa-hít ở In-đô-nê-xi-a (1293), A-út-thay-a (1351).',
+      'Cam-pu-chia và Lào: thời Ăng-co (từ năm 802), người Khơ-me đào hồ Ba-ray trữ nước cho mùa khô, xây Ăng-co Vát (thế kỷ XII) ban đầu thờ thần Vi-snu, sau thờ Phật. Thế kỷ XV kinh đô dời về phía nam Biển Hồ để tránh người Thái và tiện buôn bán. Pha Ngừm thống nhất các mường Lào (1353), đặt tên nước là Lan Xang nghĩa là "Triệu Voi"; nước này giữ hoà hiếu với láng giềng nhưng kiên quyết chống xâm lược.',
+      'Cách đọc sử: hỏi ai viết, viết khi nào, có chứng kiến không. Ví dụ Chu Đạt Quan ở Ăng-co gần một năm (1296–1297) nên ghi chép rất quý, nhưng đó là góc nhìn của người nước ngoài. Với mỗi đồ vật, món ăn, phát minh trong chuyện kể, hãy kiểm tra xem thời đó đã có chưa: cà chua, khoai tây, ngô chỉ tới châu Âu sau năm 1492.',
     ],
     vi_du: 'Ví dụ cách liên kết nhân – quả: Phát minh máy in chữ rời của Gutenberg (khoảng giữa thế kỷ XV) đã hạ mạnh giá thành sách, nhờ đó tư tưởng khoa học và nghệ thuật thời Phục hưng lan rộng khắp châu Âu thay vì chỉ nằm trong tay một nhóm nhỏ.',
   },
@@ -222,6 +241,10 @@ function tn(id, do_kho, de_bai, lua_chon_goc, dap_an_goc, goi_y_1, goi_y_2, loi_
   };
 }
 
+// Cau trong cau_lich_su.js: phuong an dau tien la dap an dung, tn() xao vi tri khi ra de.
+const tuCauLichSu = ([id, do_kho, de_bai, lua_chon, goi_y_1, goi_y_2, loi_giai]) =>
+  tn(id, do_kho, de_bai, lua_chon, 0, goi_y_1, goi_y_2, loi_giai);
+
 // Helper tao mau cau hoi tu dien (moc nam / so co dinh)
 function nhapCoDinh(id, do_kho, de_bai, dap_an, dap_an_hien_thi, kieu_dap_an, don_vi, goi_y_1, goi_y_2, loi_giai) {
   return {
@@ -246,7 +269,7 @@ function nhapCoDinh(id, do_kho, de_bai, dap_an, dap_an_hien_thi, kieu_dap_an, do
 
 // ---------- NGAN HANG CAU HOI & BO SINH DONG (6 chuyen de x 3 bac do kho) ----------
 export const MAU_MO_RONG = {
-  // ==================== 1. LICH SU VIET NAM (16 mau) ====================
+  // ==================== 1. LICH SU VIET NAM ====================
   ls_viet_nam: [
     // CO BAN (6)
     nhapCoDinh(
@@ -437,13 +460,13 @@ export const MAU_MO_RONG = {
       id: 'lsvn_tt_khoang_cach_moc_lich_su', do_kho: 'thu_thach', kieu: 'nhap',
       sinh(rng) {
         const bo = chon(rng, [
-          { sk1: 'chiến thắng Bạch Đằng của Ngô Quyền', n1: 938, sk2: 'khi Lý Công Uẩn ban Chiếu dời đô về Thăng Long', n2: 1010 },
+          { sk1: 'chiến thắng Bạch Đằng của Ngô Quyền', n1: 938, sk2: 'khi Lý Công Uẩn ban Chiếu dời đô về Đại La (Thăng Long)', n2: 1010 },
           { sk1: 'chiến thắng Bạch Đằng của Ngô Quyền', n1: 938, sk2: 'chiến thắng Bạch Đằng của Trần Hưng Đạo đánh quân Nguyên', n2: 1288 },
-          { sk1: 'khi Lý Công Uẩn ban Chiếu dời đô về Thăng Long', n1: 1010, sk2: 'chiến thắng Bạch Đằng thời nhà Trần', n2: 1288 },
-          { sk1: 'khi nhà Lý thành lập', n1: 1009, sk2: 'khi nhà Trần được thành lập', n2: 1225 },
+          { sk1: 'khi Lý Công Uẩn ban Chiếu dời đô về Đại La (Thăng Long)', n1: 1010, sk2: 'chiến thắng Bạch Đằng thời nhà Trần', n2: 1288 },
+          { sk1: 'khi nhà Lý thành lập (năm 1009)', n1: 1009, sk2: 'khi nhà Trần được thành lập (Lý Chiêu Hoàng nhường ngôi, lấy mốc năm 1225)', n2: 1225 },
           { sk1: 'khi Khởi nghĩa Lam Sơn bùng nổ', n1: 1418, sk2: 'khi Lê Lợi lên ngôi lập nhà Lê sơ', n2: 1428 },
-          { sk1: 'ngày Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập', n1: 1945, sk2: 'ngày Giải phóng miền Nam, thống nhất đất nước', n2: 1975 },
-          { sk1: 'chiến thắng lịch sử Điện Biên Phủ', n1: 1954, sk2: 'ngày Giải phóng miền Nam, thống nhất đất nước', n2: 1975 },
+          { sk1: 'năm Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập', n1: 1945, sk2: 'năm Giải phóng miền Nam, thống nhất đất nước', n2: 1975 },
+          { sk1: 'chiến thắng lịch sử Điện Biên Phủ', n1: 1954, sk2: 'năm Giải phóng miền Nam, thống nhất đất nước', n2: 1975 },
         ]);
         const hieu = bo.n2 - bo.n1;
         return {
@@ -461,14 +484,14 @@ export const MAU_MO_RONG = {
       sinh(rng) {
         if (rng() < 0.55) {
           const td = chon(rng, [
-            { ten: 'nhà Lý', tu: 1009, den: 1225 },
-            { ten: 'nhà Trần', tu: 1225, den: 1400 },
+            { ten: 'nhà Lý', tu: 1009, den: 1225, moc: ' (lấy mốc Lý Chiêu Hoàng nhường ngôi năm 1225)' },
+            { ten: 'nhà Trần', tu: 1225, den: 1400, moc: ' (lấy mốc Lý Chiêu Hoàng nhường ngôi năm 1225)' },
             { ten: 'nhà Lê sơ', tu: 1428, den: 1527 },
           ]);
           const soNam = td.den - td.tu;
           return {
             kieu: 'nhap',
-            de_bai: `Dựa trên mốc thành lập và kết thúc của ${td.ten} trong lịch sử Việt Nam, triều đại ${td.ten} đã tồn tại trong bao nhiêu năm?`,
+            de_bai: `Dựa trên mốc thành lập và kết thúc của ${td.ten} trong lịch sử Việt Nam, triều đại ${td.ten} đã tồn tại trong bao nhiêu năm${td.moc || ''}?`,
             dap_an: String(soNam), dap_an_hien_thi: `${soNam} năm`, kieu_dap_an: 'so', don_vi: 'năm',
             goi_y_1: `Tra cứu năm thành lập và năm kết thúc của ${td.ten} trong Bài học tham khảo, rồi tính hiệu hai mốc năm.`,
             goi_y_2: `${td.ten} trị vì từ năm ${td.tu} đến năm ${td.den}. Lấy ${td.den} − ${td.tu}.`,
@@ -506,7 +529,7 @@ export const MAU_MO_RONG = {
     ),
     tn(
       'lsvn_tt_nha_ho_that_bai_tn', 'thu_thach',
-      'Hồ Quý Ly xây dựng thành Tây Đô kiên cố, chế tạo súng thần cơ và tiến hành nhiều cải cách lớn (tiền giấy, hạn điền, chữ Nôm), nhưng nhà Hồ vẫn thất bại nhanh chóng trước quân Minh (1406–1407). Câu nói của Hồ Nguyên Trừng "Tôi không sợ đánh, chỉ sợ lòng dân không theo" chỉ ra nguyên nhân cốt lõi nào?',
+      'Hồ Quý Ly xây dựng thành Tây Đô kiên cố, chế tạo súng thần cơ và tiến hành nhiều cải cách lớn (tiền giấy, hạn điền, chữ Nôm), nhưng nhà Hồ vẫn thất bại nhanh chóng trước quân Minh (1406–1407). Câu nói của Hồ Nguyên Trừng "Thần không sợ đánh, chỉ sợ lòng dân không theo" chỉ ra nguyên nhân cốt lõi nào?',
       [
         'Súng thần cơ và thành Tây Đô thua xa vũ khí của quân Minh, nên quân sĩ không còn cách nào giữ được thành',
         'Nhà Hồ bỏ hết các cải cách ngay khi lên ngôi, nên nông dân và quý tộc đều thất vọng, không muốn ra trận',
@@ -519,7 +542,7 @@ export const MAU_MO_RONG = {
     ),
     tn(
       'lsvn_tt_luat_hong_duc_tn', 'thu_thach',
-      'Vì sao Bộ luật Hồng Đức (Quốc triều hình luật) thời vua Lê Thánh Tông được đánh giá là bộ luật tiến bộ bậc nhất trong lịch sử phong kiến Việt Nam và khu vực đương thời?',
+      'Vì sao Bộ luật Hồng Đức (Quốc triều hình luật) thời vua Lê Thánh Tông được đánh giá là bộ luật tiến bộ bậc nhất trong lịch sử phong kiến Việt Nam?',
       [
         'Vì luật bảo vệ quyền thừa kế của phụ nữ, bảo vệ nghề nông và phạt nặng việc xâm phạm lãnh thổ',
         'Vì luật xoá bỏ sự phân biệt giữa vua quan và dân thường, mọi người cùng bầu người đứng đầu đất nước',
@@ -530,9 +553,12 @@ export const MAU_MO_RONG = {
       'Xem mục Nhà Lê sơ trong Bài học tham khảo về các nội dung đặc sắc của Bộ luật Hồng Đức.',
       'Bộ luật Hồng Đức vẫn là luật của nhà nước phong kiến nhưng nổi bật vượt thời đại ở tinh thần dân tộc (bảo vệ chặt cương vực lãnh thổ), bảo vệ nông nghiệp và đặc biệt bảo vệ quyền lợi hợp pháp của phụ nữ và người yếu thế.'
     ),
+
+    // CAU BO SUNG theo chuong trinh lop 7 (cau_lich_su.js)
+    ...CAU_LICH_SU.ls_viet_nam.map(tuCauLichSu),
   ],
 
-  // ==================== 2. LICH SU THE GIOI (15 mau) ====================
+  // ==================== 2. LICH SU THE GIOI ====================
   ls_the_gioi: [
     // CO BAN (5)
     nhapCoDinh(
@@ -545,14 +571,14 @@ export const MAU_MO_RONG = {
     ),
     tn(
       'lstg_que_huong_phuc_hung_cb', 'co_ban',
-      'Phong trào Văn hoá Phục hưng (thế kỷ XIV–XVII) khởi phát đầu tiên ở quốc gia nào thuộc châu Âu?',
+      'Phong trào Văn hoá Phục hưng (thế kỷ XIV–XVII) khởi phát đầu tiên ở vùng đất nay thuộc nước nào của châu Âu?',
       [
         'Đức (Germany)',
         'Ý (Italy)',
         'Anh (England)',
         'Pháp (France)',
       ], 1,
-      'Quốc gia này là nơi có các thành phố thương mại giàu có như Florence, Venice và từng là trung tâm đế chế La Mã cổ đại.',
+      'Nơi này có các thành phố thương mại giàu có như Florence, Venice và từng là trung tâm đế chế La Mã cổ đại.',
       'Đây là quê hương của Leonardo da Vinci, Michelangelo và Galileo Galilei.',
       'Phong trào Văn hoá Phục hưng bắt đầu từ bán đảo Ý (Italy) — nơi kinh tế thành thị phát triển sớm và lưu giữ nhiều di sản văn hoá Hy Lạp – La Mã cổ đại.'
     ),
@@ -563,7 +589,7 @@ export const MAU_MO_RONG = {
         'Máy hơi nước, la bàn, kính hiển vi và thuốc súng',
         'Kỹ thuật làm giấy, đồng hồ quả lắc, la bàn, kính lúp',
         'Kỹ thuật làm giấy, in ấn, la bàn và thuốc súng',
-        'Kính thiên văn, kỹ thuật in ấn, thuốc súng',
+        'Kính thiên văn, kỹ thuật in ấn, la bàn, thuốc súng',
       ], 2,
       'Các phát minh này ra đời từ thời cổ – trung đại và góp phần quan trọng vào lưu trữ tri thức và hàng hải.',
       'Hãy đối chiếu mục Văn minh phương Đông trong Bài học tham khảo — loại nhóm nào có lẫn phát minh ra đời ở châu Âu (máy hơi nước, kính thiên văn, đồng hồ quả lắc).',
@@ -571,7 +597,7 @@ export const MAU_MO_RONG = {
     ),
     tn(
       'lstg_james_watt_cb', 'co_ban',
-      'Phát minh mang tính bước ngoặt của James Watt năm 1784 trong cuộc Cách mạng công nghiệp ở nước Anh là gì?',
+      'Năm 1784, James Watt hoàn thiện loại máy nào, tạo bước ngoặt cho cuộc Cách mạng công nghiệp ở nước Anh?',
       [
         'Máy phát điện',
         'Bóng đèn điện',
@@ -579,12 +605,12 @@ export const MAU_MO_RONG = {
         'Máy hơi nước',
       ], 3,
       'Thiết bị này dùng sức nóng đun sôi nước tạo áp suất hơi để vận hành máy móc trong nhà máy, tàu thuỷ và đầu máy xe lửa.',
-      'Tên phát minh gắn liền với nguồn năng lượng từ hơi nước sôi.',
+      'Tên loại máy này gắn liền với nguồn năng lượng từ hơi nước sôi.',
       'James Watt hoàn thiện máy hơi nước (1784), giúp nhà máy không còn phụ thuộc vào sức nước gần sông suối, mở ra kỷ nguyên sản xuất cơ khí hiện đại.'
     ),
     tn(
       'lstg_gutenberg_may_in_cb', 'co_ban',
-      'Johannes Gutenberg (người Đức) nổi tiếng trong lịch sử thế giới nhờ phát minh nào vào giữa thế kỷ XV?',
+      'Johannes Gutenberg (người Đức) nổi tiếng nhờ đã đưa phát minh nào vào sử dụng ở châu Âu vào giữa thế kỷ XV?',
       [
         'Máy in chữ rời bằng kim loại',
         'Kính thiên văn để ngắm các vì sao',
@@ -628,8 +654,8 @@ export const MAU_MO_RONG = {
       'Tuyến đường giao thương lịch sử nổi tiếng nào đã kết nối văn minh phương Đông (Trung Quốc, Ấn Độ) với Trung Á, Ả Rập và châu Âu suốt nhiều thế kỷ?',
       [
         'Con đường Hổ phách',
-        'Đường sắt xuyên Siberia',
-        'Kênh đào Panama',
+        'Con đường Muối qua sa mạc Sahara',
+        'Con đường Hương liệu Ả Rập',
         'Con đường Tơ lụa',
       ], 3,
       'Tên tuyến đường gắn liền với mặt hàng xa xỉ nổi tiếng bậc nhất của Trung Quốc cổ đại.',
@@ -638,7 +664,7 @@ export const MAU_MO_RONG = {
     ),
     tn(
       'lstg_vasco_da_gama_vd', 'van_dung',
-      'Nhà hàng hải Bồ Đào Nha nào đã dẫn đầu đoàn tàu vòng qua mũi Hảo Vọng (cực Nam châu Phi) để tới được Ấn Độ bằng đường biển vào năm 1498?',
+      'Nhà hàng hải Bồ Đào Nha nào đã dẫn đầu đoàn tàu vòng qua mũi Hảo Vọng (phía nam châu Phi) để tới được Ấn Độ bằng đường biển vào năm 1498?',
       [
         'Vasco da Gama',
         'Bartolomeu Dias',
@@ -651,7 +677,7 @@ export const MAU_MO_RONG = {
     ),
     tn(
       'lstg_so_0_an_do_vd', 'van_dung',
-      'Thành tựu toán học cực kỳ quan trọng nào của cư dân Ấn Độ cổ đại (sau được người Ả Rập truyền sang châu Âu) đang được cả thế giới dùng hằng ngày trong hệ thập phân?',
+      'Thành tựu toán học cực kỳ quan trọng nào của cư dân Ấn Độ cổ đại (sau được người Ả Rập truyền sang châu Âu) đang được cả thế giới dùng hằng ngày?',
       [
         'Hệ chữ số La Mã dùng các chữ I, V, X, L, C',
         'Hệ chữ số từ 0 đến 9, trong đó có chữ số 0',
@@ -735,11 +761,11 @@ export const MAU_MO_RONG = {
       id: 'lstg_tt_khoang_cach_su_kien', do_kho: 'thu_thach', kieu: 'nhap',
       sinh(rng) {
         const bo = chon(rng, [
-          { sk1: 'chuyến đi của Columbus tới châu Mỹ', n1: 1492, sk2: 'khi Vasco da Gama vòng qua mũi Hảo Vọng tới Ấn Độ', n2: 1498 },
-          { sk1: 'chuyến đi của Columbus tới châu Mỹ', n1: 1492, sk2: 'khi đoàn Magellan hoàn thành hành trình vòng quanh Trái Đất', n2: 1522 },
-          { sk1: 'khi Vasco da Gama tới Ấn Độ', n1: 1498, sk2: 'khi James Watt hoàn thiện máy hơi nước mở màn công nghiệp hoá', n2: 1784 },
-          { sk1: 'chuyến đi của Columbus tới châu Mỹ', n1: 1492, sk2: 'khi James Watt hoàn thiện máy hơi nước', n2: 1784 },
-          { sk1: 'khi đoàn thám hiểm Magellan khởi hành vòng quanh Trái Đất', n1: 1519, sk2: 'khi James Watt hoàn thiện máy hơi nước', n2: 1784 },
+          { sk1: 'chuyến đi đầu tiên của Columbus tới châu Mỹ', n1: 1492, sk2: 'khi Vasco da Gama cập bến Ấn Độ', n2: 1498 },
+          { sk1: 'chuyến đi đầu tiên của Columbus tới châu Mỹ', n1: 1492, sk2: 'khi đoàn Magellan hoàn thành hành trình vòng quanh Trái Đất', n2: 1522 },
+          { sk1: 'khi Vasco da Gama tới Ấn Độ', n1: 1498, sk2: 'khi James Watt hoàn thiện máy hơi nước (năm 1784)', n2: 1784 },
+          { sk1: 'chuyến đi đầu tiên của Columbus tới châu Mỹ', n1: 1492, sk2: 'khi James Watt hoàn thiện máy hơi nước (năm 1784)', n2: 1784 },
+          { sk1: 'khi đoàn thám hiểm Magellan khởi hành vòng quanh Trái Đất', n1: 1519, sk2: 'khi James Watt hoàn thiện máy hơi nước (năm 1784)', n2: 1784 },
         ]);
         const hieu = bo.n2 - bo.n1;
         return {
@@ -757,7 +783,7 @@ export const MAU_MO_RONG = {
       sinh(rng) {
         const sk = chon(rng, [
           { ten: 'Christopher Columbus vượt Đại Tây Dương đặt chân tới châu Mỹ', nam: 1492, tk: 15 },
-          { ten: 'Vasco da Gama vòng qua cực Nam châu Phi tới Ấn Độ', nam: 1498, tk: 15 },
+          { ten: 'Vasco da Gama vòng qua phía nam châu Phi tới Ấn Độ', nam: 1498, tk: 15 },
           { ten: 'Đoàn thám hiểm Magellan hoàn tất chuyến đi vòng quanh Trái Đất', nam: 1522, tk: 16 },
           { ten: 'James Watt hoàn thiện máy hơi nước tạo bước ngoặt Cách mạng công nghiệp', nam: 1784, tk: 18 },
         ]);
@@ -810,6 +836,9 @@ export const MAU_MO_RONG = {
       'Xem mục Hệ quả của phát kiến địa lý và Trao đổi Columbus trong Bài học tham khảo.',
       'Phát kiến địa lý và Trao đổi Columbus mở rộng thương mại thế giới, lan truyền nhiều cây trồng mới nuôi sống hàng trăm triệu người, nhưng mặt tối là chinh phục thuộc địa, dịch bệnh tàn phá cư dân bản địa châu Mỹ và buôn bán nô lệ châu Phi.'
     ),
+
+    // CAU BO SUNG theo chuong trinh lop 7 (cau_lich_su.js)
+    ...CAU_LICH_SU.ls_the_gioi.map(tuCauLichSu),
   ],
 
   // ==================== 3. KHOA HOC: VAT LY & HOA HOC LOP 7 (18 mau, 8 bo sinh dong) ====================

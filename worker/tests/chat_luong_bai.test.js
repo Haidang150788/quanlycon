@@ -178,7 +178,7 @@ test('goi y trac nghiem khong chua nguyen van phuong an dung', () => {
 // ---------- Trac nghiem khong lo dap an qua do dai hay vi tri ----------
 test('trac nghiem: do dai khong chi ra dap an dung', () => {
   const n = TRAC_NGHIEM.length;
-  assert.equal(n, 155);
+  assert.equal(n, 295);
   let daiNhat = 0;
   let nganNhat = 0;
   for (const c of TRAC_NGHIEM) {
