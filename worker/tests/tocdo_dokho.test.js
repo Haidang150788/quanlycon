@@ -261,6 +261,11 @@ function taoEnvGia() {
       },
       async run() {
         const a = this._args;
+        if (s.startsWith('UPDATE cai_dat SET v=? WHERE k=? AND v=?')) {
+          if (caiDat.get(a[1]) !== a[2]) return { meta: { changes: 0 } };
+          caiDat.set(a[1], a[0]);
+          return { meta: { changes: 1 } };
+        }
         if (s.startsWith('INSERT INTO cai_dat(k,v)')) caiDat.set(a[0], a[1]);
         else if (s.startsWith('DELETE FROM cai_dat WHERE k=?')) caiDat.delete(a[0]);
         else if (s.startsWith('INSERT INTO nhat_ky')) nhatKy.push({ gd: a[0], ts: a[1], may: a[2], loai: a[3], noi_dung: a[4] });
@@ -423,6 +428,7 @@ test('Worker API: do thoi gian server, loc outlier >600s, tu nang 1->2->3 va ha 
   // Bai tiep theo se la nang_cao
   const bmSauHa = await goi(env, '/api/hoc/bai-moi', { maHoc, body: { chuyen_de: 'so_huu_ti' } });
   assert.equal(bmSauHa.data.bai.do_kho, 'nang_cao');
+  await goi(env, '/api/hoc/xem-loi-giai', { maHoc, body: { bai_id: bmSauHa.data.bai.bai_id } }); // ket thuc cau nay moi duoc lay cau khac
 
   // 5. Bo khoa cung do_kho = 'co_ban' va tat tu_dong_do_kho => LUON ra co_ban, khong tu tang!
   await goi(env, '/api/hoc-bo/cai-dat', {

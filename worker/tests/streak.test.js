@@ -61,6 +61,11 @@ function taoEnvGia() {
       },
       async run() {
         const a = this._args;
+        if (s.startsWith('UPDATE cai_dat SET v=? WHERE k=? AND v=?')) {
+          if (caiDat.get(a[1]) !== a[2]) return { meta: { changes: 0 } };
+          caiDat.set(a[1], a[0]);
+          return { meta: { changes: 1 } };
+        }
         if (s.startsWith('INSERT INTO cai_dat(k,v)')) caiDat.set(a[0], a[1]);
         else if (s.startsWith('DELETE FROM cai_dat WHERE k=?')) caiDat.delete(a[0]);
         else if (s.startsWith('INSERT INTO nhat_ky')) nhatKy.push({ gd: a[0], ts: a[1], may: a[2], loai: a[3], noi_dung: a[4] });

@@ -489,6 +489,8 @@ function parseSoDon(raw) {
   s = s.replace(/^[a-zA-ZÀ-ỹ∠\s]+\s*=\s*/, '').trim();
   // Bo ngoac bao ngoai neu co
   while (s.startsWith('(') && s.endsWith(')')) s = s.slice(1, -1).trim();
+  const honSo = docHonSo(s);
+  if (honSo) return honSo.gia_tri;
   s = s.replace(/\s+/g, '');
   if (!s) return null;
 
@@ -502,7 +504,18 @@ function parseSoDon(raw) {
   }
   return parseThapPhanBig(s);
 }
+// Hon so "1 1/2" = 3/2. Phan phan so phai nho hon 1, neu khong thi tra ve gia_tri null de hoi lai.
+function docHonSo(s) {
+  const m = String(s).trim().match(/^([+-]?)\s*(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+  if (!m) return null;
+  const [nguyen, tu, mau] = [BigInt(m[2]), BigInt(m[3]), BigInt(m[4])];
+  if (mau === 0n || tu >= mau || nguyen === 0n) return { gia_tri: null };
+  const n = nguyen * mau + tu;
+  return { gia_tri: rutGonBig(m[1] === '-' ? -n : n, mau), viet_lien: rutGonBig(BigInt(m[1] + m[2] + m[3]), mau) };
+}
 function parseThapPhanBig(s) {
+  // Dau cham hang nghin khong the nham: "1.200.000" hoac "1.200,5"
+  if (/^[+-]?[1-9]\d{0,2}(\.\d{3}){2,}(,\d+)?$|^[+-]?[1-9]\d{0,2}\.\d{3},\d+$/.test(s)) s = s.replace(/\./g, '');
   const norm = s.replace(',', '.');
   if (!/^[+-]?(\d+(\.\d+)?|\.\d+)$/.test(norm)) return null;
   const neg = norm.startsWith('-');
@@ -522,15 +535,15 @@ function boDonVi(raw, kieu) {
     s = s.replace(/\s*(%|phần trăm|phan tram)\s*$/i, '').trim();
   } else if (kieu === 'gio') {
     s = s.replace(/^\s*(?:lúc|luc)\s+/i, '').trim();
-    s = s.replace(/\s*:\s*00\s*$/, '').trim();
+    s = s.replace(/\s*(?::|h|giờ|gio)\s*00\s*(?:phút|phut)?\s*$/i, '').trim();
     s = s.replace(/\s*(giờ|gio|h)\s*$/i, '').trim();
   } else if (kieu === 'nam') {
     s = s.replace(/^\s*(?:năm|nam)\s+/i, '').trim();
     s = s.replace(/\s*(năm|nam)\s*$/i, '').trim();
   } else {
     // Bo don vi pho bien neu con go kem (vd "170 nghìn đồng", "24 cm", "12 cm²", "36 km/h", "10 m/s", "18 °C", "640 kcal")
-    s = s.replace(/^\s*(?:thế kỷ|the ky)\s+/i, '').trim();
-    s = s.replace(/\s*(km\/h|km\/giờ|km\/gio|m\/s|m\/giây|m\/giay|người\/km[²2]|nguoi\/km[²2]|nghìn đồng|nghin dong|triệu đồng|trieu dong|số nguyên|so nguyen|độ c|do c|°c|kcal|calo|thế kỷ|the ky|proton|neutron|electron|cm[²³23]?|dm[²³23]?|m[²³23]?|mm|km|lít|lit|học sinh|hs|đồng|dong|đ|người|nguoi|ngày|ngay|giờ|gio|phút|phut|giây|giay|năm|nam|trang|quả|quyển|cây|hạt|hat|máy|may|amu|hz|kg|g|s|h|°|%)\s*$/i, '').trim();
+    s = s.replace(/^\s*(?:thế k[ỷỉ]|the k[yi])\s+/i, '').trim();
+    s = s.replace(/\s*(km\/h|km\/giờ|km\/gio|m\/s|m\/giây|m\/giay|người\/km[²2]|nguoi\/km[²2]|nghìn đồng|nghin dong|nghìn|nghin|triệu đồng|trieu dong|số nguyên|so nguyen|độ c|do c|°c|kcal|calo|thế k[ỷỉ]|the k[yi]|proton|neutron|electron|cm[²³23]?|dm[²³23]?|m[²³23]?|mm|km|lít|lit|học sinh|hs|đồng|dong|đ|người|nguoi|ngày|ngay|giờ|gio|phút|phut|giây|giay|năm|nam|trang|quả|quyển|cây|hạt|hat|máy|may|amu|hz|kg|g|s|h|°|%)\s*$/i, '').trim();
   }
   return s;
 }
@@ -539,6 +552,9 @@ function tachTapSo(raw) {
   let s = String(raw ?? '').trim();
   if (!s) return [];
   s = s.replace(/[\u2212\u2013\u2014]/g, '-');
+  // "±5" la hai so 5 va -5
+  const congTru = s.match(/^(?:[a-z]\s*=\s*)?(?:±|\+\s*[/-]\s*-?)\s*(\d[\d.,/\s]*)$/i);
+  if (congTru) return [congTru[1].trim(), `-${congTru[1].trim()}`];
   s = s.replace(/^[\{\[\(]\s*/, '').replace(/\s*[\}\]\)]$/, '').trim();
   // Uu tien tach theo ";", "hoặc", "và", "hay", "or", "and"
   if (/[;]|\s+(?:hoặc|hoac|và|va|hay|or|and)\s+/i.test(s)) {
@@ -579,14 +595,32 @@ export function chamDapAn(traLoi, dapAn, kieuDapAn = 'so') {
     return { dung: soSanhTap(daParse, mucTieu), hop_le: true, gia_tri: daParse };
   }
 
-  const sach = boDonVi(raw, kieu);
-  const valCon = parseSoDon(sach);
+  const sach = boDonVi(raw, kieu).replace(/[\u2212\u2013\u2014]/g, '-').trim();
+  let valCon = parseSoDon(sach);
   const valDung = parseSoDon(boDonVi(String(dapAn), kieu));
+  const bang = (a, b) => !!a && !!b && a.n === b.n && a.d === b.d;
+
+  // Hon so: "1 1/2" la 3/2; chi hoi lai khi phan phan so >= 1 hoac khi viet lien "11/2" moi dung
+  const honSo = docHonSo(sach);
+  if (honSo && (!honSo.gia_tri || (!bang(honSo.gia_tri, valDung) && bang(honSo.viet_lien, valDung)))) {
+    return { dung: false, hop_le: false, ly_do: 'Con muốn viết hỗn số hay phân số? Con viết lại thành một phân số nhé, ví dụ: 3/2' };
+  }
+  // "1.200": doc la 1200 (kieu Viet Nam) neu khop dap so, khong thi giu cach doc so thap phan nhu cu.
+  // "1,200": khong ro la 1,2 hay 1200 nen hoi lai, hoi ca khi sai de loi hoi khong lo dap an.
+  const nhomNghin = sach.replace(/\s+/g, '').match(/^([+-]?[1-9]\d{0,2})([.,])(\d{3})$/);
+  if (nhomNghin && !bang(valCon, valDung)) {
+    const lien = nhomNghin[1] + nhomNghin[3];
+    const valNghin = parseThapPhanBig(lien);
+    if (nhomNghin[2] === ',') {
+      return { dung: false, hop_le: false, ly_do: `Con muốn viết ${lien} hay ${fmtVN(Number(`${nhomNghin[1]}.${nhomNghin[3]}`))}? Con viết lại cho rõ nhé (số nghìn thì viết liền, ví dụ: 1500)` };
+    }
+    if (bang(valNghin, valDung)) valCon = valNghin;
+  }
   if (!valCon) {
     return { dung: false, hop_le: false, ly_do: 'Đáp số cần là số nguyên, phân số (vd: -3/4) hoặc số thập phân (vd: 1,5)' };
   }
   if (!valDung) return { dung: false, hop_le: true };
-  return { dung: valCon.n === valDung.n && valCon.d === valDung.d, hop_le: true, gia_tri: valCon };
+  return { dung: bang(valCon, valDung), hop_le: true, gia_tri: valCon };
 }
 
 function soSanhTap(a, b) {
@@ -679,32 +713,50 @@ function svgTiaPhanGiac(gocTong, bietCon) {
   </svg>`;
 }
 
+// Ve DUNG so do: goc trong ben phai tai A (duoi a, ben phai c) bang `goc`; voi 'dong_vi' goc da biet nam tren a nen la 180 - goc.
+// kieu 'phan_giac': nhu 'trong_cung_phia' nhung ve them tia phan giac Bt, dau "?" nam trong MOT NUA goc.
 function svgHaiDuongSongSong(gocBiet, kieu) {
-  // a // b, cat tuyen c cat a tai A(140, 52), cat b tai B(180, 128)
-  const y1 = 52, y2 = 128;
-  const ax = 142, bx = 182;
-  const lblAsk = '?';
-  let askX = bx - 32, askY = y2 - 12; // so le trong
-  let tag = 'so le trong';
-  if (kieu === 'dong_vi') { askX = bx + 20; askY = y2 - 12; tag = 'đồng vị'; }
-  if (kieu === 'trong_cung_phia') { askX = bx + 20; askY = y2 - 12; tag = 'trong cùng phía'; }
-  const bX = kieu === 'so_le_trong' ? ax + 20 : (kieu === 'dong_vi' ? ax + 20 : ax + 20);
-  const bY = kieu === 'so_le_trong' ? y1 + 19 : (kieu === 'dong_vi' ? y1 - 10 : y1 + 19);
+  const y1 = 52, y2 = 128, cx = 162, cy = 90;
+  const goc = kieu === 'dong_vi' ? 180 - gocBiet : gocBiet;
+  const rad = deg2rad(goc);
+  const cot = Math.cos(rad) / Math.sin(rad);
+  const ax = r1(cx + (y1 - cy) * cot), bx = r1(cx + (y2 - cy) * cot);
+  // Keo dai c qua a va b, nhung khong ra khoi khung hinh
+  const cao = Math.min(76, 130 / Math.max(Math.abs(cot), 0.01));
+  const cx1 = r1(cx - cao * cot), cx2 = r1(cx + cao * cot);
+  // Nhan nam tren duong phan giac cua goc, goc cang nhon thi cang lui ra xa dinh
+  const dat = (x, y, tu, den, gan = 24) => {
+    const giua = deg2rad((tu + den) / 2);
+    const xa = Math.max(gan, 11 / Math.sin(deg2rad(Math.abs(den - tu)) / 2));
+    return [r1(x + xa * Math.cos(giua)), r1(y - xa * Math.sin(giua) + 5)];
+  };
+  const bu = 180 - goc;
+  const biet = kieu === 'dong_vi' ? dat(ax, y1, 0, bu, 30) : dat(ax, y1, -goc, 0, 30);
+  const nua = bu / 2;
+  const hoi = kieu === 'so_le_trong' ? dat(bx, y2, bu, 180)
+    : (kieu === 'phan_giac' ? dat(bx, y2, 0, nua, 40) : dat(bx, y2, 0, bu));
+  const tenA = goc >= 90 ? dat(ax, y1, bu, 180, 16) : dat(ax, y1, -180, -goc, 16);
+  const tenB = goc >= 90 ? dat(bx, y2, -goc, 0, 16) : dat(bx, y2, -180, -goc, 16);
+  const tag = { so_le_trong: 'so le trong', dong_vi: 'đồng vị' }[kieu] || 'trong cùng phía';
+  const btx = r1(bx + 74 * Math.cos(deg2rad(nua))), bty = r1(y2 - 74 * Math.sin(deg2rad(nua)));
+  const tiaBt = kieu !== 'phan_giac' ? '' : `
+    <line data-ten="Bt" x1="${bx}" y1="${y2}" x2="${btx}" y2="${bty}" stroke="#ea580c" stroke-width="2.2" stroke-dasharray="6,4"/>
+    <text x="${r1(btx + 5)}" y="${r1(bty + 2)}" font-size="13" font-weight="700" fill="#ea580c">t</text>`;
   return `<svg viewBox="0 0 320 180" width="320" height="180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hình hai đường thẳng song song">
     <rect width="320" height="180" rx="12" fill="#f8fafc"/>
     <line x1="25" y1="${y1}" x2="295" y2="${y1}" stroke="#1e293b" stroke-width="2.5"/>
     <line x1="25" y1="${y2}" x2="295" y2="${y2}" stroke="#1e293b" stroke-width="2.5"/>
-    <path d="M 65 ${y1 - 5} L 73 ${y1} L 65 ${y1 + 5}" fill="none" stroke="#16a34a" stroke-width="2"/>
-    <path d="M 65 ${y2 - 5} L 73 ${y2} L 65 ${y2 + 5}" fill="none" stroke="#16a34a" stroke-width="2"/>
-    <line x1="118" y1="12" x2="206" y2="168" stroke="#2563eb" stroke-width="2.5"/>
-    <text x="28" y="${y1 - 8}" font-size="13" font-weight="700" fill="#1e293b">a</text>
-    <text x="28" y="${y2 - 8}" font-size="13" font-weight="700" fill="#1e293b">b (a // b)</text>
-    <text x="208" y="164" font-size="13" font-weight="700" fill="#2563eb">c</text>
-    <text x="${ax - 18}" y="${y1 - 8}" font-size="12" font-weight="700" fill="#334155">A</text>
-    <text x="${bx - 18}" y="${y2 + 18}" font-size="12" font-weight="700" fill="#334155">B</text>
-    <text x="${bX}" y="${bY}" font-size="14" font-weight="700" fill="#1d4ed8">${gocBiet}°</text>
-    <text x="${askX}" y="${askY}" font-size="15" font-weight="700" fill="#ea580c">${lblAsk}</text>
-    <text x="225" y="24" font-size="11" fill="#64748b">(${tag})</text>
+    <path d="M 40 ${y1 - 5} L 48 ${y1} L 40 ${y1 + 5}" fill="none" stroke="#16a34a" stroke-width="2"/>
+    <path d="M 40 ${y2 - 5} L 48 ${y2} L 40 ${y2 + 5}" fill="none" stroke="#16a34a" stroke-width="2"/>
+    <line data-ten="c" x1="${cx1}" y1="${r1(cy - cao)}" x2="${cx2}" y2="${r1(cy + cao)}" stroke="#2563eb" stroke-width="2.5"/>${tiaBt}
+    <text x="10" y="${y1 + 5}" font-size="13" font-weight="700" fill="#1e293b">a</text>
+    <text x="10" y="${y2 + 5}" font-size="13" font-weight="700" fill="#1e293b">b</text>
+    <text x="${r1(cx2 + (cot >= 0 ? 6 : -14))}" y="${r1(cy + cao + 2)}" font-size="13" font-weight="700" fill="#2563eb">c</text>
+    <text x="${tenA[0]}" y="${tenA[1]}" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">A</text>
+    <text x="${tenB[0]}" y="${tenB[1]}" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">B</text>
+    <text x="${biet[0]}" y="${biet[1]}" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">${gocBiet}°</text>
+    <text x="${hoi[0]}" y="${hoi[1]}" text-anchor="middle" font-size="15" font-weight="700" fill="#ea580c">?</text>
+    <text x="10" y="172" font-size="11" fill="#64748b">a // b (${tag})</text>
   </svg>`;
 }
 
@@ -809,7 +861,7 @@ function svgBieuDoCot(muc, donVi = '') {
   </svg>`;
 }
 
-function svgHinhHop(a, b, c) {
+function svgHinhHop(a, b, c, donVi = 'cm') {
   return `<svg viewBox="0 0 300 165" width="300" height="165" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hình hộp chữ nhật">
     <rect width="300" height="165" rx="12" fill="#f8fafc"/>
     <polygon points="68,62 198,62 238,32 108,32" fill="#dbeafe" stroke="#1e293b" stroke-width="2"/>
@@ -818,9 +870,9 @@ function svgHinhHop(a, b, c) {
     <line x1="108" y1="32" x2="108" y2="104" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4"/>
     <line x1="68" y1="134" x2="108" y2="104" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4"/>
     <line x1="108" y1="104" x2="238" y2="104" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4"/>
-    <text x="132" y="152" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">${a} cm</text>
-    <text x="242" y="128" font-size="13" font-weight="700" fill="#1d4ed8">${b} cm</text>
-    <text x="32" y="102" font-size="13" font-weight="700" fill="#ea580c">${c} cm</text>
+    <text x="132" y="152" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">${a} ${donVi}</text>
+    <text x="242" y="128" font-size="13" font-weight="700" fill="#1d4ed8">${b} ${donVi}</text>
+    <text x="32" y="102" font-size="13" font-weight="700" fill="#ea580c">${c} ${donVi}</text>
   </svg>`;
 }
 
@@ -1239,10 +1291,10 @@ const MAU_BAI = {
         return {
           de_bai: `Một chiếc ba lô học sinh có giá niêm yết ${gia} nghìn đồng. Nhân dịp cuối học kỳ, cửa hàng giảm giá ${giam}%. Hỏi giá chiếc ba lô sau khi giảm là bao nhiêu nghìn đồng?`,
           svg: '', don_vi: 'nghìn đồng', kieu_dap_an: 'so',
-          dap_an: String(sauGiam), dap_an_hien_thi: `${sauGiam} nghìn đồng`,
+          dap_an: String(sauGiam), dap_an_hien_thi: `${fmtVN(sauGiam)} nghìn đồng`,
           goi_y_1: `Tính số tiền được giảm bằng cách lấy giá niêm yết nhân với ${giam}%, hoặc lấy giá niêm yết nhân với (100% − ${giam}%).`,
-          goi_y_2: `Số tiền được giảm là ${gia} · ${giam}/100 = ${tienGiam} (nghìn đồng). Lấy giá ban đầu ${gia} trừ đi ${tienGiam}.`,
-          loi_giai: `Số tiền được giảm: ${gia} · ${giam}% = ${tienGiam} (nghìn đồng).\nGiá chiếc ba lô sau khi giảm: ${gia} − ${tienGiam} = ${sauGiam} (nghìn đồng).`,
+          goi_y_2: `Số tiền được giảm là ${gia} · ${giam}/100 = ${fmtVN(tienGiam)} (nghìn đồng). Lấy giá ban đầu ${gia} trừ đi ${fmtVN(tienGiam)}.`,
+          loi_giai: `Số tiền được giảm: ${gia} · ${giam}% = ${fmtVN(tienGiam)} (nghìn đồng).\nGiá chiếc ba lô sau khi giảm: ${gia} − ${fmtVN(tienGiam)} = ${fmtVN(sauGiam)} (nghìn đồng).`,
           bai_loi_van: true,
           du_kien_ai: {
             so_bat_buoc: [String(gia), `${giam}%`],
@@ -1362,7 +1414,7 @@ const MAU_BAI = {
             dap_an: String(bo.gia), dap_an_hien_thi: `${bo.gia} nghìn đồng`,
             goi_y_1: `Chú ý: lần giảm thứ hai (${bo.p2}%) tính trên GIÁ ĐÃ GIẢM, không cộng trực tiếp ${bo.p1}% + ${bo.p2}%. Hãy tính ngược từ giá cuối cùng ${sau2} nghìn đồng!`,
             goi_y_2: `Giá sau lần giảm 1 chiếm ${100 - bo.p2}% nên giá sau lần giảm 1 là ${sau2} : ${100 - bo.p2}% = ${sau1} nghìn đồng. Tiếp tục chia cho ${100 - bo.p1}% để ra giá ban đầu.`,
-            loi_giai: `Giá sau lần giảm thứ nhất: ${sau2} : (100% − ${bo.p2}%) = ${sau2} : ${(100 - bo.p2) / 100} = ${sau1} (nghìn đồng).\nGiá niêm yết ban đầu: ${sau1} : (100% − ${bo.p1}%) = ${sau1} : ${(100 - bo.p1) / 100} = ${bo.gia} (nghìn đồng).`,
+            loi_giai: `Giá sau lần giảm thứ nhất: ${sau2} : (100% − ${bo.p2}%) = ${sau2} : ${fmtVN((100 - bo.p2) / 100)} = ${sau1} (nghìn đồng).\nGiá niêm yết ban đầu: ${sau1} : (100% − ${bo.p1}%) = ${sau1} : ${fmtVN((100 - bo.p1) / 100)} = ${bo.gia} (nghìn đồng).`,
             bai_loi_van: true,
             du_kien_ai: { so_bat_buoc: [`${bo.p1}%`, `${bo.p2}%`, String(sau2)], tom_tat: `món đồ giảm ${bo.p1}% rồi giảm tiếp ${bo.p2}% trên giá đã giảm, giá cuối cùng là ${sau2} nghìn đồng, hỏi giá gốc ban đầu (nghìn đồng)` },
           };
@@ -1766,7 +1818,7 @@ const MAU_BAI = {
             svg: '', don_vi: '', kieu_dap_an: 'so',
             dap_an: String(val), dap_an_hien_thi: String(val),
             goi_y_1: `Bước 1: Rút gọn phần căn số học (√${r1v * r1v} − √${r2v * r2v}). Bước 2: Dùng tính chất |${a}x − ${b}| ≥ 0 với mọi x.`,
-            goi_y_2: `Ta có √${r1v * r1v} − √${r2v * r2v} = ${r1v} − ${r2v} = ${val}. Vì ${k}·|${a}x − ${b}| ≥ 0 nên A ≥ ${val} (dấu "=" khi ${a}x − ${b} = 0).`,
+            goi_y_2: `Ta có √${r1v * r1v} − √${r2v * r2v} = ${r1v} − ${r2v}. Vì ${k}·|${a}x − ${b}| ≥ 0 nên A nhỏ nhất khi phần trị tuyệt đối bằng 0, lúc đó A chỉ còn lại phần căn.`,
             loi_giai: `Rút gọn: √${r1v * r1v} − √${r2v * r2v} = ${r1v} − ${r2v} = ${val}.\nVì |${a}x − ${b}| ≥ 0 với mọi x ∈ ℝ nên ${k}·|${a}x − ${b}| ≥ 0.\nSuy ra A = ${val} + ${k}·|${a}x − ${b}| ≥ ${val}.\nDấu "=" xảy ra khi ${a}x − ${b} = 0 ⇔ x = ${fmtPS(ps(b, a))}. Vậy GTNN của A là ${val}.`,
             bai_loi_van: false,
           };
@@ -1777,7 +1829,7 @@ const MAU_BAI = {
           svg: '', don_vi: '', kieu_dap_an: 'so',
           dap_an: String(val), dap_an_hien_thi: String(val),
           goi_y_1: `Bước 1: Rút gọn √${r1v * r1v} + √${r2v * r2v}. Bước 2: Vì (x − ${b})² ≥ 0 nên −${k}·(x − ${b})² ≤ 0 với mọi x.`,
-          goi_y_2: `Ta có √${r1v * r1v} + √${r2v * r2v} = ${r1v} + ${r2v} = ${val}. Do đó B ≤ ${val} (dấu "=" khi x = ${b}).`,
+          goi_y_2: `Ta có √${r1v * r1v} + √${r2v * r2v} = ${r1v} + ${r2v}. Phần bị trừ đi luôn ≥ 0 nên B lớn nhất khi phần đó bằng 0, lúc đó B chỉ còn lại phần căn.`,
           loi_giai: `Rút gọn: √${r1v * r1v} + √${r2v * r2v} = ${r1v} + ${r2v} = ${val}.\nVì (x − ${b})² ≥ 0 với mọi x nên −${k}·(x − ${b})² ≤ 0.\nSuy ra B = ${val} − ${k}·(x − ${b})² ≤ ${val}.\nDấu "=" xảy ra khi x = ${b}. Vậy GTLN của B là ${val}.`,
           bai_loi_van: false,
         };
@@ -1907,7 +1959,7 @@ const MAU_BAI = {
         const gocA = 180 - gocB;
         return {
           de_bai: `Cho hai đường thẳng song song a // b bị cắt bởi đường thẳng c tại A và B (hình minh hoạ). Biết góc trong tại A bằng ${gocA}°, còn tia Bt là tia phân giác của góc trong cùng phía tại B. Tính số đo một nửa góc tại B do tia phân giác Bt tạo ra.`,
-          svg: svgHaiDuongSongSong(gocA, 'trong_cung_phia'), don_vi: '°', kieu_dap_an: 'goc',
+          svg: svgHaiDuongSongSong(gocA, 'phan_giac'), don_vi: '°', kieu_dap_an: 'goc',
           dap_an: String(nua), dap_an_hien_thi: `${nua}°`,
           goi_y_1: 'Bước 1: Dùng tính chất hai góc trong cùng phía khi a // b (tổng 180°) để tính góc tại B. Bước 2: Chia đôi theo tia phân giác.',
           goi_y_2: `Góc trong cùng phía tại B bằng 180° − ${gocA}° = ${gocB}°. Tia phân giác Bt chia góc này làm đôi: ${gocB}° : 2.`,
@@ -1954,7 +2006,8 @@ const MAU_BAI = {
         const xVal = randInt(rng, 14, 30);
         const m = chon(rng, [2, 3, 4]);
         const n = chon(rng, [2, 3, 5]);
-        const g1 = randInt(rng, 52, 128);
+        const g0 = randInt(rng, 52, 127);
+        const g1 = g0 >= 90 ? g0 + 1 : g0; // bo 90° de hai goc luon khac nhau
         const g2 = 180 - g1;
         const p = g1 - m * xVal;
         const q = g2 - n * xVal;
@@ -1972,7 +2025,7 @@ const MAU_BAI = {
           don_vi: hoiGoc ? '°' : '', kieu_dap_an: hoiGoc ? 'goc' : 'so',
           dap_an: String(kq), dap_an_hien_thi: hoiGoc ? `${kq}°` : String(kq),
           goi_y_1: 'Khi a // b, tổng hai góc trong cùng phía luôn bằng 180°. Lập phương trình tổng hai biểu thức bằng 180 để tìm x trước.',
-          goi_y_2: `Ta có (${fmtExpr(m, p)}) + (${fmtExpr(n, q)}) = 180 ⇒ ${m + n}x ${p + q >= 0 ? '+ ' + (p + q) : '− ' + Math.abs(p + q)} = 180 ⇒ x = ${xVal}.${hoiGoc ? ` Thay x = ${xVal} vào hai biểu thức để tìm góc lớn hơn.` : ''}`,
+          goi_y_2: `Ta có (${fmtExpr(m, p)}) + (${fmtExpr(n, q)}) = 180 ⇒ ${m + n}x ${p + q >= 0 ? '+ ' + (p + q) : '− ' + Math.abs(p + q)} = 180. Chuyển vế rồi chia cho ${m + n} để tìm x.${hoiGoc ? ' Có x rồi thì thay vào hai biểu thức và so sánh hai góc.' : ''}`,
           loi_giai: `Vì a // b nên hai góc trong cùng phía bù nhau:\n(${fmtExpr(m, p)}) + (${fmtExpr(n, q)}) = 180\n⇒ ${m + n}x = ${180 - (p + q)} ⇒ x = ${xVal}.\nHai góc lần lượt là ${g1}° và ${g2}°.${hoiGoc ? `\nVậy góc lớn hơn là ${gocLon}°.` : ''}`,
           bai_loi_van: false,
         };
@@ -1993,10 +2046,10 @@ const MAU_BAI = {
           de_bai: `Cho hai đường thẳng song song a // b bị cắt bởi đường thẳng c tại A và B (hình vẽ). Hai góc trong cùng phía tại A và B có tỉ số ∠A : ∠B = ${p} : ${q}. Kẻ tia phân giác của góc trong tại đỉnh ${tenDinh}. Tính số đo mỗi nửa góc tạo bởi tia phân giác đó.`,
           svg: svgSongSongDaiSo(`∠A (${p} phần)`, `∠B (${q} phần)`, 'trong cùng phía'),
           don_vi: '°', kieu_dap_an: 'goc',
-          dap_an: String(kq), dap_an_hien_thi: `${kq}°`,
+          dap_an: String(kq), dap_an_hien_thi: `${fmtVN(kq)}°`,
           goi_y_1: `Vì a // b nên ∠A + ∠B = 180°. Chia 180° thành ${p} + ${q} = ${p + q} phần bằng nhau để tìm ∠${tenDinh}, sau đó chia đôi theo tia phân giác.`,
           goi_y_2: `Mỗi phần ứng với 180° : ${p + q} = ${donVi}°. Suy ra ∠${tenDinh} = ${gocChia}°. Chia đôi ${gocChia}° cho 2.`,
-          loi_giai: `Vì a // b nên hai góc trong cùng phía bù nhau: ∠A + ∠B = 180°.\nTổng số phần bằng nhau: ${p} + ${q} = ${p + q} (phần), mỗi phần là 180° : ${p + q} = ${donVi}°.\nSuy ra ∠A = ${gocA}°, ∠B = ${gocB}°.\nTia phân giác tại ${tenDinh} chia góc ${gocChia}° thành hai nửa bằng nhau: ${gocChia}° : 2 = ${kq}°.`,
+          loi_giai: `Vì a // b nên hai góc trong cùng phía bù nhau: ∠A + ∠B = 180°.\nTổng số phần bằng nhau: ${p} + ${q} = ${p + q} (phần), mỗi phần là 180° : ${p + q} = ${donVi}°.\nSuy ra ∠A = ${gocA}°, ∠B = ${gocB}°.\nTia phân giác tại ${tenDinh} chia góc ${gocChia}° thành hai nửa bằng nhau: ${gocChia}° : 2 = ${fmtVN(kq)}°.`,
           bai_loi_van: false,
         };
       },
@@ -2049,10 +2102,10 @@ const MAU_BAI = {
           de_bai: `Cho a // b bị cắt bởi cát tuyến tại A và B (hình vẽ). Hai góc trong cùng phía có số đo ∠A = (${fmtE(bo.m, bo.p)})° và ∠B = (${fmtE(bo.n, bo.q)})°. Kẻ tia Bt là tia phân giác của góc trong tại B. Tính số đo góc tạo bởi tia phân giác Bt và đường thẳng b.`,
           svg: svgSongSongDaiSoPhanGiac({ exprA: `(${fmtE(bo.m, bo.p)})°`, exprB: `(${fmtE(bo.n, bo.q)})°`, askLbl: '?' }),
           don_vi: '°', kieu_dap_an: 'goc',
-          dap_an: String(kq), dap_an_hien_thi: `${kq}°`,
+          dap_an: String(kq), dap_an_hien_thi: `${fmtVN(kq)}°`,
           goi_y_1: 'Bước 1: Vì a // b nên hai góc trong cùng phía có tổng 180°, lập phương trình tìm x. Bước 2: Thay x tính ∠B rồi chia đôi theo tia phân giác Bt.',
           goi_y_2: `(${fmtE(bo.m, bo.p)}) + (${fmtE(bo.n, bo.q)}) = 180 ⇒ ${bo.m + bo.n}x = ${180 - bo.p - bo.q} ⇒ x = ${bo.x}. Suy ra ∠B = ${gB}°, chia 2.`,
-          loi_giai: `Vì a // b nên ∠A + ∠B = 180°:\n(${fmtE(bo.m, bo.p)}) + (${fmtE(bo.n, bo.q)}) = 180\n⇒ ${bo.m + bo.n}x = ${180 - bo.p - bo.q} ⇒ x = ${bo.x}.\nThay x = ${bo.x} vào ∠B: ∠B = ${bo.n}·${bo.x} ${bo.q >= 0 ? '+ ' + bo.q : '− ' + Math.abs(bo.q)} = ${gB}°.\nVì Bt là tia phân giác của ∠B nên góc cần tìm là: ${gB}° : 2 = ${kq}°.`,
+          loi_giai: `Vì a // b nên ∠A + ∠B = 180°:\n(${fmtE(bo.m, bo.p)}) + (${fmtE(bo.n, bo.q)}) = 180\n⇒ ${bo.m + bo.n}x = ${180 - bo.p - bo.q} ⇒ x = ${bo.x}.\nThay x = ${bo.x} vào ∠B: ∠B = ${bo.n}·${bo.x} ${bo.q >= 0 ? '+ ' + bo.q : '− ' + Math.abs(bo.q)} = ${gB}°.\nVì Bt là tia phân giác của ∠B nên góc cần tìm là: ${gB}° : 2 = ${fmtVN(kq)}°.`,
           bai_loi_van: false,
         };
       },
@@ -2598,15 +2651,19 @@ const MAU_BAI = {
         const k = chon(rng, [-4, -3, -2, 2, 3, 4, 5]);
         const a = chon(rng, [2, 3, 4, 5, 7]);
         const b = chon(rng, [3, 4, 5, 6, 8].filter((x) => x !== a));
-        const xVal = a * k;
-        const c = b * k;
+        // Ve phai la phan so toi gian tu/mau; mau ve trai gap |k| lan nen x = tu · |k|
+        const g = gcdNum(a, b);
+        const tu = (k < 0 ? -a : a) / g;
+        const mau = b / g;
+        const mauTrai = mau * Math.abs(k);
+        const xVal = tu * Math.abs(k);
         return {
-          de_bai: `Tìm x trong tỉ lệ thức:\nx / ${b} = ${xVal / gcdNum(xVal, c) * (c < 0 ? -1 : 1)} / ${Math.abs(c) / gcdNum(xVal, c)}`,
+          de_bai: `Tìm x trong tỉ lệ thức:\nx / ${mauTrai} = ${tu} / ${mau}`,
           svg: '', don_vi: '', kieu_dap_an: 'so',
           dap_an: String(xVal), dap_an_hien_thi: String(xVal),
           goi_y_1: 'Trong tỉ lệ thức a/b = c/d, tích chéo bằng nhau: a · d = b · c.',
-          goi_y_2: `Nhân chéo để rút x = (${b} · ${xVal / gcdNum(xVal, c) * (c < 0 ? -1 : 1)}) : ${Math.abs(c) / gcdNum(xVal, c)}.`,
-          loi_giai: `Từ tỉ lệ thức ta có: x = (${b} · ${xVal / gcdNum(xVal, c) * (c < 0 ? -1 : 1)}) / ${Math.abs(c) / gcdNum(xVal, c)} = ${xVal}.`,
+          goi_y_2: `Nhân chéo để rút x = (${mauTrai} · ${fmtSoAm(tu)}) : ${mau}.`,
+          loi_giai: `Từ tỉ lệ thức ta có: x = (${mauTrai} · ${fmtSoAm(tu)}) : ${mau} = ${xVal}.`,
           bai_loi_van: false,
         };
       },
@@ -2882,7 +2939,7 @@ const MAU_BAI = {
           svg: '', don_vi: '', kieu_dap_an: 'so',
           dap_an: String(kq), dap_an_hien_thi: String(kq),
           goi_y_1: `Vì x = ${x0} là nghiệm của P(x) nên P(${x0}) = 0. Thay x = ${x0} vào đa thức để lập phương trình tìm m.`,
-          goi_y_2: `P(${x0}) = ${a}·(${x0})² + m·(${x0})${cStr} = 0 ⇒ ${a * x0 * x0 + c} + (${x0})m = 0 ⇒ m = ${m}.${hoiGiaTri ? ` Thay m = ${m} và x = ${x1} vào P(x).` : ''}`,
+          goi_y_2: `P(${x0}) = ${a}·(${x0})² + m·(${x0})${cStr} = 0 ⇒ ${a * x0 * x0 + c} + (${x0})m = 0. Con giải tiếp để tìm m.${hoiGiaTri ? ` Có m rồi thì thay m và x = ${x1} vào P(x).` : ''}`,
           loi_giai: `Vì x = ${x0} là nghiệm nên P(${x0}) = 0:\n${a}·${x0 * x0} + ${x0}·m${cStr} = 0 ⇒ ${x0}·m = ${-(a * x0 * x0 + c)} ⇒ m = ${m}.${hoiGiaTri ? `\nKhi đó P(${x1}) = ${a}·(${x1})² + ${fmtSoAm(m)}·(${x1})${cStr} = ${valX1}.` : ''}`,
           bai_loi_van: false,
         };
@@ -3263,7 +3320,7 @@ const MAU_BAI = {
         const vNuoc = (vDay * 3) / 4;
         return {
           de_bai: `Một bể cá kính hình hộp chữ nhật có kích thước trong lòng: dài ${a} dm, rộng ${b} dm, cao ${c} dm. Người ta đổ nước vào đầy 3/4 chiều cao của bể. Hỏi trong bể có bao nhiêu lít nước? (Biết 1 dm³ = 1 lít)`,
-          svg: svgHinhHop(a, b, c), don_vi: 'lít', kieu_dap_an: 'so',
+          svg: svgHinhHop(a, b, c, 'dm'), don_vi: 'lít', kieu_dap_an: 'so',
           dap_an: String(vNuoc), dap_an_hien_thi: `${vNuoc} lít`,
           goi_y_1: 'Tính thể tích toàn bộ bể (dm³) rồi nhân với 3/4, hoặc tính chiều cao mực nước trước rồi nhân dài × rộng.',
           goi_y_2: `Thể tích cả bể là ${a} · ${b} · ${c} = ${vDay} dm³. Lượng nước bằng ${vDay} · 3/4.`,
@@ -3327,7 +3384,7 @@ const MAU_BAI = {
         const tien = sSon * gia;
         return {
           de_bai: `Người ta làm một chiếc thùng gỗ hình hộp chữ nhật KHÔNG CÓ NẮP dài ${a} dm, rộng ${b} dm, cao ${c} dm rồi sơn toàn bộ mặt ngoài (5 mặt). Biết chi phí sơn mỗi dm² là ${gia} nghìn đồng. Hỏi tổng chi phí sơn chiếc thùng là bao nhiêu nghìn đồng?`,
-          svg: svgHinhHop(a, b, c), don_vi: 'nghìn đồng', kieu_dap_an: 'so',
+          svg: svgHinhHop(a, b, c, 'dm'), don_vi: 'nghìn đồng', kieu_dap_an: 'so',
           dap_an: String(tien), dap_an_hien_thi: `${tien} nghìn đồng`,
           goi_y_1: 'Chú ý thùng KHÔNG CÓ NẮP nên chỉ gồm diện tích xung quanh + 1 mặt đáy dưới (tổng 5 mặt), sau đó nhân với đơn giá sơn.',
           goi_y_2: `S_xq = 2·(${a} + ${b})·${c} = ${sXq} dm²; S_đáy = ${a}·${b} = ${sDay} dm² ⇒ S_cần_sơn = ${sSon} dm². Nhân với ${gia} nghìn đồng/dm².`,
@@ -3399,6 +3456,9 @@ const MAU_BAI = {
 };
 
 // ---------- Ham sinh bai chinh ----------
+// "4/5 + -1/2" -> "4/5 + (-1/2)": so am dung sau dau phep tinh phai co ngoac.
+const ngoacSoAm = (t) => String(t ?? '').replace(/( [+·:×−-] )-(\d+(?:\/\d+)?)/g, '$1(-$2)');
+
 export function sinhBaiToan7({ chuyen_de, do_kho = 'hon_hop', dang_bai = '', seed } = {}) {
   const rng = seed !== undefined && seed !== null ? taoRng(seed) : ngauNhienMacDinh;
   const cdMa = MA_CHUYEN_DE_HOP_LE.has(chuyen_de) ? chuyen_de : chon(rng, CHUYEN_DE_MAC_DINH);
@@ -3425,15 +3485,15 @@ export function sinhBaiToan7({ chuyen_de, do_kho = 'hon_hop', dang_bai = '', see
     hoc_ky: cdInfo.hoc_ky,
     do_kho: mau.do_kho,
     dang_bai: mau.id,
-    de_bai: b.de_bai,
+    de_bai: ngoacSoAm(b.de_bai),
     svg: b.svg || '',
     don_vi: b.don_vi || '',
     kieu_dap_an: b.kieu_dap_an || 'so',
     dap_an: String(b.dap_an),
     dap_an_hien_thi: String(b.dap_an_hien_thi ?? b.dap_an),
-    goi_y_1: b.goi_y_1,
-    goi_y_2: b.goi_y_2,
-    loi_giai: b.loi_giai,
+    goi_y_1: ngoacSoAm(b.goi_y_1),
+    goi_y_2: ngoacSoAm(b.goi_y_2),
+    loi_giai: ngoacSoAm(b.loi_giai),
     tai_lieu: TAI_LIEU_TOAN7[cdMa],
     bai_loi_van: !!b.bai_loi_van,
     du_kien_ai: b.du_kien_ai || null,

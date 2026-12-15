@@ -5,6 +5,7 @@
 // Thuan JS, zero external deps, ho tro seed xac dinh cho test.
 // Dap an & tinh toan 100% do code quyet dinh.
 
+import { locCauGanDay } from './chon_cau.js';
 import { taoRng } from './toan7.js';
 
 export const CHUYEN_DE_MO_RONG = [
@@ -267,7 +268,12 @@ export const MAU_MO_RONG = {
     tn(
       'lsvn_ly_thuong_kiet_cb', 'co_ban',
       'Trong cuộc kháng chiến chống quân Tống thời nhà Lý (1075–1077), vị danh tướng nào đã chỉ huy xây dựng phòng tuyến trên sông Như Nguyệt và gắn liền với bài thơ "Nam quốc sơn hà"?',
-      ['Lý Thường Kiệt', 'Trần Hưng Đạo', 'Ngô Quyền', 'Lê Lợi'], 0,
+      [
+        'Lý Thường Kiệt',
+        'Trần Quang Khải',
+        'Trần Hưng Đạo',
+        'Đinh Bộ Lĩnh',
+      ], 0,
       'Vị tướng này sống dưới triều đại nhà Lý thế kỷ XI, nổi tiếng với chiến lược "tiên phát chế nhân".',
       'Hãy đọc lại mục Nhà Lý trong Bài học tham khảo để đối chiếu tên vị danh tướng bảo vệ phòng tuyến sông Như Nguyệt.',
       'Lý Thường Kiệt là tổng chỉ huy cuộc kháng chiến chống Tống thời nhà Lý; tại phòng tuyến sông Như Nguyệt, bài thơ "Nam quốc sơn hà" được coi như bản tuyên ngôn độc lập đầu tiên.'
@@ -275,7 +281,12 @@ export const MAU_MO_RONG = {
     tn(
       'lsvn_hoi_nghi_dien_hong_cb', 'co_ban',
       'Trước cuộc xâm lược lần thứ hai của quân Nguyên năm 1285, triều đình nhà Trần đã tổ chức hội nghị nào mời các bô lão cả nước về kinh đô hỏi kế "nên hoà hay nên đánh"?',
-      ['Hội nghị Diên Hồng', 'Hội nghị Bình Than', 'Hội nghị Lũng Nhai', 'Hội nghị Tân Trào'], 0,
+      [
+        'Hội nghị Tân Trào',
+        'Hội nghị Diên Hồng',
+        'Hội nghị Lũng Nhai',
+        'Hội nghị Bình Than',
+      ], 1,
       'Tại hội nghị này, các bậc phụ lão đã đồng thanh hô vang "Đánh!", thể hiện ý chí đoàn kết toàn dân.',
       'Tên hội nghị gắn với điện họp nổi tiếng ở kinh thành Thăng Long thời nhà Trần năm 1285.',
       'Hội nghị Diên Hồng (đầu năm 1285) do vua Trần triệu tập các bô lão trong cả nước; tiếng hô đồng thanh "Đánh!" thể hiện sức mạnh đoàn kết toàn dân chống giặc.'
@@ -291,7 +302,12 @@ export const MAU_MO_RONG = {
     tn(
       'lsvn_lam_son_le_loi_cb', 'co_ban',
       'Ai là người dựng cờ khởi nghĩa ở vùng núi Lam Sơn (Thanh Hoá) năm 1418, lãnh đạo nhân dân đánh đuổi quân Minh và lập nên triều đại nhà Lê sơ?',
-      ['Lê Lợi', 'Hồ Quý Ly', 'Quang Trung', 'Đinh Bộ Lĩnh'], 0,
+      [
+        'Đinh Bộ Lĩnh',
+        'Quang Trung',
+        'Lê Lợi',
+        'Hồ Quý Ly',
+      ], 2,
       'Người anh hùng này sau đó lên ngôi hoàng đế lấy hiệu là Lê Thái Tổ năm 1428.',
       'Xem mục Nhà Lê sơ trong Bài học tham khảo — gắn liền với tên cuộc Khởi nghĩa Lam Sơn và quân sư Nguyễn Trãi.',
       'Lê Lợi lãnh đạo Khởi nghĩa Lam Sơn (1418–1427) giành thắng lợi trước quân Minh, lên ngôi vua năm 1428 lập ra nhà Lê sơ.'
@@ -310,11 +326,11 @@ export const MAU_MO_RONG = {
       'lsvn_vuon_khong_nha_trong_vd', 'van_dung',
       'Vì sao trong cả ba lần kháng chiến chống quân Mông – Nguyên, quân dân nhà Trần đều chủ động rút khỏi kinh thành Thăng Long thực hiện kế "vườn không nhà trống"?',
       [
-        'Để bảo toàn lực lượng chủ lực, cắt đứt nguồn lương thực của giặc và chờ thời cơ phản công',
-        'Vì kinh thành Thăng Long bị ngập lụt nặng không thể đóng quân',
-        'Vì nhà Trần muốn nhường hẳn đồng bằng sông Hồng để cầu hoà với giặc',
-        'Vì quân đội nhà Trần không có vũ khí phòng thủ thành luỹ',
-      ], 0,
+        'Để nhử giặc vào thành rồi dùng hoả công đốt cháy toàn bộ kinh thành Thăng Long',
+        'Để dồn toàn bộ quân lên biên giới phía Bắc, chặn giặc ngay từ các cửa ải trên núi',
+        'Để tỏ ý nhường đất cầu hoà, đổi lấy việc quân Nguyên tự rút về nước',
+        'Để giữ lực lượng chủ lực, cắt nguồn lương thực của giặc và chờ thời cơ phản công',
+      ], 3,
       'Quân Mông – Nguyên rất mạnh ở kỵ binh đánh nhanh thắng nhanh nhưng lại phụ thuộc lớn vào nguồn lương thực cướp tại chỗ.',
       'Đứng trước đội quân xâm lược hùng mạnh nhất thế giới lúc bấy giờ, giữ vững lực lượng và làm giặc cạn kiệt lương thực là chìa khoá để chuyển sang phản công.',
       'Kế "vườn không nhà trống" giúp nhà Trần tránh thế mạnh ban đầu của kỵ binh Mông – Nguyên, khiến giặc chiếm thành trống mà thiếu lương thực, suy yếu dần rồi bị ta phản công đánh bại.'
@@ -322,7 +338,12 @@ export const MAU_MO_RONG = {
     tn(
       'lsvn_luat_hong_duc_vd', 'van_dung',
       'Bộ luật nổi tiếng nào được ban hành dưới thời vua Lê Thánh Tông (nhà Lê sơ), được đánh giá rất tiến bộ vì có điều khoản bảo vệ quyền lợi phụ nữ và khẳng định toàn vẹn lãnh thổ?',
-      ['Bộ luật Hồng Đức (Quốc triều hình luật)', 'Bộ luật Hình thư', 'Bộ luật Gia Long', 'Bộ luật Hình luật nhà Trần'], 0,
+      [
+        'Bộ luật Hồng Đức',
+        'Bộ luật Gia Long',
+        'Bộ luật Hình thư',
+        'Bộ Quốc triều thông chế',
+      ], 0,
       'Tên bộ luật gắn liền với niên hiệu rực rỡ nhất của vua Lê Thánh Tông thế kỷ XV.',
       'Xem lại mục Nhà Lê sơ trong Bài học tham khảo để kiểm tra tên bộ luật thời Lê Thánh Tông.',
       'Bộ luật Hồng Đức (Quốc triều hình luật) ra đời dưới thời Lê Thánh Tông là đỉnh cao của pháp luật phong kiến Việt Nam, chú trọng bảo vệ chủ quyền, người dân và cả quyền lợi của phụ nữ.'
@@ -338,7 +359,12 @@ export const MAU_MO_RONG = {
     tn(
       'lsvn_nguyen_trai_binh_ngo_vd', 'van_dung',
       'Tác phẩm bất hủ nào do Nguyễn Trãi soạn thảo thay lời Lê Lợi đầu năm 1428 để tổng kết 10 năm khởi nghĩa Lam Sơn và tuyên bố nền độc lập của Đại Việt?',
-      ['Bình Ngô đại cáo', 'Hịch tướng sĩ', 'Chiếu dời đô', 'Nam quốc sơn hà'], 0,
+      [
+        'Nam quốc sơn hà',
+        'Bình Ngô đại cáo',
+        'Thiên đô chiếu (Chiếu dời đô)',
+        'Hịch tướng sĩ',
+      ], 1,
       'Tác phẩm mở đầu bằng tư tưởng nhân nghĩa nổi tiếng "Việc nhân nghĩa cốt ở yên dân...".',
       'Ba tác phẩm còn lại thuộc thời nhà Lý và nhà Trần; tác phẩm này thuộc thời nhà Lê sơ sau khi đánh đuổi quân Minh (giặc Ngô).',
       '"Bình Ngô đại cáo" do Nguyễn Trãi viết năm 1428 khẳng định nền độc lập, văn hiến lâu đời của Đại Việt và tổng kết cuộc khởi nghĩa Lam Sơn thắng lợi.'
@@ -349,11 +375,11 @@ export const MAU_MO_RONG = {
       'lsvn_y_nghia_doi_do_nc', 'nang_cao',
       'Xét về tầm nhìn chiến lược lâu dài, vì sao quyết định dời đô từ Hoa Lư ra Đại La (Thăng Long) năm 1010 của Lý Công Uẩn được coi là bước ngoặt phát triển của quốc gia Đại Việt?',
       [
-        'Chuyển từ căn cứ phòng thủ núi non chật hẹp sang trung tâm đồng bằng rộng lớn, thuận lợi giao thương, kinh tế và mở mang bờ cõi',
-        'Vì Hoa Lư nằm sát biển nên thường xuyên bị thuỷ quân phương Bắc tập kích trực tiếp',
-        'Vì thành Đại La đã có sẵn đội quân thường trực đông nhất cả nước không cần xây dựng mới',
-        'Vì nhà Lý muốn bỏ hẳn nông nghiệp để chỉ tập trung khai thác mỏ ở vùng núi phía Bắc',
-      ], 0,
+        'Chuyển từ vùng đồng bằng trống trải vào vùng núi hiểm trở, dễ dựa vào địa thế để chống giặc lâu dài hơn',
+        'Chuyển kinh đô lên sát biên giới phía Bắc để triều đình trực tiếp chỉ huy việc canh giữ các cửa ải',
+        'Chuyển từ vùng núi chật hẹp nặng về phòng thủ ra giữa đồng bằng rộng, thuận lợi giao thương và phát triển',
+        'Chuyển kinh đô ra sát cửa biển để lấy việc buôn bán với nước ngoài làm nguồn thu chính thay cho nghề nông',
+      ], 2,
       'Hãy so sánh địa hình vùng núi đá vôi Hoa Lư (phù hợp phòng thủ thời đầu) với vị trí trung tâm đồng bằng sông Hồng của Đại La.',
       'Khi đất nước đã vững vàng, kinh đô cần nơi "ở giữa khu vực trời đất", địa thế bằng phẳng rộng rãi, giao thông đường thuỷ – bộ kết nối bốn phương.',
       'Hoa Lư có địa hình hiểm trở thích hợp phòng thủ thời Đinh – Tiền Lê, còn Đại La (Thăng Long) ở trung tâm đồng bằng sông Hồng rộng lớn, sông ngòi thuận tiện, tạo nền tảng để Đại Việt vươn lên phát triển mạnh mẽ về kinh tế, văn hoá và chính trị.'
@@ -362,11 +388,11 @@ export const MAU_MO_RONG = {
       'lsvn_nguyen_nhan_nha_ho_that_bai_nc', 'nang_cao',
       'Hồ Quý Ly đã thực hiện nhiều cải cách tiến bộ và xây dựng thành Tây Đô kiên cố, nhưng vì sao cuộc kháng chiến chống quân Minh của nhà Hồ (1406–1407) vẫn thất bại nhanh chóng?',
       [
-        'Nhà Hồ nặng về phòng thủ thành luỹ, không đoàn kết và huy động được sức mạnh của toàn dân',
-        'Nhà Hồ hoàn toàn không có quân đội hay vũ khí để chiến đấu',
-        'Quân Minh nhận được sự giúp đỡ của quân đội Tây Âu nên vũ khí vượt trội tuyệt đối',
-        'Nhà Hồ đã chủ động đầu hàng ngay từ ngày đầu quân Minh vượt biên giới',
-      ], 0,
+        'Nhà Hồ không có súng thần cơ và thành luỹ kiên cố nên không có cách nào cầm cự được lâu',
+        'Nhà Hồ bỏ ngỏ kinh thành theo kế "vườn không nhà trống" nên bị chiếm mất kho lương',
+        'Nhà Hồ xin nhà Nguyên đưa quân sang giúp nhưng viện binh lại tới quá muộn so với lời hẹn',
+        'Nhà Hồ dựa nhiều vào thành luỹ mà không quy tụ được lòng dân để cả nước cùng đánh giặc',
+      ], 3,
       'Hãy đối chiếu bài học thắng lợi của nhà Trần ("Vua tôi đồng lòng, anh em hoà thuận, cả nước góp sức") với tình cảnh của nhà Hồ.',
       'Hồ Nguyên Trừng (con trai Hồ Quý Ly) từng nói câu nổi tiếng: "Thần không sợ đánh, chỉ sợ lòng dân không theo".',
       'Mặc dù có cải cách và vũ khí tốt, nhà Hồ không giành được sự ủng hộ rộng rãi của nhân dân và mắc sai lầm chỉ cố thủ trong thành luỹ thay vì tiến hành chiến tranh nhân dân như nhà Trần.'
@@ -375,10 +401,10 @@ export const MAU_MO_RONG = {
       'lsvn_so_sanh_bach_dang_nc', 'nang_cao',
       'Điểm giống nhau cốt lõi về nghệ thuật quân sự giữa trận Bạch Đằng năm 938 (Ngô Quyền) và trận Bạch Đằng năm 1288 (Trần Hưng Đạo) là gì?',
       [
-        'Cả hai đều nắm chắc quy luật thuỷ triều, bố trí trận địa cọc ngầm và nhử đoàn thuyền địch vào bẫy lúc nước rút',
-        'Cả hai trận đều đánh đuổi cùng một kẻ thù là quân Nam Hán',
-        'Cả hai trận đều dùng hoả công đốt cháy kỵ binh địch trên đất liền',
-        'Cả hai trận đều diễn ra trong cùng một triều đại nhà Trần',
+        'Lợi dụng thuỷ triều, cắm cọc ngầm rồi nhử thuyền địch vào bãi cọc khi nước rút',
+        'Đắp chiến luỹ dài trên bờ chặn địch, rồi dùng kỵ binh đánh vòng từ phía sau lưng',
+        'Rút khỏi kinh thành cho địch thiếu lương thực, rồi đuổi theo đánh khi chúng về nước',
+        'Đem quân vượt biên giới đánh trước vào nơi tập kết thuyền chiến của địch',
       ], 0,
       'Hãy chú ý điểm chung về cách tận dụng tự nhiên (dòng sông, con nước) và mưu kế dụ địch của hai vị danh tướng cách nhau 350 năm.',
       'Trận 938 đánh quân Nam Hán (thời Ngô Quyền), trận 1288 đánh quân Nguyên (thời nhà Trần) — kẻ thù và triều đại khác nhau, nhưng nghệ thuật dùng địa hình thuỷ triều giống nhau.',
@@ -396,13 +422,13 @@ export const MAU_MO_RONG = {
       'lsvn_bai_hoc_lich_su_nc', 'nang_cao',
       'Nhìn xuyên suốt từ chiến thắng Bạch Đằng (938), 3 lần chống Mông – Nguyên thời Trần đến Điện Biên Phủ (1954), nhân tố xuyên suốt quan trọng nhất giúp một nước nhỏ như Việt Nam nhiều lần chiến thắng kẻ thù lớn mạnh hơn là gì?',
       [
-        'Tinh thần yêu nước, khối đại đoàn kết toàn dân kết hợp với đường lối quân sự sáng tạo biết tận dụng địa hình',
-        'Luôn có dân số và diện tích lãnh thổ lớn hơn mọi nước xâm lược',
-        'Luôn sở hữu vũ khí hiện đại hơn hẳn đối phương ngay từ đầu chiến tranh',
-        'Nhờ vị trí địa lý biệt lập giữa đại dương nên đối phương không thể tiếp cận',
-      ], 0,
+        'Vũ khí và thuyền chiến tốt hơn đối phương, nhờ đó thắng ngay từ những trận đầu',
+        'Lòng yêu nước và sức đoàn kết toàn dân, cùng cách đánh sáng tạo biết dựa vào địa hình',
+        'Quân số đông hơn đối phương, nên có thể dàn trận đánh trực diện ngay từ lúc đầu',
+        'Viện binh của các nước láng giềng, vì lần nào cũng có nước khác đưa quân đến giúp ta',
+      ], 1,
       'Trong mọi cuộc kháng chiến, nước ta thường ít quân hơn và vũ khí thô sơ hơn địch ở giai đoạn đầu.',
-      'Hãy loại trừ các đáp án sai thực tế về dân số, vị trí địa lý và trang bị vũ khí để tìm yếu tố cốt lõi về con người và chiến lược.',
+      'Hãy loại trừ các đáp án sai thực tế về quân số, vũ khí và viện binh để tìm yếu tố cốt lõi về con người và chiến lược.',
       'Sức mạnh lớn nhất trong lịch sử giữ nước của Việt Nam là tinh thần yêu nước, đại đoàn kết toàn dân và nghệ thuật quân sự sáng tạo (lấy nhỏ thắng lớn, lấy ít địch nhiều, tận dụng địa hình).'
     ),
 
@@ -469,11 +495,11 @@ export const MAU_MO_RONG = {
       'lsvn_tt_so_sanh_ly_tran_tn', 'thu_thach',
       'So sánh nghệ thuật quân sự của Lý Thường Kiệt (kháng chiến chống Tống 1075–1077) với nhà Trần (3 lần chống Mông – Nguyên 1258–1288), nhận định nào phản ánh ĐÚNG sự khác biệt về cách mở đầu chiến lược?',
       [
-        'Lý Thường Kiệt chủ động "tiên phát chế nhân" đánh phủ đầu căn cứ hậu cần địch trước rồi rút về phòng tuyến sông Như Nguyệt; còn nhà Trần chủ động "vườn không nhà trống", rút khỏi Thăng Long bảo toàn lực lượng rồi phản công khi địch kiệt lương',
-        'Lý Thường Kiệt chỉ cố thủ bị động trong kinh thành Thăng Long, còn nhà Trần đưa quân vượt biên giới đánh thẳng vào kinh đô nhà Nguyên trước khi địch xuất quân',
-        'Cả Lý Thường Kiệt và nhà Trần đều tránh hoàn toàn các trận đánh trên sông và chỉ giao chiến trên vùng núi cao Tây Bắc',
-        'Lý Thường Kiệt dựa vào liên minh với Chiêm Thành để đánh Tống, còn nhà Trần nhờ viện binh từ các nước Đông Nam Á',
-      ], 0,
+        'Nhà Lý rút khỏi Thăng Long cho địch thiếu lương; nhà Trần đem quân vượt biên giới đánh trước vào căn cứ địch',
+        'Nhà Lý chỉ giữ thành Thăng Long chờ địch nản chí; nhà Trần lập phòng tuyến sông Như Nguyệt chặn địch từ đầu',
+        'Nhà Lý đánh trước vào căn cứ hậu cần địch; nhà Trần rút lui giữ sức, chờ địch thiếu lương rồi phản công',
+        'Nhà Lý và nhà Trần đều đưa quân sang đất địch đánh trước, rồi rút về lập phòng tuyến trên sông để chặn giặc',
+      ], 2,
       'Hãy đối chiếu chiến thuật "tiên phát chế nhân" (chủ động đánh chặn trước năm 1075) của nhà Lý với chiến thuật "vườn không nhà trống" rút khỏi kinh thành của nhà Trần.',
       'Xem mục Nhà Lý, Nhà Trần và Chiến lược quân sự trong Bài học tham khảo để loại trừ các phương án sai bối cảnh.',
       'Lý Thường Kiệt chủ động đánh phủ đầu căn cứ hậu cần Tống (1075) rồi lập phòng tuyến sông Như Nguyệt (1077); còn trước kỵ binh Mông – Nguyên cực mạnh, nhà Trần rút khỏi Thăng Long thực hiện "vườn không nhà trống" kéo giãn và làm địch kiệt sức rồi tổng phản công quyết định.'
@@ -482,11 +508,11 @@ export const MAU_MO_RONG = {
       'lsvn_tt_nha_ho_that_bai_tn', 'thu_thach',
       'Hồ Quý Ly xây dựng thành Tây Đô kiên cố, chế tạo súng thần cơ và tiến hành nhiều cải cách lớn (tiền giấy, hạn điền, chữ Nôm), nhưng nhà Hồ vẫn thất bại nhanh chóng trước quân Minh (1406–1407). Câu nói của Hồ Nguyên Trừng "Tôi không sợ đánh, chỉ sợ lòng dân không theo" chỉ ra nguyên nhân cốt lõi nào?',
       [
-        'Các cải cách triển khai gấp gáp chưa giải quyết triệt để đời sống dân nghèo, việc lập triều mới gây chia rẽ nội bộ và chiến lược quá nặng về cố thủ thành luỹ nên không huy động được khối đại đoàn kết toàn dân',
-        'Quân đội nhà Hồ hoàn toàn không có vũ khí sắt và chưa từng xây dựng bất kỳ công trình phòng thủ nào',
-        'Nhà Hồ chủ động đầu hàng ngay từ đầu mà không tổ chức bất kỳ trận chiến nào chống lại quân Minh',
-        'Đại Ngu thời nhà Hồ bị thiên tai mất trắng lãnh thổ đồng bằng nên không còn dân cư sinh sống',
-      ], 0,
+        'Súng thần cơ và thành Tây Đô thua xa vũ khí của quân Minh, nên quân sĩ không còn cách nào giữ được thành',
+        'Nhà Hồ bỏ hết các cải cách ngay khi lên ngôi, nên nông dân và quý tộc đều thất vọng, không muốn ra trận',
+        'Quân sĩ nhà Hồ quá ít vì triều đình chỉ trông vào viện binh nước ngoài, mà viện binh lại không đến như đã hẹn',
+        'Cải cách gấp gáp, dân nghèo còn khổ và việc lập triều mới gây chia rẽ, nên nhà Hồ không tập hợp được toàn dân',
+      ], 3,
       'Thành cao và vũ khí tốt chưa đủ để giữ nước nếu đánh mất yếu tố quyết định từng giúp nhà Trần ba lần chiến thắng: lòng dân.',
       'Đọc kỹ câu nói của Hồ Nguyên Trừng và mục Nhà Hồ trong Bài học tham khảo để phân tích nguyên nhân nhân – quả.',
       'Dù có thành Tây Đô và súng thần cơ, nhà Hồ thất bại vì chưa quy tụ được lòng dân (tác động của việc thay ngôi nhà Trần và cải cách gấp gáp chưa mang lại đồng thuận) lại quá thiên về phòng thủ thành luỹ thay vì chiến tranh nhân dân.'
@@ -495,12 +521,12 @@ export const MAU_MO_RONG = {
       'lsvn_tt_luat_hong_duc_tn', 'thu_thach',
       'Vì sao Bộ luật Hồng Đức (Quốc triều hình luật) thời vua Lê Thánh Tông được đánh giá là bộ luật tiến bộ bậc nhất trong lịch sử phong kiến Việt Nam và khu vực đương thời?',
       [
-        'Vì bên cạnh bảo vệ nhà nước quân chủ, bộ luật có nhiều điều khoản nhân văn bảo vệ quyền thừa kế/tài sản của phụ nữ, bảo vệ sản xuất nông nghiệp và xử phạt rất nghiêm hành vi xâm phạm toàn vẹn lãnh thổ',
-        'Vì bộ luật đã xoá bỏ hoàn toàn chế độ vua quan để thiết lập chế độ bầu cử dân chủ ngay từ thế kỷ XV',
-        'Vì bộ luật chia đều toàn bộ ruộng đất của nhà nước thành tài sản tư nhân cho thương nhân nước ngoài',
-        'Vì đây là bộ luật đầu tiên được soạn thảo hoàn toàn bằng chữ Quốc ngữ Latinh',
+        'Vì luật bảo vệ quyền thừa kế của phụ nữ, bảo vệ nghề nông và phạt nặng việc xâm phạm lãnh thổ',
+        'Vì luật xoá bỏ sự phân biệt giữa vua quan và dân thường, mọi người cùng bầu người đứng đầu đất nước',
+        'Vì luật chia đều ruộng đất cả nước cho nông dân và cấm quan lại, quý tộc giữ ruộng đất riêng cho mình',
+        'Vì luật bỏ hết các hình phạt thân thể, thay bằng phạt tiền và lao động công ích với mọi loại tội',
       ], 0,
-      'Hãy cân nhắc bối cảnh thế kỷ XV (chế độ phong kiến cực thịnh, chưa có chữ Quốc ngữ Latinh hay bầu cử hiện đại) để loại trừ các phương án sai thời kỳ.',
+      'Hãy cân nhắc bối cảnh thế kỷ XV (chế độ phong kiến cực thịnh, chưa có bầu cử và vẫn còn phân biệt vua quan với dân thường) để loại trừ các phương án sai thời kỳ.',
       'Xem mục Nhà Lê sơ trong Bài học tham khảo về các nội dung đặc sắc của Bộ luật Hồng Đức.',
       'Bộ luật Hồng Đức vẫn là luật của nhà nước phong kiến nhưng nổi bật vượt thời đại ở tinh thần dân tộc (bảo vệ chặt cương vực lãnh thổ), bảo vệ nông nghiệp và đặc biệt bảo vệ quyền lợi hợp pháp của phụ nữ và người yếu thế.'
     ),
@@ -520,7 +546,12 @@ export const MAU_MO_RONG = {
     tn(
       'lstg_que_huong_phuc_hung_cb', 'co_ban',
       'Phong trào Văn hoá Phục hưng (thế kỷ XIV–XVII) khởi phát đầu tiên ở quốc gia nào thuộc châu Âu?',
-      ['Ý (Italy)', 'Anh', 'Nga', 'Na Uy'], 0,
+      [
+        'Đức (Germany)',
+        'Ý (Italy)',
+        'Anh (England)',
+        'Pháp (France)',
+      ], 1,
       'Quốc gia này là nơi có các thành phố thương mại giàu có như Florence, Venice và từng là trung tâm đế chế La Mã cổ đại.',
       'Đây là quê hương của Leonardo da Vinci, Michelangelo và Galileo Galilei.',
       'Phong trào Văn hoá Phục hưng bắt đầu từ bán đảo Ý (Italy) — nơi kinh tế thành thị phát triển sớm và lưu giữ nhiều di sản văn hoá Hy Lạp – La Mã cổ đại.'
@@ -529,19 +560,24 @@ export const MAU_MO_RONG = {
       'lstg_tu_dai_phat_minh_cb', 'co_ban',
       'Nhóm nào sau đây là "Tứ đại phát minh" nổi tiếng của văn minh Trung Quốc cổ – trung đại đã tác động mạnh mẽ tới toàn thế giới?',
       [
+        'Máy hơi nước, la bàn, kính hiển vi và thuốc súng',
+        'Kỹ thuật làm giấy, đồng hồ quả lắc, la bàn, kính lúp',
         'Kỹ thuật làm giấy, in ấn, la bàn và thuốc súng',
-        'Máy hơi nước, bóng đèn điện, điện thoại và máy bay',
-        'Đồng hồ quả lắc, kính hiển vi, tàu ngầm và đường sắt',
-        'Bê tông cốt thép, động cơ đốt trong, internet và vệ tinh',
-      ], 0,
+        'Kính thiên văn, kỹ thuật in ấn, thuốc súng',
+      ], 2,
       'Các phát minh này ra đời từ thời cổ – trung đại và góp phần quan trọng vào lưu trữ tri thức và hàng hải.',
-      'Hãy đối chiếu mục Văn minh phương Đông trong Bài học tham khảo — loại trừ các phát minh hiện đại của thế kỷ XVIII–XX.',
+      'Hãy đối chiếu mục Văn minh phương Đông trong Bài học tham khảo — loại nhóm nào có lẫn phát minh ra đời ở châu Âu (máy hơi nước, kính thiên văn, đồng hồ quả lắc).',
       'Tứ đại phát minh của Trung Quốc gồm: kỹ thuật làm giấy, nghề in, la bàn và thuốc súng — những phát minh này lan sang châu Âu và thúc đẩy mạnh mẽ Phục hưng cũng như phát kiến địa lý.'
     ),
     tn(
       'lstg_james_watt_cb', 'co_ban',
       'Phát minh mang tính bước ngoặt của James Watt năm 1784 trong cuộc Cách mạng công nghiệp ở nước Anh là gì?',
-      ['Máy hơi nước', 'Máy bay phản lực', 'Kính thiên văn vô tuyến', 'Pin năng lượng mặt trời'], 0,
+      [
+        'Máy phát điện',
+        'Bóng đèn điện',
+        'Máy kéo sợi Jenny',
+        'Máy hơi nước',
+      ], 3,
       'Thiết bị này dùng sức nóng đun sôi nước tạo áp suất hơi để vận hành máy móc trong nhà máy, tàu thuỷ và đầu máy xe lửa.',
       'Tên phát minh gắn liền với nguồn năng lượng từ hơi nước sôi.',
       'James Watt hoàn thiện máy hơi nước (1784), giúp nhà máy không còn phụ thuộc vào sức nước gần sông suối, mở ra kỷ nguyên sản xuất cơ khí hiện đại.'
@@ -549,7 +585,12 @@ export const MAU_MO_RONG = {
     tn(
       'lstg_gutenberg_may_in_cb', 'co_ban',
       'Johannes Gutenberg (người Đức) nổi tiếng trong lịch sử thế giới nhờ phát minh nào vào giữa thế kỷ XV?',
-      ['Máy in chữ rời bằng kim loại', 'La bàn từ tính', 'Tàu chạy bằng hơi nước', 'Vắc-xin phòng bệnh đậu mùa'], 0,
+      [
+        'Máy in chữ rời bằng kim loại',
+        'Kính thiên văn để ngắm các vì sao',
+        'Kỹ thuật làm giấy từ vỏ cây',
+        'Đồng hồ quả lắc chạy chính xác',
+      ], 0,
       'Phát minh này làm giảm mạnh giá sách và giúp tri thức lan truyền nhanh khắp châu Âu thời Phục hưng.',
       'Xem mục Phong trào Văn hoá Phục hưng trong Bài học tham khảo về phát minh của Gutenberg.',
       'Johannes Gutenberg sáng chế máy in chữ rời kim loại giúp in sách nhanh, rẻ và chính xác, đóng vai trò như một "cuộc cách mạng thông tin" thời Phục hưng.'
@@ -560,11 +601,11 @@ export const MAU_MO_RONG = {
       'lstg_magellan_vong_quanh_vd', 'van_dung',
       'Chuyến hải trình của đoàn thám hiểm do Ferdinand Magellan khởi xướng (1519–1522) đã chứng minh trực tiếp điều quan trọng nào về địa lý?',
       [
+        'Trái Đất quay quanh Mặt Trời chứ không đứng yên một chỗ',
         'Trái Đất có dạng hình cầu và các đại dương thông với nhau',
-        'Châu Nam Cực là châu lục đông dân nhất thế giới',
-        'Mặt Trời quay xung quanh Trái Đất mỗi ngày',
-        'Đại Tây Dương và Thái Bình Dương bị ngăn cách hoàn toàn không thể đi thuyền qua',
-      ], 0,
+        'Châu Mỹ và châu Á thật ra nối liền với nhau bằng đất liền',
+        'Ấn Độ nằm ngay phía tây châu Âu, chỉ cách một biển nhỏ',
+      ], 1,
       'Đoàn tàu xuất phát từ Tây Ban Nha đi về hướng Tây nhưng cuối cùng chiếc tàu Victoria lại trở về châu Âu từ hướng Đông.',
       'Đi mãi về một hướng mà quay lại đúng điểm xuất phát là bằng chứng thực nghiệm rõ ràng nhất về hình dạng Trái Đất.',
       'Đoàn thám hiểm Magellan (1519–1522) là đoàn đầu tiên đi vòng quanh thế giới bằng đường biển, chứng minh thực tế rằng Trái Đất hình cầu.'
@@ -573,11 +614,11 @@ export const MAU_MO_RONG = {
       'lstg_galileo_nhat_tam_vd', 'van_dung',
       'Nhà khoa học Galileo Galilei thời Phục hưng đã dùng kính thiên văn quan sát bầu trời và ủng hộ học thuyết nào của Copernicus (trái ngược với quan niệm cũ thời Trung đại)?',
       [
+        'Thuyết Địa tâm: Mặt Trời và các hành tinh quay quanh Trái Đất',
+        'Thuyết Vạn vật hấp dẫn: mọi vật có khối lượng đều hút lẫn nhau',
         'Thuyết Nhật tâm: Trái Đất và các hành tinh quay quanh Mặt Trời',
-        'Thuyết Địa tâm: Mặt Trời và mọi ngôi sao đều quay quanh Trái Đất đứng yên',
-        'Thuyết Trái Đất phẳng như một chiếc đĩa tròn',
-        'Thuyết Mặt Trăng tự phát sáng mạnh hơn Mặt Trời',
-      ], 0,
+        'Thuyết Vụ Nổ Lớn: vũ trụ giãn nở ra từ một điểm rất nóng và đặc',
+      ], 2,
       'Từ "Nhật" nghĩa là Mặt Trời, "Tâm" nghĩa là trung tâm.',
       'Copernicus và Galileo đã chỉ ra vật thể nào mới thực sự nằm ở trung tâm Hệ Mặt Trời.',
       'Copernicus đề xuất và Galileo dùng kính thiên văn củng cố thuyết Nhật tâm — khẳng định Trái Đất và các hành tinh quay quanh Mặt Trời.'
@@ -585,7 +626,12 @@ export const MAU_MO_RONG = {
     tn(
       'lstg_con_duong_to_lua_vd', 'van_dung',
       'Tuyến đường giao thương lịch sử nổi tiếng nào đã kết nối văn minh phương Đông (Trung Quốc, Ấn Độ) với Trung Á, Ả Rập và châu Âu suốt nhiều thế kỷ?',
-      ['Con đường Tơ lụa', 'Kênh đào Panama', 'Đường sắt xuyên Siberia', 'Tuyến hàng hải Bắc Băng Dương'], 0,
+      [
+        'Con đường Hổ phách',
+        'Đường sắt xuyên Siberia',
+        'Kênh đào Panama',
+        'Con đường Tơ lụa',
+      ], 3,
       'Tên tuyến đường gắn liền với mặt hàng xa xỉ nổi tiếng bậc nhất của Trung Quốc cổ đại.',
       'Không chỉ vận chuyển hàng hoá, tuyến đường này còn truyền bá giấy, la bàn, gia vị và tri thức giữa Á và Âu.',
       'Con đường Tơ lụa là mạng lưới giao thương nối liền Đông Á với Trung Á, Trung Đông và châu Âu, đóng vai trò cầu nối kinh tế và giao lưu văn minh Á – Âu.'
@@ -593,7 +639,12 @@ export const MAU_MO_RONG = {
     tn(
       'lstg_vasco_da_gama_vd', 'van_dung',
       'Nhà hàng hải Bồ Đào Nha nào đã dẫn đầu đoàn tàu vòng qua mũi Hảo Vọng (cực Nam châu Phi) để tới được Ấn Độ bằng đường biển vào năm 1498?',
-      ['Vasco da Gama', 'Christopher Columbus', 'Marco Polo', 'James Cook'], 0,
+      [
+        'Vasco da Gama',
+        'Bartolomeu Dias',
+        'Marco Polo',
+        'Magellan',
+      ], 0,
       'Khác với Columbus đi về hướng Tây, ông đi về hướng Đông Nam men theo bờ biển châu Phi.',
       'Xem mục Các cuộc phát kiến địa lý trong Bài học tham khảo về mốc năm 1498.',
       'Năm 1498, Vasco da Gama vòng qua mũi Hảo Vọng cập bến Calicut (Ấn Độ), mở ra tuyến đường biển trực tiếp từ châu Âu sang châu Á.'
@@ -602,11 +653,11 @@ export const MAU_MO_RONG = {
       'lstg_so_0_an_do_vd', 'van_dung',
       'Thành tựu toán học cực kỳ quan trọng nào của cư dân Ấn Độ cổ đại (sau được người Ả Rập truyền sang châu Âu) đang được cả thế giới dùng hằng ngày trong hệ thập phân?',
       [
-        'Hệ chữ số từ 0 đến 9, đặc biệt là sáng tạo ra chữ số 0',
-        'Hệ chữ số La Mã chỉ dùng ký tự I, V, X, L, C, D, M',
-        'Phép tính bằng bảng đất sét theo hệ cơ số 60',
-        'Ký hiệu mã nhị phân chỉ gồm 0 và 1 cho máy tính điện tử',
-      ], 0,
+        'Hệ chữ số La Mã dùng các chữ I, V, X, L, C',
+        'Hệ chữ số từ 0 đến 9, trong đó có chữ số 0',
+        'Hệ đếm cơ số 60 dùng để chia giờ, phút, giây',
+        'Hệ nhị phân chỉ dùng chữ số 0 và chữ số 1',
+      ], 1,
       'Nếu không có chữ số đặc biệt này, việc viết các số hàng chục, trăm, nghìn và đặt tính cộng trừ nhân chia sẽ vô cùng khó khăn.',
       'Xem mục Văn minh phương Đông trong Bài học tham khảo về đóng góp toán học của Ấn Độ.',
       'Người Ấn Độ cổ đại phát minh hệ chữ số thập phân với chữ số 0, sau đó qua các học giả Ả Rập lan sang châu Âu và trở thành hệ chữ số phổ biến toàn cầu.'
@@ -617,24 +668,24 @@ export const MAU_MO_RONG = {
       'lstg_lien_he_la_ban_phat_kien_nc', 'nang_cao',
       'Những yếu tố nào kết hợp với nhau đã tạo điều kiện cho các cuộc phát kiến địa lý thế kỷ XV–XVI diễn ra thành công?',
       [
-        'Nhu cầu tìm đường biển sang phương Đông buôn bán gia vị/vàng bạc kết hợp với tiến bộ về la bàn, hải đồ và tàu caravel đi biển xa',
-        'Sự ra đời của tàu chạy bằng máy hơi nước và vệ tinh định vị GPS',
-        'Con đường bộ sang phương Đông trở nên quá rộng rãi và miễn thuế hoàn toàn',
-        'Các vua châu Âu muốn ngừng mọi hoạt động thương mại với châu Á',
-      ], 0,
+        'Nhu cầu tìm nơi bán hàng công nghiệp, cùng với tàu chạy bằng hơi nước và đường dây điện báo vượt biển',
+        'Nhu cầu mang sách in đi bán, cùng với việc các nước châu Á mở cửa và mời tàu châu Âu đến buôn bán tự do',
+        'Nhu cầu tìm đường biển sang phương Đông buôn bán, cùng với la bàn, hải đồ và tàu buồm đi biển xa tốt hơn',
+        'Nhu cầu bớt đi đường biển, vì đường bộ sang phương Đông đã an toàn hơn và hầu như không bị đánh thuế nữa',
+      ], 2,
       'Hãy tách hai vế: (1) Động lực kinh tế (vì sao phải ra khơi?) và (2) Điều kiện khoa học – kỹ thuật (nhờ đâu đi biển xa được?).',
-      'Máy hơi nước mãi thế kỷ XVIII mới ra đời, nên loại trừ đáp án có hơi nước/GPS; còn đường bộ sang phương Đông lúc đó bị tắc nghẽn và đánh thuế rất nặng.',
+      'Máy hơi nước mãi thế kỷ XVIII mới ra đời, nên loại trừ đáp án có tàu chạy bằng hơi nước; còn đường bộ sang phương Đông lúc đó bị tắc nghẽn và đánh thuế rất nặng.',
       'Phát kiến địa lý bùng nổ nhờ động lực kinh tế (tìm đường biển sang Ấn Độ khi đường bộ bị cản trở) cộng với điều kiện kỹ thuật mới (la bàn định hướng, tàu buồm caravel, hải đồ chính xác hơn).'
     ),
     tn(
       'lstg_hai_mat_phat_kien_nc', 'nang_cao',
       'Nhận xét nào sau đây đánh giá KHÁCH QUAN và ĐẦY ĐỦ nhất về hệ quả lịch sử của các cuộc phát kiến địa lý thế kỷ XV–XVI?',
       [
-        'Vừa mở rộng giao lưu kinh tế – văn hoá và tri thức toàn cầu, vừa mở đầu quá trình xâm lược thuộc địa và buôn bán nô lệ tàn khốc',
-        'Chỉ đem lại lợi ích hoà bình tuyệt đối cho tất cả các châu lục mà không có tác động tiêu cực nào',
-        'Làm chấm dứt hoàn toàn hoạt động thương mại hàng hải trên thế giới',
-        'Chỉ ảnh hưởng riêng tới hai nước Tây Ban Nha và Bồ Đào Nha, không tác động tới châu Mỹ hay châu Phi',
-      ], 0,
+        'Giúp các châu lục giao lưu và cùng có lợi như nhau, nhờ đó đời sống cư dân bản địa châu Mỹ được cải thiện',
+        'Làm giàu cho Tây Ban Nha và Bồ Đào Nha, còn đời sống ở các châu lục khác thì gần như không có gì thay đổi',
+        'Gây ra chiến tranh và buôn bán nô lệ, còn việc trao đổi hàng hoá, cây trồng giữa các châu lục bị gián đoạn',
+        'Mở rộng giao lưu kinh tế, văn hoá giữa các châu lục, nhưng cũng mở đầu việc chiếm thuộc địa, buôn bán nô lệ',
+      ], 3,
       'Trong sử học, các biến cố lớn thường có đồng thời mặt tích cực (giao lưu, khoa học) và mặt tiêu cực (chiếm đoạt, bóc lột).',
       'Hãy xem mục Hệ quả hai mặt của phát kiến địa lý trong Bài học tham khảo.',
       'Phát kiến địa lý thúc đẩy thị trường thế giới, giao lưu cây trồng và tri thức địa lý, nhưng mặt trái là châm ngòi cho chủ nghĩa thực dân, tàn sát cư dân bản địa châu Mỹ và buôn bán nô lệ châu Phi.'
@@ -643,10 +694,10 @@ export const MAU_MO_RONG = {
       'lstg_vi_sao_cmcn_o_anh_nc', 'nang_cao',
       'Vì sao Cách mạng công nghiệp cuối thế kỷ XVIII lại khởi phát đầu tiên ở nước Anh chứ không phải ở các nước phong kiến nông nghiệp khác?',
       [
-        'Anh sớm có nguồn vốn thương mại lớn, lực lượng lao động tự do, dồi dào than sắt và môi trường khuyến khích phát minh kỹ thuật',
-        'Anh là quốc gia có diện tích đất liền lớn nhất hành tinh',
-        'Anh cấm hoàn toàn mọi hoạt động buôn bán đường biển để tập trung làm nông nghiệp',
-        'Anh nhận được bản thiết kế máy hơi nước có sẵn từ thời La Mã cổ đại',
+        'Anh có vốn lớn nhờ buôn bán, nhiều lao động làm thuê, sẵn than, sắt và khuyến khích phát minh',
+        'Anh có diện tích và dân số lớn nhất châu Âu nên cần nhiều nhà máy để làm đủ hàng hoá cho người dân',
+        'Anh đứng ngoài việc buôn bán đường biển nên dồn được hết tiền bạc và sức người vào nghề dệt vải',
+        'Anh học cách làm máy hơi nước từ Pháp và Đức, là những nước đã công nghiệp hoá từ trước Anh khá lâu',
       ], 0,
       'Để mở nhà máy và chế tạo máy móc hàng loạt, một quốc gia cần hội tụ 4 yếu tố: vốn, nhân công, tài nguyên (than/sắt) và phát minh kỹ thuật.',
       'Loại trừ các dữ kiện sai lịch sử (diện tích Anh không lớn, Anh rất mạnh về thương mại biển, máy hơi nước là phát minh mới thế kỷ XVIII).',
@@ -656,11 +707,11 @@ export const MAU_MO_RONG = {
       'lstg_tinh_than_nhan_van_nc', 'nang_cao',
       'Điểm cốt lõi của tinh thần "Nhân văn" trong Phong trào Văn hoá Phục hưng là gì?',
       [
-        'Đề cao giá trị, trí tuệ, tự do sáng tạo của con người và khuyến khích khám phá tự nhiên bằng khoa học thực nghiệm',
-        'Cấm mọi hoạt động nghệ thuật, hội hoạ và chỉ cho phép chép lại kinh sách cũ',
-        'Phủ nhận hoàn toàn vai trò của khoa học tự nhiên và toán học',
-        'Tái lập chế độ chiếm hữu nô lệ làm nền tảng xã hội mới',
-      ], 0,
+        'Đề cao thần thánh và đời sống sau khi chết, coi cuộc sống trần thế chỉ là tạm bợ, nhỏ bé',
+        'Đề cao con người, trí tuệ, tự do sáng tạo, khuyến khích tìm hiểu tự nhiên bằng khoa học',
+        'Đề cao vua chúa và quý tộc, cho rằng nghệ thuật và khoa học chỉ nên phục vụ giới cầm quyền',
+        'Đề cao máy móc và sản xuất lớn, coi trọng số lượng hàng hoá hơn là trí tuệ của con người',
+      ], 1,
       'Chữ "Nhân" nghĩa là con người — Phục hưng đặt con người và khả năng tư duy khoa học vào vị trí trung tâm.',
       'Nhớ lại hình tượng Leonardo da Vinci (vừa vẽ tranh vừa nghiên cứu giải phẫu, cơ khí) và Galileo (dùng thực nghiệm và kính thiên văn).',
       'Chủ nghĩa Nhân văn thời Phục hưng giải phóng tư tưởng khỏi sự ràng buộc khắc nghiệt thời Trung đại, đề cao giá trị con người, vẻ đẹp cuộc sống và khoa học thực nghiệm.'
@@ -669,11 +720,11 @@ export const MAU_MO_RONG = {
       'lstg_tac_dong_may_in_nc', 'nang_cao',
       'Vì sao phát minh máy in chữ rời của Gutenberg lại thường được các nhà sử học ví như "Internet của thế kỷ XV"?',
       [
-        'Vì nó hạ mạnh chi phí sao chép sách, giúp tri thức khoa học và tư tưởng mới lan truyền nhanh tới đông đảo người dân',
-        'Vì máy in thời đó chạy bằng điện và kết nối các thành phố qua dây cáp',
-        'Vì máy in chỉ dùng để in tiền giấy cho thương nhân châu Á',
-        'Vì máy in thay thế hoàn toàn nhu cầu biết đọc và biết viết của con người',
-      ], 0,
+        'Vì máy in giúp người ở hai nơi xa nhau trao đổi thư từ với nhau gần như ngay lập tức',
+        'Vì sách in có nhiều tranh ảnh, nhờ đó người chưa biết chữ cũng đọc hiểu được hết sách',
+        'Vì sách rẻ và nhiều hơn hẳn, nhờ đó tri thức và tư tưởng mới đến được với nhiều người',
+        'Vì máy in giúp vua chúa kiểm soát được nội dung mọi cuốn sách trước khi phát hành',
+      ], 2,
       'Trước khi có máy in, mỗi cuốn sách phải chép tay mất nhiều tháng nên cực đắt và chỉ rất ít người được tiếp cận.',
       'Điểm giống nhau giữa máy in thế kỷ XV và Internet ngày nay nằm ở tốc độ và chi phí lan toả tri thức tới số đông.',
       'Máy in chữ rời giảm giá sách đi hàng chục lần và tăng tốc độ phổ biến kiến thức, thúc đẩy giáo dục, Phục hưng và cuộc cách mạng khoa học ở châu Âu.'
@@ -724,11 +775,11 @@ export const MAU_MO_RONG = {
       'lstg_tt_day_chuyen_phuc_hung_phat_kien_tn', 'thu_thach',
       'Xét mối liên hệ nhân – quả giữa văn minh phương Đông, Văn hoá Phục hưng và các cuộc Phát kiến địa lý thế kỷ XV–XVI, chuỗi logic nào sau đây là CHÍNH XÁC nhất?',
       [
-        'La bàn từ phương Đông kết hợp tinh thần khoa học Phục hưng (tin Trái Đất hình cầu, cải tiến bản đồ và tàu caravel) đã tạo tiền đề kỹ thuật cho các cuộc phát kiến địa lý vượt đại dương',
-        'Các cuộc phát kiến địa lý diễn ra trước rồi mới truyền la bàn ngược từ châu Mỹ sang Trung Quốc thời nhà Hán',
-        'Phong trào Phục hưng cấm tuyệt đối việc vẽ bản đồ hàng hải nên các nhà thám hiểm phải đi biển hoàn toàn không cần công cụ định hướng',
-        'Máy hơi nước của James Watt là động cơ chính giúp tàu của Columbus và Magellan vượt Đại Tây Dương trong thế kỷ XV',
-      ], 0,
+        'Các chuyến vượt đại dương đem la bàn từ châu Mỹ về châu Âu, từ đó mới có phong trào Phục hưng và những bản đồ đầu tiên',
+        'Phong trào Phục hưng phát minh ra la bàn và thuốc súng, sau đó các nhà thám hiểm mang hai phát minh này sang dạy người Trung Quốc',
+        'Máy hơi nước ra đời thời Phục hưng giúp tàu không còn phụ thuộc vào gió, nhờ vậy Columbus và Magellan vượt được đại dương',
+        'La bàn từ phương Đông cùng tiến bộ thời Phục hưng về bản đồ, thiên văn, đóng tàu đã giúp các chuyến đi vượt đại dương',
+      ], 3,
       'Kiểm tra kỹ trình tự thời gian (thế kỷ XV–XVI vs cuối thế kỷ XVIII) và chiều lan truyền phát minh từ phương Đông sang Tây Âu.',
       'Xem các mục Văn minh phương Đông, Phục hưng và Phát kiến địa lý trong Bài học tham khảo.',
       'La bàn (từ Trung Quốc truyền sang châu Âu qua thương nhân Ả Rập) cùng tiến bộ khoa học thời Phục hưng (thiên văn, bản đồ, tàu caravel) là điều kiện kỹ thuật trực tiếp giúp châu Âu thực hiện các cuộc phát kiến địa lý thế kỷ XV–XVI (còn máy hơi nước mãi năm 1784 mới hoàn thiện).'
@@ -737,10 +788,10 @@ export const MAU_MO_RONG = {
       'lstg_tt_vi_sao_anh_cmcn_tn', 'thu_thach',
       'Vì sao Cách mạng công nghiệp cuối thế kỷ XVIII lại khởi phát đầu tiên ở NƯỚC ANH chứ không phải các cường quốc châu Âu khác lúc bấy giờ?',
       [
-        'Vì nước Anh hội tụ đồng thời nhiều điều kiện thuận lợi: cách mạng tư sản sớm, tích luỹ tư bản lớn từ thương mại, nguồn nhân công tự do dồi dào và mỏ than đá – quặng sắt phong phú gần hệ thống giao thông thuỷ',
-        'Vì nước Anh có diện tích rộng lớn nhất và dân số đông nhất toàn cầu trong thế kỷ XVIII',
-        'Vì nước Anh hoàn toàn không có nông nghiệp nên người dân buộc phải chế tạo máy hơi nước để đổi lấy lương thực',
-        'Vì các quốc gia châu Âu khác thời đó cấm sử dụng hoàn toàn than đá và sắt thép trong đời sống',
+        'Vì Anh có cách mạng tư sản sớm, vốn lớn, nhiều lao động tự do, sẵn mỏ than và quặng sắt gần đường thuỷ',
+        'Vì Anh giữ chế độ phong kiến lâu nhất, nông dân gắn chặt với ruộng đất nên giá lương thực và nhân công rẻ',
+        'Vì Anh rộng nhất châu Âu, nguồn thu từ nông nghiệp lớn nên nhà vua có đủ tiền để tự mình xây các nhà máy',
+        'Vì Anh không có mỏ than và quặng sắt, nên các xưởng buộc phải chế tạo máy móc để tiết kiệm nguyên liệu nhập về',
       ], 0,
       'Một cuộc cách mạng kinh tế – kỹ thuật lớn đòi hỏi đủ cả 4 yếu tố: thể chế, vốn (tư bản), lao động và tài nguyên/kỹ thuật.',
       'Xem mục Cách mạng công nghiệp trong Bài học tham khảo để đối chiếu các điều kiện hội tụ ở nước Anh.',
@@ -750,11 +801,11 @@ export const MAU_MO_RONG = {
       'lstg_tt_hai_mat_trao_doi_columbus_tn', 'thu_thach',
       'Khi đánh giá khách quan về các cuộc Phát kiến địa lý và "Trao đổi Columbus" (thế kỷ XV–XVI), nhận định nào phản ánh ĐẦY ĐỦ cả hai mặt tích cực và tiêu cực?',
       [
-        'Kết nối thị trường toàn cầu và phổ biến nhiều cây trồng mới (khoai tây, ngô, cà chua) giúp tăng lương thực thế giới, nhưng đồng thời gây suy vong văn minh bản địa châu Mỹ và châm ngòi nạn buôn bán nô lệ Đại Tây Dương',
-        'Chỉ mang lại lợi ích hoàn toàn hoà bình cho tất cả các châu lục mà không gây ra bất kỳ tổn thất nhân mạng hay thuộc địa hoá nào',
-        'Làm sụp đổ hoàn toàn thương mại đường biển của châu Âu khiến nhân loại quay lại nền kinh tế lãnh địa khép kín',
-        'Chứng minh Trái Đất hình phẳng và ngăn cản hoàn toàn việc giao lưu cây trồng giữa các châu lục',
-      ], 0,
+        'Nhiều cây trồng mới lan khắp thế giới giúp tăng lương thực, đồng thời cư dân bản địa châu Mỹ giữ được đất đai và ngày càng đông',
+        'Nhiều cây trồng mới lan khắp thế giới giúp tăng lương thực, nhưng cư dân bản địa châu Mỹ bị tàn phá và nạn buôn nô lệ phát triển',
+        'Buôn bán đường biển bị thu hẹp làm châu Âu nghèo đi, nhưng nhờ vậy các nền văn minh bản địa châu Mỹ có thời gian phát triển mạnh',
+        'Cây trồng và vật nuôi hầu như không được trao đổi, tác động chủ yếu là vàng bạc từ châu Á chảy sang châu Mỹ và châu Phi',
+      ], 1,
       'Tư duy sử học luôn nhìn nhận sự kiện lớn một cách đa chiều: vừa thấy bước tiến giao lưu kinh tế – nông nghiệp, vừa thấy mặt tối của chủ nghĩa thực dân.',
       'Xem mục Hệ quả của phát kiến địa lý và Trao đổi Columbus trong Bài học tham khảo.',
       'Phát kiến địa lý và Trao đổi Columbus mở rộng thương mại thế giới, lan truyền nhiều cây trồng mới nuôi sống hàng trăm triệu người, nhưng mặt tối là chinh phục thuộc địa, dịch bệnh tàn phá cư dân bản địa châu Mỹ và buôn bán nô lệ châu Phi.'
@@ -799,14 +850,14 @@ export const MAU_MO_RONG = {
       sinh(rng) {
         const v = chon(rng, [36, 40, 45, 50, 60, 70, 80]);
         const t = chon(rng, [1.5, 2, 2.5, 3, 4]);
-        const s = Math.round(v * t);
+        const s = v * t; // khong lam tron: 45 km/h trong 1,5 gio la 67,5 km
         return {
           kieu: 'nhap',
           de_bai: `Một tàu hoả chạy đều với tốc độ ${v} km/h trong thời gian ${fmtVN(t)} giờ. Tính quãng đường tàu đi được (đơn vị km).`,
-          dap_an: String(s), dap_an_hien_thi: `${s} km`, kieu_dap_an: 'so', don_vi: 'km',
+          dap_an: String(s), dap_an_hien_thi: `${fmtVN(s)} km`, kieu_dap_an: 'so', don_vi: 'km',
           goi_y_1: 'Từ v = s / t suy ra công thức tính quãng đường: s = v · t.',
           goi_y_2: `Nhân tốc độ ${v} km/h với thời gian ${fmtVN(t)} giờ.`,
-          loi_giai: `Quãng đường tàu đi được:\ns = v · t = ${v} · ${fmtVN(t)} = ${s} (km).`,
+          loi_giai: `Quãng đường tàu đi được:\ns = v · t = ${v} · ${fmtVN(t)} = ${fmtVN(s)} (km).`,
         };
       },
     },
@@ -814,11 +865,11 @@ export const MAU_MO_RONG = {
       'kh_cau_tao_nguyen_tu_cb', 'co_ban',
       'Hạt nhân của nguyên tử được cấu tạo từ hai loại hạt cơ bản nào sau đây?',
       [
-        'Proton (mang điện tích dương) và Neutron (không mang điện)',
-        'Electron (mang điện tích âm) và Proton (mang điện tích dương)',
-        'Electron (mang điện tích âm) và Neutron (không mang điện)',
-        'Chỉ gồm duy nhất các hạt Electron chuyển động xung quanh',
-      ], 0,
+        'Electron (mang điện âm) và neutron (không mang điện)',
+        'Electron (mang điện âm) và proton (mang điện dương)',
+        'Proton (mang điện dương) và neutron (không mang điện)',
+        'Electron (mang điện âm) và photon (hạt ánh sáng)',
+      ], 2,
       'Nguyên tử có 2 phần: hạt nhân nằm ở tâm và lớp vỏ bao quanh bên ngoài (chứa electron).',
       'Hãy xem mục Nguyên tử trong Bài học tham khảo: hạt nào nằm ở lớp vỏ, hai hạt nào nằm trong hạt nhân?',
       'Hạt nhân nguyên tử gồm các hạt proton (điện tích +) và neutron (không mang điện); còn electron (điện tích −) chuyển động ở lớp vỏ xung quanh hạt nhân.'
@@ -826,7 +877,12 @@ export const MAU_MO_RONG = {
     tn(
       'kh_moi_truong_truyen_am_cb', 'co_ban',
       'Âm thanh KHÔNG thể truyền được qua môi trường nào sau đây?',
-      ['Chân không (như ngoài khoảng không vũ trụ)', 'Chất rắn (như thanh thép, mặt bàn gỗ)', 'Chất lỏng (như nước biển)', 'Chất khí (như không khí xung quanh ta)'], 0,
+      [
+        'Chất khí (như không khí quanh ta)',
+        'Chất lỏng (như nước trong bể bơi)',
+        'Chất rắn (như mặt bàn gỗ)',
+        'Chân không (như ngoài vũ trụ)',
+      ], 3,
       'Âm thanh truyền đi nhờ sự lan truyền dao động từ hạt vật chất này sang hạt vật chất kế tiếp.',
       'Môi trường nào hoàn toàn không có các hạt vật chất (phân tử/nguyên tử) để truyền dao động?',
       'Âm thanh cần môi trường vật chất (rắn, lỏng, khí) để lan truyền; trong chân không không có các hạt vật chất nên âm thanh không truyền được (các phi hành gia ngoài vũ trụ phải liên lạc bằng sóng vô tuyến).'
@@ -834,7 +890,12 @@ export const MAU_MO_RONG = {
     tn(
       'kh_tan_so_do_cao_cb', 'co_ban',
       'Khi gảy dây đàn, đại lượng nào quyết định âm phát ra nghe CAO (bổng) hay THẤP (trầm)?',
-      ['Tần số dao động (đơn vị Hz)', 'Khối lượng của người nghe', 'Màu sắc của dây đàn', 'Nhiệt độ phòng học'], 0,
+      [
+        'Tần số dao động của dây',
+        'Biên độ dao động của dây',
+        'Màu sắc và độ bóng của dây',
+        'Khoảng cách từ đàn tới tai',
+      ], 0,
       'Vật dao động càng nhanh trong một giây thì âm phát ra càng cao/bổng.',
       'Hãy phân biệt: độ cao phụ thuộc vào số dao động trong 1 giây, còn độ to phụ thuộc vào biên độ dao động.',
       'Tần số dao động (số dao động thực hiện trong 1 giây, đơn vị Hz) quyết định độ cao của âm: tần số càng lớn thì âm càng bổng, tần số càng nhỏ thì âm càng trầm.'
@@ -842,9 +903,14 @@ export const MAU_MO_RONG = {
     tn(
       'kh_nam_cham_hut_vat_cb', 'co_ban',
       'Vật liệu nào sau đây bị nam châm hút mạnh?',
-      ['Đinh sắt và kẹp giấy bằng thép', 'Thước kẻ bằng nhựa trong suốt', 'Đồng xu nhôm nguyên chất', 'Chiếc thìa bằng gỗ'], 0,
+      [
+        'Dây đồng và thước kẻ bằng gỗ',
+        'Đinh sắt và kẹp giấy bằng thép',
+        'Lon nhôm và giấy nhôm gói kẹo',
+        'Nhẫn vàng và thìa bằng bạc nguyên chất',
+      ], 1,
       'Nam châm chỉ hút mạnh các vật liệu có từ tính (như sắt, thép, niken, coban).',
-      'Nhựa, gỗ và nhôm không bị nam châm hút.',
+      'Không phải kim loại nào cũng bị nam châm hút: nhôm, đồng, vàng, bạc và cả gỗ đều không bị hút.',
       'Nam châm hút mạnh các vật làm từ vật liệu từ tính như sắt, thép, niken, coban; không hút gỗ, nhựa, thuỷ tinh, nhôm hay đồng.'
     ),
 
@@ -947,11 +1013,11 @@ export const MAU_MO_RONG = {
       'kh_bang_tuan_hoan_vd', 'van_dung',
       'Trong Bảng tuần hoàn các nguyên tố hoá học hiện đại, các nguyên tố được sắp xếp theo nguyên tắc chính nào?',
       [
-        'Theo chiều tăng dần của điện tích hạt nhân (số proton)',
-        'Theo thứ tự bảng chữ cái A, B, C của tên nguyên tố',
-        'Theo thứ tự thời gian con người phát hiện ra nguyên tố đó',
-        'Theo màu sắc từ sáng đến tối của đơn chất',
-      ], 0,
+        'Tăng dần theo khối lượng riêng của đơn chất',
+        'Theo thứ tự năm con người tìm ra nguyên tố',
+        'Tăng dần theo điện tích hạt nhân (số proton)',
+        'Theo thứ tự bảng chữ cái của kí hiệu hoá học',
+      ], 2,
       'Mỗi ô nguyên tố có một số hiệu nguyên tử Z chính bằng số proton trong hạt nhân.',
       'Xem mục Nguyên tử & Bảng tuần hoàn trong Bài học tham khảo.',
       'Bảng tuần hoàn hiện đại sắp xếp các nguyên tố theo chiều tăng dần của điện tích hạt nhân (số hiệu nguyên tử Z = số proton), đồng thời xếp cùng chu kì theo số lớp electron và cùng nhóm theo tính chất tương tự.'
@@ -960,11 +1026,11 @@ export const MAU_MO_RONG = {
       'kh_nam_cham_dien_vd', 'van_dung',
       'Cách nào sau đây giúp làm TĂNG lực từ của một nam châm điện?',
       [
-        'Tăng cường độ dòng điện chạy qua cuộn dây hoặc tăng số vòng dây quấn quanh lõi sắt non',
-        'Rút bỏ lõi sắt non ra khỏi cuộn dây và giảm số pin',
-        'Ngắt hoàn toàn dòng điện chạy qua cuộn dây',
-        'Thay lõi sắt non bằng một thanh nhựa cứng',
-      ], 0,
+        'Giữ nguyên dòng điện nhưng thay lõi sắt non bằng lõi nhôm cùng cỡ',
+        'Đổi chiều dòng điện chạy qua cuộn dây bằng cách đảo hai cực của pin',
+        'Rút lõi sắt non ra để lòng cuộn dây rỗng, từ trường dễ đi qua',
+        'Tăng cường độ dòng điện hoặc tăng số vòng dây quấn quanh lõi sắt',
+      ], 3,
       'Từ trường của nam châm điện sinh ra bởi dòng điện chạy trong cuộn dây quấn quanh lõi sắt non.',
       'Càng nhiều vòng dây và dòng điện càng mạnh thì lực từ càng lớn.',
       'Để tăng lực từ của nam châm điện, ta tăng cường độ dòng điện qua cuộn dây, tăng số vòng dây hoặc dùng lõi sắt non thích hợp.'
@@ -972,7 +1038,12 @@ export const MAU_MO_RONG = {
     tn(
       'kh_lien_ket_hoa_hoc_vd', 'van_dung',
       'Phân tử muối ăn (NaCl) hình thành khi nguyên tử kim loại Na nhường 1 electron cho nguyên tử phi kim Cl tạo hai ion trái dấu hút nhau. Đây là loại liên kết hoá học nào?',
-      ['Liên kết ion', 'Liên kết cộng hoá trị', 'Liên kết từ trường', 'Liên kết cơ học'], 0,
+      [
+        'Liên kết ion',
+        'Liên kết hydrogen',
+        'Liên kết kim loại',
+        'Liên kết cộng hoá trị',
+      ], 0,
       'Liên kết hình thành do lực hút tĩnh điện giữa ion dương và ion âm.',
       'Phân biệt trong Bài học tham khảo: dùng chung electron là cộng hoá trị; nhường–nhận electron tạo ion trái dấu hút nhau là liên kết gì?',
       'Muối ăn (NaCl) được tạo bởi lực hút tĩnh điện giữa ion dương Na⁺ và ion âm Cl⁻, gọi là liên kết ion.'
@@ -1045,11 +1116,11 @@ export const MAU_MO_RONG = {
       'kh_toc_do_am_ran_long_khi_nc', 'nang_cao',
       'Khi áp tai xuống đường ray tàu hoả (chất rắn), người ta nghe thấy tiếng tàu từ rất xa sớm hơn khi nghe qua không khí. Giải thích khoa học nào đúng?',
       [
-        'Trong chất rắn các hạt xếp sát nhau liên kết chặt nên tốc độ truyền âm lớn hơn nhiều so với trong không khí',
-        'Thanh ray thép tự phát ra âm thanh trước khi tàu hoả chuyển động',
-        'Âm thanh không thể truyền trong không khí ngoài trời',
-        'Không khí làm tăng tần số âm lên quá cao khiến tai người không nghe thấy',
-      ], 0,
+        'Đường ray bằng thép làm tần số âm tăng lên nên âm tới tai sớm hơn âm qua không khí',
+        'Các hạt trong chất rắn ở sát nhau, liên kết chặt nên truyền âm nhanh hơn không khí',
+        'Không khí làm âm đổi hướng nhiều lần nên âm phải đi một quãng đường dài gấp đôi',
+        'Đường ray giữ cho âm to hơn, mà âm càng to thì truyền đi càng nhanh trong mọi chất',
+      ], 1,
       'So sánh mật độ sắp xếp các hạt vật chất trong chất rắn, chất lỏng và chất khí.',
       'Tốc độ truyền âm: v_rắn > v_lỏng > v_khí (trong thép ~5.000 m/s, còn trong không khí chỉ ~340 m/s).',
       'Các phân tử/nguyên tử trong chất rắn nằm rất sát nhau và liên kết chặt nên truyền dao động âm nhanh hơn rất nhiều lần so với chất khí (không khí).'
@@ -1058,11 +1129,11 @@ export const MAU_MO_RONG = {
       'kh_tieng_vang_nc', 'nang_cao',
       'Vì sao khi nói to trong một căn phòng nhỏ đã treo rèm dày và trải thảm thì ta KHÔNG nghe thấy tiếng vang rõ như trong hang đá rộng?',
       [
-        'Vật liệu mềm xốp (rèm, thảm) hấp thụ âm tốt và khoảng cách tường quá gần nên âm phản xạ đến tai gần như cùng lúc với âm trực tiếp',
-        'Rèm vải và thảm tạo ra môi trường chân không nên âm thanh biến mất ngay',
-        'Âm thanh không bao giờ phản xạ khi gặp tường gạch trong nhà',
-        'Tai người chỉ nghe được tiếng vang khi ở ngoài trời lạnh',
-      ], 0,
+        'Rèm và thảm phản xạ âm rất tốt, nên các âm phản xạ chồng lên nhau và tự mất trước khi đến tai',
+        'Trong phòng nhỏ âm truyền chậm hơn trong hang, nên âm phản xạ tắt hẳn trước khi kịp quay lại',
+        'Rèm và thảm hấp thụ âm, tường lại quá gần nên âm phản xạ đến tai gần như cùng lúc với âm trực tiếp',
+        'Tường gạch không phản xạ âm như vách đá, nên âm đi xuyên qua tường chứ không quay lại trong phòng',
+      ], 2,
       'Để nghe thấy tiếng vang, âm phản xạ cần đến tai chậm hơn âm trực tiếp ít nhất 1/15 giây và đủ mạnh.',
       'Hãy nghĩ đến cả hai yếu tố: khoảng cách tới mặt phản xạ và tính chất hấp thụ âm của bề mặt mềm xốp.',
       'Rèm vải và thảm có bề mặt mềm xốp giúp hấp thụ âm tốt (giảm âm phản xạ), đồng thời phòng nhỏ có khoảng cách tường ngắn nên âm phản xạ đến tai quá sớm để tách thành tiếng vang.'
@@ -1071,11 +1142,11 @@ export const MAU_MO_RONG = {
       'kh_lien_ket_cong_hoa_tri_nc', 'nang_cao',
       'Vì sao phân tử khí oxygen (O₂) và nước (H₂O) có liên kết cộng hoá trị chứ không phải liên kết ion?',
       [
-        'Vì chúng được tạo bởi các nguyên tử phi kim dùng chung các cặp electron để đạt lớp vỏ bền vững',
-        'Vì các nguyên tử phi kim luôn nhường hết electron cho kim loại',
-        'Vì phân tử nước không hề chứa bất kỳ electron nào',
-        'Vì nước chỉ tồn tại ở thể lỏng nên không thể có liên kết ion',
-      ], 0,
+        'Vì một nguyên tử nhường hẳn electron, tạo ra hai ion trái dấu hút nhau',
+        'Vì oxygen là chất khí còn nước là chất lỏng ở nhiệt độ phòng bình thường',
+        'Vì các electron chuyển động tự do giữa nhiều ion kim loại xếp thành mạng',
+        'Vì các nguyên tử phi kim góp chung electron thành những cặp dùng chung',
+      ], 3,
       'Hãy phân biệt cơ chế tạo liên kết giữa hai nguyên tử phi kim (dùng chung) với kim loại – phi kim (nhường – nhận).',
       'Xem mục Liên kết hoá học trong Bài học tham khảo.',
       'Trong H₂O và O₂, các nguyên tử đều là phi kim nên có xu hướng góp chung electron tạo thành các cặp electron dùng chung — đó là liên kết cộng hoá trị.'
@@ -1236,7 +1307,12 @@ export const MAU_MO_RONG = {
     tn(
       'khsv_quang_hop_cb', 'co_ban',
       'Trong quá trình quang hợp dưới ánh sáng Mặt Trời, cây xanh lấy vào hai chất nào để tổng hợp chất hữu cơ và giải phóng khí oxygen (O₂)?',
-      ['Nước (H₂O) và khí cacbonic (CO₂)', 'Khí oxygen (O₂) và nitơ (N₂)', 'Đường glucose và khí oxygen (O₂)', 'Muối ăn và khí mêtan (CH₄)'], 0,
+      [
+        'Nước (H₂O) và khí cacbonic (CO₂)',
+        'Đường glucose và khí oxygen (O₂)',
+        'Khí oxygen (O₂) và khí nitơ (N₂)',
+        'Đường glucose và khí cacbonic (CO₂)',
+      ], 0,
       'Quang hợp diễn ra ở lục lạp trong lá xanh, giúp hấp thụ khí gây hiệu ứng nhà kính và thải ra khí cho chúng ta thở.',
       'Xem phương trình chữ của quá trình quang hợp ở ý đầu tiên trong Bài học tham khảo.',
       'Quang hợp: Nước (H₂O) + Khí cacbonic (CO₂) + Ánh sáng → Chất hữu cơ (glucose) + Khí oxygen (O₂).'
@@ -1245,11 +1321,11 @@ export const MAU_MO_RONG = {
       'khsv_ngay_dem_cb', 'co_ban',
       'Hiện tượng ngày và đêm luân phiên nhau trên Trái Đất do nguyên nhân trực tiếp nào gây ra?',
       [
-        'Trái Đất có dạng hình cầu và tự quay quanh trục của nó (chu kỳ khoảng 24 giờ)',
-        'Mặt Trời tắt ánh sáng vào buổi tối và bật lại vào buổi sáng',
-        'Mặt Trăng che kín Mặt Trời vào mỗi buổi đêm',
-        'Trái Đất bay ra thật xa Mặt Trời vào ban đêm rồi quay lại vào ban ngày',
-      ], 0,
+        'Trái Đất hình cầu và quay quanh Mặt Trời, mỗi vòng khoảng 365 ngày',
+        'Trái Đất hình cầu và tự quay quanh trục, mỗi vòng khoảng 24 giờ',
+        'Trục của Trái Đất nghiêng so với mặt phẳng quỹ đạo quanh Mặt Trời',
+        'Mặt Trăng quay quanh Trái Đất và che mất ánh sáng Mặt Trời vào mỗi buổi tối',
+      ], 1,
       'Tại mỗi thời điểm, Mặt Trời chỉ chiếu sáng được một nửa bề mặt của quả cầu Trái Đất.',
       'Khi Trái Đất tự quay quanh trục, mọi địa điểm lần lượt đi vào vùng sáng (ban ngày) rồi vùng tối (ban đêm).',
       'Do Trái Đất có dạng hình cầu và tự quay quanh trục mất khoảng 24 giờ, mỗi nửa cầu lần lượt hướng về và quay lưng lại Mặt Trời nên sinh ra ngày và đêm.'
@@ -1257,7 +1333,12 @@ export const MAU_MO_RONG = {
     tn(
       'khsv_hanh_tinh_lon_nhat_cb', 'co_ban',
       'Hành tinh nào có kích thước và khối lượng LỚN NHẤT trong Hệ Mặt Trời?',
-      ['Sao Mộc (Jupiter)', 'Sao Thổ (Saturn)', 'Trái Đất (Earth)', 'Sao Hoả (Mars)'], 0,
+      [
+        'Sao Thổ (Saturn)',
+        'Sao Hải Vương (Neptune)',
+        'Sao Mộc (Jupiter)',
+        'Sao Thiên Vương (Uranus)',
+      ], 2,
       'Đây là hành tinh khí khổng lồ đứng thứ 5 tính từ Mặt Trời, nổi tiếng với cơn bão "Vết Đỏ Lớn".',
       'Xem mục Hệ Mặt Trời trong Bài học tham khảo.',
       'Sao Mộc (Jupiter) là hành tinh lớn nhất trong Hệ Mặt Trời, có khối lượng lớn gấp hơn 2 lần tổng khối lượng của tất cả 7 hành tinh còn lại cộng lại.'
@@ -1265,19 +1346,24 @@ export const MAU_MO_RONG = {
     tn(
       'khsv_hong_cau_cb', 'co_ban',
       'Trong máu người, loại tế bào máu nào làm nhiệm vụ chính vận chuyển khí oxygen (O₂) từ phổi đi nuôi các tế bào khắp cơ thể?',
-      ['Hồng cầu', 'Bạch cầu', 'Tiểu cầu', 'Tế bào thần kinh'], 0,
+      [
+        'Đại thực bào',
+        'Tiểu cầu',
+        'Bạch cầu',
+        'Hồng cầu',
+      ], 3,
       'Loại tế bào này chứa sắc tố hemoglobin làm cho máu có màu đỏ.',
-      'Phân biệt: hồng cầu chở O₂, bạch cầu chống vi khuẩn/virus, tiểu cầu giúp đông máu.',
+      'Loại dần: bạch cầu và đại thực bào chống vi khuẩn, virus; tiểu cầu giúp đông máu khi bị thương.',
       'Hồng cầu chứa huyết sắc tố (hemoglobin) có khả năng gắn kết và vận chuyển khí oxygen từ phổi tới mọi tế bào trong cơ thể.'
     ),
     tn(
       'khsv_nang_luong_tai_tao_cb', 'co_ban',
       'Nhóm nguồn năng lượng nào sau đây đều là NĂNG LƯỢNG TÁI TẠO (thân thiện môi trường, không cạn kiệt nhanh)?',
       [
-        'Năng lượng Mặt Trời, năng lượng gió và thuỷ điện',
-        'Than đá, dầu mỏ và khí đốt tự nhiên',
-        'Xăng dầu, than cốc và dầu diesel',
-        'Khí gas hoá lỏng, than bùn và dầu thô',
+        'Mặt Trời, gió và thuỷ điện',
+        'Than đá, dầu mỏ và khí đốt',
+        'Gió, xăng dầu và than đá',
+        'Thuỷ điện, khí đốt và dầu diesel',
       ], 0,
       'Năng lượng tái tạo được thiên nhiên liên tục bổ sung lại như nắng, gió, dòng chảy sông suối.',
       'Than đá, dầu mỏ, khí đốt là nhiên liệu hoá thạch (không tái tạo).',
@@ -1289,11 +1375,11 @@ export const MAU_MO_RONG = {
       'khsv_mach_go_mach_ray_vd', 'van_dung',
       'Trong thân cây xanh, mạch gỗ và mạch rây đảm nhận hai chiều vận chuyển khác nhau như thế nào?',
       [
-        'Mạch gỗ dẫn nước và muối khoáng từ rễ lên lá; mạch rây dẫn chất hữu cơ từ lá đi nuôi các cơ quan',
-        'Mạch gỗ dẫn chất hữu cơ từ lá xuống rễ; mạch rây dẫn nước từ rễ lên lá',
-        'Cả mạch gỗ và mạch rây đều chỉ dẫn khí oxygen từ không khí xuống rễ',
-        'Mạch gỗ và mạch rây chỉ hoạt động vào ban đêm khi cây không quang hợp',
-      ], 0,
+        'Mạch gỗ dẫn chất hữu cơ từ lá đi khắp cây; mạch rây dẫn nước, muối khoáng từ rễ lên lá',
+        'Mạch gỗ dẫn nước, muối khoáng từ rễ lên lá; mạch rây dẫn chất hữu cơ từ lá đi khắp cây',
+        'Mạch gỗ dẫn khí oxygen từ lá xuống rễ; mạch rây dẫn khí cacbonic từ rễ lên lá',
+        'Mạch gỗ dẫn nước lên lá vào ban ngày; mạch rây dẫn nước lên lá vào ban đêm khi trời mát',
+      ], 1,
       'Rễ hút nước từ đất đưa lên trên; lá quang hợp tạo chất hữu cơ đưa đi nuôi thân, hoa, quả, rễ.',
       'Nhớ mẹo: Gỗ dẫn nước từ rễ lên; Rây dẫn chất hữu cơ từ lá đi.',
       'Mạch gỗ vận chuyển nước và muối khoáng một chiều từ rễ lên thân và lá; mạch rây vận chuyển chất hữu cơ do lá quang hợp tạo ra đi nuôi toàn bộ cây.'
@@ -1302,11 +1388,11 @@ export const MAU_MO_RONG = {
       'khsv_nhat_thuc_nguyet_thuc_vd', 'van_dung',
       'Hiện tượng NHẬT THỰC (Mặt Trời bị che khuất một phần hoặc toàn phần vào ban ngày) xảy ra khi ba thiên thể nằm thẳng hàng theo thứ tự nào?',
       [
-        'Mặt Trời — Mặt Trăng — Trái Đất (Mặt Trăng nằm ở giữa)',
-        'Mặt Trời — Trái Đất — Mặt Trăng (Trái Đất nằm ở giữa)',
-        'Mặt Trăng — Mặt Trời — Trái Đất (Mặt Trời nằm ở giữa)',
-        'Trái Đất — Sao Hoả — Mặt Trời',
-      ], 0,
+        'Mặt Trời — Trái Đất — Mặt Trăng (Trái Đất ở giữa)',
+        'Mặt Trăng — Mặt Trời — Trái Đất (Mặt Trời ở giữa)',
+        'Mặt Trời — Mặt Trăng — Trái Đất (Mặt Trăng ở giữa)',
+        'Mặt Trời — Sao Kim — Trái Đất (Sao Kim ở giữa)',
+      ], 2,
       'Muốn che ánh sáng từ Mặt Trời chiếu tới Trái Đất thì thiên thể nào phải chắn ở chính giữa?',
       'Phân biệt trong Bài học tham khảo: Nhật thực xảy ra ban ngày (Mặt Trăng che Mặt Trời); Nguyệt thực xảy ra ban đêm (Trái Đất che ánh sáng tới Mặt Trăng).',
       'Nhật thực xảy ra khi Mặt Trăng đi vào giữa Mặt Trời và Trái Đất trên một đường thẳng, đổ bóng Mặt Trăng xuống một vùng trên Trái Đất.'
@@ -1315,11 +1401,11 @@ export const MAU_MO_RONG = {
       'khsv_vac_xin_vd', 'van_dung',
       'Tiêm vắc-xin giúp cơ thể phòng tránh hiệu quả nhiều bệnh truyền nhiễm theo cơ chế khoa học nào?',
       [
-        'Đưa mầm bệnh đã làm yếu/bất hoạt (hoặc thành phần kháng nguyên an toàn) để hệ miễn dịch tập nhận diện và chủ động tạo kháng thể bảo vệ',
-        'Đưa thuốc kháng sinh liều cực mạnh tồn tại vĩnh viễn trong máu',
-        'Làm tăng nhiệt độ cơ thể lên 40°C liên tục để vi khuẩn không sống được',
-        'Thay thế toàn bộ hồng cầu cũ bằng hồng cầu nhân tạo',
-      ], 0,
+        'Đưa sẵn thuốc kháng sinh vào máu để tiêu diệt vi khuẩn và virus mỗi khi chúng xâm nhập cơ thể',
+        'Làm thân nhiệt tăng lên trong vài ngày để tiêu diệt hết các loại mầm bệnh đang có trong cơ thể',
+        'Tăng số lượng hồng cầu để máu chở được nhiều oxygen hơn, giúp cơ thể khoẻ hơn và ít ốm hơn',
+        'Cho hệ miễn dịch tập nhận diện mầm bệnh đã làm yếu hoặc một phần của nó để tạo kháng thể',
+      ], 3,
       'Hệ miễn dịch có "trí nhớ" — khi đã tập đối phó với kháng nguyên an toàn, nó sẽ phản ứng cực nhanh khi gặp mầm bệnh thật.',
       'Xem mục Tuần hoàn & Miễn dịch cơ bản trong Bài học tham khảo.',
       'Vắc-xin kích thích hệ miễn dịch chủ động sản sinh kháng thể và tế bào ghi nhớ mà không gây bệnh nặng, giúp cơ thể sẵn sàng tiêu diệt mầm bệnh thật nếu sau này bị xâm nhập.'
@@ -1328,10 +1414,10 @@ export const MAU_MO_RONG = {
       'khsv_ho_hap_ban_dem_vd', 'van_dung',
       'Vì sao không nên đặt quá nhiều chậu cây xanh lớn trong phòng ngủ đóng kín cửa vào ban đêm?',
       [
-        'Vì ban đêm không có ánh sáng nên cây ngừng quang hợp nhưng vẫn hô hấp tế bào, hút khí O₂ và thải ra khí CO₂',
-        'Vì ban đêm cây xanh thải ra rất nhiều khí O₂ làm phòng quá ngột ngạt',
-        'Vì ban đêm cây xanh ngừng hoàn toàn mọi hoạt động sống nên hút hết hơi nước',
-        'Vì ban đêm lá cây phát ra tia tử ngoại gây hại cho mắt',
+        'Vì ban đêm cây ngừng quang hợp nhưng vẫn hô hấp, lấy khí O₂ và thải khí CO₂',
+        'Vì ban đêm cây quang hợp mạnh hơn ban ngày, lấy hết khí CO₂ và hơi nước trong phòng',
+        'Vì ban đêm cây ngừng hô hấp nên thải ra rất nhiều khí O₂, làm phòng bị ngột ngạt',
+        'Vì ban đêm cây toả nhiệt ra ngoài nhiều làm nhiệt độ trong phòng tăng lên, khó ngủ',
       ], 0,
       'Hãy nhớ thời điểm diễn ra của Quang hợp (cần ánh sáng) so với Hô hấp tế bào (diễn ra cả ngày lẫn đêm).',
       'Ban đêm không quang hợp tạo O₂ nữa, trong khi hô hấp của cây lại lấy O₂ và thải CO₂ giống như người.',
@@ -1363,11 +1449,11 @@ export const MAU_MO_RONG = {
       'khsv_nguyen_nhan_4_mua_nc', 'nang_cao',
       'Nhiều người hiểu nhầm rằng mùa hè nóng hơn mùa đông vì lúc đó Trái Đất ở gần Mặt Trời hơn. Nguyên nhân khoa học ĐÚNG gây ra 4 mùa Xuân – Hạ – Thu – Đông là gì?',
       [
-        'Trục tự quay của Trái Đất nghiêng 23,5° (không đổi hướng) khi Trái Đất chuyển động quanh Mặt Trời, làm góc chiếu sáng và độ dài ngày thay đổi theo mùa',
-        'Nhiệt độ của Mặt Trời tự tăng lên vào tháng 6 và giảm xuống vào tháng 12 hằng năm',
-        'Trái Đất thay đổi tốc độ tự quay quanh trục nhanh hơn gấp đôi vào mùa hè',
-        'Mặt Trăng chắn bớt nhiệt từ Mặt Trời suốt 3 tháng mùa đông',
-      ], 0,
+        'Trục Trái Đất thẳng đứng, nhưng Trái Đất quay quanh Mặt Trời lúc nhanh lúc chậm nên lượng nhiệt nhận được thay đổi',
+        'Trục Trái Đất nghiêng 23,5° và giữ nguyên hướng khi quay quanh Mặt Trời, nên góc chiếu sáng và độ dài ngày thay đổi',
+        'Mặt Trời toả nhiệt mạnh hơn vào giữa năm và yếu đi vào cuối năm, nên cả Trái Đất cùng nóng lên rồi cùng lạnh đi',
+        'Mặt Trăng tới gần Trái Đất hơn vào mùa đông và che bớt ánh nắng, đến mùa hè thì ra xa nên nắng chiếu nhiều hơn',
+      ], 1,
       'Bằng chứng phản bác hiểu nhầm: Khi Bắc Bán Cầu (Việt Nam) đang là mùa hè tháng 6 thì Nam Bán Cầu (nước Úc) lại đang là mùa đông lạnh giá!',
       'Xem mục Quy luật Trái Đất – Mặt Trăng trong Bài học tham khảo về độ nghiêng trục 23,5°.',
       'Do trục Trái Đất nghiêng khoảng 23,5° khi quay quanh Mặt Trời, nửa cầu nào ngả về phía Mặt Trời sẽ nhận ánh sáng chiếu gần thẳng góc hơn và có ngày dài hơn (mùa hạ), trong khi nửa cầu kia là mùa đông.'
@@ -1376,11 +1462,11 @@ export const MAU_MO_RONG = {
       'khsv_sao_kim_nong_nhat_nc', 'nang_cao',
       'Mặc dù Sao Thuỷ nằm gần Mặt Trời nhất, nhưng hành tinh có nhiệt độ bề mặt NÓNG NHẤT Hệ Mặt Trời (~465°C) lại là Sao Kim. Vì sao?',
       [
-        'Vì Sao Kim có bầu khí quyển cực dày chứa chủ yếu khí CO₂ gây hiệu ứng nhà kính mãnh liệt giữ chặt nhiệt lượng',
-        'Vì Sao Kim có đường kính lớn gấp 10 lần Mặt Trời',
-        'Vì bề mặt Sao Kim được phủ kín bởi đại dương nước sôi',
-        'Vì Sao Kim tự quay nhanh gấp 100 lần Trái Đất tạo ma sát nóng',
-      ], 0,
+        'Vì Sao Kim tự quay rất nhanh nên ma sát với khí quyển sinh ra lượng nhiệt khổng lồ',
+        'Vì Sao Kim không có khí quyển nên ánh nắng chiếu thẳng xuống bề mặt suốt cả ngày',
+        'Vì khí quyển dày đặc khí CO₂ gây hiệu ứng nhà kính rất mạnh, giữ nhiệt ở lại',
+        'Vì Sao Kim là hành tinh lớn nhất Hệ Mặt Trời nên hứng được nhiều ánh nắng hơn Sao Thuỷ',
+      ], 2,
       'Sao Thuỷ hầu như không có khí quyển nên ban đêm mất nhiệt cực nhanh, còn Sao Kim có lớp "chăn khí" dày đặc giữ nhiệt.',
       'Liên hệ với khái niệm Hiệu ứng nhà kính trong Bài học tham khảo.',
       'Khí quyển Sao Kim dày đặc khí CO₂ (khoảng 96%) tạo nên hiệu ứng nhà kính cực mạnh giữ nhiệt suốt ngày đêm, khiến bề mặt nóng hơn cả Sao Thuỷ.'
@@ -1389,11 +1475,11 @@ export const MAU_MO_RONG = {
       'khsv_hieu_ung_nha_kinh_nc', 'nang_cao',
       'Cơ chế nào khiến việc đốt quá nhiều nhiên liệu hoá thạch (than đá, dầu mỏ) làm Trái Đất nóng lên bất thường?',
       [
-        'Giải phóng lượng lớn khí CO₂ vào khí quyển, lớp khí này cho ánh sáng Mặt Trời đi qua nhưng giữ lại phần lớn bức xạ nhiệt toả ra từ mặt đất',
-        'Nhiệt lượng trực tiếp từ các ống khói nhà máy làm sôi không khí toàn cầu',
-        'Khí CO₂ phá huỷ hoàn toàn Mặt Trăng làm mất thuỷ triều',
-        'Khí CO₂ hút thêm ánh sáng từ các ngôi sao khác chiếu xuống Trái Đất',
-      ], 0,
+        'Khí CO₂ làm thủng tầng ozon, nên tia nắng chiếu thẳng xuống và đốt nóng mặt đất nhiều hơn',
+        'Nhiệt từ ống khói nhà máy và động cơ xe toả thẳng ra, làm sôi dần không khí ở mọi nơi',
+        'Khói bụi bay lên cao như tấm gương, phản xạ thêm ánh nắng từ vũ trụ xuống nên đất nóng lên',
+        'Khí CO₂ tăng lên trong khí quyển, giữ lại nhiệt toả ra từ mặt đất nên nhiệt khó thoát ra ngoài',
+      ], 3,
       'Hãy tưởng tượng một chiếc ô tô đỗ dưới nắng đóng kín cửa kính: ánh sáng vào được nhưng hơi nóng bên trong khó thoát ra ngoài.',
       'Xem mục Khí hậu & Năng lượng trong Bài học tham khảo về khí CO₂ và CH₄.',
       'Khí nhà kính (CO₂, CH₄...) cho bức xạ Mặt Trời đi xuống làm nóng bề mặt Trái Đất nhưng lại hấp thụ và giữ lại tia nhiệt hồng ngoại phát ra từ mặt đất, làm nhiệt độ trung bình toàn cầu tăng lên.'
@@ -1402,10 +1488,10 @@ export const MAU_MO_RONG = {
       'khsv_thoat_hoi_nuoc_khi_khong_nc', 'nang_cao',
       'Quá trình thoát hơi nước qua khí khổng ở lá tưởng như làm cây "mất nước", nhưng thực chất mang lại hai lợi ích sống còn nào cho thực vật?',
       [
-        'Tạo lực hút kéo nước và muối khoáng từ rễ lên lá, đồng thời giúp hạ nhiệt độ cho lá dưới ánh nắng gắt',
-        'Giúp cây bay lên khỏi mặt đất và xua đuổi côn trùng',
-        'Ngăn không cho khí CO₂ đi vào lá trong quá trình quang hợp',
-        'Giúp biến nước thành đá lạnh bảo quản thân cây',
+        'Tạo lực kéo nước và muối khoáng từ rễ lên lá, đồng thời làm mát lá khi trời nắng gắt',
+        'Tạo ra khí oxygen cho cây hô hấp, đồng thời đẩy đường từ lá xuống nuôi bộ rễ',
+        'Giữ khí CO₂ không vào được trong lá, đồng thời ngăn côn trùng bám vào mặt lá',
+        'Đưa muối khoáng thừa ra khỏi rễ, đồng thời giữ ấm cho lá khi trời trở lạnh về đêm',
       ], 0,
       'Liên hệ với việc con người toát mồ hôi khi trời nóng và việc hút nước qua ống hút.',
       'Xem mục Trao đổi nước ở thực vật trong Bài học tham khảo.',
@@ -1415,11 +1501,11 @@ export const MAU_MO_RONG = {
       'khsv_can_bang_he_sinh_thai_nc', 'nang_cao',
       'Nếu trong một khu rừng tự nhiên, con người săn bắt sạch các loài thú ăn thịt (như sói, báo), điều gì rất dễ xảy ra tiếp theo theo quy luật cân bằng hệ sinh thái?',
       [
-        'Động vật ăn cỏ (hươu, nai) tăng quá nhanh rồi ăn trụi thảm thực vật, dẫn đến suy thoái rừng và chính chúng cũng thiếu thức ăn',
-        'Cây cối trong rừng sẽ mọc rậm rạp gấp mười lần ngay lập tức',
-        'Lượng mưa trong khu rừng sẽ tăng gấp đôi mãi mãi',
-        'Không có bất kỳ sự thay đổi nào xảy ra với thảm thực vật',
-      ], 0,
+        'Thú ăn cỏ giảm dần vì không còn bị săn đuổi nên ít vận động và sinh sản kém hơn trước',
+        'Thú ăn cỏ tăng nhanh, ăn trụi cây cối làm rừng suy thoái, rồi chính chúng cũng thiếu ăn',
+        'Cây cối mọc rậm hơn hẳn vì bớt đi một loài thú giẫm đạp, nên rừng ngày càng xanh tốt',
+        'Các loài còn lại giữ nguyên số lượng, vì thú ăn thịt không phải là thức ăn của chúng',
+      ], 1,
       'Hãy theo dõi chuỗi thức ăn: Thực vật → Động vật ăn cỏ → Động vật ăn thịt.',
       'Mất mắt xích kiểm soát ở đỉnh chuỗi thức ăn sẽ làm mắt xích ở giữa bùng nổ mất kiểm soát.',
       'Trong chuỗi thức ăn, loài ăn thịt kiểm soát số lượng loài ăn cỏ. Nếu loại bỏ hẳn thú ăn thịt, loài ăn cỏ phát triển quá mức sẽ tàn phá thảm thực vật, gây mất cân bằng nghiêm trọng cả hệ sinh thái.'
@@ -1484,11 +1570,11 @@ export const MAU_MO_RONG = {
       'khsv_tt_truc_nghieng_hai_ban_cau_tn', 'thu_thach',
       'Trái Đất thực tế ở vị trí GẦN Mặt Trời nhất (điểm cận nhật) vào đầu tháng 1, nhưng khi đó miền Bắc Việt Nam (Bắc Bán Cầu) lại đang là MÙA ĐÔNG lạnh giá còn nước Úc (Nam Bán Cầu) lại là MÙA HÈ. Nguyên nhân khoa học nào giải thích ĐÚNG hiện tượng này?',
       [
-        'Do trục Trái Đất nghiêng 23,5° không đổi hướng: vào tháng 1, Bắc Bán Cầu ngả ra xa Mặt Trời (góc chiếu xiên, ngày ngắn) nên lạnh, còn Nam Bán Cầu nghiêng về phía Mặt Trời (góc chiếu lớn, ngày dài) nên nóng',
-        'Do vào tháng 1 Mặt Trời tự giảm công suất phát sáng ở nửa trên và tăng công suất phát sáng ở nửa dưới',
-        'Do Mặt Trăng che chắn phần lớn ánh nắng chiếu xuống Bắc Bán Cầu suốt cả mùa đông',
-        'Do nước Úc nằm ở độ cao gần Mặt Trời hơn miền Bắc Việt Nam hàng triệu ki-lô-mét',
-      ], 0,
+        'Quỹ đạo Trái Đất hình elip: tháng 1 Nam Bán Cầu ở gần Mặt Trời hơn Bắc Bán Cầu hàng triệu ki-lô-mét nên nóng hơn',
+        'Trái Đất tự quay quanh trục: tháng 1 Bắc Bán Cầu quay chậm lại nên lạnh, còn Nam Bán Cầu quay nhanh hơn nên nóng',
+        'Trục Trái Đất nghiêng: tháng 1 Bắc Bán Cầu ngả ra xa Mặt Trời nên lạnh, Nam Bán Cầu ngả về Mặt Trời nên nóng',
+        'Mặt Trời phát sáng không đều: tháng 1 nửa dưới của Mặt Trời sáng hơn nửa trên, nên Nam Bán Cầu nhận nhiều nhiệt hơn',
+      ], 2,
       'Khoảng cách thay đổi nhỏ trên quỹ đạo gần tròn KHÔNG quyết định 4 mùa — yếu tố quyết định là góc chiếu của tia sáng Mặt Trời và độ dài ban ngày do độ nghiêng trục 23,5°.',
       'Xem mục Quy luật Trái Đất – Mặt Trăng và Kiến thức nâng cao Sinh – Vũ trụ trong Bài học tham khảo.',
       'Trục Trái Đất nghiêng 23,5° và giữ nguyên phương khi quay quanh Mặt Trời. Vào tháng 1, Nam Bán Cầu nghiêng về phía Mặt Trời nhận nhiều nhiệt lượng (mùa hè), trong khi Bắc Bán Cầu ngả ra xa nên ánh sáng chiếu xiên và ngày ngắn (mùa đông).'
@@ -1497,11 +1583,11 @@ export const MAU_MO_RONG = {
       'khsv_tt_vi_sao_khong_nhat_thuc_moi_thang_tn', 'thu_thach',
       'Mặt Trăng quay quanh Trái Đất mỗi tháng một vòng (nên tháng nào cũng có ngày không trăng và đêm trăng tròn), nhưng vì sao KHÔNG PHẢI tháng nào trên Trái Đất cũng xảy ra nhật thực và nguyệt thực?',
       [
-        'Vì mặt phẳng quỹ đạo Mặt Trăng nghiêng khoảng 5° so với mặt phẳng quỹ đạo Trái Đất quanh Mặt Trời, nên đa số tháng bóng Mặt Trăng hoặc bóng Trái Đất bị lệch lên trên hoặc xuống dưới',
-        'Vì tốc độ ánh sáng Mặt Trời thay đổi thất thường nên nhiều tháng không tạo ra bóng tối',
-        'Vì Mặt Trăng chỉ quay qua phía ban ngày của Trái Đất đúng hai lần mỗi năm',
-        'Vì khí quyển Trái Đất hấp thụ toàn bộ bóng của Mặt Trăng trong hầu hết các tháng',
-      ], 0,
+        'Vì Mặt Trăng tự quay quanh trục rất chậm, nên phải vài tháng mới có một lần quay đúng mặt tối của nó về phía Trái Đất',
+        'Vì Mặt Trăng chỉ lại gần Trái Đất vào mùa hè, nên các tháng còn lại nó ở quá xa và không tạo ra bóng nào cả',
+        'Vì tháng nào cũng có nhật thực và nguyệt thực, nhưng thường rơi vào lúc trời nhiều mây nên con người không nhìn thấy được',
+        'Vì quỹ đạo Mặt Trăng nghiêng khoảng 5° so với quỹ đạo Trái Đất, nên đa số tháng các bóng bị lệch lên hoặc lệch xuống',
+      ], 3,
       'Ba thiên thể Mặt Trời – Trái Đất – Mặt Trăng chỉ thẳng hàng tuyệt đối trong không gian 3 chiều khi Mặt Trăng đi qua giao tuyến hai mặt phẳng quỹ đạo.',
       'Xem mục Kiến thức nâng cao Sinh – Vũ trụ trong Bài học tham khảo về góc nghiêng quỹ đạo Mặt Trăng.',
       'Do mặt phẳng quỹ đạo của Mặt Trăng nghiêng khoảng 5° so với mặt phẳng hoàng đạo (quỹ đạo Trái Đất quanh Mặt Trời), đa số kỳ trăng non/trăng tròn Mặt Trăng nằm hơi cao hơn hoặc thấp hơn đường thẳng nối Mặt Trời – Trái Đất nên không xảy ra thực.'
@@ -1510,10 +1596,10 @@ export const MAU_MO_RONG = {
       'khsv_tt_chu_trinh_carbon_he_sinh_thai_tn', 'thu_thach',
       'Khi con người đồng thời đốt lượng lớn nhiên liệu hoá thạch (than, dầu) và phá rừng diện rộng trên toàn cầu, tác động kép nào xảy ra đối với chu trình carbon và khí hậu Trái Đất?',
       [
-        'Nguồn phát thải CO₂ tăng vọt trong khi "bể hấp thụ" CO₂ qua quang hợp của rừng bị thu hẹp, khiến nồng độ CO₂ khí quyển tích tụ nhanh, gia tăng hiệu ứng nhà kính và làm axit hoá nước biển',
-        'Cây rừng giảm đi nên động vật không còn hô hấp nữa, làm tổng lượng CO₂ khí quyển giảm xuống gần bằng 0',
-        'Nhiên liệu hoá thạch cháy sẽ tạo thêm lớp ozon nhân tạo giúp Trái Đất lạnh dần đi thành kỷ băng hà',
-        'Lượng CO₂ tăng lên sẽ tự biến mất hoàn toàn vào vũ trụ chỉ sau vài giờ nên không ảnh hưởng khí hậu',
+        'Lượng CO₂ thải ra tăng trong khi rừng hấp thụ ít đi, làm hiệu ứng nhà kính mạnh thêm và nước biển bị axit hoá',
+        'Lượng CO₂ thải ra tăng nhưng đại dương hấp thụ hết, nên khí hậu giữ nguyên còn nước biển thì bớt axit hơn trước',
+        'Lượng CO₂ giảm đi vì có ít cây hô hấp hơn, nên Trái Đất mất dần lớp khí giữ nhiệt và cứ thế lạnh đi',
+        'Lượng O₂ tăng lên do than và dầu cháy sinh ra, bù lại phần rừng đã mất, nên chu trình carbon tự cân bằng trở lại',
       ], 0,
       'Hãy phân tích cả hai phía của cán cân chu trình carbon: đầu vào (phát thải CO₂) và đầu ra (hấp thụ CO₂ nhờ quang hợp của rừng).',
       'Kết hợp kiến thức về quang hợp, nhiên liệu hoá thạch và hiệu ứng nhà kính trong Bài học tham khảo.',
@@ -1556,7 +1642,12 @@ export const MAU_MO_RONG = {
     tn(
       'xh_dai_duong_lon_nhat_cb', 'co_ban',
       'Đại dương nào có diện tích LỚN NHẤT và sâu nhất trên Trái Đất?',
-      ['Thái Bình Dương', 'Đại Tây Dương', 'Ấn Độ Dương', 'Bắc Băng Dương'], 0,
+      [
+        'Bắc Băng Dương',
+        'Thái Bình Dương',
+        'Ấn Độ Dương',
+        'Đại Tây Dương',
+      ], 1,
       'Đại dương này nằm giữa châu Á – châu Đại Dương ở phía Tây và châu Mỹ ở phía Đông, chiếm gần một phần ba bề mặt Trái Đất.',
       'Rãnh Mariana sâu nhất thế giới (~11 km) nằm dưới đáy đại dương này.',
       'Thái Bình Dương là đại dương lớn nhất và sâu nhất hành tinh, bao phủ khoảng 30% diện tích bề mặt Trái Đất.'
@@ -1564,7 +1655,12 @@ export const MAU_MO_RONG = {
     tn(
       'xh_chau_luc_dong_dan_cb', 'co_ban',
       'Châu lục nào vừa có diện tích LỚN NHẤT vừa có số dân ĐÔNG NHẤT thế giới?',
-      ['Châu Á', 'Châu Phi', 'Châu Âu', 'Châu Mỹ'], 0,
+      [
+        'Châu Mỹ',
+        'Châu Âu',
+        'Châu Á',
+        'Châu Phi',
+      ], 2,
       'Việt Nam, Ấn Độ, Trung Quốc và Nhật Bản đều thuộc châu lục này.',
       'Châu lục này chiếm gần 60% tổng dân số toàn cầu.',
       'Châu Á là châu lục lớn nhất (khoảng 44,5 triệu km²) và đông dân nhất thế giới.'
@@ -1573,11 +1669,11 @@ export const MAU_MO_RONG = {
       'xh_hoang_sa_truong_sa_cb', 'co_ban',
       'Hai quần đảo xa bờ thuộc chủ quyền Việt Nam trên Biển Đông là quần đảo Hoàng Sa và quần đảo Trường Sa lần lượt thuộc hai tỉnh/thành phố nào của nước ta?',
       [
-        'Hoàng Sa thuộc TP. Đà Nẵng; Trường Sa thuộc tỉnh Khánh Hoà',
+        'Hoàng Sa thuộc tỉnh Khánh Hoà; Trường Sa thuộc TP. Đà Nẵng',
         'Hoàng Sa thuộc TP. Hải Phòng; Trường Sa thuộc tỉnh Cà Mau',
-        'Hoàng Sa thuộc tỉnh Quảng Ninh; Trường Sa thuộc tỉnh Kiên Giang',
-        'Cả hai quần đảo đều thuộc TP. Hà Nội',
-      ], 0,
+        'Hoàng Sa thuộc tỉnh Quảng Ngãi; Trường Sa thuộc tỉnh Lâm Đồng',
+        'Hoàng Sa thuộc TP. Đà Nẵng; Trường Sa thuộc tỉnh Khánh Hoà',
+      ], 3,
       'Cả hai tỉnh/thành phố này đều nằm ở khu vực Duyên hải Nam Trung Bộ.',
       'Xem mục Chủ quyền biển đảo Việt Nam trong Bài học tham khảo.',
       'Quần đảo Hoàng Sa trực thuộc thành phố Đà Nẵng và quần đảo Trường Sa trực thuộc tỉnh Khánh Hoà — là bộ phận lãnh thổ thiêng liêng không thể tách rời của Việt Nam.'
@@ -1587,9 +1683,9 @@ export const MAU_MO_RONG = {
       'Khí hậu Việt Nam mang tính chất đặc trưng nào sau đây?',
       [
         'Nhiệt đới ẩm gió mùa',
-        'Hàn đới băng giá quanh năm',
-        'Hoang mạc khô cằn không có mưa',
-        'Ôn đới hải dương lạnh quanh năm',
+        'Ôn đới hải dương',
+        'Cận nhiệt địa trung hải',
+        'Nhiệt đới khô, nửa hoang mạc',
       ], 0,
       'Việt Nam nằm trong vùng nội chí tuyến, tiếp giáp Biển Đông rộng lớn và chịu tác động của hai mùa gió chính.',
       'Nhiệt độ trung bình năm cao, độ ẩm lớn, lượng mưa dồi dào và có gió mùa Đông Bắc – Tây Nam.',
@@ -1621,7 +1717,12 @@ export const MAU_MO_RONG = {
     tn(
       'xh_thu_do_uc_vd', 'van_dung',
       'Thủ đô chính thức của nước Úc (Australia) là thành phố nào sau đây?',
-      ['Canberra', 'Sydney', 'Melbourne', 'Brisbane'], 0,
+      [
+        'Brisbane',
+        'Canberra',
+        'Melbourne',
+        'Sydney',
+      ], 1,
       'Cẩn thận bẫy quen thuộc! Thành phố đông dân và nổi tiếng nhất với Nhà hát Con Sò KHÔNG phải thủ đô.',
       'Thủ đô nước Úc được xây dựng riêng nằm giữa hai thành phố lớn Sydney và Melbourne.',
       'Canberra mới là thủ đô chính thức của nước Úc (được chọn năm 1908 để dung hoà giữa hai thành phố lớn Sydney và Melbourne).'
@@ -1629,7 +1730,12 @@ export const MAU_MO_RONG = {
     tn(
       'xh_thu_do_my_vd', 'van_dung',
       'Thủ đô của Hợp chúng quốc Hoa Kỳ (Mỹ) là thành phố nào?',
-      ['Washington, D.C.', 'New York', 'Los Angeles', 'Chicago'], 0,
+      [
+        'Philadelphia',
+        'Los Angeles',
+        'Washington, D.C.',
+        'New York',
+      ], 2,
       'New York là trung tâm tài chính lớn nhất nhưng KHÔNG phải thủ đô hành chính của Mỹ.',
       'Tên thủ đô được đặt theo vị Tổng thống đầu tiên của Hoa Kỳ.',
       'Washington, D.C. là thủ đô của Hoa Kỳ (nơi đặt Nhà Trắng và Điện Capitol), còn New York là thành phố đông dân và trung tâm kinh tế lớn nhất.'
@@ -1637,7 +1743,12 @@ export const MAU_MO_RONG = {
     tn(
       'xh_vua_lua_dbscl_vd', 'van_dung',
       'Đồng bằng nào rộng lớn nhất và là vựa lúa, vựa trái cây, thuỷ sản lớn nhất của Việt Nam?',
-      ['Đồng bằng sông Cửu Long', 'Đồng bằng sông Hồng', 'Đồng bằng duyên hải miền Trung', 'Cao nguyên Tây Nguyên'], 0,
+      [
+        'Đồng bằng Thanh – Nghệ – Tĩnh',
+        'Đồng bằng duyên hải miền Trung',
+        'Đồng bằng sông Hồng',
+        'Đồng bằng sông Cửu Long',
+      ], 3,
       'Đồng bằng này nằm ở cực Nam Tổ quốc, được bồi đắp bởi phù sa hệ thống sông Mê Kông (sông Tiền và sông Hậu).',
       'Xem mục Địa lý Việt Nam trong Bài học tham khảo.',
       'Đồng bằng sông Cửu Long rộng khoảng 40.000 km², địa hình thấp phẳng, mạng lưới kênh rạch chằng chịt, đóng góp hơn 50% sản lượng lúa cả nước.'
@@ -1646,10 +1757,10 @@ export const MAU_MO_RONG = {
       'xh_dia_hinh_vn_vd', 'van_dung',
       'Đặc điểm nổi bật nhất về tỉ lệ địa hình đất liền của Việt Nam là gì?',
       [
-        'Khoảng 3/4 diện tích là đồi núi (chủ yếu đồi núi thấp), chỉ khoảng 1/4 là đồng bằng',
-        'Toàn bộ 100% diện tích là đồng bằng bằng phẳng không có núi',
-        'Hơn 80% diện tích là hoang mạc cát khô cằn',
-        'Chủ yếu là núi cao trên 5.000 m phủ băng tuyết quanh năm',
+        'Khoảng 3/4 là đồi núi (chủ yếu là núi thấp), 1/4 là đồng bằng',
+        'Khoảng 3/4 là đồng bằng (chủ yếu ở ven biển), 1/4 là đồi núi',
+        'Khoảng 1/2 là đồng bằng (chủ yếu ở phía Bắc), 1/2 là núi cao',
+        'Khoảng 3/4 là cao nguyên (chủ yếu ở phía Nam), 1/4 là núi đá',
       ], 0,
       'Dãy Trường Sơn và vùng núi Tây Bắc, Đông Bắc chiếm phần lớn diện tích lãnh thổ đất liền nước ta.',
       'Xem mục Địa lý Việt Nam trong Bài học tham khảo về tỉ lệ đồi núi và đồng bằng.',
@@ -1659,11 +1770,11 @@ export const MAU_MO_RONG = {
       'xh_an_toan_bao_lu_vd', 'van_dung',
       'Khi địa phương có cảnh báo bão lớn sắp đổ bộ hoặc lũ quét vùng núi, hành động nào sau đây là AN TOÀN và ĐÚNG quy tắc phòng chống thiên tai?',
       [
-        'Theo dõi thông báo chính thức, ở yên trong nhà kiên cố hoặc di tản sớm đến nơi cao an toàn, tuyệt đối không lội qua dòng nước chảy xiết',
-        'Ra bờ biển hoặc bờ sông quay video sóng lớn cho thú vị',
-        'Chạy ra trú dưới gốc cây cổ thụ to giữa sân trống khi có gió giật và sấm sét',
-        'Bơi qua suối đang dâng nước đục để về nhà cho kịp giờ',
-      ], 0,
+        'Theo dõi thông báo, nhưng chờ nước vào tới nhà rồi mới sơ tán để khỏi mất công dọn đồ quá sớm',
+        'Theo dõi thông báo, ở trong nhà kiên cố hoặc sơ tán sớm lên nơi cao, không lội qua nước chảy xiết',
+        'Tranh thủ trước lúc bão vào, lội qua suối sang nhà người thân vì ở đông người sẽ yên tâm hơn',
+        'Tìm gốc cây to hoặc cột điện thật chắc để đứng trú khi gió giật mạnh mà mình chưa kịp về tới nhà',
+      ], 1,
       'Nước lũ chảy xiết chỉ cao tới đầu gối đã đủ cuốn trôi người, còn cây to ngoài trời dễ đổ gãy và hút sét.',
       'An toàn tính mạng luôn đặt lên hàng đầu: tránh xa dòng nước xiết, cây cao, dây điện đứt và tuân thủ lệnh sơ tán.',
       'Khi có bão/lũ quét, cần cập nhật cảnh báo chính thức, chằng chống nhà cửa hoặc sơ tán sớm tới khu vực cao kiên cố, tuyệt đối không lội qua dòng nước chảy xiết hay trú dưới cây cao.'
@@ -1720,11 +1831,11 @@ export const MAU_MO_RONG = {
       'xh_xam_nhap_man_dbscl_nc', 'nang_cao',
       'Vì sao Đồng bằng sông Cửu Long (Việt Nam) là một trong những vùng chịu ảnh hưởng nặng nề nhất của biến đổi khí hậu và nước biển dâng?',
       [
-        'Vì địa hình rất thấp và bằng phẳng, giáp biển ở cả phía Đông và Tây nên nước biển dâng kết hợp mùa khô gây xâm nhập mặn sâu vào nội đồng',
-        'Vì vùng này nằm ở độ cao trên 2.000 m so với mực nước biển',
-        'Vì vùng này không có sông ngòi chảy qua nên quanh năm không có nước ngọt',
-        'Vì vùng này nằm ở vùng cực Bắc có nhiều núi băng tan trực tiếp',
-      ], 0,
+        'Vì đất cao và dốc về phía biển, nên nước mưa chảy đi rất nhanh, không giữ lại được cho mùa khô',
+        'Vì vùng này hầu như không có sông ngòi, nên mùa khô phải đưa nước biển vào tưới cho ruộng lúa',
+        'Vì đất thấp, bằng phẳng và giáp biển nhiều phía, nên mùa khô nước mặn dễ lấn sâu vào đồng ruộng',
+        'Vì vùng này mưa quanh năm và không có mùa khô, nên nước sông luôn tràn bờ, đẩy muối vào ruộng',
+      ], 2,
       'Hãy xem độ cao địa hình của Đồng bằng sông Cửu Long so với mực nước biển (chỉ cao trung bình 1–2 m).',
       'Khi nước biển dâng và dòng chảy sông Mê Kông mùa khô giảm, nước mặn từ biển dễ đẩy sâu vào kênh rạch làm hại ruộng lúa và cây ăn trái.',
       'Địa hình Đồng bằng sông Cửu Long thấp phẳng và nhiều cửa sông thông ra biển nên khi mực nước biển dâng cộng hạn hán mùa khô, tình trạng xâm nhập mặn và sạt lở bờ sông diễn ra rất nghiêm trọng.'
@@ -1733,11 +1844,11 @@ export const MAU_MO_RONG = {
       'xh_phan_hoa_khi_hau_bac_nam_nc', 'nang_cao',
       'Cùng nằm trong vùng nhiệt đới nhưng vì sao miền Bắc Việt Nam (như Hà Nội) có mùa đông lạnh, còn miền Nam (như TP. Hồ Chí Minh) lại nóng quanh năm với hai mùa mưa – khô rõ rệt?',
       [
-        'Vì miền Bắc chịu ảnh hưởng trực tiếp của gió mùa Đông Bắc lạnh từ lục địa châu Á thổi xuống, còn vào tới miền Nam gió này bị chặn và suy yếu nhiều bởi địa hình (như dãy Bạch Mã)',
-        'Vì miền Nam nằm gần Mặt Trời hơn miền Bắc hàng triệu km',
-        'Vì miền Bắc không giáp Biển Đông còn miền Nam thì có',
-        'Vì miền Nam có nhiều nhà máy nên trời ấm hơn miền Bắc',
-      ], 0,
+        'Vì miền Bắc giáp biển nên đón gió lạnh từ đại dương, còn miền Nam nằm sâu trong đất liền nên ấm hơn',
+        'Vì miền Bắc có nhiều núi cao phủ tuyết quanh năm làm lạnh không khí, còn miền Nam chỉ có đồng bằng',
+        'Vì mùa đông miền Bắc ở xa Mặt Trời hơn miền Nam hàng triệu ki-lô-mét, nên nhận được ít nhiệt hơn hẳn',
+        'Vì gió mùa Đông Bắc lạnh thổi thẳng vào miền Bắc, còn vào tới miền Nam thì đã yếu đi và bị núi chắn bớt',
+      ], 3,
       'Hãy nhớ hướng thổi của gió mùa Đông Bắc vào mùa đông và vai trò chắn gió của dãy núi Bạch Mã (ở miền Trung).',
       'Miền Bắc gần trung tâm áp cao lạnh phương Bắc hơn; càng vào Nam gió mùa Đông Bắc càng biến tính ấm lên và bị địa hình chắn lại.',
       'Gió mùa Đông Bắc lạnh tràn từ phương Bắc vào miền Bắc tạo nên mùa đông lạnh; khi đi xuống phía Nam, gió bị dãy Bạch Mã chắn và suy yếu nên miền Nam nóng ẩm quanh năm, chia thành hai mùa mưa và khô.'
@@ -1747,9 +1858,9 @@ export const MAU_MO_RONG = {
       'Cặp Quốc gia – Thủ đô nào sau đây là CHÍNH XÁC 100%?',
       [
         'Canada — Ottawa; Brazil — Brasília',
-        'Canada — Toronto; Brazil — Rio de Janeiro',
-        'Úc — Sydney; Hoa Kỳ — New York',
-        'Nhật Bản — Osaka; Pháp — Marseille',
+        'Canada — Toronto; Brazil — Brasília',
+        'Canada — Ottawa; Brazil — São Paulo',
+        'Úc — Canberra; Hoa Kỳ — New York',
       ], 0,
       'Cẩn thận với những thành phố du lịch/kinh tế cực nổi tiếng nhưng KHÔNG phải thủ đô (Toronto, Rio, Sydney, New York, Osaka).',
       'Xem mục Thủ đô dễ nhầm trong Bài học tham khảo.',
@@ -1863,11 +1974,11 @@ export const MAU_MO_RONG = {
       'xh_tt_xam_nhap_man_dbscl_tn', 'thu_thach',
       'Vì sao tình trạng xâm nhập mặn ở Đồng bằng sông Cửu Long những năm gần đây ngày càng nghiêm trọng và cần giải pháp thích ứng tổng hợp?',
       [
-        'Do tác động cộng hưởng của nước biển dâng (biến đổi khí hậu), các đập thuỷ điện thượng nguồn sông Mê Kông làm giảm lưu lượng nước ngọt/phù sa mùa khô và việc khai thác nước ngầm quá mức gây sụt lún nền đất',
-        'Do Đồng bằng sông Cửu Long nằm ở vùng núi cao trên 1.000 m nên nước mưa chảy hết xuống biển không đọng lại được',
-        'Do khu vực này không có hệ thống sông ngòi mà chỉ toàn sa mạc cát khô cằn quanh năm',
-        'Do nước biển Đông đột ngột đóng băng vào mùa khô làm chặn kín toàn bộ cửa sông',
-      ], 0,
+        'Mưa quá nhiều trong mùa khô cuốn muối từ biển vào ruộng, trong khi người dân ngừng hẳn việc hút nước ngầm',
+        'Nước biển dâng, đập thượng nguồn làm giảm nước ngọt mùa khô và hút nước ngầm quá mức khiến đất sụt lún',
+        'Sông Mê Kông đổ về quá nhiều nước ngọt trong mùa khô, làm nước biển bị dồn ngược vào các kênh rạch',
+        'Đất đồng bằng được phù sa bồi cao lên rất nhanh, nên nước biển không rút ra được và đọng lại trong ruộng',
+      ], 1,
       'Xâm nhập mặn ở ĐBSCL không chỉ có 1 nguyên nhân duy nhất mà là sự cộng hưởng giữa biển (nước biển dâng), thượng nguồn (dòng chảy ngọt giảm) và nội tại (sụt lún đất).',
       'Xem mục Thiên tai & Biến đổi khí hậu trong Bài học tham khảo.',
       'ĐBSCL là đồng bằng thấp bị tác động kép: nước biển dâng đẩy nước mặn vào sâu, trong khi dòng chảy nước ngọt mùa khô từ thượng nguồn sông Mê Kông suy giảm và khai thác nước ngầm gây sụt lún mặt đất.'
@@ -1909,11 +2020,11 @@ export const MAU_MO_RONG = {
       'xh_nhu_cau_mong_muon_cb', 'co_ban',
       'Trong quản lý tài chính cá nhân, nhóm khoản chi nào sau đây thuộc về NHU CẦU THIẾT YẾU (Needs) chứ không phải Mong muốn (Wants)?',
       [
-        'Sách giáo khoa, bữa ăn đủ dinh dưỡng và thuốc khi bị ốm',
-        'Trang phục nhân vật (skin) trong trò chơi điện tử',
-        'Trà sữa trân châu uống mỗi ngày dù đã no',
-        'Đổi điện thoại mẫu mới nhất dù máy cũ vẫn chạy rất tốt',
-      ], 0,
+        'Điện thoại mẫu mới dù máy cũ vẫn còn dùng tốt',
+        'Vé xem phim, đồ chơi sưu tầm và trà sữa',
+        'Sách giáo khoa, bữa ăn đủ chất và thuốc khi ốm',
+        'Trang phục nhân vật và vật phẩm hiếm trong game',
+      ], 2,
       'Nhu cầu thiết yếu là những thứ bắt buộc cần có cho sức khoẻ, học tập và cuộc sống cơ bản.',
       'Mong muốn là những thứ có thì vui nhưng không có vẫn sống và học tập bình thường.',
       'Sách học, dinh dưỡng và y tế là Nhu cầu thiết yếu (Needs); còn skin game, trà sữa hay đổi điện thoại chạy theo mốt là Mong muốn (Wants).'
@@ -1922,11 +2033,11 @@ export const MAU_MO_RONG = {
       'xh_so_cuu_bong_nhe_cb', 'co_ban',
       'Khi không may bị bỏng nhiệt nhẹ ở tay (chạm vào nồi nóng hoặc nước sôi), cách sơ cứu ban đầu ĐÚNG KHOA HỌC nhất là gì?',
       [
-        'Xả nhẹ nước mát sạch lên vùng bỏng khoảng 15–20 phút để hạ nhiệt',
-        'Bôi ngay kem đánh răng hoặc nước mắm lên vết bỏng',
-        'Chườm trực tiếp viên đá lạnh thật lâu lên vết bỏng',
-        'Chọc vỡ ngay các nốt phồng rộp bằng kim',
-      ], 0,
+        'Chườm đá lạnh trực tiếp lên vết bỏng cho đỡ rát',
+        'Bôi kem đánh răng hoặc nước mắm lên để làm dịu da',
+        'Chọc vỡ nốt phồng rồi băng kín lại cho mau khô',
+        'Xả nước mát sạch lên vùng bỏng khoảng 15–20 phút',
+      ], 3,
       'Mục tiêu đầu tiên khi bị bỏng nhiệt là làm mát vùng da tổn thương một cách an toàn và giữ sạch tránh nhiễm trùng.',
       'Xem mục Sơ cứu cơ bản trong Bài học tham khảo: tuyệt đối tránh mẹo dân gian sai như kem đánh răng hay nước mắm.',
       'Khi bị bỏng nhẹ, cần ngâm hoặc xả nước mát sạch chảy nhẹ 15–20 phút. Kem đánh răng/nước mắm giữ nhiệt và gây nhiễm trùng, còn đá lạnh trực tiếp gây bỏng lạnh làm tổn thương mô sâu hơn.'
@@ -1935,10 +2046,10 @@ export const MAU_MO_RONG = {
       'xh_so_cuu_chay_mau_cam_cb', 'co_ban',
       'Khi một bạn bị chảy máu cam (chảy máu mũi), tư thế và cách sơ cứu ĐÚNG là gì?',
       [
-        'Ngồi thẳng, hơi CÚI ĐẦU về phía trước, dùng ngón tay bóp nhẹ hai cánh mũi khoảng 10 phút và thở bằng miệng',
-        'Ngửa hẳn đầu ra phía sau thật lâu để máu chảy ngược vào trong',
-        'Nằm ngửa thẳng trên sàn và nhét giấy khô thật sâu vào mũi',
-        'Chạy nhảy mạnh để máu lưu thông nhanh hơn',
+        'Ngồi hơi cúi đầu về trước, bóp nhẹ hai cánh mũi khoảng 10 phút, thở bằng miệng',
+        'Ngồi ngửa hẳn đầu ra sau, bóp nhẹ hai cánh mũi khoảng 10 phút, nuốt máu chảy xuống họng',
+        'Nằm ngửa trên sàn, kê đầu thấp hơn chân một chút và chờ tới khi máu tự ngừng chảy',
+        'Đứng thẳng, nhét giấy khô thật sâu vào mũi rồi xì mũi thật mạnh cho hết máu đọng',
       ], 0,
       'Nếu ngửa đầu ra sau, máu sẽ chảy xuống họng gây sặc, ho hoặc buồn nôn!',
       'Xem mục Sơ cứu cơ bản trong Bài học tham khảo về chảy máu cam.',
@@ -1947,7 +2058,12 @@ export const MAU_MO_RONG = {
     tn(
       'xh_giac_ngu_tuoi_day_thi_cb', 'co_ban',
       'Theo khuyến nghị của các chuyên gia y tế, học sinh tuổi dậy thì (12–14 tuổi) nên ngủ trung bình bao nhiêu tiếng mỗi đêm để phát triển tốt chiều cao và trí nhớ?',
-      ['Khoảng 8 đến 10 tiếng mỗi đêm', 'Chỉ cần 4 đến 5 tiếng mỗi đêm', 'Ngủ 15 đến 16 tiếng mỗi đêm', 'Thức trắng cả tuần rồi ngủ bù vào Chủ nhật'], 0,
+      [
+        'Khoảng 4 đến 5 tiếng mỗi đêm',
+        'Khoảng 8 đến 10 tiếng mỗi đêm',
+        'Khoảng 5 đến 6 tiếng mỗi đêm',
+        'Khoảng 13 đến 15 tiếng mỗi đêm',
+      ], 1,
       'Hormone tăng trưởng tiết ra mạnh nhất trong giấc ngủ sâu ban đêm, đồng thời não bộ củng cố kiến thức vừa học.',
       'Xem mục Sức khoẻ tuổi dậy thì trong Bài học tham khảo.',
       'Trẻ 12–14 tuổi cần ngủ đủ 8–10 tiếng mỗi đêm và tránh nhìn màn hình xanh 30–60 phút trước khi ngủ để đảm bảo phát triển thể chất và khả năng tập trung.'
@@ -2004,11 +2120,11 @@ export const MAU_MO_RONG = {
       'xh_phishing_lua_dao_vd', 'van_dung',
       'Bạn nhận được tin nhắn lạ: "Chúc mừng tài khoản của bạn trúng thưởng 50 triệu! Bấm ngay vào link này trong 5 phút và nhập mật khẩu + mã OTP để nhận quà". Cách xử lý AN TOÀN nhất là gì?',
       [
-        'Nhận diện đây là lừa đảo (phishing), TUYỆT ĐỐI không bấm link, không cung cấp mật khẩu/OTP và báo cho bố mẹ biết',
-        'Bấm nhanh vào link nhập mã OTP kẻo hết 5 phút mất quà',
-        'Chuyển tiếp tin nhắn đó cho tất cả bạn bè trong lớp cùng thử',
-        'Trả lời tin nhắn kèm số điện thoại và địa chỉ nhà để hỏi rõ',
-      ], 0,
+        'Bấm link xem thử trang web, nếu thấy có biểu tượng ngân hàng thì mới nhập mật khẩu',
+        'Nhắn lại hỏi tên công ty và gửi số điện thoại để người ta gọi xác nhận giải thưởng',
+        'Coi đây là tin lừa đảo: không bấm link, không đưa mật khẩu, OTP và báo cho bố mẹ',
+        'Nhập mật khẩu nhưng không đưa mã OTP, vì thiếu OTP thì kẻ gian không làm gì được mình',
+      ], 2,
       'Ba dấu hiệu kinh điển của lừa đảo mạng: quà tặng bất ngờ quá lớn + tạo áp lực thời gian gấp gáp + đòi mật khẩu hoặc mã OTP.',
       'Xem mục An toàn mạng & Kỹ năng số trong Bài học tham khảo.',
       'Đây là chiêu lừa đảo giả mạo (phishing) đánh vào tâm lý ham quà và vội vàng. Không tổ chức uy tín nào đòi mật khẩu hay mã OTP qua đường link lạ.'
@@ -2017,11 +2133,11 @@ export const MAU_MO_RONG = {
       'xh_mat_khau_manh_vd', 'van_dung',
       'Trong các mật khẩu sau đây, mật khẩu nào AN TOÀN và MẠNH NHẤT theo khuyến nghị an ninh mạng?',
       [
-        'M3o_Chay!Tren#San2026 (dài, trộn chữ hoa, chữ thường, số, ký tự đặc biệt và bật 2FA)',
-        '12345678',
-        'ngaysinh2013',
-        'password',
-      ], 0,
+        'ngaysinh_cua_minh_2013',
+        'matkhau123456789matkhau',
+        'tentruong_lop7a_2026',
+        'M3o_Chay!Tren#San2026',
+      ], 3,
       'Mật khẩu mạnh cần đủ dài (≥ 12 ký tự), khó đoán, không dùng ngày sinh hay chuỗi số liên tiếp và kết hợp nhiều loại ký tự.',
       'So sánh độ dài và sự đa dạng ký tự giữa 4 lựa chọn.',
       'Mật khẩu mạnh phải dài ≥ 12 ký tự, kết hợp chữ hoa, chữ thường, chữ số và ký tự đặc biệt, không dùng thông tin cá nhân dễ đoán, đồng thời bật xác thực 2 lớp (2FA).'
@@ -2030,10 +2146,10 @@ export const MAU_MO_RONG = {
       'xh_doc_nhan_dinh_duong_vd', 'van_dung',
       'Trên nhãn một chai nước ngọt 500 ml ghi: "Khẩu phần (Serving size): 250 ml · Đường (Sugar): 27 g/khẩu phần". Nếu uống HẾT cả chai 500 ml, bạn đã nạp vào cơ thể bao nhiêu gam đường?',
       [
-        '54 gam đường (gấp đôi vì cả chai bằng 2 khẩu phần)',
-        '27 gam đường vì nhãn chỉ ghi con số 27 g',
-        '13,5 gam đường vì chia đôi theo thể tích',
-        '0 gam đường vì nước uống không chứa đường',
+        '54 gam, vì cả chai gồm 2 khẩu phần',
+        '27 gam, vì nhãn ghi con số 27 g đường',
+        '13,5 gam, vì phải chia đôi số ghi trên nhãn',
+        '81 gam, vì cả chai gồm 3 khẩu phần',
       ], 0,
       'Đọc kỹ mục "Khẩu phần" (Serving size): 1 khẩu phần chỉ là 250 ml, còn cả chai là 500 ml!',
       'Cả chai 500 ml = 2 × 250 ml (2 khẩu phần), nên lượng đường phải nhân đôi.',
@@ -2043,11 +2159,11 @@ export const MAU_MO_RONG = {
       'xh_an_toan_giao_thong_vd', 'van_dung',
       'Khi tham gia giao thông bằng xe đạp điện hoặc ngồi sau xe máy, cách đội mũ bảo hiểm nào mới thực sự bảo vệ an toàn cho vùng đầu?',
       [
-        'Đội mũ đạt chuẩn vừa cỡ đầu, cài quai chắc chắn sao cho chỉ luồn vừa 1–2 ngón tay dưới cằm',
-        'Chỉ đặt mũ lên đầu cho có, không cần cài quai để đỡ nóng',
-        'Đội mũ lưỡi trai bằng vải vì nhẹ hơn',
-        'Đeo mũ bảo hiểm trên tay lái để khi nào thấy cảnh sát giao thông mới đội',
-      ], 0,
+        'Đội mũ đạt chuẩn, nhưng để quai thật lỏng cho dễ thở và dễ tháo khi cần xuống xe',
+        'Đội mũ đạt chuẩn, vừa đầu và cài quai sao cho chỉ luồn vừa 1–2 ngón tay dưới cằm',
+        'Đội mũ rộng hơn đầu một cỡ rồi lót thêm khăn cho êm, miễn là vẫn có cài quai dưới cằm',
+        'Đội mũ vải hoặc mũ nhựa mỏng khi đi gần nhà, chỉ dùng mũ đạt chuẩn khi đi đường xa',
+      ], 1,
       'Nếu không cài quai chắc chắn, khi xảy ra va chạm chiếc mũ sẽ văng ra khỏi đầu trước khi kịp bảo vệ.',
       'Mũ bảo hiểm chỉ phát huy tác dụng khi đạt chuẩn và được cài quai đúng quy cách.',
       'Mũ bảo hiểm phải đạt chuẩn chất lượng, vừa kích cỡ đầu và cài quai chắc chắn (luồn vừa 1–2 ngón tay dưới cằm) để không bị tuột văng khi va chạm.'
@@ -2101,11 +2217,11 @@ export const MAU_MO_RONG = {
       'xh_tin_gia_kiem_chung_nc', 'nang_cao',
       'Khi thấy một bài đăng giật gân trên mạng xã hội kêu gọi "Chia sẻ gấp cho 20 người để tránh tai hoạ" nhưng không ghi rõ nguồn, cách ứng xử thể hiện TƯ DUY PHẢN BIỆN là gì?',
       [
-        'Dừng lại kiểm chứng nguồn gốc, đối chiếu với các trang báo/cơ quan chính thống trước khi tin và không chia sẻ thông tin chưa xác thực',
-        'Chia sẻ ngay lập tức vì "biết đâu là thật, chia sẻ đâu có mất gì"',
-        'Tin ngay nếu thấy bài đăng có nhiều lượt thả tim và bình luận',
-        'Tự viết thêm chi tiết giật gân hơn rồi đăng lại lên trang cá nhân',
-      ], 0,
+        'Xem bài có nhiều lượt thích và bình luận không, nếu nhiều người tin thì mới chia sẻ',
+        'Chia sẻ trước để mọi người kịp phòng tránh, sau này biết là tin sai thì xoá bài đi',
+        'Dừng lại, kiểm tra nguồn và so với báo, cơ quan chính thống trước khi tin hay chia sẻ',
+        'Chỉ chia sẻ trong nhóm bạn thân và ghi thêm câu "chưa biết thật hay không" cho chắc',
+      ], 2,
       'Số lượt thích/chia sẻ cao KHÔNG đồng nghĩa với sự thật — tin giả thường đánh vào nỗi sợ hãi để lan truyền nhanh.',
       'Xem mục An toàn mạng & Tư duy phản biện trong Bài học tham khảo.',
       'Tư duy phản biện trên không gian mạng đòi hỏi kiểm tra nguồn tin, đối chiếu cơ quan/báo chí uy tín và không tiếp tay phát tán tin giả chưa kiểm chứng.'
@@ -2114,23 +2230,23 @@ export const MAU_MO_RONG = {
       'xh_fact_vs_opinion_nc', 'nang_cao',
       'Trong tư duy phản biện, câu nào sau đây là SỰ THẬT CÓ THỂ KIỂM CHỨNG (Fact) chứ không phải Ý KIẾN CHỦ QUAN (Opinion)?',
       [
-        'Nước tinh khiết sôi ở 100°C tại áp suất khí quyển tiêu chuẩn (1 atm)',
-        'Môn bóng đá là môn thể thao hay nhất thế giới mà ai cũng nên thích',
-        'Mùa đông lúc nào cũng đẹp và dễ chịu hơn mùa hè',
-        'Nhạc cổ điển chắc chắn nghe buồn tẻ hơn nhạc pop',
-      ], 0,
+        'Nhạc cổ điển nghe buồn hơn nhiều so với nhạc pop bây giờ',
+        'Mùa đông ở miền Bắc dễ chịu hơn mùa hè',
+        'Bóng đá là môn thể thao hay nhất thế giới',
+        'Nước tinh khiết sôi ở 100°C khi áp suất là 1 atm',
+      ], 3,
       'Sự thật (Fact) có thể đo đạc, thí nghiệm hoặc kiểm chứng khách quan; Ý kiến (Opinion) phụ thuộc sở thích, cảm nhận cá nhân.',
-      'Tìm câu nói chứa dữ kiện khoa học có thể kiểm tra bằng nhiệt kế thay vì từ ngữ đánh giá cảm tính ("hay nhất", "đẹp hơn", "buồn tẻ").',
+      'Tìm câu nói chứa dữ kiện khoa học có thể kiểm tra bằng nhiệt kế thay vì từ ngữ đánh giá cảm tính ("hay nhất", "dễ chịu hơn", "buồn hơn").',
       '"Nước tinh khiết sôi ở 100°C tại áp suất 1 atm" là dữ kiện khoa học khách quan kiểm chứng được (Fact); ba câu còn lại là cảm nhận cá nhân (Opinion).'
     ),
     tn(
       'xh_hoc_di_vat_heimlich_nc', 'nang_cao',
       'Một người đang ăn bỗng ôm chặt cổ, mặt tím tái, KHÔNG nói được và KHÔNG ho ra tiếng (dấu hiệu tắc nghẽn đường thở hoàn toàn do hóc dị vật). Hành động cấp cứu khẩn cấp nào là ĐÚNG?',
       [
-        'Gọi cấp cứu 115 ngay và thực hiện nghiệm pháp Heimlich (đứng phía sau, vòng tay ép mạnh bụng hướng vào trong và lên trên)',
-        'Cho nạn nhân uống thật nhiều nước lọc hoặc nuốt thêm một miếng cơm nguội to',
-        'Bảo nạn nhân nằm im ngủ một giấc cho dị vật tự trôi xuống',
-        'Chọc ngón tay sâu vào cổ họng dù không nhìn thấy dị vật',
+        'Gọi 115 và ép bụng kiểu Heimlich: đứng phía sau, vòng tay ép mạnh vào trong và hướng lên trên',
+        'Gọi 115 và cho người đó uống từng ngụm nước nhỏ để dị vật trôi xuống trong lúc chờ xe cấp cứu',
+        'Đỡ người đó nằm ngửa, kê gối dưới đầu và chờ dị vật tự trôi xuống, chưa cần gọi cấp cứu ngay',
+        'Dùng ngón tay móc sâu vào họng để lấy dị vật ra, kể cả khi không nhìn thấy dị vật nằm ở đâu',
       ], 0,
       'Khi đường thở bị tắc hoàn toàn, người bị nạn có thể nguy hiểm tính mạng chỉ sau vài phút — cần tạo áp lực từ phổi đẩy dị vật ra ngoài.',
       'Xem mục Sơ cứu cơ bản trong Bài học tham khảo về hóc dị vật.',
@@ -2231,11 +2347,11 @@ export const MAU_MO_RONG = {
       'xh_tt_nguy_bien_logic_tn', 'thu_thach',
       'Một bài đăng quảng cáo viết: "Thống kê cho thấy vào mùa hè, doanh số bán kem tăng vọt và số vụ đuối nước cũng tăng mạnh. Vì vậy ăn kem là nguyên nhân gây ra đuối nước!". Lập luận này mắc lỗi TƯ DUY PHẢN BIỆN nào?',
       [
-        'Nhầm lẫn giữa sự tương quan (xảy ra cùng lúc) với quan hệ nhân – quả; cả hai hiện tượng thực ra cùng chịu tác động từ một yếu tố thứ ba là thời tiết nắng nóng mùa hè',
-        'Tính sai phép cộng vì mùa hè kéo dài tới 10 tháng trong một năm',
-        'Đưa ra quá nhiều số liệu thực nghiệm nên kết luận chắc chắn đúng 100%',
-        'Sử dụng lập luận khoa học hoàn toàn chính xác vì hai biểu đồ cùng đi lên',
-      ], 0,
+        'Nhầm nguyên nhân với kết quả: thật ra đuối nước nhiều mới làm doanh số bán kem tăng lên',
+        'Nhầm tương quan với nhân quả: cả hai cùng tăng vì một yếu tố thứ ba là trời nắng nóng',
+        'Nhầm số liệu: doanh số bán kem thật ra giảm vào mùa hè nên kết luận bị ngược lại',
+        'Không nhầm gì cả: hai số liệu cùng tăng một lúc là đủ để kết luận cái này gây ra cái kia',
+      ], 1,
       'Hai sự kiện cùng tăng hoặc cùng giảm theo mùa KHÔNG có nghĩa sự kiện này gây ra sự kiện kia — hãy tìm nguyên nhân chung đứng sau cả hai!',
       'Xem mục Tư duy phản biện trong Bài học tham khảo về lỗi nhầm tương quan thành nhân quả.',
       'Đây là lỗi kinh điển "Tương quan không đồng nghĩa nhân quả" (Correlation ≠ Causation): trời nắng nóng mùa hè vừa khiến nhiều người ăn kem, vừa khiến nhiều người đi bơi hơn (làm tăng nguy cơ đuối nước), chứ ăn kem không gây đuối nước.'
@@ -2244,11 +2360,11 @@ export const MAU_MO_RONG = {
       'xh_tt_lua_dao_https_deepfake_tn', 'thu_thach',
       'Tài khoản mạng xã hội của một người quen bất ngờ nhắn tin nhờ chuyển gấp tiền hoặc gửi đường link "https://faceb00k-baomat-quatang.com" có biểu tượng Ổ KHOÁ XANH (HTTPS) bảo đăng nhập xác nhận. Phân tích an toàn mạng nào là CHÍNH XÁC?',
       [
-        'Biểu tượng ổ khoá HTTPS chỉ có nghĩa đường truyền được mã hoá, kẻ lừa đảo vẫn tạo được cho tên miền giả mạo (faceb00k thay vì facebook.com); tuyệt đối không bấm/nhập mật khẩu và phải gọi điện xác minh trực tiếp qua kênh khác',
-        'Cứ có chữ "https://" và biểu tượng ổ khoá là chắc chắn 100% trang web chính chủ an toàn, có thể yên tâm nhập mật khẩu',
-        'Chỉ cần tin nhắn gửi từ đúng tài khoản người quen thì không bao giờ có khả năng bị kẻ xấu chiếm quyền (hack) để lừa đảo',
-        'Nên nhập thử mật khẩu và mã OTP một lần để kiểm tra xem link đó có thật hay không',
-      ], 0,
+        'Ổ khoá cho biết trang web đã được kiểm duyệt, nên có thể nhập mật khẩu, miễn là đừng đọc thêm mã OTP cho người khác',
+        'Tài khoản người quen thì đáng tin, chỉ cần nhắn lại trên chính tài khoản đó hỏi cho chắc rồi chuyển tiền giúp',
+        'Ổ khoá chỉ cho biết đường truyền được mã hoá, tên miền là giả; không nhập gì, gọi điện hỏi lại người quen',
+        'Tên miền có chữ "baomat" nên là trang bảo mật của Facebook, có thể đăng nhập nhưng không nên chuyển tiền cho ai',
+      ], 2,
       'Cẩn thận ngộ nhận phổ biến về HTTPS: kẻ lừa đảo hoàn toàn có thể đăng ký chứng chỉ SSL miễn phí cho tên miền nhái chữ "o" thành số "0"!',
       'Xem mục Kiến thức nâng cao An toàn số trong Bài học tham khảo về bẫy ổ khoá HTTPS và xác minh đa kênh.',
       'Ổ khoá HTTPS chỉ bảo vệ dữ liệu trên đường truyền, KHÔNG xác nhận trang web là chính chủ. Kẻ gian dùng tên miền nhái ("faceb00k-...") và chiếm tài khoản quen để lừa đảo; cách phòng vệ chuẩn là kiểm tra tên miền gốc chính xác và xác minh trực tiếp bằng cuộc gọi.'
@@ -2276,11 +2392,7 @@ export function sinhBaiMoRong({ chuyen_de, do_kho = 'hon_hop', dang_bai = '', lo
     if (loc.length) ungVien = loc;
   }
 
-  // Tranh lap lai dung 1 cau tinh lien tiep neu co nhieu lua chon
-  if (loai_tru_dang && ungVien.length > 1) {
-    const khac = ungVien.filter((m) => m.id !== loai_tru_dang);
-    if (khac.length) ungVien = khac;
-  }
+  if (!dang_bai) ungVien = locCauGanDay(ungVien, loai_tru_dang, (m) => m.id, (m) => m.kieu === 'trac_nghiem');
 
   const mau = chon(rng, ungVien);
   const b = mau.sinh(rng);

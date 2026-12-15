@@ -181,6 +181,11 @@ function taoEnvGia() {
       },
       async run() {
         const a = this._args;
+        if (s.startsWith('UPDATE cai_dat SET v=? WHERE k=? AND v=?')) {
+          if (caiDat.get(a[1]) !== a[2]) return { meta: { changes: 0 } };
+          caiDat.set(a[1], a[0]);
+          return { meta: { changes: 1 } };
+        }
         if (s.startsWith('INSERT INTO cai_dat(k,v)')) {
           caiDat.set(a[0], a[1]);
         } else if (s.startsWith('DELETE FROM cai_dat WHERE k=?')) {
@@ -487,6 +492,7 @@ test('Worker API hoc toan: phan quyen, chong F12, thuong 120/60/30s, chong doubl
   // 9. giong_bai_truoc: true giu cung dang_bai & chuyen_de nhung tao bai_id moi
   const maMoi = doiMa.data.cau_hinh.ma_hoc;
   const g1 = await goi(env, '/api/hoc/bai-moi', { maHoc: maMoi, body: { chuyen_de: 'tam_giac' } });
+  await goi(env, '/api/hoc/xem-loi-giai', { maHoc: maMoi, body: { bai_id: g1.data.bai.bai_id } }); // ket thuc cau nay moi duoc lay cau khac
   const g2 = await goi(env, '/api/hoc/bai-moi', { maHoc: maMoi, body: { giong_bai_truoc: true } });
   assert.equal(g2.status, 200);
   assert.equal(g2.data.bai.chuyen_de, g1.data.bai.chuyen_de);

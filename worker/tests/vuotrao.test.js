@@ -42,6 +42,11 @@ async function taoEnvVoiPush() {
         },
         async run() {
           const s = sql.replace(/\s+/g, ' ').trim();
+          if (s.startsWith('UPDATE cai_dat SET v=? WHERE k=? AND v=?')) {
+            if (caiDat.get(this.args[1]) !== this.args[2]) return { meta: { changes: 0 } };
+            caiDat.set(this.args[1], this.args[0]);
+            return { meta: { changes: 1 } };
+          }
           if (s.startsWith('INSERT INTO cai_dat')) caiDat.set(this.args[0], this.args[1]);
           else if (s.startsWith('INSERT INTO nhat_ky')) {
             nhatKy.push({ gd: this.args[0], ts: this.args[1], may: this.args[2], loai: this.args[3], noi_dung: this.args[4] });

@@ -63,6 +63,11 @@ function taoEnvGia() {
       },
       async run() {
         const a = this._args;
+        if (s.startsWith('UPDATE cai_dat SET v=? WHERE k=? AND v=?')) {
+          if (caiDat.get(a[1]) !== a[2]) return { meta: { changes: 0 } };
+          caiDat.set(a[1], a[0]);
+          return { meta: { changes: 1 } };
+        }
         if (s.startsWith('INSERT INTO cai_dat(k,v)')) caiDat.set(a[0], a[1]);
         else if (s.startsWith('DELETE FROM cai_dat WHERE k=?')) caiDat.delete(a[0]);
         else if (s.startsWith('INSERT INTO nhat_ky')) nhatKy.push({ gd: a[0], ts: a[1], may: a[2], loai: a[3], noi_dung: a[4] });
@@ -358,6 +363,7 @@ test('Worker API: dat-do-kho-tat-ca, Global Fast-Track qua HTTP va chong F12 lo 
   // Chuyen de thong_ke (chua lam bai nao!) gio cung phai sinh ngay nang_cao!
   const bmTk = await goi(env, '/api/hoc/bai-moi', { maHoc, body: { chuyen_de: 'thong_ke' } });
   assert.equal(bmTk.data.bai.do_kho, 'nang_cao');
+  await goi(env, '/api/hoc/xem-loi-giai', { maHoc, body: { bai_id: bmTk.data.bai.bai_id } }); // ket thuc cau nay moi duoc lay cau khac
 
   // 2) Kiem tra quyen & validate cua POST /api/hoc-bo/dat-do-kho-tat-ca
   const unauth = await goi(env, '/api/hoc-bo/dat-do-kho-tat-ca', { body: { cap: 'nang_cao' } });
@@ -397,6 +403,7 @@ test('Worker API: dat-do-kho-tat-ca, Global Fast-Track qua HTTP va chong F12 lo 
     if (b.lua_chon) {
       for (const o of b.lua_chon) assert.deepEqual(Object.keys(o).sort(), ['ma', 'noi_dung']);
     }
+    await goi(env, '/api/hoc/xem-loi-giai', { maHoc, body: { bai_id: b.bai_id } }); // ket thuc cau nay moi duoc lay cau khac
   }
 });
 

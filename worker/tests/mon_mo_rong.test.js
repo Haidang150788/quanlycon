@@ -68,6 +68,11 @@ function taoEnvGia() {
       },
       async run() {
         const a = this._args;
+        if (s.startsWith('UPDATE cai_dat SET v=? WHERE k=? AND v=?')) {
+          if (caiDat.get(a[1]) !== a[2]) return { meta: { changes: 0 } };
+          caiDat.set(a[1], a[0]);
+          return { meta: { changes: 1 } };
+        }
         if (s.startsWith('INSERT INTO cai_dat(k,v)')) caiDat.set(a[0], a[1]);
         else if (s.startsWith('DELETE FROM cai_dat WHERE k=?')) caiDat.delete(a[0]);
         else if (s.startsWith('INSERT INTO nhat_ky')) nhatKy.push({ gd: a[0], ts: a[1], may: a[2], loai: a[3], noi_dung: a[4] });
@@ -273,7 +278,16 @@ test('phan bo mon theo mon_bat & ty_le_toan va tuong thich nguoc cau hinh cu chu
 
 // ---------- 4. Xem Bai hoc tham khao KHONG giam thuong + trac_nghiem chong F12 + luot 1/2 + phat 50% ----------
 
-test('Worker API: tai_lieu mien phi 0% giam thuong, trac_nghiem chong F12, dung lan 1 (120s), sai lan 1 giam 50% (60s), sai lan 2 dong bai (0s)', async () => {
+test('Worker API: tai_lieu mien phi 0% giam thuong, trac_nghiem chong F12, dung lan 1 (120s), sai lan 1 giam 50% (60s), sai lan 2 dong bai (0s)', async (t) => {
+  // Co dinh hat giong: kh_sinh_vu_tru muc van_dung co ca mau nhap so, boc ngau nhien thi luc do luc xanh.
+  let buoc = 5;
+  t.mock.method(crypto, 'getRandomValues', (mang) => {
+    for (let i = 0; i < mang.length; i++) {
+      buoc = (Math.imul(buoc, 1664525) + 1013904223) >>> 0;
+      mang[i] = buoc;
+    }
+    return mang;
+  });
   const env = taoEnvGia();
   const dn = await goi(env, '/api/dang-nhap', { body: { pin: '246810' } });
   const cookie = dn.setCookie.split(';')[0];

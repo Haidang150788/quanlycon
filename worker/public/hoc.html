@@ -1273,7 +1273,11 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
           <button id="nutGoiY" class="btn btn-hint" type="button">💡 Gợi ý 1</button>
           <span id="txtConLuot" style="font-size:13px;color:var(--muted)"></span>
         </div>
-        <button id="nutDoiBai" class="btn btn-soft" type="button">Đổi bài khác ↻</button>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+          <button id="nutXemLoiGiai" class="btn btn-soft" type="button">Xem lời giải</button>
+          <button id="nutDoiBai" class="btn btn-soft" type="button">Đổi bài khác ↻</button>
+        </div>
+        <div id="ghiChuDoiBai" class="an" style="flex-basis:100%;font-size:13px;color:var(--muted)">Hôm nay con đã dùng hết 3 lượt đổi bài. Con làm tiếp câu này, hoặc bấm Xem lời giải để sang câu khác. Ngày mai con lại có 3 lượt.</div>
       </div>
     </div>
   </main>
@@ -1326,6 +1330,7 @@ const $ = (id) => document.getElementById(id);
 let MA_HOC = '';
 let TRANG_THAI = null;
 let BAI = null;
+let DOI_BAI = { toi_da: 3, con_lai: 3 }; // so luot doi bai hom nay, may chu dem
 let MON_CHON = ''; // '' = tu dong tron tat ca mon dang bat
 let CD_CHON = '';  // '' = tu dong trong mon dang chon
 let HEN_CHO_KHOA = null;
@@ -1563,7 +1568,7 @@ function escapeHtml(s) {
 function formatToan(text) {
   return escapeHtml(text)
     .replace(/\^\(([^)]+)\)/g, '<sup>$1</sup>')
-    .replace(/\^(\d+)/g, '<sup>$1</sup>');
+    .replace(/\^(\d+|[a-zA-Z])/g, '<sup>$1</sup>');
 }
 
 async function goiApi(duong, body) {
@@ -1990,6 +1995,30 @@ function batKhoaChoTracNghiem(giay = 3) {
   }, 1000);
 }
 
+function veDoiBai(d) {
+  if (d) DOI_BAI = d;
+  const het = DOI_BAI.con_lai <= 0;
+  $('nutDoiBai').disabled = het;
+  $('nutDoiBai').textContent = het ? 'Hết lượt đổi bài hôm nay' : `Đổi bài khác (còn ${DOI_BAI.con_lai}) ↻`;
+  $('ghiChuDoiBai').classList.toggle('an', !het);
+}
+
+// Cau dang lam duoc giu lai: noi ro vi sao de con khong tuong la loi.
+function baoGiuBai(r) {
+  let chu = '';
+  if (r.lam_tiep) {
+    chu = r.bai.kieu === 'trac_nghiem'
+      ? 'Đây là câu con đang làm dở lần trước, các phương án đã đổi chỗ.'
+      : 'Đây là dạng bài con đang làm dở lần trước, số liệu đã đổi.';
+  } else if (!r.het_luot_doi) {
+    chu = 'Con làm xong câu này rồi mới sang câu khác nhé. Nếu con vừa chọn môn khác, câu sau sẽ là môn đó. ' +
+      (DOI_BAI.con_lai > 0 ? 'Muốn bỏ câu này, con bấm Đổi bài khác hoặc Xem lời giải.' : 'Muốn bỏ câu này, con bấm Xem lời giải.');
+  }
+  if (!chu) return;
+  $('hopPhanHoi').className = 'fb tutor';
+  $('hopPhanHoi').textContent = chu;
+}
+
 function veBai(b) {
   dungChoMC();
   BAI = b;
@@ -2044,6 +2073,7 @@ function veBai(b) {
   }
 
   $('thanhTacVu').classList.remove('an');
+  veDoiBai();
   $('hopPhanHoi').className = 'fb an';
   $('hopPhanHoi').innerHTML = '';
 
@@ -2060,7 +2090,8 @@ function veBai(b) {
   if (!laMC) $('oDapAn').focus();
 }
 
-async function layBaiMoi(giongBaiTruoc = false) {
+async function layBaiMoi(giongBaiTruoc = false, doiBai = false) {
+  const baiCu = BAI;
   dungChoMC();
   $('noiDungDe').textContent = 'Đang tạo bài tập mới…';
   $('khungSvg').classList.add('an');
@@ -2070,16 +2101,21 @@ async function layBaiMoi(giongBaiTruoc = false) {
       mon: giongBaiTruoc ? '' : MON_CHON,
       chuyen_de: giongBaiTruoc ? '' : CD_CHON,
       giong_bai_truoc: giongBaiTruoc,
+      ...(doiBai && baiCu ? { doi_bai: true, bai_id: baiCu.bai_id } : {}),
     });
     if (r.now) LECH_GIO = r.now - Date.now();
     if (r.hom_nay) capNhatHeader(undefined, r.hom_nay);
+    if (r.doi_bai) DOI_BAI = r.doi_bai;
     veBai(r.bai);
+    if (r.giu_bai_cu) baoGiuBai(r);
   } catch (e) {
     if (e.message !== 'sai-ma') {
       if (e.status === 403 || e.status === 409 || e.status === 423) {
         await taiTrangThai();
         return;
       }
+      // Loi mang hoac may chu: hien lai cau dang lam, khong de trang trang
+      if (baiCu && baiCu.trang_thai === 'dang_lam') veBai(baiCu);
       $('hopPhanHoi').className = 'fb err';
       $('hopPhanHoi').textContent = e.message;
     }
@@ -2097,6 +2133,7 @@ async function taiTrangThai() {
   try {
     const r = await goiApi('trang-thai');
     TRANG_THAI = r;
+    if (r.doi_bai) DOI_BAI = r.doi_bai;
     if (r.now) LECH_GIO = r.now - Date.now();
     $('manMa').classList.add('an');
     $('manHoc').classList.remove('an');
@@ -2270,7 +2307,7 @@ async function thoatCheDoLamBai(boXacNhan = false) {
   } else if (!boXacNhan && GP_HIEN_TAI) {
     if (!confirm('Bạn đang đua gõ phím Bảo vệ Trạm Vũ trụ! Thoát chế độ làm bài sẽ huỷ ván đang chơi (0p). Con chắc chắn muốn thoát?')) return;
   } else if (!boXacNhan && BAI && BAI.trang_thai === 'dang_lam') {
-    if (!confirm('Thoát chế độ làm bài sẽ huỷ bài đang làm dở và mở lại các trang học bình thường. Con chắc chắn muốn thoát?')) return;
+    if (!confirm('Thoát chế độ làm bài sẽ mở lại các trang học bình thường. Câu đang dở chưa được tính, lần sau vào con sẽ làm tiếp câu này. Con chắc chắn muốn thoát?')) return;
   }
   dungChoKhoa();
   dungDongHoBai();
@@ -2390,7 +2427,7 @@ function xuLyKetQuaNop(r) {
       ? `<button class="btn btn-primary" id="nutTuongTu">🔄 Làm bài tương tự đổi số →</button><button class="btn btn-soft" id="nutKhac">Sang bài khác</button>`
       : `<button class="btn btn-primary" id="nutKhac">Bài tiếp theo →</button>`;
     fb.className = 'fb done0';
-    fb.innerHTML = `<div class="fb-title"><span>Chưa đúng ở ${maxL} lần thử — xem kỹ lời giải rồi gỡ điểm nhé!</span><span>Đáp án đúng: ${escapeHtml(r.dap_an_hien_thi)}</span></div>` +
+    fb.innerHTML = `<div class="fb-title"><span>${r.xem_loi_giai ? 'Câu này không được thưởng. Con đọc kỹ lời giải rồi làm câu tiếp nhé!' : `Chưa đúng ở ${maxL} lần thử — xem kỹ lời giải rồi gỡ điểm nhé!`}</span><span>Đáp án đúng: ${escapeHtml(r.dap_an_hien_thi)}</span></div>` +
       capHtml +
       `<div class="solution"><b>Lời giải chi tiết</b>${formatToan(r.loi_giai)}</div>` +
       `<div class="next-row">${nutTuongTuHtml}</div>`;
@@ -2483,7 +2520,28 @@ async function nopBai() {
 
 $('nutNop').onclick = nopBai;
 $('oDapAn').onkeydown = (e) => { if (e.key === 'Enter') nopBai(); };
-$('nutDoiBai').onclick = () => layBaiMoi(false);
+$('nutDoiBai').onclick = async () => {
+  if (!BAI || DANG_NOP) return;
+  DANG_NOP = true;
+  $('nutDoiBai').disabled = true;
+  try { await layBaiMoi(false, true); } finally { DANG_NOP = false; veDoiBai(); }
+};
+$('nutXemLoiGiai').onclick = async () => {
+  if (!BAI || BAI.trang_thai === 'da_xong' || DANG_NOP) return;
+  if (!confirm('Xem lời giải thì câu này kết thúc và không được thưởng phút. Con muốn xem chứ?')) return;
+  DANG_NOP = true;
+  try {
+    xuLyKetQuaNop(await goiApi('xem-loi-giai', { bai_id: BAI.bai_id }));
+  } catch (e) {
+    if (e.message !== 'sai-ma') {
+      $('hopPhanHoi').className = 'fb err';
+      $('hopPhanHoi').textContent = e.message;
+      if (e.status === 403 || e.status === 409 || e.status === 423) await taiTrangThai();
+    }
+  } finally {
+    DANG_NOP = false;
+  }
+};
 
 document.querySelectorAll('.key').forEach((b) => {
   b.onclick = () => {

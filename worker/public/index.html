@@ -517,6 +517,7 @@ label.ck small,.cong-tac small{font-size:13px}
       <div class="hoc-tocdo-so">
         <span>⏱ TB: <b id="hocTbGiay">—</b></span>
         <span>⚡ Quá nhanh: <b id="hocQuaNhanh">0 bài</b></span>
+        <span>↻ Đổi bài: <b id="hocDoiBai">0/3</b></span>
       </div>
       <span id="hocBadgeTocDo" class="hoc-badge chua-co">Chưa có dữ liệu</span>
     </div>
@@ -1544,6 +1545,7 @@ function veHoc(giuForm) {
   const soNhanh = H.so_qua_nhanh_hom_nay ?? hn.so_qua_nhanh_hom_nay ?? 0;
   $('hocTbGiay').textContent = tbGiay !== null ? `${tbGiay}s/bài` : '—';
   $('hocQuaNhanh').textContent = `${soNhanh} bài`;
+  $('hocDoiBai').textContent = `${hn.so_doi_bai || 0}/3`;
   const ttTd = H.trang_thai_toc_do || 'chua_co';
   const badge = $('hocBadgeTocDo');
   if (ttTd === 'qua_de') {
@@ -1663,7 +1665,7 @@ function veHoc(giuForm) {
       kqEl.style.fontWeight = '700';
       kqEl.style.whiteSpace = 'nowrap';
       kqEl.style.color = item.dung ? 'var(--xanh)' : 'var(--do)';
-      kqEl.textContent = item.dung ? '✓ Đúng' : '✕ Sai';
+      kqEl.textContent = item.dung ? '✓ Đúng' : (item.xem_loi_giai ? 'Xem lời giải' : '✕ Sai');
 
       row.appendChild(trai);
       row.appendChild(kqEl);

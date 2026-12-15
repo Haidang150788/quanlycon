@@ -741,6 +741,7 @@ export function sinhCauChoGoi({
   cap_goi_20 = 1,
   dang_bai_da_dung = [],
   chuyen_de_da_dung = [],
+  tn_gan_day = {},
   seed,
 } = {}) {
   const goiMeta = GOI_DAU_TRUONG[loai_goi] || GOI_DAU_TRUONG.goi_10;
@@ -749,9 +750,7 @@ export function sinhCauChoGoi({
   const doSietNhieu = loai_goi === 'goi_20' ? Math.min(3, cap20) : 1;
 
   const daDungSet = new Set(Array.isArray(dang_bai_da_dung) ? dang_bai_da_dung : []);
-  const dangGanNhat = Array.isArray(dang_bai_da_dung) && dang_bai_da_dung.length
-    ? dang_bai_da_dung[dang_bai_da_dung.length - 1]
-    : '';
+  const daDungMoiTruoc = [...daDungSet].reverse();
 
   let baiChon = null;
   for (let thu = 0; thu < 8; thu++) {
@@ -767,7 +766,7 @@ export function sinhCauChoGoi({
     const b = sinhBaiTap({
       chuyen_de: cd,
       do_kho: goiMeta.muc_do,
-      loai_tru_dang: dangGanNhat,
+      loai_tru_dang: [...new Set([...daDungMoiTruoc, ...(Array.isArray(tn_gan_day?.[cd]) ? tn_gan_day[cd] : [])])],
       seed: subSeed,
     });
     baiChon = b;
