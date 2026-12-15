@@ -103,6 +103,7 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
 .tml-qa-item.warn{background:#fef2f2;border:1.5px solid #fca5a5;color:#991b1b}
 .tag.vd{background:#f3e8ff;color:#7e22ce}
 .tag.cb{background:#ecfeff;color:#0e7490}
+.tag.hoi-lai{background:#fef9c3;color:#854d0e;border:1px solid #fde047}
 .tag.nc{background:#ffedd5;color:#c2410c;border:1px solid #fdba74}
 .tag.tt{background:linear-gradient(135deg,#6d28d9 0%,#9333ea 55%,#d97706 100%);color:#fffbeb;border:1.5px solid #f59e0b;box-shadow:0 2px 8px rgba(109,40,217,.28)}
 .timer-pill{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;padding:4px 10px;border-radius:99px;background:#f8fafc;border:1px solid var(--line);color:#334155}
@@ -412,6 +413,11 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
 .dt-sum-tile{background:#f8fafc;border:1.5px solid var(--line);border-radius:14px;padding:14px 10px}
 .dt-sum-tile b{display:block;font-size:22px;font-weight:900;color:var(--ink)}
 .dt-sum-tile small{display:block;font-size:12px;color:var(--muted);margin-top:2px;font-weight:600}
+.dt-cau-sai{text-align:left;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 16px}
+.dt-cau-sai summary{cursor:pointer;font-weight:800;font-size:15px}
+.dt-cau-sai-muc{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;font-size:15px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+.dt-cau-sai-muc p{margin:6px 0 0}
+.dt-cau-sai-muc svg{max-width:100%;height:auto}
 .dt-sum-tile.reward{background:#ecfdf5;border-color:#86efac}
 .dt-sum-tile.reward b{color:#15803d}
 
@@ -682,6 +688,7 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
         <div class="dt-intro">
           <b>🏆 Luật Đấu trường:</b> Chọn 1 trong 3 gói — mỗi gói gồm <b>20 câu trắc nghiệm A/B/C/D</b> trong đúng <b>10 phút</b>.
           Có <b>2 ⭐ Ngôi sao hi vọng</b> đặt <b>TRƯỚC khi mở câu</b> (Đúng <b>×2</b>, Sai/hết giờ <b>−1</b>, không trừ âm quỹ cũ).
+          <b>Đúng từ 10/20 câu trở lên mới được cộng phút.</b> Dưới 10 câu đúng thì được 0 phút, nhưng vẫn xem được câu sai và lời giải. Câu bỏ trống tính là chưa đúng.
           Mọi câu đều có sẵn <b>📖 Bài học tham khảo miễn phí (0% giảm thưởng)</b>.
         </div>
         <div class="dt-goi-grid" id="dtLuoiGoi">
@@ -696,7 +703,8 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
               <div class="dt-goi-meta">
                 • <b>20 câu</b> trắc nghiệm trong <b>10 phút</b><br>
                 • Đúng 20/20 = <b>+10 phút</b> (+⭐ nhân đôi)<br>
-                • 2 ⭐ Ngôi sao hi vọng (+60s / −30s)
+                • 2 ⭐ Ngôi sao hi vọng (+60s / −30s)<br>
+                • Cần đúng <b>từ 10/20 câu</b> mới có thưởng
               </div>
             </div>
             <button class="btn-goi g10" type="button" data-goi="goi_10">Bắt đầu Gói 10 phút →</button>
@@ -713,7 +721,8 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
               <div class="dt-goi-meta">
                 • <b>20 câu</b> trắc nghiệm trong <b>10 phút</b><br>
                 • Đúng 20/20 = <b>+15 phút</b> (+⭐ nhân đôi)<br>
-                • 2 ⭐ Ngôi sao hi vọng (+90s / −45s)
+                • 2 ⭐ Ngôi sao hi vọng (+90s / −45s)<br>
+                • Cần đúng <b>từ 10/20 câu</b> mới có thưởng
               </div>
             </div>
             <button class="btn-goi g15" type="button" data-goi="goi_15">Bắt đầu Gói 15 phút →</button>
@@ -731,6 +740,7 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
                 • <b>20 câu</b> trắc nghiệm HSG trong <b>10 phút</b><br>
                 • Đúng 20/20 = <b>+20 phút</b> (+⭐ nhân đôi)<br>
                 • 2 ⭐ Ngôi sao hi vọng (+120s / −60s)<br>
+                • Cần đúng <b>từ 10/20 câu</b> mới có thưởng<br>
                 • <b>Tự tăng Lv</b> khi đạt 20/20 hoặc ≥18/20 trong ≤5p
               </div>
               <div id="dtLyDoCap20" class="dt-lv-note an"></div>
@@ -815,6 +825,10 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
         </div>
         <div id="dtSumGhiChu" style="font-size:13.5px;color:#9a3412;margin-bottom:10px;font-weight:700" class="an"></div>
         <div id="dtCap20Banner" class="level-banner tt an" style="margin-bottom:16px"></div>
+        <details id="dtCauSaiWrap" class="dt-cau-sai an">
+          <summary>Xem lại <span id="dtDemCauSai">0</span> câu chưa đúng và lời giải</summary>
+          <div id="dtCauSaiDs"></div>
+        </details>
         <div class="next-row" style="justify-content:center">
           <button id="nutDtChoiLai" class="btn btn-green" type="button">🏆 Chọn gói Đấu trường mới</button>
           <button id="nutDtSangLuyenLe" class="btn btn-soft" type="button">📝 Sang luyện từng câu</button>
@@ -1212,6 +1226,7 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
           <span class="tag mon-toan" id="nhanMon">📐 Toán 7</span>
           <span class="tag" id="nhanCD">Đang tải…</span>
           <span class="tag cb" id="nhanDoKho">Cơ bản</span>
+          <span class="tag hoi-lai an" id="nhanHoiLai">Câu hỏi lại</span>
           <span class="timer-pill" id="dongHoBai" title="Thời gian làm bài này">⏱ 00:00</span>
         </div>
         <div class="ladder" id="thangThuong" title="Càng tự làm không cần gợi ý, thưởng càng cao! Xem Bài học tham khảo KHÔNG giảm thưởng.">
@@ -1553,14 +1568,14 @@ const fmtGiay = (s) => {
   const h = Math.floor(n / 3600), m = Math.floor((n % 3600) / 60), g = n % 60;
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(g).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(g).padStart(2, '0')}`;
 };
-const fmtPhutThuong = (s) => {
-  const p = Number(s || 0) / 60;
-  return (Number.isInteger(p) ? String(p) : String(Math.round(p * 10) / 10).replace('.', ',')) + 'p';
+// Duoi 1 phut ma khong phai nua phut thi ghi giay (15s, 45s) de khong bi lam tron sai.
+const fmtPhutCo = (s, dvPhut, dvGiay) => {
+  const g = Math.round(Number(s) || 0);
+  if (g > 0 && g < 60 && g !== 30) return g + dvGiay;
+  return String(Math.round(g / 60 * 100) / 100).replace('.', ',') + dvPhut;
 };
-const fmtPhutDayDu = (s) => {
-  const p = Number(s || 0) / 60;
-  return (Number.isInteger(p) ? String(p) : String(Math.round(p * 10) / 10).replace('.', ',')) + ' phút';
-};
+const fmtPhutThuong = (s) => fmtPhutCo(s, 'p', 's');
+const fmtPhutDayDu = (s) => fmtPhutCo(s, ' phút', ' giây');
 
 function escapeHtml(s) {
   return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -1889,11 +1904,12 @@ function veMonVaChuyenDe() {
 }
 
 function veThangThuong(muc, thuongHienTai = null, coPhatSaiMC = false) {
-  const mt = (TRANG_THAI && TRANG_THAI.muc_thuong) || { khong_goi_y: 120, goi_y_1: 60, goi_y_2: 30 };
+  // Muc thuong da nhan he so do kho cua cau nay (may chu tinh)
+  const [t0, t1, t2] = (BAI && BAI.thuong_theo_muc) || [120, 60, 30];
   const t = [
-    { el: $('tier0'), v: mt.khong_goi_y },
-    { el: $('tier1'), v: mt.goi_y_1 },
-    { el: $('tier2'), v: mt.goi_y_2 },
+    { el: $('tier0'), v: t0 },
+    { el: $('tier1'), v: t1 },
+    { el: $('tier2'), v: t2 },
   ];
   t.forEach((item, idx) => {
     if (idx === muc && coPhatSaiMC && thuongHienTai !== null) {
@@ -1907,10 +1923,10 @@ function veThangThuong(muc, thuongHienTai = null, coPhatSaiMC = false) {
   const nut = $('nutGoiY');
   if (muc === 0) {
     nut.classList.remove('an');
-    nut.textContent = `💡 Gợi ý 1 (còn +${fmtPhutDayDu(mt.goi_y_1)})`;
+    nut.textContent = `💡 Gợi ý 1 (còn +${fmtPhutDayDu(t1)})`;
   } else if (muc === 1) {
     nut.classList.remove('an');
-    nut.textContent = `💡 Gợi ý 2 (còn +${fmtPhutDayDu(mt.goi_y_2)})`;
+    nut.textContent = `💡 Gợi ý 2 (còn +${fmtPhutDayDu(t2)})`;
   } else {
     nut.classList.add('an');
   }
@@ -2030,6 +2046,7 @@ function veBai(b) {
   $('nhanCD').textContent = b.ten_chuyen_de || b.chuyen_de;
   $('nhanDoKho').textContent = nhanDoKhoHoc(b.do_kho);
   $('nhanDoKho').className = 'tag ' + lopDoKhoHoc(b.do_kho);
+  $('nhanHoiLai').classList.toggle('an', !b.hoi_lai);
   $('noiDungDe').innerHTML = formatToan(b.de_bai);
   veTaiLieu(b.tai_lieu);
 
@@ -2691,7 +2708,7 @@ function veDtTaiLieu(tl) {
 function capNhatHudGoi(g, flashDir = '') {
   const capTxt = g.loai_goi === 'goi_20' ? ` · Lv.${g.cap_goi_20 || 1}` : '';
   $('dtTenGoiHud').textContent = `${g.ten_goi}${capTxt}`;
-  $('dtTienDoTxt').textContent = `Câu ${g.cau_so} / ${g.tong_cau} (Đúng ${g.so_dung || 0})`;
+  $('dtTienDoTxt').textContent = `Câu ${g.cau_so} / ${g.tong_cau} (Đúng ${g.so_dung || 0}, cần ${g.so_dung_can || 10})`;
   const pct = Math.min(100, Math.round(((g.so_cau_da_lam || 0) * 100) / Math.max(1, g.tong_cau || 20)));
   $('dtTienDoFill').style.width = pct + '%';
   $('dtDiemTxt').textContent = fmtGiay(g.diem_giay || 0);
@@ -2862,7 +2879,7 @@ function veTongKetGoi(tk) {
   const lyDoMap = {
     hoan_thanh: 'Bạn đã hoàn thành đủ 20 câu hỏi!',
     het_gio: '⏰ Đã hết 10 phút — hệ thống đã tự động chốt kết quả!',
-    nop_som: 'Đã nộp sớm và chốt thưởng vào Quỹ chơi!',
+    nop_som: tk.du_nua === false ? 'Đã nộp sớm.' : 'Đã nộp sớm và chốt thưởng vào Quỹ chơi!',
     thoat_phien: 'Đã tự động chốt gói khi thoát chế độ làm bài.',
   };
   const capTxt = tk.loai_goi === 'goi_20' ? ` (Lv.${tk.cap_goi_20 || 1})` : '';
@@ -2875,6 +2892,7 @@ function veTongKetGoi(tk) {
   $('dtSumThuong').textContent = `+${fmtPhutDayDu(tk.giay_cong || 0)}`;
 
   const ghiChu = [];
+  if (tk.du_nua === false) ghiChu.push(`Con đúng ${tk.so_dung || 0} câu, cần đúng từ ${tk.so_dung_can} câu mới được cộng phút. Con xem lại các câu dưới đây rồi thử gói khác nhé!`);
   if (tk.mat_sao_dang_mo) ghiChu.push('Câu đang mở có ⭐ Ngôi sao hi vọng chưa kịp trả lời nên đã bị trừ điểm sao.');
   if (tk.cham_tran) ghiChu.push(`Tổng điểm gói là +${fmtPhutDayDu(tk.diem_giay)}, đã kẹp theo trần thưởng ngày còn lại (+${fmtPhutDayDu(tk.giay_cong)}).`);
   const gEl = $('dtSumGhiChu');
@@ -2884,6 +2902,12 @@ function veTongKetGoi(tk) {
   } else {
     gEl.classList.add('an');
   }
+
+  const cauSai = tk.cau_sai || [];
+  $('dtCauSaiWrap').classList.toggle('an', !cauSai.length);
+  $('dtCauSaiWrap').open = tk.du_nua === false && cauSai.length > 0;
+  $('dtDemCauSai').textContent = String(cauSai.length);
+  $('dtCauSaiDs').innerHTML = cauSai.map((c) => `<div class="dt-cau-sai-muc"><b>Câu ${Number(c.cau_so)}.</b> ${formatToan(c.de_bai || '')}${c.svg ? `<div>${c.svg}</div>` : ''}<p>Con chọn: ${c.con_chon ? formatToan(c.con_chon) : 'chưa trả lời'}</p><p><b>Đáp án đúng: ${formatToan(c.dap_an_hien_thi || '')}</b></p><p>${formatToan(c.loi_giai || '')}</p></div>`).join('');
 
   const bCap = $('dtCap20Banner');
   if (tk.thay_doi_cap_goi_20) {

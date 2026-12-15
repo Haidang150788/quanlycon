@@ -330,11 +330,18 @@ test('Worker API: chong xem de truoc khi dat sao, khong lo dap an (F12), chan qu
   const mo3Sao = await goi(env, '/api/hoc/goi/mo-cau', { maHoc, body: { goi_id: goiId, dat_sao: true } });
   assert.equal(mo3Sao.status, 400);
 
-  // Nop som -> cong dung 90s vao quy_choi (tu 300s len 390s)
+  // Tra loi dung them 9 cau thuong (9 x 45s) cho du 10/20 cau dung -> du dieu kien thuong
+  for (let i = 0; i < 9; i++) {
+    await goi(env, '/api/hoc/goi/mo-cau', { maHoc, body: { goi_id: goiId, dat_sao: false } });
+    const s = JSON.parse(env._caiDat.get('goi_hien_tai'));
+    await goi(env, '/api/hoc/goi/tra-loi', { maHoc, body: { goi_id: goiId, lua_chon_id: s.cau_hien_tai.dap_an_dung_id } });
+  }
+
+  // Nop som -> cong dung 90 + 405 = 495s vao quy_choi (tu 300s len 795s)
   const kt = await goi(env, '/api/hoc/goi/ket-thuc', { maHoc, body: { goi_id: goiId } });
   assert.equal(kt.status, 200);
-  assert.equal(kt.data.tong_ket.giay_cong, 90);
-  assert.equal(kt.data.quy_choi_giay, 390);
+  assert.equal(kt.data.tong_ket.giay_cong, 495);
+  assert.equal(kt.data.quy_choi_giay, 795);
 
   // Chong double-claim: goi /ket-thuc lan 2 -> 409!
   const kt2 = await goi(env, '/api/hoc/goi/ket-thuc', { maHoc, body: { goi_id: goiId } });
@@ -369,10 +376,10 @@ test('Worker API: het gio 10 phut (cau dang mo co sao bi tru) va thoat phien / b
   assert.equal(tlTre.data.tong_ket.giay_cong, 0);
   assert.equal(tlTre.data.tong_ket.quy_choi_giay, 300);
 
-  // Kich ban B: con dang mo cau 2 co sao (da co 60s tu 2 cau dung goi_10) -> bam Thoat che do lam bai -> tu chot va tru -30s => con +30s!
+  // Kich ban B: con dang mo cau 11 co sao (da co 300s tu 10 cau dung goi_10) -> bam Thoat che do lam bai -> tu chot va tru -30s => con +270s!
   const bdB = await goi(env, '/api/hoc/goi/bat-dau', { maHoc, body: { goi: 'goi_10' } });
   const goiIdB = bdB.data.goi.goi_id;
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < 10; i++) {
     await goi(env, '/api/hoc/goi/mo-cau', { maHoc, body: { goi_id: goiIdB, dat_sao: false } });
     const s = JSON.parse(env._caiDat.get('goi_hien_tai'));
     await goi(env, '/api/hoc/goi/tra-loi', { maHoc, body: { goi_id: goiIdB, lua_chon_id: s.cau_hien_tai.dap_an_dung_id } });
@@ -383,9 +390,9 @@ test('Worker API: het gio 10 phut (cau dang mo co sao bi tru) va thoat phien / b
   assert.equal(thoat.status, 200);
   assert.equal(thoat.data.da_chot_goi, true);
   assert.equal(thoat.data.goi_vua_chot.mat_sao_dang_mo, true);
-  assert.equal(thoat.data.goi_vua_chot.diem_giay, 30); // 60 - 30 = 30s
-  assert.equal(thoat.data.goi_vua_chot.giay_cong, 30);
-  assert.equal(thoat.data.goi_vua_chot.quy_choi_giay, 330);
+  assert.equal(thoat.data.goi_vua_chot.diem_giay, 270); // 300 - 30 = 270s
+  assert.equal(thoat.data.goi_vua_chot.giay_cong, 270);
+  assert.equal(thoat.data.goi_vua_chot.quy_choi_giay, 570);
   assert.equal(env._caiDat.get('goi_hien_tai'), undefined);
 
   // Kich ban C: Bo bam Bat dau choi khi con dang thi goi do -> tu chot goi

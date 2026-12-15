@@ -538,6 +538,11 @@ label.ck small,.cong-tac small{font-size:13px}
       <summary style="cursor:pointer;font-weight:600;font-size:13px">10 bài làm gần nhất (<span id="hocDemLs">0</span>)</summary>
       <div id="hocLichSuDs" style="margin-top:6px"></div>
     </details>
+    <details id="hocHaySaiWrap" class="an" style="margin-bottom:10px;border:1px solid var(--vien);border-radius:10px;padding:8px 10px;background:var(--nen)">
+      <summary style="cursor:pointer;font-weight:600;font-size:13px">Câu con hay sai (<span id="hocDemHaySai">0</span>)</summary>
+      <div style="font-size:12px;color:var(--mo);margin-top:6px">Câu con làm sai hoặc xem lời giải được hỏi lại sau 1, 3 rồi 7 ngày. Sai lại thì tính lại từ 1 ngày.</div>
+      <div id="hocHaySaiDs" style="margin-top:6px"></div>
+    </details>
     <button type="button" class="nut-chu" data-toi="cd:hocChiTiet">Cài đặt môn học, mức thưởng, Wi-Fi nhà ›</button>
   </section>
 
@@ -718,6 +723,7 @@ label.ck small,.cong-tac small{font-size:13px}
         <label>Gợi ý 2 (phút)<input type="number" id="hocT2" min="0" max="30" step="0.5" value="0.5"></label>
         <label>Gia sư AI (Gemini Flash)<div style="margin-top:6px"><label class="ck"><input type="checkbox" id="hocBatAi"><span>Bật AI giải thích lỗi sai<small id="hocAiStatus">…</small></span></label></div></label>
       </div>
+      <div style="font-size:12px;color:var(--mo);margin:6px 0">Mức thưởng trên là cho câu Vận dụng. Cơ bản được 50%, Nâng cao 150%, Thử thách 200%, vẫn trong trần mỗi ngày.</div>
       <label class="ck" style="margin:8px 0"><input type="checkbox" id="hocTuDongDoKho"><span><b>🚀 Tự động tăng độ khó khi con làm quá nhanh</b><small>Bắt đầu từ Sàn độ khó tối thiểu và tự nâng nhanh qua 4 bậc (Cơ bản → Vận dụng → Nâng cao → 🏆 Thử thách) theo từng chuyên đề &amp; nâng chéo toàn môn, không bao giờ hạ dưới sàn.</small></span></label>
       <label class="ck" style="margin:10px 0 8px"><input type="checkbox" id="hocBatBuocKhoa"><span><b>🔒 Bắt buộc khoá web khác khi làm bài (chống dùng AI)</b><small>Yêu cầu máy con (bản ≥ 1.8.2) xác nhận đã khoá toàn bộ web khác mới hiện đề &amp; chấm thưởng. Tạm tắt nếu muốn mở thử /hoc trên điện thoại.</small></span></label>
       <div class="hoc-wifi-box">
@@ -1454,6 +1460,7 @@ const HOC_MON_INFO = {
   lich_su: { ten_ngan: 'Lịch sử', ten: 'Lịch sử', icon: '🏛️' },
   khoa_hoc: { ten_ngan: 'Khoa học', ten: 'Khoa học', icon: '🔬' },
   xa_hoi: { ten_ngan: 'Xã hội', ten: 'Hiểu biết xã hội', icon: '🌍' },
+  tuoi_moi_lon: { ten_ngan: 'Tuổi mới lớn', ten: 'Bản lĩnh tuổi mới lớn', icon: '🧭' },
 };
 const taoTagMon = (mon) => {
   const m = mon || 'toan';
@@ -1675,6 +1682,42 @@ function veHoc(giuForm) {
     $('hocLichSuWrap').classList.add('an');
   }
 
+  // Cau con hay sai: dang nao, sai may lan, hen hoi lai ngay nao
+  const haySai = H.cau_hay_sai || [];
+  $('hocHaySaiWrap').classList.toggle('an', !haySai.length);
+  $('hocDemHaySai').textContent = String(haySai.length);
+  const hsBox = $('hocHaySaiDs');
+  hsBox.innerHTML = '';
+  for (const c of haySai.slice(0, 10)) {
+    const row = document.createElement('div');
+    row.className = 'hoc-ls-hang';
+    const trai = document.createElement('div');
+    trai.style.minWidth = '0';
+    trai.appendChild(taoTagMon(c.mon || 'toan'));
+    trai.appendChild(document.createTextNode(`${c.ten_chuyen_de} · ${nhanCap(c.do_kho)}`));
+    const de = document.createElement('div');
+    de.style.cssText = 'font-size:12px;color:var(--mo);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere';
+    de.textContent = c.de_bai;
+    trai.appendChild(de);
+    const phai = document.createElement('div');
+    phai.style.cssText = 'text-align:right;white-space:nowrap';
+    const soSai = document.createElement('b');
+    soSai.textContent = `Sai ${c.so_lan_sai} lần`;
+    phai.appendChild(soSai);
+    const hen = document.createElement('div');
+    hen.style.cssText = 'font-size:12px;color:var(--mo)';
+    hen.textContent = c.xong ? 'Đã nhớ ✓' : c.dang_tat ? 'Chuyên đề đang tắt' : `Hỏi lại ${c.hen.slice(8)}/${c.hen.slice(5, 7)}`;
+    phai.appendChild(hen);
+    row.append(trai, phai);
+    hsBox.appendChild(row);
+  }
+  if (haySai.length > 10) {
+    const con = document.createElement('div');
+    con.style.cssText = 'font-size:12px;color:var(--mo);padding-top:6px';
+    con.textContent = `Và ${haySai.length - 10} câu khác.`;
+    hsBox.appendChild(con);
+  }
+
   // Dau truong goi 20 cau (cap_goi_20 + 10 goi gan nhat)
   const cap20 = Number(H.cap_goi_20) || 1;
   $('hocCapGoi20Badge').textContent = `Gói 20p · Lv.${cap20}`;
@@ -1712,7 +1755,7 @@ function veHoc(giuForm) {
       const sub = document.createElement('div');
       sub.style.fontSize = '12px';
       sub.style.color = 'var(--mo)';
-      sub.textContent = `Đúng ${g.so_dung || 0}/${g.tong_cau || 20} · ⭐+${g.sao_thang || 0}/−${g.sao_thua || 0} · ${fmtTgGoi(g.tong_thoi_gian_giay)}`;
+      sub.textContent = `Đúng ${g.so_dung || 0}/${g.tong_cau || 20} · ⭐+${g.sao_thang || 0}/−${g.sao_thua || 0} · ${fmtTgGoi(g.tong_thoi_gian_giay)}${g.du_nua === false ? ' · dưới 50% nên không thưởng' : ''}`;
       trai.appendChild(sub);
 
       const phai = document.createElement('span');

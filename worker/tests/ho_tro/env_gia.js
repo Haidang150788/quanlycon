@@ -39,6 +39,9 @@ export function taoEnvGia() {
         } else if (s.startsWith('UPDATE cai_dat SET v=? WHERE k=? AND v=?')) {
           if (caiDat.get(a[1]) === a[2]) caiDat.set(a[1], a[0]);
           else changes = 0;
+        } else if (s.startsWith('DELETE FROM cai_dat WHERE k=? AND v=?')) {
+          if (caiDat.get(a[0]) === a[1]) caiDat.delete(a[0]);
+          else changes = 0;
         } else if (s.startsWith('DELETE FROM cai_dat WHERE k=?')) caiDat.delete(a[0]);
         else if (s.startsWith('INSERT INTO nhat_ky')) nhatKy.push({ gd: a[0], ts: a[1], may: a[2], loai: a[3], noi_dung: a[4] });
         else if (s.startsWith('INSERT INTO phien')) phien.set(a[0], { gd: a[1], tao_luc: a[2] });

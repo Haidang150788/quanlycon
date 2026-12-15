@@ -244,6 +244,13 @@ const ngauNhienMacDinh = () => {
   return u[0] / 4294967296;
 };
 
+// Hat giong de luu lai duoc dung de da ra (so nguyen duong 32 bit).
+export function taoHatGiong() {
+  const u = new Uint32Array(1);
+  crypto.getRandomValues(u);
+  return u[0] || 1;
+}
+
 function chonTrongSoChuyenDe(dsMa, tk, rng) {
   if (dsMa.length <= 1) return dsMa[0];
   const theo = (tk && tk.theo_chuyen_de) || {};
@@ -337,11 +344,18 @@ export function thuongTheoMucGoiY(cfg, mucGoiY) {
   return cfg.thuong_khong_goi_y;
 }
 
-// Tinh thuong du kien/thuc te:
+// He so thuong theo do kho, nhan tren muc thuong bo me dat. Chi sua o day.
+export const HE_SO_THUONG_DO_KHO = { co_ban: 0.5, van_dung: 1, nang_cao: 1.5, thu_thach: 2 };
+
+// Tinh thuong du kien/thuc te (giam theo goi y va lan sai truoc, roi nhan he so do kho, lam tron giay):
 // - Xem Bai hoc tham khao KHONG anh huong (0% giam thuong).
 // - Dung goi y 1/2 giam theo thang cfg (120 -> 60 -> 30).
 // - Trac nghiem chon sai lan 1: giam 50% muc thuong con lai (nhung >= 30s neu chua mo goi y 2 va cfg cho phep).
 export function tinhThuongBai(cfg, phien) {
+  return Math.max(0, Math.round(thuongTruocHeSo(cfg, phien) * (HE_SO_THUONG_DO_KHO[phien?.do_kho] ?? 1)));
+}
+
+function thuongTruocHeSo(cfg, phien) {
   const muc = Number(phien?.muc_goi_y) || 0;
   const sai = Number(phien?.so_lan_sai) || 0;
   const goc = thuongTheoMucGoiY(cfg, muc);

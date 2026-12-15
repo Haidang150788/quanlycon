@@ -10,6 +10,7 @@ import {
   dsChuyenDeHoatDong,
   chonChuyenDeTheoMon,
   sinhBaiTap,
+  taoHatGiong,
   thongTinChuyenDe,
   layTaiLieuChuyenDe,
 } from './hoc_tap.js';
@@ -20,6 +21,11 @@ export const TOI_DA_SAO = 2;
 export const CAP_GOI_20_MAX = 10;
 export const TOI_DA_LICH_SU_GOI = 20;
 export const GRACE_HET_GIO_MS = 2000;
+export const TI_LE_DUNG_DUOC_THUONG = 0.5; // dung tu 50% tong so cau cua goi moi duoc thuong
+
+export function soDungCanDuocThuong(tongCau = TONG_CAU_GOI) {
+  return Math.ceil(tongCau * TI_LE_DUNG_DUOC_THUONG);
+}
 
 export const GOI_DAU_TRUONG = {
   goi_10: {
@@ -142,6 +148,7 @@ export function danhSachGoiChoClient(tienDo = null) {
   const td = chuanHoaTienDoDauTruong(tienDo);
   return DANH_SACH_GOI.map((g) => ({
     ...g,
+    so_dung_can: soDungCanDuocThuong(g.tong_cau),
     cap_goi_20: g.ma === 'goi_20' ? td.cap_goi_20 : null,
     ly_do_cap_goi_20: g.ma === 'goi_20' ? td.ly_do_cap_goi_20 : '',
   }));
@@ -513,6 +520,27 @@ function taoNhieuSo(bai, doSiet, rng) {
   return chon3NhieuHopLe(dungText, ungVien, bai, rng);
 }
 
+// Gia tri so cua mot phuong an ("42°", "Năm 1954", "-3/4", "2,5 km"); null neu la cap nghiem hoac khong phai so.
+function giaTriPhuongAn(text) {
+  const so = String(text).replace(/[\u2212\u2013\u2014]/g, '-').replace(':00', '').match(/-?\d+(?:[.,]\d+)?(?:\/\d+)?/g);
+  if (!so || so.length !== 1) return null;
+  const [a, b] = so[0].replace(',', '.').split('/');
+  return Number(a) / (b ? Number(b) : 1);
+}
+
+// Boc deu thu hang cua dap an dung (nho nhat ... lon nhat) roi moi lay phuong an sai o hai phia,
+// de con khong doan duoc theo thu tu lon be. Thieu mot phia (vd so dem khong am) thi bu bang phia kia.
+function chonHaiPhia(giaTriDung, sach, rng) {
+  const gt = sach.map((text) => ({ text, v: giaTriPhuongAn(text) }));
+  if (giaTriDung === null || gt.some((x) => x.v === null)) return null;
+  const nho = gt.filter((x) => x.v < giaTriDung);
+  const lon = gt.filter((x) => x.v > giaTriDung);
+  let soNho = Math.floor(rng() * 4);
+  soNho = Math.max(3 - lon.length, Math.min(nho.length, soNho));
+  const lay = (ds, n) => xaoTron(ds.slice(0, n + 1), rng).slice(0, n);
+  return [...lay(nho, soNho), ...lay(lon, 3 - soNho)].map((x) => x.text);
+}
+
 function chon3NhieuHopLe(dungText, dsUngVien, bai, rng) {
   const kieu = bai.kieu_dap_an || 'so';
   const dungNorm = chuanHoaTextLuaChon(dungText);
@@ -533,16 +561,18 @@ function chon3NhieuHopLe(dungText, dsUngVien, bai, rng) {
     if (chk.dung) continue;
     daCo.add(norm);
     sach.push(cand);
-    if (sach.length >= 8) break;
+    if (sach.length >= 24) break;
   }
 
-  const top = xaoTron(sach.slice(0, Math.min(5, sach.length)), rng);
+  const top = chonHaiPhia(giaTriPhuongAn(textDungChot), sach, rng)
+    || xaoTron(sach.slice(0, Math.min(5, sach.length)), rng);
   for (const t of top) {
     hopLe.push(t);
     if (hopLe.length === 3) break;
   }
   for (const t of sach.slice(5)) {
     if (hopLe.length === 3) break;
+    if (hopLe.includes(t)) continue;
     hopLe.push(t);
   }
 
@@ -762,14 +792,14 @@ export function sinhCauChoGoi({
       chuyen_de_da_dung: Array.isArray(chuyen_de_da_dung) ? chuyen_de_da_dung : [],
       rng,
     });
-    const subSeed = seed !== undefined && seed !== null ? `${seed}_${thu}` : undefined;
+    const subSeed = seed !== undefined && seed !== null ? `${seed}_${thu}` : taoHatGiong();
     const b = sinhBaiTap({
       chuyen_de: cd,
       do_kho: goiMeta.muc_do,
       loai_tru_dang: [...new Set([...daDungMoiTruoc, ...(Array.isArray(tn_gan_day?.[cd]) ? tn_gan_day[cd] : [])])],
       seed: subSeed,
     });
-    baiChon = b;
+    baiChon = { ...b, hat_giong: Number(subSeed) || 0 };
     // Goi 20p Lv.2+: uu tien bai tinh toan (nhap) neu gap cau trac nghiem qua som
     if (loai_goi === 'goi_20' && cap20 >= 2 && b.kieu === 'trac_nghiem' && thu < 3) {
       continue;
@@ -786,6 +816,7 @@ export function sinhCauChoGoi({
     ten_chuyen_de: baiChon.ten_chuyen_de || (infoCd ? infoCd.ten : baiChon.chuyen_de),
     do_kho: baiChon.do_kho || goiMeta.muc_do,
     dang_bai: baiChon.dang_bai || '',
+    hat_giong: baiChon.hat_giong,
     kieu_goc: baiChon.kieu || 'nhap',
     de_bai: baiChon.de_bai,
     svg: baiChon.svg || '',
@@ -837,6 +868,7 @@ export function goiChoCon(goi, now = Date.now()) {
     con_giay: conGiay,
     diem_giay: goi.diem_giay || 0,
     so_dung: goi.so_dung || 0,
+    so_dung_can: soDungCanDuocThuong(goi.tong_cau),
     so_sai: goi.so_sai || 0,
     sao_thang: goi.sao_thang || 0,
     sao_thua: goi.sao_thua || 0,

@@ -2,26 +2,12 @@
 // Ca kiem cu chi cham dap_an bang chinh no nen khong thay de va dap an lech nhau.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import { sinhBaiToan7 } from '../src/toan7.js';
 import { MAU_MO_RONG, sinhBaiMoRong } from '../src/mon_mo_rong.js';
+import { MAU_TOAN } from './ho_tro/mau_toan.js';
 import { giaiToan, giaiMoRong } from './ho_tro/giai_de.js';
 
 const SO_HAT = 200;
-
-// Danh sach mau doc tu ma nguon, de mau moi them vao tu dong bi kiem.
-const MAU_TOAN = (() => {
-  const src = fs.readFileSync(new URL('../src/toan7.js', import.meta.url), 'utf8');
-  const than = src.slice(src.indexOf('const MAU_BAI'));
-  const ds = [];
-  let cd = '';
-  for (const dong of than.split('\n')) {
-    const m = dong.match(/^  ([a-z_]+): \[/);
-    if (m) cd = m[1];
-    for (const x of dong.matchAll(/\bid: '([a-z0-9_]+)'/g)) ds.push([cd, x[1]]);
-  }
-  return ds;
-})();
 
 const giaTri = (s) => String(s).split(';').map((x) => {
   const [a, b] = x.trim().replace(',', '.').split('/');

@@ -114,7 +114,7 @@ async function goi(env, urlPath, { method = 'POST', body, cookie, token, maHoc, 
   return { status: res.status, data, setCookie: res.headers.get('set-cookie') || '' };
 }
 
-async function khoiTaoHoc(env) {
+async function khoiTaoHoc(env, them = {}) {
   const dn = await goi(env, '/api/dang-nhap', { body: { pin: '246810' } });
   const cookie = dn.setCookie.split(';')[0];
   await goi(env, '/api/quy-choi/cai-dat', { cookie, body: { bat: true, phut_ngay: 0, tran_phut: 0 } });
@@ -122,7 +122,7 @@ async function khoiTaoHoc(env) {
   const maHoc = tq.data.cau_hinh.ma_hoc;
   await goi(env, '/api/hoc-bo/cai-dat', {
     cookie,
-    body: { ...tq.data.cau_hinh, bat_buoc_khoa_lam_bai: false, chi_hoc_o_nha: false, bat_ai: false },
+    body: { ...tq.data.cau_hinh, bat_buoc_khoa_lam_bai: false, chi_hoc_o_nha: false, bat_ai: false, ...them },
   });
   return { cookie, maHoc };
 }
@@ -336,7 +336,8 @@ test('Streak unit: ranh gioi UTC+7 23:59 -> 00:00, canh bao sau 20:00 VN, bac ng
 
 test('Worker API: Check-in, Hop thu, Hoi khoa hoc, Tai lieu, Bo cong tay KHONG thap lua; cong don >=10p tu nhieu che do thap lua', async () => {
   const env = taoEnvGia();
-  const { cookie, maHoc } = await khoiTaoHoc(env);
+  // Giu co dinh muc Van dung (he so 100%) de moi cau dung +120s
+  const { cookie, maHoc } = await khoiTaoHoc(env, { do_kho: 'van_dung', tu_dong_do_kho: false });
 
   // 1) Check-in cam xuc, Nhan rieng cho Bo, Hoi khoa hoc, Bo cong tay +20p quy choi => KHONG thap lua!
   const ci = await goi(env, '/api/hoc/tam-ly/checkin', { maHoc, body: { muc: 'rat_on' } });
