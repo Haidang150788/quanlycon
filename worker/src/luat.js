@@ -356,6 +356,8 @@ export function danhSachCho(ch) {
 // ---------- Che do khoa web tuyet doi khi lam bai Toan (Exam Lock Mode — chong dung AI) ----------
 export const HAN_LAM_BAI_MS = 45 * 60e3; // tu het han an toan sau 45 phut khong thao tac
 export const HAN_XAC_NHAN_KHOA_MS = 90 * 1000; // cua so heartbeat may con xac nhan dang khoa
+export const HAN_ROI_TRANG_MS = 3 * 60e3; // con roi trang /hoc lien tuc chung nay thi tu mo khoa
+const HO_NHIP_MAY_MS = 90 * 1000; // hai nhip may con cach nhau hon the nay = may ngu hoac mat mang
 
 export const CHE_DO_LAM_BAI_MAC_DINH = {
   bat: false,
@@ -363,6 +365,12 @@ export const CHE_DO_LAM_BAI_MAC_DINH = {
   hoat_dong_cuoi: 0,
   may_xac_nhan_khoa_luc: 0,
   may_id: '',
+  theo_nhip: false, // phien do trang /hoc co gui nhip mo ra (trang cu thi khong ap luat roi trang)
+  may_hoi_luc: 0, // nhip may con gan nhat
+  vang_ms: 0, // da roi trang lien tuc bao lau, chi tinh luc may con thuc va co mang
+  tat_luc: 0, // ba truong nay cua lan tat gan nhat, de trang noi cho con biet vi sao
+  tat_ly_do: '',
+  tat_da_bo: [],
 };
 
 export function chuanHoaCheDoLamBai(v) {
@@ -377,7 +385,24 @@ export function chuanHoaCheDoLamBai(v) {
     hoat_dong_cuoi: bat && batLuc > 0 ? hdCuoi : 0,
     may_xac_nhan_khoa_luc: bat && batLuc > 0 ? xacNhan : 0,
     may_id: bat && batLuc > 0 ? String(s.may_id || '').slice(0, 64) : '',
+    theo_nhip: bat && s.theo_nhip === true,
+    may_hoi_luc: bat ? Math.max(0, Number(s.may_hoi_luc) || 0) : 0,
+    vang_ms: bat ? Math.max(0, Number(s.vang_ms) || 0) : 0,
+    tat_luc: bat ? 0 : Math.max(0, Number(s.tat_luc) || 0),
+    tat_ly_do: bat ? '' : String(s.tat_ly_do || ''),
+    tat_da_bo: !bat && Array.isArray(s.tat_da_bo) ? s.tat_da_bo.map(String) : [],
   };
+}
+
+// Tinh lai thoi gian con roi trang lien tuc, goi moi lan may con hoi server.
+// trangHienLuc = lan gan nhat co BAT KY tab /hoc nao dang hien gui nhip. Tab an khong gui nhip nen khong can biet no bi bop nhip the nao.
+// Khoang may ngu hoac mat mang khong cong vao: luc do khong biet con co roi trang hay khong.
+export function tinhVangMs(cd, trangHienLuc, nowMs) {
+  const hien = Math.max(Number(trangHienLuc) || 0, cd.bat_luc);
+  const nhipTruoc = Math.max(cd.may_hoi_luc, cd.bat_luc);
+  const vangTruoc = hien >= nhipTruoc ? 0 : cd.vang_ms;
+  const them = nowMs - nhipTruoc > HO_NHIP_MAY_MS ? 0 : nowMs - Math.max(hien, nhipTruoc);
+  return vangTruoc + Math.max(0, them);
 }
 
 export function capNhatCheDoLamBai(cdIn, nowMs, dangChoi = false) {

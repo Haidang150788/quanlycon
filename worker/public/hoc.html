@@ -155,6 +155,8 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
 .btn-hint{background:var(--amber-soft);color:#92400e;border:1.5px solid var(--amber-line);font-size:14px;padding:10px 16px}
 .btn-hint:hover:not(:disabled){background:#fef3c7}
 .lock-bar{background:#ecfdf5;border:1.5px solid #86efac;color:#14532d;border-radius:14px;padding:11px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:600}
+.lock-bar small{display:block;margin-top:3px;font-size:13px;font-weight:500}
+.lock-ly-do{max-width:560px;margin:0 auto 16px;padding:11px 14px;border-radius:12px;background:#fff7ed;border:1.5px solid #fdba74;color:#7c2d12;font-size:14.5px;text-align:left}
 .lock-card{text-align:center;padding:34px 24px}
 .lock-card h2{margin:8px 0 8px;font-size:21px}
 .lock-card p{margin:0 auto 18px;max-width:560px;color:var(--muted);font-size:15px}
@@ -672,7 +674,7 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
     </div>
 
     <div id="thanhKhoaLamBai" class="lock-bar an">
-      <span>🔒 Đang bật Chế độ làm bài (chỉ mở trang học này, các web khác đang tạm khoá)</span>
+      <span>🔒 Đang bật Chế độ làm bài (chỉ mở trang học này, các web khác đang tạm khoá)<small>Rời trang này quá 3 phút thì máy tự mở khoá và câu đang làm dở bị bỏ.</small></span>
       <button id="nutThoatLamBai" class="btn btn-danger" type="button">🔓 Thoát chế độ làm bài (mở lại các trang học)</button>
     </div>
 
@@ -1207,7 +1209,9 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
     <div id="hopBatDauKhoa" class="card lock-card an">
       <div style="font-size:44px;margin-bottom:6px">🔒</div>
       <h2>Sẵn sàng làm bài kiếm phút chơi?</h2>
+      <div id="lyDoMoKhoa" class="lock-ly-do an" role="status"></div>
       <p>Khi bấm bắt đầu, máy tính sẽ <b>tạm khoá toàn bộ các trang web &amp; trình duyệt khác</b> (đóng các tab cũ) để con tập trung tự làm bài. Mọi câu hỏi đều có sẵn <b>📖 Bài học tham khảo miễn phí (0% giảm thưởng)</b>.</p>
+      <p>Con đóng trang này hoặc sang tab khác <b>quá 3 phút</b> thì máy tự mở khoá. Khi đó, hoặc khi con bấm Thoát, câu đang làm dở bị bỏ và không được thưởng.</p>
       <button id="nutBatDauLamBai" class="btn btn-primary" type="button" style="font-size:17px;padding:15px 26px">🔒 Bắt đầu phiên làm bài (khoá các web khác)</button>
       <div id="loiBatDauKhoa" class="err-msg"></div>
     </div>
@@ -1587,7 +1591,7 @@ function formatToan(text) {
 }
 
 async function goiApi(duong, body) {
-  const opts = { headers: { 'x-ma-hoc': MA_HOC } };
+  const opts = { headers: { 'x-ma-hoc': MA_HOC, 'x-nhip': '1' } };
   if (body !== undefined) {
     opts.method = 'POST';
     opts.headers['content-type'] = 'application/json';
@@ -2022,17 +2026,39 @@ function veDoiBai(d) {
 // Cau dang lam duoc giu lai: noi ro vi sao de con khong tuong la loi.
 function baoGiuBai(r) {
   let chu = '';
-  if (r.lam_tiep) {
-    chu = r.bai.kieu === 'trac_nghiem'
-      ? 'Đây là câu con đang làm dở lần trước, các phương án đã đổi chỗ.'
-      : 'Đây là dạng bài con đang làm dở lần trước, số liệu đã đổi.';
-  } else if (!r.het_luot_doi) {
+  if (!r.het_luot_doi) {
     chu = 'Con làm xong câu này rồi mới sang câu khác nhé. Nếu con vừa chọn môn khác, câu sau sẽ là môn đó. ' +
       (DOI_BAI.con_lai > 0 ? 'Muốn bỏ câu này, con bấm Đổi bài khác hoặc Xem lời giải.' : 'Muốn bỏ câu này, con bấm Xem lời giải.');
   }
   if (!chu) return;
   $('hopPhanHoi').className = 'fb tutor';
   $('hopPhanHoi').textContent = chu;
+}
+
+// Vi sao cau cu da bo (ma ly do do server tra ve).
+const LY_DO_MO_KHOA = {
+  roi_trang: 'con rời trang học quá 3 phút',
+  thoat: 'con đã bấm Thoát',
+  het_han: '45 phút con không thao tác',
+  choi: 'con đã chuyển sang giờ chơi',
+  bo_mo: 'bố mẹ đã mở khoá',
+  phien_cu: 'phiên làm bài trước đã kết thúc',
+};
+function baoCauDaBo(r) {
+  $('hopPhanHoi').className = 'fb tutor';
+  $('hopPhanHoi').textContent = `Câu trước đã bỏ và không được thưởng vì ${LY_DO_MO_KHOA[r.cau_da_bo.ly_do] || LY_DO_MO_KHOA.phien_cu}. Đây là câu mới.${r.cau_da_bo.hoi_lai ? ' Dạng bài cũ con sẽ gặp lại từ ngày mai.' : ''}`;
+}
+function veLyDoMoKhoa(cd) {
+  const bo = cd.tat_da_bo || [];
+  const tuMo = cd.tat_ly_do === 'roi_trang' || cd.tat_ly_do === 'het_han';
+  const cau = [];
+  if (tuMo) cau.push(`Lần trước máy đã tự mở khoá vì ${LY_DO_MO_KHOA[cd.tat_ly_do]}.`);
+  else if (bo.length) cau.push(`Lần trước máy đã mở khoá vì ${LY_DO_MO_KHOA[cd.tat_ly_do] || LY_DO_MO_KHOA.phien_cu}.`);
+  if (bo.includes('bai')) cau.push('Câu đang làm dở đã bỏ và không được thưởng. Lần này con sẽ nhận câu khác, dạng bài cũ con gặp lại từ ngày mai.');
+  if (bo.includes('goi')) cau.push('Gói Đấu trường đang thi đã được chốt điểm.');
+  if (bo.some((x) => x !== 'bai' && x !== 'goi')) cau.push('Ván đang chơi dở đã huỷ.');
+  $('lyDoMoKhoa').textContent = cau.join(' ');
+  $('lyDoMoKhoa').classList.toggle('an', !cau.length);
 }
 
 function veBai(b) {
@@ -2125,6 +2151,7 @@ async function layBaiMoi(giongBaiTruoc = false, doiBai = false) {
     if (r.doi_bai) DOI_BAI = r.doi_bai;
     veBai(r.bai);
     if (r.giu_bai_cu) baoGiuBai(r);
+    else if (r.cau_da_bo) baoCauDaBo(r);
   } catch (e) {
     if (e.message !== 'sai-ma') {
       if (e.status === 403 || e.status === 409 || e.status === 423) {
@@ -2150,6 +2177,7 @@ async function taiTrangThai() {
   try {
     const r = await goiApi('trang-thai');
     TRANG_THAI = r;
+    giuManHinhSang();
     if (r.doi_bai) DOI_BAI = r.doi_bai;
     if (r.now) LECH_GIO = r.now - Date.now();
     $('manMa').classList.add('an');
@@ -2230,6 +2258,7 @@ async function taiTrangThai() {
         HM_HIEN_TAI = null;
         GP_HIEN_TAI = null;
         CHO_KHOA_TU = 0;
+        veLyDoMoKhoa(cd);
         $('hopBatDauKhoa').classList.remove('an');
         return;
       }
@@ -2324,7 +2353,7 @@ async function thoatCheDoLamBai(boXacNhan = false) {
   } else if (!boXacNhan && GP_HIEN_TAI) {
     if (!confirm('Bạn đang đua gõ phím Bảo vệ Trạm Vũ trụ! Thoát chế độ làm bài sẽ huỷ ván đang chơi (0p). Con chắc chắn muốn thoát?')) return;
   } else if (!boXacNhan && BAI && BAI.trang_thai === 'dang_lam') {
-    if (!confirm('Thoát chế độ làm bài sẽ mở lại các trang học bình thường. Câu đang dở chưa được tính, lần sau vào con sẽ làm tiếp câu này. Con chắc chắn muốn thoát?')) return;
+    if (!confirm('Thoát bây giờ thì câu đang làm dở bị bỏ và không được thưởng. Lần sau con nhận câu khác, dạng bài này con gặp lại từ ngày mai. Con chắc chắn muốn thoát?')) return;
   }
   dungChoKhoa();
   dungDongHoBai();
@@ -2348,6 +2377,32 @@ async function thoatCheDoLamBai(boXacNhan = false) {
 }
 $('nutThoatLamBai').onclick = () => thoatCheDoLamBai(false);
 $('nutHuyChoKhoa').onclick = () => thoatCheDoLamBai(true);
+
+// ---------- Nhip: bao server trang nay dang hien ----------
+// Chi gui khi trang dang hien. An tab, dong trang thi ngung gui, server tu dem 3 phut.
+const dangKhoa = () => !!(TRANG_THAI && TRANG_THAI.che_do_lam_bai && TRANG_THAI.che_do_lam_bai.bat);
+let DANG_GUI_NHIP = false;
+async function guiNhip() {
+  if (!MA_HOC || !dangKhoa() || document.visibilityState !== 'visible' || DANG_GUI_NHIP) return;
+  DANG_GUI_NHIP = true;
+  try {
+    const batLuc = TRANG_THAI.che_do_lam_bai.bat_luc;
+    const cd = (await goiApi('nhip', {})).che_do_lam_bai;
+    // Da mo khoa, hoac tab khac da vao phien moi: ve lai trang de con biet, khong de con lam tiep cau da bo.
+    if (dangKhoa() && TRANG_THAI.che_do_lam_bai.bat_luc === batLuc && (!cd.bat || cd.bat_luc !== batLuc)) await taiTrangThai();
+  } catch { /* mat mang ngan: nhip sau gui lai */ } finally { DANG_GUI_NHIP = false; }
+}
+// Con doc de lau thi man hinh khong tu tat (man hinh tat = trang bi an).
+let KHOA_SANG = null;
+async function giuManHinhSang() {
+  try {
+    if (!dangKhoa()) { const k = KHOA_SANG; KHOA_SANG = null; if (k) await k.release(); return; }
+    if (document.visibilityState === 'visible' && (!KHOA_SANG || KHOA_SANG.released)) KHOA_SANG = await navigator.wakeLock.request('screen');
+  } catch { /* trinh duyet khong ho tro */ }
+}
+setInterval(guiNhip, 20000);
+document.addEventListener('visibilitychange', () => { guiNhip(); giuManHinhSang(); });
+window.addEventListener('pageshow', guiNhip);
 
 $('nutGoiY').onclick = async () => {
   if (!BAI) return;

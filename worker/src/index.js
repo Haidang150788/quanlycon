@@ -11,7 +11,7 @@ import {
   dangChan, dangGioKhoa, chuanHoaCauHinh, quyTacTuDuongDan, danhSachCho, ngayVN,
   QUY_CHOI_MAC_DINH, chuanHoaQuyChoi, capNhatQuyChoi, giayConLive, dinhDangGiay,
   batDauQuyChoi, tamDungQuyChoi, dieuChinhQuyChoi, caiDatQuyChoi,
-  HAN_LAM_BAI_MS, CHE_DO_LAM_BAI_MAC_DINH, chuanHoaCheDoLamBai, capNhatCheDoLamBai, daXacNhanKhoaLamBai,
+  HAN_LAM_BAI_MS, HAN_ROI_TRANG_MS, tinhVangMs, CHE_DO_LAM_BAI_MAC_DINH, chuanHoaCheDoLamBai, capNhatCheDoLamBai, daXacNhanKhoaLamBai,
   MANIFEST_URL_MAC_DINH, PHIEN_BAN_OTA_TOI_THIEU, soSanhSemVer, chuanHoaPhatHanh,
 } from './luat.js';
 import { guiPush, khoaCongKhai } from './push.js';
@@ -246,22 +246,77 @@ async function ghiHocPhien(env, gd, phien, goc) {
   return Number(r?.meta?.changes) > 0;
 }
 
+// Nho ban goc luc doc: ghi cham (nop bai, nhip may con) khong bat lai che do vua bi tat o yeu cau khac.
+const GOC_CHE_DO = Symbol('goc');
+
 async function docCheDoLamBai(env, gd) {
   const r = await env.DB.prepare('SELECT v FROM cai_dat WHERE k=?').bind(khoaCaiDat(gd, 'che_do_lam_bai')).first();
-  if (!r) return { ...CHE_DO_LAM_BAI_MAC_DINH };
-  try { return chuanHoaCheDoLamBai(JSON.parse(r.v)); } catch { return { ...CHE_DO_LAM_BAI_MAC_DINH }; }
+  let cd = { ...CHE_DO_LAM_BAI_MAC_DINH };
+  if (r) {
+    try { cd = chuanHoaCheDoLamBai(JSON.parse(r.v)); } catch { /* giu mac dinh */ }
+    cd[GOC_CHE_DO] = r.v;
+  }
+  return cd;
 }
 
+// Ban da doc tu kho: tra ve false neu yeu cau khac vua doi. Ban moi: ghi de.
 async function ghiCheDoLamBai(env, gd, cd) {
+  const k = khoaCaiDat(gd, 'che_do_lam_bai');
+  const v = JSON.stringify(cd);
+  if (cd[GOC_CHE_DO]) {
+    const r = await env.DB.prepare('UPDATE cai_dat SET v=? WHERE k=? AND v=?').bind(v, k, cd[GOC_CHE_DO]).run();
+    return Number(r?.meta?.changes) > 0;
+  }
+  await env.DB.prepare('INSERT INTO cai_dat(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').bind(k, v).run();
+  return true;
+}
+
+// Nhip cua trang /hoc de rieng mot khoa, khong tranh ghi voi nhip 2 giay cua may con.
+async function docNhipHoc(env, gd, batLuc) {
+  const r = await env.DB.prepare('SELECT v FROM cai_dat WHERE k=?').bind(khoaCaiDat(gd, 'lam_bai_nhip')).first();
+  try {
+    const o = JSON.parse(r.v);
+    return o.bat_luc === batLuc ? Number(o.luc) || 0 : 0;
+  } catch { return 0; }
+}
+
+async function ghiNhipHoc(env, gd, batLuc, luc) {
   await env.DB.prepare('INSERT INTO cai_dat(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v')
-    .bind(khoaCaiDat(gd, 'che_do_lam_bai'), JSON.stringify(cd)).run();
+    .bind(khoaCaiDat(gd, 'lam_bai_nhip'), JSON.stringify({ bat_luc: batLuc, luc })).run();
 }
 
 async function docVaCapNhatCheDoLamBai(env, gd, now, dangChoi = false) {
-  const cd0 = await docCheDoLamBai(env, gd);
-  const { che_do, doi } = capNhatCheDoLamBai(cd0, now, dangChoi);
-  if (doi) await ghiCheDoLamBai(env, gd, che_do);
-  return che_do;
+  const cd = await docCheDoLamBai(env, gd);
+  const { doi, het_han } = capNhatCheDoLamBai(cd, now, dangChoi);
+  if (!doi) return cd;
+  const res = await huyCheDoLamBaiVaBaiDo(env, gd, now, het_han ? 'het_han' : 'choi');
+  if (het_han && res.da_tat) await ghiNhatKy(env, gd, null, 'lam_bai', `Tự mở khoá: 45 phút không thao tác${ghiChuDaBo(res)}`, now);
+  return res.che_do;
+}
+
+// May con hoi server: cong thoi gian roi trang, du 3 phut thi tat che do lam bai.
+async function capNhatNhipMay(env, gd, cd, now, body, mayId) {
+  let doi = false;
+  if (cd.theo_nhip) {
+    cd.vang_ms = tinhVangMs(cd, await docNhipHoc(env, gd, cd.bat_luc), now);
+    cd.may_hoi_luc = now;
+    doi = true;
+    if (cd.vang_ms >= HAN_ROI_TRANG_MS) {
+      const res = await huyCheDoLamBaiVaBaiDo(env, gd, now, 'roi_trang', cd);
+      if (res.da_tat) await ghiNhatKy(env, gd, mayId, 'lam_bai', `Tự mở khoá: con rời trang học${ghiChuDaBo(res)}`, now);
+      return res.che_do;
+    }
+  }
+  if (body.da_khoa_lam_bai === true && Number(body.lam_bai_bat_luc) === cd.bat_luc) {
+    cd.may_xac_nhan_khoa_luc = now;
+    cd.may_id = mayId;
+    doi = true;
+  } else if (body.da_khoa_lam_bai === false && cd.may_xac_nhan_khoa_luc > 0 && (!cd.may_id || cd.may_id === mayId)) {
+    cd.may_xac_nhan_khoa_luc = 0;
+    doi = true;
+  }
+  if (doi) await ghiCheDoLamBai(env, gd, cd);
+  return cd;
 }
 
 function tomTatCheDoLamBai(cd, now) {
@@ -274,44 +329,85 @@ function tomTatCheDoLamBai(cd, now) {
     het_han_luc: bat && moc > 0 ? moc + HAN_LAM_BAI_MS : 0,
     may_xac_nhan_khoa_luc: bat ? (cd.may_xac_nhan_khoa_luc || 0) : 0,
     da_xac_nhan_khoa: daXacNhanKhoaLamBai(cd, now),
+    tat_ly_do: bat ? '' : (cd?.tat_ly_do || ''),
+    tat_da_bo: bat ? [] : (cd?.tat_da_bo || []),
   };
 }
 
-// Chong lach "xem de -> thoat ra hoi AI -> quay lai nop": tat che_do_lam_bai + tu dong huy bai dang lam do + chot goi dau truong + huy bang o chu/hangman/go phim dang do.
-async function huyCheDoLamBaiVaBaiDo(env, gd, now) {
+function ghiChuDaBo(res) {
+  const ds = [
+    res.da_huy_bai_do ? 'đã huỷ bài đang làm dở' : '',
+    res.da_chot_goi ? 'đã tự chốt gói Đấu trường đang mở' : '',
+    res.da_huy_ochu ? 'đã huỷ bảng Ô chữ đang dở' : '',
+    res.da_huy_hangman ? 'đã huỷ ván Hangman đang dở' : '',
+    res.da_huy_gophim ? 'đã huỷ ván Gõ phím đang dở' : '',
+  ].filter(Boolean).join(', ');
+  return ds ? ' — ' + ds : '';
+}
+
+// Cau bo do tinh nhu "Xem loi giai": khong thuong, vao danh sach hoi lai sau 1 ngay, khong tru luot doi bai.
+// Tra ve false neu cau vua duoc cham hoac bo o yeu cau khac.
+async function boCauDangDo(env, gd, cfg, phien, phienGoc, now, lyDo, roiLuc) {
+  const [tk, mucDoCu] = await Promise.all([docHocThongKe(env, gd), docMucDoChuyenDe(env, gd)]);
+  phien.trang_thai = 'da_huy';
+  phien.huy_luc = now;
+  phien.huy_ly_do = lyDo;
+  phien.da_thuong = true;
+  phien.giay_thuong = 0;
+  const xong = await ketThucKhongLamDuoc(env, gd, cfg, {
+    phien, phienGoc, tk, mucDoCu, now: roiLuc, boDo: true, ...soLieuCuaBai(tk, phien, roiLuc),
+  });
+  if (!xong) return false;
+  await ghiHocThongKe(env, gd, tk);
+  if (phien.dang_bai) await ghiOnLai(env, gd, ghiCauSai(await docOnLai(env, gd), { ...phien, tra_loi: '' }, now));
+  return true;
+}
+
+// Chong lach "xem de -> thoat ra hoi AI -> quay lai nop": tat che_do_lam_bai + bo cau dang do + chot goi dau truong + huy bang o chu/hangman/go phim dang do.
+// cdMay: ban che do ma nhip may con vua doc. Neu con vua thao tac xen vao thi thoi, nhip sau (2 giay) xet lai.
+async function huyCheDoLamBaiVaBaiDo(env, gd, now, lyDo, cdMay = null) {
   const [cd0, { phien, goc: phienGoc }, goiDo, ochuDo, hmDo, gpDo] = await Promise.all([
-    docCheDoLamBai(env, gd),
+    cdMay || docCheDoLamBai(env, gd),
     docHocPhienGoc(env, gd),
     docGoiHienTai(env, gd),
     docOChuHienTai(env, gd),
     docHangmanHienTai(env, gd),
     docGoPhimHienTai(env, gd),
   ]);
-  const cheDoMoi = { ...CHE_DO_LAM_BAI_MAC_DINH };
-  const tasks = [];
-  if (cd0.bat) tasks.push(ghiCheDoLamBai(env, gd, cheDoMoi));
-  let daHuyBaiDo = false;
-  if (phien && phien.trang_thai === 'dang_lam') {
-    phien.trang_thai = 'da_huy';
-    phien.huy_luc = now;
-    tasks.push(ghiHocPhien(env, gd, phien, phienGoc));
-    daHuyBaiDo = true;
+  const coBaiDo = !!phien && phien.trang_thai === 'dang_lam';
+  const coGoiDo = !!goiDo && !goiDo.da_chot;
+  const cheDoMoi = {
+    ...CHE_DO_LAM_BAI_MAC_DINH,
+    tat_luc: now,
+    tat_ly_do: lyDo,
+    tat_da_bo: [coBaiDo && 'bai', coGoiDo && 'goi', ochuDo && 'ochu', hmDo && 'hangman', gpDo && 'gophim'].filter(Boolean),
+  };
+  let daTat = false;
+  if (cd0.bat) {
+    daTat = await ghiCheDoLamBai(env, gd, { ...cheDoMoi, [GOC_CHE_DO]: cd0[GOC_CHE_DO] });
+    if (!daTat && cdMay) return { che_do: await docCheDoLamBai(env, gd), da_tat: false };
+    // Nhip may con ghi xen vao giua: van phai tat. Chi khong tinh la minh tat neu yeu cau khac da tat roi.
+    for (let thu = 0; thu < 5 && !daTat; thu++) {
+      const cd = await docCheDoLamBai(env, gd);
+      if (!cd.bat || cd.bat_luc !== cd0.bat_luc) break;
+      daTat = await ghiCheDoLamBai(env, gd, { ...cheDoMoi, [GOC_CHE_DO]: cd[GOC_CHE_DO] });
+    }
   }
+  const cfg = coBaiDo || coGoiDo ? await docHocCauHinhKhongTao(env, gd) : null;
+  const daHuyBaiDo = coBaiDo
+    && await boCauDangDo(env, gd, cfg, phien, phienGoc, now, lyDo, lyDo === 'roi_trang' ? now - cd0.vang_ms : now);
   const daHuyOChu = !!ochuDo;
-  if (daHuyOChu) tasks.push(xoaOChuHienTai(env, gd));
   const daHuyHangman = !!hmDo;
-  if (daHuyHangman) tasks.push(xoaHangmanHienTai(env, gd));
   const daHuyGoPhim = !!gpDo;
-  if (daHuyGoPhim) tasks.push(xoaGoPhimHienTai(env, gd));
-  if (tasks.length) await Promise.all(tasks);
-  let goiVuaChot = null;
-  if (goiDo && !goiDo.da_chot) {
-    const cfg = await docHocCauHinhKhongTao(env, gd);
-    goiVuaChot = await chotGoiDauTruong(env, gd, cfg, goiDo, now, 'thoat_phien');
-  }
+  await Promise.all([
+    daHuyOChu && xoaOChuHienTai(env, gd),
+    daHuyHangman && xoaHangmanHienTai(env, gd),
+    daHuyGoPhim && xoaGoPhimHienTai(env, gd),
+  ]);
+  const goiVuaChot = coGoiDo ? await chotGoiDauTruong(env, gd, cfg, goiDo, now, 'thoat_phien') : null;
   return {
     che_do: cheDoMoi,
-    da_tat: cd0.bat,
+    da_tat: daTat,
     da_huy_bai_do: daHuyBaiDo,
     da_huy_ochu: daHuyOChu,
     da_huy_hangman: daHuyHangman,
@@ -773,8 +869,11 @@ function tomTatHomNay(tk, cfg, now) {
 
 async function hocTrangThai(env, gd, cfg, reqIp = '') {
   const now = Date.now();
-  let [ch, tk, phien, mangMay, goiHienTai, tienDo, ochuHienTai, hangmanHienTai, tienDoGoPhim] = await Promise.all([
-    docCauHinh(env, gd),
+  const ch = await docCauHinh(env, gd);
+  let q = await docVaCapNhatQuyChoi(env, gd, ch, now);
+  // Truoc khi doc bai: che do vua het han thi bai do bi bo ngay tai day.
+  const cd = await docVaCapNhatCheDoLamBai(env, gd, now, q.dang_choi);
+  let [tk, phien, mangMay, goiHienTai, tienDo, ochuHienTai, hangmanHienTai, tienDoGoPhim] = await Promise.all([
     docHocThongKe(env, gd),
     docHocPhien(env, gd),
     docMangMay(env, gd),
@@ -784,8 +883,6 @@ async function hocTrangThai(env, gd, cfg, reqIp = '') {
     docHangmanHienTai(env, gd),
     docTienDoGoPhim(env, gd),
   ]);
-  let q = await docVaCapNhatQuyChoi(env, gd, ch, now);
-  const cd = await docVaCapNhatCheDoLamBai(env, gd, now, q.dang_choi);
   const ktMang = kiemTraMangONha(cfg, mangMay, reqIp, now);
   const batBuocKhoa = cfg.bat_buoc_khoa_lam_bai !== false;
   const duocHienBai = ktMang.hop_le && !q.dang_choi && (!batBuocKhoa || daXacNhanKhoaLamBai(cd, now));
@@ -846,7 +943,7 @@ async function hocTrangThai(env, gd, cfg, reqIp = '') {
   });
 }
 
-async function hocBatDauPhien(env, gd, cfg, reqIp = '') {
+async function hocBatDauPhien(env, gd, cfg, reqIp = '', coNhip = false) {
   if (!cfg.bat) return loi('Bố mẹ đang tạm tắt mục bài tập Toán', 403);
   const now = Date.now();
   if (cfg.chi_hoc_o_nha) {
@@ -865,31 +962,37 @@ async function hocBatDauPhien(env, gd, cfg, reqIp = '') {
   if (cdCu.bat) {
     cdMoi = { ...cdCu, hoat_dong_cuoi: now };
   } else {
-    cdMoi = {
-      bat: true,
-      bat_luc: now,
-      hoat_dong_cuoi: now,
-      may_xac_nhan_khoa_luc: 0,
-      may_id: '',
-    };
+    // Bai con sot tu luc chua khoa thi bo: phien moi khong bao gio dua lai de con da xem khi web khac dang mo.
+    await huyCheDoLamBaiVaBaiDo(env, gd, now, 'phien_cu');
+    cdMoi = { ...CHE_DO_LAM_BAI_MAC_DINH, bat: true, bat_luc: now, hoat_dong_cuoi: now, theo_nhip: coNhip };
     await ghiNhatKy(env, gd, null, 'lam_bai', 'Con bật chế độ Làm bài Toán (khoá toàn bộ web khác)', now);
   }
   await ghiCheDoLamBai(env, gd, cdMoi);
   return json({ ok: true, now, che_do_lam_bai: tomTatCheDoLamBai(cdMoi, now) });
 }
 
+// Trang /hoc dang hien thi gui moi 20 giay. Tab an, trang da dong thi khong gui.
+async function hocNhip(env, gd) {
+  const now = Date.now();
+  const cd = await docVaCapNhatCheDoLamBai(env, gd, now);
+  if (cd.bat && cd.theo_nhip) await ghiNhipHoc(env, gd, cd.bat_luc, now);
+  return json({ now, che_do_lam_bai: tomTatCheDoLamBai(cd, now) });
+}
+
+// Con dang lam tren trang cu (tai truoc ban co nhip): phien nay chi theo moc 45 phut.
+async function boLuatRoiTrang(env, gd) {
+  for (let thu = 0; thu < 5; thu++) {
+    const cd = await docCheDoLamBai(env, gd);
+    if (!cd.bat || !cd.theo_nhip) return;
+    if (await ghiCheDoLamBai(env, gd, { ...cd, theo_nhip: false })) return;
+  }
+}
+
 async function hocKetThucPhien(env, gd) {
   const now = Date.now();
-  const res = await huyCheDoLamBaiVaBaiDo(env, gd, now);
+  const res = await huyCheDoLamBaiVaBaiDo(env, gd, now, 'thoat');
   if (res.da_tat || res.da_huy_bai_do || res.da_chot_goi || res.da_huy_ochu || res.da_huy_hangman || res.da_huy_gophim) {
-    const ghiChu = [
-      res.da_huy_bai_do ? 'đã huỷ bài đang làm dở' : '',
-      res.da_chot_goi ? 'đã tự chốt gói Đấu trường đang mở' : '',
-      res.da_huy_ochu ? 'đã huỷ bảng Ô chữ đang dở' : '',
-      res.da_huy_hangman ? 'đã huỷ ván Hangman đang dở' : '',
-      res.da_huy_gophim ? 'đã huỷ ván Gõ phím đang dở' : '',
-    ].filter(Boolean).join(', ');
-    await ghiNhatKy(env, gd, null, 'lam_bai', `Con thoát chế độ Làm bài (mở lại các trang học)${ghiChu ? ' — ' + ghiChu : ''}`, now);
+    await ghiNhatKy(env, gd, null, 'lam_bai', `Con thoát chế độ Làm bài (mở lại các trang học)${ghiChuDaBo(res)}`, now);
   }
   return json({
     ok: true,
@@ -2069,17 +2172,18 @@ async function hocBaiMoi(env, gd, cfg, body, reqIp = '') {
   const cdHoatDong = dsChuyenDeHoatDong(cfg);
   // Cau chua xong phai duoc lam, xem loi giai, hoac doi bang mot luot doi bai.
   // Bo da tat chuyen de cua cau do thi bo qua, khong tinh luot.
-  const chuaXong = !!phienCu && phienCu.trang_thai !== 'da_xong' && cdHoatDong.includes(phienCu.chuyen_de);
+  const chuaXong = !!phienCu && phienCu.trang_thai === 'dang_lam' && cdHoatDong.includes(phienCu.chuyen_de);
   // Phai kem dung bai_id dang lam: bam hai lan hoac tab cu thi khong ton them luot.
   const muonDoi = chuaXong && body.doi_bai === true && body.bai_id === phienCu.bai_id;
   const soDaDoi = soLanDoiBai(phienCu, now);
   if (muonDoi && soDaDoi >= TOI_DA_DOI_BAI_NGAY) return traCauDangLam(phienCu, { het_luot_doi: true });
-  if (chuaXong && !muonDoi && phienCu.trang_thai === 'dang_lam') return traCauDangLam(phienCu);
-  // Da thoat che do lam bai khi cau con do: lam tiep dung dang do (nhap so doi so, trac nghiem xao lai), giu goi y va so lan sai.
-  const lamTiep = chuaXong && !muonDoi;
+  if (chuaXong && !muonDoi) return traCauDangLam(phienCu);
+  // Cau da bo khi roi trang hoac thoat: con co the da hoi AI, nen phai ra cau khac va khong "lam bai tuong tu".
+  const cauDaBo = phienCu?.trang_thai === 'da_huy' ? phienCu : null;
+  const giongBaiTruoc = !!body.giong_bai_truoc && !cauDaBo;
 
   // Cau sai den han: hoi truoc, nhung luon xen mot cau moi giua hai cau hoi lai.
-  const duocHoiLai = !lamTiep && !body.giong_bai_truoc && !phienCu?.hoi_lai;
+  const duocHoiLai = !giongBaiTruoc && !cauDaBo && !phienCu?.hoi_lai;
   const cdDuocHoi = cdHoatDong.filter((ma) => (cdHoatDong.includes(body.chuyen_de)
     ? ma === body.chuyen_de
     : !body.mon || thongTinChuyenDe(ma)?.mon === String(body.mon)));
@@ -2090,10 +2194,7 @@ async function hocBaiMoi(env, gd, cfg, body, reqIp = '') {
   if (cauHen) {
     cd = cauHen.chuyen_de;
     dangBai = cauHen.dang_bai;
-  } else if (lamTiep) {
-    cd = phienCu.chuyen_de;
-    dangBai = phienCu.dang_bai || '';
-  } else if (body.giong_bai_truoc && phienCu) {
+  } else if (giongBaiTruoc && phienCu) {
     cd = cdHoatDong.includes(phienCu.chuyen_de) ? phienCu.chuyen_de : chonChuyenDeTheoMon(cfg, tk);
     if (phienCu.kieu !== 'trac_nghiem' && cd === phienCu.chuyen_de) dangBai = phienCu.dang_bai || '';
   } else if (body.chuyen_de && cdHoatDong.includes(body.chuyen_de)) {
@@ -2119,6 +2220,11 @@ async function hocBaiMoi(env, gd, cfg, body, reqIp = '') {
       bai = raDe(hatGiong);
     }
   }
+  // Dang nhap so khong nam trong loaiTruDang: boc lai toi khi ra dang khac cau vua bo.
+  for (let thu = 0; cauDaBo && thu < 40 && bai.dang_bai === cauDaBo.dang_bai; thu++) {
+    hatGiong = taoHatGiong();
+    bai = raDe(hatGiong);
+  }
   let deBai = bai.de_bai;
   if (cfg.bat_ai && bai.bai_loi_van && bai.du_kien_ai) {
     const bt = await bienTauLoiVanAI(env, gd, bai, now);
@@ -2136,7 +2242,7 @@ async function hocBaiMoi(env, gd, cfg, body, reqIp = '') {
     do_kho: bai.do_kho,
     dang_bai: bai.dang_bai,
     hat_giong: hatGiong,
-    hoi_lai: lamTiep ? !!phienCu.hoi_lai : !!cauHen,
+    hoi_lai: !!cauHen,
     de_bai: deBai,
     svg: bai.svg,
     don_vi: bai.don_vi,
@@ -2159,15 +2265,6 @@ async function hocBaiMoi(env, gd, cfg, body, reqIp = '') {
     doi_ngay: ngayVN(now),
     doi_so: soDaDoi + (muonDoi ? 1 : 0),
   };
-  if (lamTiep) {
-    phien.muc_goi_y = Number(phienCu.muc_goi_y) || 0;
-    phien.so_lan_sai = Number(phienCu.so_lan_sai) || 0;
-    if (phien.kieu === 'trac_nghiem' && Array.isArray(phienCu.lua_chon)) {
-      // Phuong an da xao lai: doi cac cau da chon sai sang chu cai moi theo noi dung
-      const noiDungSai = (phienCu.lua_chon_sai_da_chon || []).map((ma) => phienCu.lua_chon.find((o) => o.ma === ma)?.noi_dung);
-      phien.lua_chon_sai_da_chon = phien.lua_chon.filter((o) => noiDungSai.includes(o.noi_dung)).map((o) => o.ma);
-    }
-  }
   if (!(await ghiHocPhien(env, gd, phien, phienGoc))) {
     // Yeu cau khac vua doi cau truoc: tra ve cau dang co, khong tinh them luot.
     const hienTai = await docHocPhien(env, gd);
@@ -2182,10 +2279,10 @@ async function hocBaiMoi(env, gd, cfg, body, reqIp = '') {
     await ghiHocThongKe(env, gd, tk);
     await ghiNhatKy(env, gd, null, 'hoc_toan', `Con đổi bài lần ${phien.doi_so}/${TOI_DA_DOI_BAI_NGAY} hôm nay (bỏ câu ${phienCu.ten_mon || 'Toán 7'}: ${phienCu.ten_chuyen_de})`, now);
   }
-  if (lamTiep) return traCauDangLam(phien, { lam_tiep: true });
   return json({
     now,
     bai: baiChoCon(phien, cfg),
+    cau_da_bo: cauDaBo ? { ly_do: cauDaBo.huy_ly_do || 'phien_cu', hoi_lai: !!cauDaBo.huy_ly_do } : undefined,
     doi_bai: tomTatDoiBai(phien, now),
     hom_nay: tomTatHomNay(tk, cfg, now),
     che_do_lam_bai: tomTatCheDoLamBai(cdLm, now),
@@ -2231,6 +2328,119 @@ async function hocGoiY(env, gd, cfg, body, reqIp = '') {
   return json(res);
 }
 
+function soLieuCuaBai(tk, phien, now) {
+  const homNay = ngayVN(now);
+  if (!tk.ngay[homNay]) tk.ngay[homNay] = THONG_KE_NGAY_MAC_DINH();
+  const h = tk.ngay[homNay];
+  if (!tk.theo_chuyen_de[phien.chuyen_de]) {
+    tk.theo_chuyen_de[phien.chuyen_de] = {
+      dung: 0, sai: 0, tu_lam: 0, dung_goi_y: 0,
+      tong_giay_hop_le: 0, so_bai_giay_hop_le: 0, nhanh_nhat_giay: null, so_qua_nhanh: 0,
+    };
+  }
+  const stCd = tk.theo_chuyen_de[phien.chuyen_de];
+  const kieuBai = phien.kieu || 'nhap';
+  const infoCd = thongTinChuyenDe(phien.chuyen_de);
+  const maMon = phien.mon || (infoCd ? infoCd.mon : 'toan');
+  const tenMon = phien.ten_mon || (infoCd ? infoCd.ten_mon : 'Toán 7');
+  return { h, stCd, kieuBai, maMon, tenMon };
+}
+
+// Ghi cau da xong vao thong ke. Tra ve null neu yeu cau khac da cham hoac bo cau nay truoc.
+async function ghiNhanKetThucBai(env, gd, cfg, ctx, laDung, mucGoiY, giayThuong) {
+  const { phien, phienGoc, tk, mucDoCu, now, xemLoiGiai, boDo, h, stCd, kieuBai, maMon, tenMon } = ctx;
+  const thoiGianGiay = tinhThoiGianLamBaiGiay(phien.bat_dau_luc || phien.tao_luc, now);
+  const quaNhanh = laQuaNhanh({
+    do_kho: phien.do_kho,
+    thoi_gian_giay: thoiGianGiay,
+    dung: laDung,
+    goi_y: mucGoiY,
+    kieu: kieuBai,
+  });
+  phien.thoi_gian_giay = thoiGianGiay;
+  phien.qua_nhanh = quaNhanh;
+  // Ghi phien "da xong" TRUOC khi cong thuong, va chi khi chua ai cham cau nay: bam hai lan khong thuong hai lan.
+  if (!(await ghiHocPhien(env, gd, phien, phienGoc))) return null;
+
+  if (thoiGianGiay <= GIOI_HAN_OUTLIER_GIAY) {
+    h.tong_giay_hop_le = (h.tong_giay_hop_le || 0) + thoiGianGiay;
+    h.so_bai_giay_hop_le = (h.so_bai_giay_hop_le || 0) + 1;
+    stCd.tong_giay_hop_le = (stCd.tong_giay_hop_le || 0) + thoiGianGiay;
+    stCd.so_bai_giay_hop_le = (stCd.so_bai_giay_hop_le || 0) + 1;
+    if (laDung && (!stCd.nhanh_nhat_giay || thoiGianGiay < stCd.nhanh_nhat_giay)) {
+      stCd.nhanh_nhat_giay = thoiGianGiay;
+    }
+  }
+  if (quaNhanh) {
+    h.so_qua_nhanh = (h.so_qua_nhanh || 0) + 1;
+    stCd.so_qua_nhanh = (stCd.so_qua_nhanh || 0) + 1;
+  }
+
+  if (!Array.isArray(tk.lich_su_bai)) tk.lich_su_bai = [];
+  tk.lich_su_bai.unshift({
+    luc: now,
+    mon: maMon,
+    ten_mon: tenMon,
+    kieu: kieuBai,
+    chuyen_de: phien.chuyen_de,
+    ten_chuyen_de: phien.ten_chuyen_de,
+    dang_bai: phien.dang_bai,
+    muc_do: phien.do_kho,
+    thoi_gian_giay: thoiGianGiay,
+    dung: laDung,
+    goi_y: mucGoiY,
+    qua_nhanh: quaNhanh,
+    xem_loi_giai: xemLoiGiai || undefined,
+    bo_do: boDo || undefined,
+    phut_thuong: Math.round((giayThuong / 60) * 100) / 100,
+    giay_thuong: giayThuong,
+  });
+  if (tk.lich_su_bai.length > TOI_DA_LICH_SU_BAI) {
+    tk.lich_su_bai = tk.lich_su_bai.slice(0, TOI_DA_LICH_SU_BAI);
+  }
+
+  let thayDoiCap = null;
+  let fastTrack = null;
+  if (cfg.tu_dong_do_kho) {
+    const capNhat = capNhatMucDoChuyenDe(mucDoCu, {
+      chuyen_de: phien.chuyen_de,
+      ten_chuyen_de: phien.ten_chuyen_de,
+      do_kho: phien.do_kho,
+      kieu: kieuBai,
+      thoi_gian_giay: thoiGianGiay,
+      dung: laDung,
+      goi_y: mucGoiY,
+      qua_nhanh: quaNhanh,
+      luc: now,
+    }, cfg);
+    thayDoiCap = capNhat.thay_doi_cap;
+    let mucDoMoi = capNhat.muc_do_chuyen_de;
+    if (laDung) {
+      const ft = apDungNangBacCheoToanMon(mucDoMoi, tk.lich_su_bai, maMon, cfg, now);
+      mucDoMoi = ft.muc_do_chuyen_de;
+      fastTrack = ft.fast_track;
+    }
+    await ghiMucDoChuyenDe(env, gd, mucDoMoi);
+    if (thayDoiCap) {
+      await ghiNhatKy(env, gd, null, 'hoc_toan', `Độ khó ${tenMon} (${phien.ten_chuyen_de}): ${thayDoiCap.ly_do}`, now);
+    }
+    if (fastTrack) {
+      await ghiNhatKy(env, gd, null, 'hoc_toan', `${fastTrack.ly_do} (đã nâng ${fastTrack.so_chuyen_de} chuyên đề)`, now);
+    }
+  }
+  return { thoiGianGiay, quaNhanh, thayDoiCap, fastTrack };
+}
+
+// Cau ket thuc ma con chua lam duoc: sai het luot, xem loi giai, hoac bo do.
+async function ketThucKhongLamDuoc(env, gd, cfg, ctx) {
+  const { h, stCd } = ctx;
+  if (ctx.xemLoiGiai || ctx.boDo) h.so_xem_loi_giai = (h.so_xem_loi_giai || 0) + 1;
+  else h.so_bai_sai_het = (h.so_bai_sai_het || 0) + 1;
+  h.chuoi_dung = 0;
+  stCd.sai = (stCd.sai || 0) + 1;
+  return ghiNhanKetThucBai(env, gd, cfg, ctx, false, Number(ctx.phien.muc_goi_y) || 0, 0);
+}
+
 // xemLoiGiai = true: con chon xem loi giai thay vi tra loi. Cau ket thuc, khong thuong, tinh la chua lam duoc.
 async function hocNop(env, gd, cfg, body, reqIp = '', xemLoiGiai = false) {
   if (!cfg.bat) return loi('Bố mẹ đang tạm tắt mục bài tập Toán', 403);
@@ -2273,102 +2483,8 @@ async function hocNop(env, gd, cfg, body, reqIp = '', xemLoiGiai = false) {
   }
 
   const [tk, mucDoCu] = await Promise.all([docHocThongKe(env, gd), docMucDoChuyenDe(env, gd)]);
-  const homNay = ngayVN(now);
-  if (!tk.ngay[homNay]) tk.ngay[homNay] = THONG_KE_NGAY_MAC_DINH();
-  const h = tk.ngay[homNay];
-  if (!tk.theo_chuyen_de[phien.chuyen_de]) {
-    tk.theo_chuyen_de[phien.chuyen_de] = {
-      dung: 0, sai: 0, tu_lam: 0, dung_goi_y: 0,
-      tong_giay_hop_le: 0, so_bai_giay_hop_le: 0, nhanh_nhat_giay: null, so_qua_nhanh: 0,
-    };
-  }
-  const stCd = tk.theo_chuyen_de[phien.chuyen_de];
-  const kieuBai = phien.kieu || 'nhap';
-  const infoCd = thongTinChuyenDe(phien.chuyen_de);
-  const maMon = phien.mon || (infoCd ? infoCd.mon : 'toan');
-  const tenMon = phien.ten_mon || (infoCd ? infoCd.ten_mon : 'Toán 7');
-
-  const ghiNhanKetThucBai = async (laDung, mucGoiY, giayThuong) => {
-    const thoiGianGiay = tinhThoiGianLamBaiGiay(phien.bat_dau_luc || phien.tao_luc, now);
-    const quaNhanh = laQuaNhanh({
-      do_kho: phien.do_kho,
-      thoi_gian_giay: thoiGianGiay,
-      dung: laDung,
-      goi_y: mucGoiY,
-      kieu: kieuBai,
-    });
-    phien.thoi_gian_giay = thoiGianGiay;
-    phien.qua_nhanh = quaNhanh;
-    // Ghi phien "da xong" TRUOC khi cong thuong, va chi khi chua ai cham cau nay: bam hai lan khong thuong hai lan.
-    if (!(await ghiHocPhien(env, gd, phien, phienGoc))) return null;
-
-    if (thoiGianGiay <= GIOI_HAN_OUTLIER_GIAY) {
-      h.tong_giay_hop_le = (h.tong_giay_hop_le || 0) + thoiGianGiay;
-      h.so_bai_giay_hop_le = (h.so_bai_giay_hop_le || 0) + 1;
-      stCd.tong_giay_hop_le = (stCd.tong_giay_hop_le || 0) + thoiGianGiay;
-      stCd.so_bai_giay_hop_le = (stCd.so_bai_giay_hop_le || 0) + 1;
-      if (laDung && (!stCd.nhanh_nhat_giay || thoiGianGiay < stCd.nhanh_nhat_giay)) {
-        stCd.nhanh_nhat_giay = thoiGianGiay;
-      }
-    }
-    if (quaNhanh) {
-      h.so_qua_nhanh = (h.so_qua_nhanh || 0) + 1;
-      stCd.so_qua_nhanh = (stCd.so_qua_nhanh || 0) + 1;
-    }
-
-    if (!Array.isArray(tk.lich_su_bai)) tk.lich_su_bai = [];
-    tk.lich_su_bai.unshift({
-      luc: now,
-      mon: maMon,
-      ten_mon: tenMon,
-      kieu: kieuBai,
-      chuyen_de: phien.chuyen_de,
-      ten_chuyen_de: phien.ten_chuyen_de,
-      dang_bai: phien.dang_bai,
-      muc_do: phien.do_kho,
-      thoi_gian_giay: thoiGianGiay,
-      dung: laDung,
-      goi_y: mucGoiY,
-      qua_nhanh: quaNhanh,
-      xem_loi_giai: xemLoiGiai || undefined,
-      phut_thuong: Math.round((giayThuong / 60) * 100) / 100,
-      giay_thuong: giayThuong,
-    });
-    if (tk.lich_su_bai.length > TOI_DA_LICH_SU_BAI) {
-      tk.lich_su_bai = tk.lich_su_bai.slice(0, TOI_DA_LICH_SU_BAI);
-    }
-
-    let thayDoiCap = null;
-    let fastTrack = null;
-    if (cfg.tu_dong_do_kho) {
-      const capNhat = capNhatMucDoChuyenDe(mucDoCu, {
-        chuyen_de: phien.chuyen_de,
-        ten_chuyen_de: phien.ten_chuyen_de,
-        do_kho: phien.do_kho,
-        kieu: kieuBai,
-        thoi_gian_giay: thoiGianGiay,
-        dung: laDung,
-        goi_y: mucGoiY,
-        qua_nhanh: quaNhanh,
-        luc: now,
-      }, cfg);
-      thayDoiCap = capNhat.thay_doi_cap;
-      let mucDoMoi = capNhat.muc_do_chuyen_de;
-      if (laDung) {
-        const ft = apDungNangBacCheoToanMon(mucDoMoi, tk.lich_su_bai, maMon, cfg, now);
-        mucDoMoi = ft.muc_do_chuyen_de;
-        fastTrack = ft.fast_track;
-      }
-      await ghiMucDoChuyenDe(env, gd, mucDoMoi);
-      if (thayDoiCap) {
-        await ghiNhatKy(env, gd, null, 'hoc_toan', `Độ khó ${tenMon} (${phien.ten_chuyen_de}): ${thayDoiCap.ly_do}`, now);
-      }
-      if (fastTrack) {
-        await ghiNhatKy(env, gd, null, 'hoc_toan', `${fastTrack.ly_do} (đã nâng ${fastTrack.so_chuyen_de} chuyên đề)`, now);
-      }
-    }
-    return { thoiGianGiay, quaNhanh, thayDoiCap, fastTrack };
-  };
+  const ctx = { phien, phienGoc, tk, mucDoCu, now, xemLoiGiai, ...soLieuCuaBai(tk, phien, now) };
+  const { h, stCd, kieuBai, maMon, tenMon } = ctx;
 
   if (kq.dung) {
     const muc = Number(phien.muc_goi_y) || 0;
@@ -2393,7 +2509,7 @@ async function hocNop(env, gd, cfg, body, reqIp = '', xemLoiGiai = false) {
     if (muc === 0) stCd.tu_lam = (stCd.tu_lam || 0) + 1;
     else stCd.dung_goi_y = (stCd.dung_goi_y || 0) + 1;
 
-    const ketThuc = await ghiNhanKetThucBai(true, muc, giayThuong);
+    const ketThuc = await ghiNhanKetThucBai(env, gd, cfg, ctx, true, muc, giayThuong);
     if (!ketThuc) return loi('Bài này đã được chấm xong rồi', 409);
     const { thoiGianGiay, quaNhanh, thayDoiCap, fastTrack } = ketThuc;
     if (phien.hoi_lai) {
@@ -2448,15 +2564,8 @@ async function hocNop(env, gd, cfg, body, reqIp = '', xemLoiGiai = false) {
     phien.trang_thai = 'da_xong';
     phien.da_thuong = true;
     phien.giay_thuong = 0;
-    if (xemLoiGiai) {
-      phien.xem_loi_giai = true;
-      h.so_xem_loi_giai = (h.so_xem_loi_giai || 0) + 1;
-    } else {
-      h.so_bai_sai_het = (h.so_bai_sai_het || 0) + 1;
-    }
-    h.chuoi_dung = 0;
-    stCd.sai = (stCd.sai || 0) + 1;
-    const ketThuc = await ghiNhanKetThucBai(false, Number(phien.muc_goi_y) || 0, 0);
+    if (xemLoiGiai) phien.xem_loi_giai = true;
+    const ketThuc = await ketThucKhongLamDuoc(env, gd, cfg, ctx);
     if (!ketThuc) return loi('Bài này đã được chấm xong rồi', 409);
     const { thoiGianGiay, quaNhanh, thayDoiCap } = ketThuc;
     if (phien.dang_bai) {
@@ -2716,7 +2825,7 @@ async function hocBoLuuMangNha(req, env, gd, url) {
 
 async function hocBoMoKhoaLamBai(env, gd, url) {
   const now = Date.now();
-  const res = await huyCheDoLamBaiVaBaiDo(env, gd, now);
+  const res = await huyCheDoLamBaiVaBaiDo(env, gd, now, 'bo_mo');
   if (res.da_tat || res.da_huy_bai_do) {
     await ghiNhatKy(env, gd, null, 'lam_bai', 'Bố mẹ tắt chế độ khoá web làm bài từ điện thoại', now);
   }
@@ -3536,7 +3645,7 @@ async function mayHoi(req, env, ctx, xt) {
   const now = Date.now();
   await donHetHan(env, now);
   const [ch, g] = await Promise.all([docCauHinh(env, gd), docGiaDinh(env, gd)]);
-  const q = await docVaCapNhatQuyChoi(env, gd, ch, now);
+  let q = await docVaCapNhatQuyChoi(env, gd, ch, now);
   const chanNay = dangChan({ ...ch, quy_choi: q }, now);
 
   const mangMayMoi = chuanHoaMangMay({
@@ -3590,16 +3699,10 @@ async function mayHoi(req, env, ctx, xt) {
     await ghiCapNhat(env, gd, cn);
   }
   const capNhatLenh = tinhLenhCapNhatChoMay(phatHanh, cn, mayVer, now);
-  const cdLm = await docVaCapNhatCheDoLamBai(env, gd, now, q.dang_choi);
+  let cdLm = await docVaCapNhatCheDoLamBai(env, gd, now, q.dang_choi);
   if (cdLm.bat) {
-    if (body.da_khoa_lam_bai === true && Number(body.lam_bai_bat_luc) === cdLm.bat_luc) {
-      cdLm.may_xac_nhan_khoa_luc = now;
-      cdLm.may_id = id;
-      await ghiCheDoLamBai(env, gd, cdLm);
-    } else if (body.da_khoa_lam_bai === false && cdLm.may_xac_nhan_khoa_luc > 0 && (!cdLm.may_id || cdLm.may_id === id)) {
-      cdLm.may_xac_nhan_khoa_luc = 0;
-      await ghiCheDoLamBai(env, gd, cdLm);
-    }
+    cdLm = await capNhatNhipMay(env, gd, cdLm, now, body, id);
+    if (!cdLm.bat) q = await docVaCapNhatQuyChoi(env, gd, ch, now); // goi Dau truong vua chot co the da cong phut
   }
   const uReq = new URL(req.url);
   return json(await banChoMay(env, gd, g, ch, q, now, capNhatLenh, hocCfg.bat !== false, uReq.host, uReq.origin, cdLm));
@@ -3631,7 +3734,7 @@ async function mayQuyChoi(req, env, xt) {
     if (r.loi) return json({ loi: r.loi, quy_choi: r.quy, now }, 400);
     if (r.doi) {
       await ghiQuyChoi(env, gd, r.quy);
-      await huyCheDoLamBaiVaBaiDo(env, gd, now);
+      await huyCheDoLamBaiVaBaiDo(env, gd, now, 'choi');
       await ghiNhatKy(env, gd, may, 'quy_choi', `Con bắt đầu dùng quỹ chơi (còn ${dinhDangGiay(r.quy.giay_con)})`, now);
     }
     return json({ ok: true, quy_choi: r.quy, now });
@@ -3812,7 +3915,7 @@ async function boBatDauQuyChoi(env, gd) {
   if (r.loi) return loi(r.loi);
   if (r.doi) {
     await ghiQuyChoi(env, gd, r.quy);
-    await huyCheDoLamBaiVaBaiDo(env, gd, now);
+    await huyCheDoLamBaiVaBaiDo(env, gd, now, 'choi');
     await ghiNhatKy(env, gd, null, 'quy_choi', `Bố mẹ bắt đầu quỹ chơi cho con (còn ${dinhDangGiay(r.quy.giay_con)})`, now);
   }
   return trangThai(env, gd);
@@ -4061,9 +4164,12 @@ export default {
         const xtHoc = await xacThucMaHoc(req, env, url, bodyHoc);
         if (!xtHoc) return loi('Mã học bài không đúng', 401);
         const reqIp = layIpClient(req);
+        const coNhip = req.headers.get('x-nhip') === '1';
+        if (req.method === 'POST' && !coNhip) await boLuatRoiTrang(env, xtHoc.gd);
+        if (p === '/api/hoc/nhip' && req.method === 'POST') return await hocNhip(env, xtHoc.gd);
         if (p === '/api/hoc/trang-thai' && req.method === 'GET') return await hocTrangThai(env, xtHoc.gd, xtHoc.cfg, reqIp);
         if (p === '/api/hoc/streak' && req.method === 'GET') return await hocStreakTrangThai(env, xtHoc.gd);
-        if (p === '/api/hoc/bat-dau-phien' && req.method === 'POST') return await hocBatDauPhien(env, xtHoc.gd, xtHoc.cfg, reqIp);
+        if (p === '/api/hoc/bat-dau-phien' && req.method === 'POST') return await hocBatDauPhien(env, xtHoc.gd, xtHoc.cfg, reqIp, coNhip);
         if (p === '/api/hoc/ket-thuc-phien' && req.method === 'POST') return await hocKetThucPhien(env, xtHoc.gd);
         if (p === '/api/hoc/bai-moi' && req.method === 'POST') return await hocBaiMoi(env, xtHoc.gd, xtHoc.cfg, bodyHoc || {}, reqIp);
         if (p === '/api/hoc/goi-y' && req.method === 'POST') return await hocGoiY(env, xtHoc.gd, xtHoc.cfg, bodyHoc || {}, reqIp);

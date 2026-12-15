@@ -114,7 +114,7 @@ test('doi bai: Bo tat chuyen de cua cau dang lam thi cau moi khong ton luot', as
   assert.equal(r.data.doi_bai.con_lai, 3);
 });
 
-test('thoat roi vao lai: van dung dang bai cu, giu goi y va so lan sai, khong ton luot doi', async () => {
+test('thoat roi vao lai: cau do bi bo, ra cau khac sach goi y va so lan sai, khong ton luot doi', async () => {
   const env = taoEnvGia();
   const n = await moNha(env);
   for (const cd of ['so_huu_ti', 'tml_day_thi']) {
@@ -123,20 +123,16 @@ test('thoat roi vao lai: van dung dang bai cu, giu goi y va so lan sai, khong to
     await n.con('goi-y', { bai_id: b.bai_id });
     const sai = p0.kieu === 'trac_nghiem' ? p0.lua_chon.find((o) => o.ma !== p0.dap_an).ma : '987654';
     await n.con('nop', { bai_id: b.bai_id, tra_loi: sai });
-    const noiDungSai = p0.kieu === 'trac_nghiem' ? p0.lua_chon.find((o) => o.ma === sai).noi_dung : '';
     await n.con('ket-thuc-phien', {});
     assert.equal(n.phien().trang_thai, 'da_huy');
-    const r = await n.con('bai-moi', { mon: 'xa_hoi' });
-    assert.equal(r.data.giu_bai_cu, true);
-    assert.equal(r.data.bai.dang_bai, b.dang_bai);
-    assert.equal(r.data.bai.so_lan_sai, 1);
-    assert.equal(r.data.bai.muc_goi_y, 1);
+    const r = await n.con('bai-moi', { chuyen_de: cd });
+    assert.equal(r.data.giu_bai_cu, undefined);
+    assert.notEqual(r.data.bai.dang_bai, b.dang_bai);
+    assert.equal(r.data.bai.so_lan_sai, 0);
+    assert.equal(r.data.bai.muc_goi_y, 0);
     assert.equal(r.data.doi_bai.con_lai, 3);
-    const p1 = n.phien();
-    if (p1.kieu === 'trac_nghiem') {
-      assert.deepEqual(p1.lua_chon_sai_da_chon.map((ma) => p1.lua_chon.find((o) => o.ma === ma).noi_dung), [noiDungSai]);
-    }
-    await n.con('nop', { bai_id: r.data.bai.bai_id, tra_loi: p1.dap_an });
+    assert.equal((await n.con('nop', { bai_id: b.bai_id, tra_loi: p0.dap_an })).status, 404);
+    await n.con('nop', { bai_id: r.data.bai.bai_id, tra_loi: n.phien().dap_an });
   }
 });
 

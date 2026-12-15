@@ -1672,7 +1672,7 @@ function veHoc(giuForm) {
       kqEl.style.fontWeight = '700';
       kqEl.style.whiteSpace = 'nowrap';
       kqEl.style.color = item.dung ? 'var(--xanh)' : 'var(--do)';
-      kqEl.textContent = item.dung ? '✓ Đúng' : (item.xem_loi_giai ? 'Xem lời giải' : '✕ Sai');
+      kqEl.textContent = item.dung ? '✓ Đúng' : (item.bo_do ? 'Bỏ dở' : item.xem_loi_giai ? 'Xem lời giải' : '✕ Sai');
 
       row.appendChild(trai);
       row.appendChild(kqEl);

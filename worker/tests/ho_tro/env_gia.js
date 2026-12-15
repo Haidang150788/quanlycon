@@ -66,8 +66,10 @@ export function taoEnvGia() {
   };
 }
 
-export async function goi(env, duong, { method = 'POST', body, cookie, maHoc } = {}) {
+export async function goi(env, duong, { method = 'POST', body, cookie, maHoc, token, trangMoi } = {}) {
   const headers = {};
+  if (token) headers.authorization = 'Bearer ' + token;
+  if (trangMoi) headers['x-nhip'] = '1';
   if (body !== undefined) headers['content-type'] = 'application/json';
   if (cookie) headers.cookie = cookie;
   if (maHoc) headers['x-ma-hoc'] = maHoc;
@@ -96,6 +98,14 @@ export async function moNha(env, cauHinh = {}) {
     maHoc,
     datCauHinh,
     con: (duong, body) => goi(env, '/api/hoc/' + duong, body === undefined ? { method: 'GET', maHoc } : { maHoc, body }),
+    // Trang /hoc ban co gui nhip
+    trang: (duong, body) => goi(env, '/api/hoc/' + duong, body === undefined ? { method: 'GET', maHoc, trangMoi: true } : { maHoc, body, trangMoi: true }),
+    // Mot lan may con hoi server; mac dinh bao da khoa dung phien dang bat
+    may: (them = {}) => {
+      const cd = JSON.parse(env._caiDat.get('che_do_lam_bai') || '{}');
+      const khoa = cd.bat ? { da_khoa_lam_bai: true, lam_bai_bat_luc: cd.bat_luc } : { da_khoa_lam_bai: false };
+      return goi(env, '/api/may/hoi', { token: env.AGENT_TOKEN, body: { id: 'may-thu', phien_ban: '1.8.7', ...khoa, ...them } });
+    },
     bo: (duong, body) => goi(env, '/api/' + duong, body === undefined ? { method: 'GET', cookie } : { cookie, body }),
     phien: () => JSON.parse(env._caiDat.get('hoc_phien')),
     thongKe: () => JSON.parse(env._caiDat.get('hoc_thong_ke')),
