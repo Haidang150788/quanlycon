@@ -434,7 +434,117 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
   .hm-slot{width:32px;height:40px;font-size:21px}
   .hm-key{width:36px;height:40px;font-size:15px}
   .canh-bao-gian-lan{font-size:13px;padding:10px 12px}
+  .st-top{flex-direction:column;align-items:flex-start}
+  .st-pills{width:100%;justify-content:flex-start}
+  .st-week{gap:4px}
+  .st-day{padding:6px 2px}
+  .st-day-ico{width:28px;height:28px;font-size:15px}
 }
+/* ---------- Duolingo-style Streak Card & Celebration ---------- */
+.pill.streak{transition:background .25s,color .25s,box-shadow .25s}
+.pill.streak.st-t-tat{background:rgba(148,163,184,.25);color:#e2e8f0}
+.pill.streak.st-t-cam{background:rgba(249,115,22,.32);color:#ffedd5}
+.pill.streak.st-t-do_cam{background:rgba(239,68,68,.35);color:#fee2e2}
+.pill.streak.st-t-xanh_lam{background:rgba(59,130,246,.38);color:#dbeafe;box-shadow:0 0 10px rgba(59,130,246,.35)}
+.pill.streak.st-t-tim{background:rgba(139,92,246,.42);color:#ede9fe;box-shadow:0 0 12px rgba(139,92,246,.4)}
+.pill.streak.st-t-vang_ruc{background:linear-gradient(135deg,rgba(250,204,21,.45),rgba(249,115,22,.45));color:#fef9c3;box-shadow:0 0 14px rgba(250,204,21,.5)}
+.st-card{
+  background:var(--card);border:1.5px solid var(--border);border-radius:18px;
+  padding:14px 16px;margin-bottom:14px;box-shadow:0 6px 20px rgba(15,23,42,.05);
+  transition:border-color .25s,background .25s;
+}
+.st-card.st-t-tat{border-color:#cbd5e1;background:linear-gradient(180deg,#ffffff,#f8fafc)}
+.st-card.st-t-cam{border-color:#fdba74;background:linear-gradient(180deg,#fff7ed,#ffffff)}
+.st-card.st-t-do_cam{border-color:#fca5a5;background:linear-gradient(180deg,#fef2f2,#ffffff)}
+.st-card.st-t-xanh_lam{border-color:#93c5fd;background:linear-gradient(180deg,#eff6ff,#ffffff)}
+.st-card.st-t-tim{border-color:#c4b5fd;background:linear-gradient(180deg,#f5f3ff,#ffffff)}
+.st-card.st-t-vang_ruc{border-color:#facc15;background:linear-gradient(135deg,#fefce8,#fff7ed 55%,#ffffff);box-shadow:0 8px 24px rgba(234,179,8,.16)}
+.st-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.st-hero{display:flex;align-items:center;gap:12px}
+.st-flame-wrap{
+  width:52px;height:52px;border-radius:15px;display:flex;align-items:center;justify-content:center;
+  font-size:30px;line-height:1;flex-shrink:0;position:relative;
+  background:#f1f5f9;border:1.5px solid #cbd5e1;
+}
+.st-flame-wrap.tat{filter:grayscale(1) opacity(.55)}
+.st-flame-wrap.cam{background:#ffedd5;border-color:#fb923c;box-shadow:0 4px 12px rgba(249,115,22,.22)}
+.st-flame-wrap.do_cam{background:#fee2e2;border-color:#f87171;box-shadow:0 4px 14px rgba(239,68,68,.25)}
+.st-flame-wrap.xanh_lam{background:#dbeafe;border-color:#60a5fa;box-shadow:0 4px 16px rgba(37,99,235,.28)}
+.st-flame-wrap.tim{background:#ede9fe;border-color:#a78bfa;box-shadow:0 4px 16px rgba(124,58,237,.3)}
+.st-flame-wrap.vang_ruc{background:linear-gradient(135deg,#fef08a,#fed7aa);border-color:#eab308;box-shadow:0 4px 18px rgba(234,179,8,.38)}
+.st-flame-wrap.chua-thap{animation:stPulse 1.8s ease-in-out infinite}
+@keyframes stPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.st-num-row{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.st-num{font-size:26px;font-weight:900;letter-spacing:-.02em;color:var(--ink);line-height:1.1}
+.st-tier-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:800;border:1px solid transparent}
+.st-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.st-pills{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.st-chip{
+  display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:99px;
+  font-size:13px;font-weight:700;background:#fff;border:1px solid var(--border);color:var(--ink);
+}
+.st-chip.shield{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
+.st-chip.shield.empty{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
+.st-chip.best{background:#fefce8;border-color:#fde68a;color:#a16207}
+.st-today{
+  padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.8);border:1px solid var(--border);
+  margin-bottom:10px;
+}
+.st-today.lit{background:#f0fdf4;border-color:#86efac}
+.st-today-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:700}
+.st-today-head .lit-txt{color:#15803d}
+.st-today-bar{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:6px}
+.st-today-fill{height:100%;width:0%;background:linear-gradient(90deg,#f97316,#ef4444);border-radius:99px;transition:width .35s ease}
+.st-today.lit .st-today-fill{background:linear-gradient(90deg,#22c55e,#10b981)}
+.st-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:10px}
+.st-day{
+  display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 4px;border-radius:12px;
+  background:rgba(255,255,255,.78);border:1px solid var(--border);text-align:center;
+}
+.st-day.today{border:2px solid #f97316;background:#fff7ed}
+.st-day.today.st-d-hoc{border-color:#16a34a;background:#f0fdf4}
+.st-day-lbl{font-size:11.5px;font-weight:800;color:var(--muted)}
+.st-day.today .st-day-lbl{color:var(--ink)}
+.st-day-ico{
+  width:32px;height:32px;border-radius:99px;display:flex;align-items:center;justify-content:center;
+  font-size:17px;line-height:1;background:#f1f5f9;
+}
+.st-day.st-d-hoc .st-day-ico{background:linear-gradient(135deg,#ffedd5,#fed7aa);box-shadow:0 2px 6px rgba(249,115,22,.22)}
+.st-day.st-d-dong_bang .st-day-ico{background:#dbeafe;box-shadow:0 2px 6px rgba(37,99,235,.18)}
+.st-day.st-d-tuong_lai .st-day-ico{opacity:.45}
+.st-day-tag{font-size:10px;font-weight:700;color:#ea580c;line-height:1}
+.st-day.today.st-d-hoc .st-day-tag{color:#15803d}
+.st-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:6px;border-top:1px dashed var(--border)}
+.st-next{font-size:12.5px;color:var(--muted);font-weight:600}
+.st-next b{color:var(--ink)}
+.st-badges{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.st-badge{
+  display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:99px;
+  font-size:11.5px;font-weight:700;background:#f1f5f9;color:#64748b;border:1px solid #e2e8f0;
+}
+.st-badge.dat{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+.st-remind{
+  margin-top:10px;padding:10px 12px;border-radius:12px;
+  background:linear-gradient(90deg,#fff7ed,#fef3c7);border:1.5px solid #fb923c;
+  color:#9a3412;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;line-height:1.45;
+}
+.st-toast{
+  position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:95;
+  width:min(520px,calc(100vw - 24px));
+  background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;
+  border:2px solid #facc15;border-radius:16px;padding:14px 16px;
+  box-shadow:0 16px 40px rgba(15,23,42,.38);
+  display:flex;align-items:flex-start;gap:12px;animation:stPopIn .35s ease;
+}
+@keyframes stPopIn{from{opacity:0;transform:translate(-50%,-16px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+.st-toast-ico{font-size:34px;line-height:1;flex-shrink:0}
+.st-toast-body{flex:1;min-width:0}
+.st-toast-title{font-size:16px;font-weight:900;color:#fef08a;margin-bottom:3px}
+.st-toast-msg{font-size:13.5px;color:#e2e8f0;line-height:1.45}
+.st-toast-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.st-toast-tag{display:inline-flex;align-items:center;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:800;background:rgba(250,204,21,.2);color:#fef08a;border:1px solid rgba(250,204,21,.5)}
+.st-toast-tag.ice{background:rgba(56,189,248,.22);color:#bae6fd;border-color:rgba(56,189,248,.5)}
+.st-toast-close{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:8px;width:28px;height:28px;cursor:pointer;font-size:15px;font-weight:800;flex-shrink:0}
 </style>
 </head>
 <body>
@@ -459,7 +569,7 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
       </div>
       <div class="stats">
         <div class="pill fund" id="pillQuy" title="Quỹ phút chơi hiện có">🎮 <span id="soQuy">00:00</span></div>
-        <div class="pill streak" id="pillChuoi">🔥 <span id="soChuoi">0</span></div>
+        <div class="pill streak st-t-tat" id="pillChuoi" title="Chuỗi ngày học liên tiếp (Streak)">🔥 <span id="soChuoi">0</span> ngày</div>
         <button class="btn-mini" id="nutDoiMa">Đổi mã</button>
       </div>
     </div>
@@ -476,6 +586,55 @@ main{max-width:880px;margin:14px auto 40px;padding:0 18px}
   </div>
 
   <main>
+    <section id="theStreak" class="st-card st-t-tat an" aria-label="Chuỗi ngày học liên tiếp">
+      <div class="st-top">
+        <div class="st-hero">
+          <div id="stFlameWrap" class="st-flame-wrap tat">🔥</div>
+          <div>
+            <div class="st-num-row">
+              <span class="st-num"><span id="stSoNgay">0</span> ngày</span>
+              <span id="stBacLua" class="st-tier-tag" style="background:#f1f5f9;color:#475569;border-color:#cbd5e1">Chưa thắp lửa</span>
+            </div>
+            <div id="stMoTaChuoi" class="st-sub">Kiếm ≥10 phút thưởng học hoặc xong 1 trận Đấu trường để thắp lửa hôm nay</div>
+          </div>
+        </div>
+        <div class="st-pills">
+          <span class="st-chip best" title="Chuỗi dài nhất từng đạt">🏆 Kỷ lục: <b id="stKyLuc">0</b> ngày</span>
+          <span id="stKhienChip" class="st-chip shield" title="Tự động bảo vệ chuỗi nếu bỏ lỡ 1 ngày (tối đa 2 khiên)">❄️ Khiên băng: <b id="stKhien">1/2</b></span>
+        </div>
+      </div>
+
+      <div id="stTodayBox" class="st-today">
+        <div class="st-today-head">
+          <span id="stTodayText">Tiến độ thắp lửa hôm nay: <b>0 / 10 phút</b> hoặc <b>1 trận Đấu trường</b></span>
+          <span id="stTodayPct" style="font-size:12px;color:var(--muted)">0%</span>
+        </div>
+        <div class="st-today-bar"><div id="stTodayFill" class="st-today-fill"></div></div>
+      </div>
+
+      <div id="stLichTuan" class="st-week" aria-label="Lịch học 7 ngày trong tuần T2 đến CN"></div>
+
+      <div class="st-foot">
+        <div id="stMocKeTiep" class="st-next">🎯 Mốc kế tiếp: <b>3 ngày</b> → +5 phút ngoài trần</div>
+        <div id="stHuyHieu" class="st-badges"></div>
+      </div>
+
+      <div id="stNhacToi" class="st-remind an" role="status">
+        <span style="font-size:20px;line-height:1">🦉</span>
+        <span id="stNhacToiTxt"></span>
+      </div>
+    </section>
+
+    <div id="stAnMung" class="st-toast an" role="status" aria-live="polite">
+      <div id="stAnMungIco" class="st-toast-ico">🔥</div>
+      <div class="st-toast-body">
+        <div id="stAnMungTieuDe" class="st-toast-title">Đã thắp lửa hôm nay!</div>
+        <div id="stAnMungNoiDung" class="st-toast-msg"></div>
+        <div id="stAnMungTags" class="st-toast-tags"></div>
+      </div>
+      <button id="nutDongAnMung" class="st-toast-close" type="button" aria-label="Đóng">✕</button>
+    </div>
+
     <div id="thanhTamLy" class="tml-bar an">
       <div class="tml-top">
         <div>
@@ -1319,6 +1478,16 @@ const AM_THANH = (() => {
       phatNot(1046.5, 0.15, 0.2, 'triangle', 0.31);
       phatNot(1318.5, 0.32, 0.22, 'triangle', 0.45);
     },
+    streakFanfare(laMoc = false) {
+      phatNot(523.25, 0.1, 0.16, 'triangle', 0);
+      phatNot(659.25, 0.1, 0.16, 'triangle', 0.09);
+      phatNot(783.99, 0.12, 0.18, 'triangle', 0.18);
+      phatNot(1046.5, 0.22, 0.2, 'triangle', 0.28);
+      if (laMoc) {
+        phatNot(1318.5, 0.16, 0.2, 'triangle', 0.42);
+        phatNot(1567.98, 0.34, 0.22, 'triangle', 0.56);
+      }
+    },
   };
 })();
 
@@ -1416,6 +1585,9 @@ async function goiApi(duong, body) {
     err.data = j;
     throw err;
   }
+  const stData = j.streak || (j.tong_ket && j.tong_ket.streak);
+  const stEvent = j.streak_su_kien || (j.tong_ket && j.tong_ket.streak_su_kien);
+  if (stData) capNhatStreakUI(stData, stEvent || null);
   return j;
 }
 
@@ -1457,7 +1629,7 @@ function capNhatHeader(quyGiay, homNay, popQuy = false) {
     }
   }
   if (homNay) {
-    $('soChuoi').textContent = String(homNay.chuoi_dung || 0);
+    if (!STREAK_DATA) $('soChuoi').textContent = String(homNay.chuoi_dung || 0);
     const kiem = homNay.giay_kiem || 0;
     const tran = homNay.tran_ngay_giay || 1200;
     const pct = Math.min(100, Math.round((kiem * 100) / Math.max(1, tran)));
@@ -1473,6 +1645,194 @@ function capNhatHeader(quyGiay, homNay, popQuy = false) {
     }
   }
 }
+
+let STREAK_DATA = null;
+let STREAK_DA_AN_MUNG_KEY = '';
+let STREAK_TOAST_TIMER = null;
+
+function fmtThieuStreak(giay) {
+  const g = Math.max(0, Math.round(Number(giay) || 0));
+  if (g === 0) return '0 phút';
+  const p = Math.floor(g / 60);
+  const s = g % 60;
+  if (s === 0) return `${p} phút`;
+  if (p === 0) return `${s} giây`;
+  return `${p}p${String(s).padStart(2, '0')}s`;
+}
+
+function capNhatNhacToiStreak() {
+  const box = $('stNhacToi');
+  if (!box || !STREAK_DATA) return;
+  if (STREAK_DATA.da_thap_lua_hom_nay) {
+    box.classList.add('an');
+    return;
+  }
+  const nowServer = Date.now() + (LECH_GIO || 0);
+  const dVN = new Date(nowServer + 7 * 3600e3);
+  const gioVN = dVN.getUTCHours();
+  const canhBao = STREAK_DATA.canh_bao_toi || gioVN >= 20;
+  if (!canhBao) {
+    box.classList.add('an');
+    return;
+  }
+  const msg = STREAK_DATA.thong_diep_nhac_toi || (
+    STREAK_DATA.chuoi_hien_tai > 0
+      ? `Đã qua 20:00 rồi! Còn thiếu ${fmtThieuStreak(STREAK_DATA.giay_con_thieu)} thưởng học hoặc hoàn thành 1 trận Đấu trường để giữ chuỗi ${STREAK_DATA.chuoi_hien_tai} ngày hôm nay.`
+      : `Đã qua 20:00 rồi! Chỉ cần kiếm thêm ${fmtThieuStreak(STREAK_DATA.giay_con_thieu)} thưởng học hoặc hoàn thành 1 trận Đấu trường để thắp lại ngọn lửa hôm nay!`
+  );
+  $('stNhacToiTxt').textContent = msg;
+  box.classList.remove('an');
+}
+
+function hienAnMungStreak(sk, ngayHomNay) {
+  if (!sk || !sk.vua_thap_lua) return;
+  const key = `${ngayHomNay || ''}:${sk.chuoi_moi || 0}`;
+  if (key && STREAK_DA_AN_MUNG_KEY === key) return;
+  STREAK_DA_AN_MUNG_KEY = key;
+
+  const laMoc = (sk.phut_thuong_streak || 0) > 0 || (sk.them_khien || 0) > 0 || !!sk.moc_dat_duoc;
+  $('stAnMungIco').textContent = (sk.bac_lua && sk.bac_lua.bieu_tuong) || '🔥';
+  $('stAnMungTieuDe').textContent = laMoc
+    ? `🎉 CHẠM MỐC CHUỖI ${sk.chuoi_moi} NGÀY!`
+    : `🔥 ĐÃ THẮP LỬA HÔM NAY (${sk.chuoi_moi} NGÀY)!`;
+  $('stAnMungNoiDung').textContent = sk.thong_diep || `Chuỗi học tập của con đã tăng lên ${sk.chuoi_moi} ngày liên tiếp!`;
+
+  const tags = $('stAnMungTags');
+  tags.innerHTML = '';
+  if ((sk.phut_thuong_streak || 0) > 0) {
+    const t = document.createElement('span');
+    t.className = 'st-toast-tag';
+    t.textContent = `🎁 +${sk.phut_thuong_streak} phút ngoài trần 20p/ngày`;
+    tags.appendChild(t);
+  }
+  if ((sk.them_khien || 0) > 0) {
+    const t = document.createElement('span');
+    t.className = 'st-toast-tag ice';
+    t.textContent = `❄️ +${sk.them_khien} Khiên băng`;
+    tags.appendChild(t);
+  } else if (sk.khien_da_day) {
+    const t = document.createElement('span');
+    t.className = 'st-toast-tag ice';
+    t.textContent = '❄️ Khiên băng đã đầy 2/2';
+    tags.appendChild(t);
+  }
+  if (sk.ky_luc_moi) {
+    const t = document.createElement('span');
+    t.className = 'st-toast-tag';
+    t.textContent = '🏆 Kỷ lục mới!';
+    tags.appendChild(t);
+  }
+
+  $('stAnMung').classList.remove('an');
+  AM_THANH.streakFanfare(laMoc);
+  banPhaoHoa();
+  if (laMoc) setTimeout(banPhaoHoa, 420);
+  if (STREAK_TOAST_TIMER) clearTimeout(STREAK_TOAST_TIMER);
+  STREAK_TOAST_TIMER = setTimeout(() => {
+    $('stAnMung').classList.add('an');
+  }, laMoc ? 9000 : 6500);
+}
+
+$('nutDongAnMung').onclick = () => {
+  $('stAnMung').classList.add('an');
+  if (STREAK_TOAST_TIMER) { clearTimeout(STREAK_TOAST_TIMER); STREAK_TOAST_TIMER = null; }
+};
+
+function capNhatStreakUI(st, suKien = null) {
+  if (!st || typeof st !== 'object') return;
+  STREAK_DATA = st;
+  const bac = st.bac_lua || { ma: 'tat', ten: 'Chưa thắp lửa', mau: '#94a3b8', nen: '#f1f5f9', vien: '#cbd5e1', chu: '#475569', bieu_tuong: '🔥' };
+  const tierCls = 'st-t-' + (bac.ma || 'tat');
+
+  // Topbar pill
+  $('soChuoi').textContent = String(st.chuoi_hien_tai || 0);
+  const pill = $('pillChuoi');
+  if (pill) {
+    pill.className = 'pill streak ' + tierCls;
+    pill.title = `Chuỗi ${st.chuoi_hien_tai || 0} ngày · Kỷ lục ${st.ky_luc_chuoi || 0} ngày · ❄️ Khiên băng ${st.khien_bang || 0}/${st.khien_toi_da || 2}`;
+  }
+
+  // Main Streak Card
+  const card = $('theStreak');
+  card.className = 'st-card ' + tierCls;
+  const flame = $('stFlameWrap');
+  flame.className = 'st-flame-wrap ' + (bac.ma || 'tat') + (!st.da_thap_lua_hom_nay && (st.chuoi_hien_tai || 0) > 0 ? ' chua-thap' : '');
+  flame.textContent = bac.bieu_tuong || '🔥';
+
+  $('stSoNgay').textContent = String(st.chuoi_hien_tai || 0);
+  const tagBac = $('stBacLua');
+  tagBac.textContent = bac.ten || 'Chưa thắp lửa';
+  tagBac.style.background = bac.nen || '#f1f5f9';
+  tagBac.style.color = bac.chu || '#475569';
+  tagBac.style.borderColor = bac.vien || '#cbd5e1';
+
+  $('stKyLuc').textContent = String(st.ky_luc_chuoi || 0);
+  $('stKhien').textContent = `${st.khien_bang || 0}/${st.khien_toi_da || 2}`;
+  const khienChip = $('stKhienChip');
+  khienChip.className = 'st-chip shield' + ((st.khien_bang || 0) === 0 ? ' empty' : '');
+
+  const todayBox = $('stTodayBox');
+  const giayHoc = st.giay_hoc_hom_nay || 0;
+  const nguong = st.nguong_giay || 600;
+  const pct = st.da_thap_lua_hom_nay ? 100 : Math.min(100, Math.round((giayHoc * 100) / Math.max(1, nguong)));
+  $('stTodayFill').style.width = pct + '%';
+  $('stTodayPct').textContent = st.da_thap_lua_hom_nay ? '✓ Hoàn thành' : `${pct}%`;
+
+  if (st.da_thap_lua_hom_nay) {
+    todayBox.className = 'st-today lit';
+    const lyTxt = st.ly_do_thap_lua_hom_nay === 'dau_truong'
+      ? 'đã hoàn thành trận Đấu trường'
+      : st.ly_do_thap_lua_hom_nay === 'ca_hai'
+        ? 'đạt ≥10 phút học & xong Đấu trường'
+        : `đã kiếm ${fmtPhutDayDu(giayHoc)} thưởng học`;
+    $('stTodayText').innerHTML = `<span class="lit-txt">🔥 Đã thắp lửa hôm nay!</span> <span style="font-weight:600;color:var(--muted)">(${lyTxt})</span>`;
+    $('stMoTaChuoi').textContent = (st.chuoi_hien_tai || 0) >= 3
+      ? 'Tuyệt vời! Con đã giữ vững ngọn lửa hôm nay, ngày mai tiếp tục nhé!'
+      : 'Khởi đầu rất tốt! Học đều mỗi ngày để nâng cấp màu ngọn lửa & nhận phút thưởng ngoài trần.';
+  } else {
+    todayBox.className = 'st-today';
+    const thieuTxt = fmtThieuStreak(st.giay_con_thieu);
+    $('stTodayText').innerHTML = `Tiến độ thắp lửa hôm nay: <b>${fmtPhutDayDu(giayHoc)} / ${fmtPhutDayDu(nguong)}</b> (thiếu ${thieuTxt}) hoặc <b>1 trận Đấu trường</b>`;
+    $('stMoTaChuoi').textContent = (st.chuoi_hien_tai || 0) > 0
+      ? `Hôm nay chưa thắp lửa — kiếm đủ 10 phút học hoặc xong 1 trận Đấu trường để nối dài chuỗi ${st.chuoi_hien_tai} ngày!`
+      : 'Kiếm ≥10 phút thưởng học (từ 4 chế độ) hoặc hoàn thành 1 trận Đấu trường để bắt đầu chuỗi mới!';
+  }
+
+  // Lich 7 ngay trong tuan T2..CN
+  const weekEl = $('stLichTuan');
+  weekEl.innerHTML = '';
+  for (const d of (st.lich_tuan || [])) {
+    const el = document.createElement('div');
+    el.className = 'st-day st-d-' + d.trang_thai + (d.la_hom_nay ? ' today' : '');
+    el.title = `${d.thu} (${d.ngay}): ${d.trang_thai === 'hoc' ? 'Đã thắp lửa' : d.trang_thai === 'dong_bang' ? 'Được Khiên băng bảo vệ' : d.trang_thai === 'tuong_lai' ? 'Chưa tới' : 'Chưa thắp lửa'}`;
+    const ico = d.trang_thai === 'hoc' ? '🔥' : d.trang_thai === 'dong_bang' ? '❄️' : '⚪';
+    el.innerHTML = `<span class="st-day-lbl">${d.thu}</span><span class="st-day-ico">${ico}</span>` + (d.la_hom_nay ? '<span class="st-day-tag">Hôm nay</span>' : '<span class="st-day-tag" style="visibility:hidden">.</span>');
+    weekEl.appendChild(el);
+  }
+
+  // Moc ke tiep & Huy hieu
+  if (st.moc_ke_tiep) {
+    const m = st.moc_ke_tiep;
+    $('stMocKeTiep').innerHTML = `🎯 Mốc kế tiếp: <b>${m.ngay} ngày</b> (còn ${m.con_ngay} ngày) → <b>${m.mo_ta}</b>`;
+  } else {
+    $('stMocKeTiep').textContent = '👑 Con đang ở đẳng cấp huyền thoại!';
+  }
+  const hhEl = $('stHuyHieu');
+  hhEl.innerHTML = '';
+  for (const h of (st.huy_hieu || [])) {
+    const b = document.createElement('span');
+    b.className = 'st-badge' + (h.dat ? ' dat' : '');
+    b.title = `${h.ten}: ${h.mo_ta}`;
+    b.textContent = `${h.icon} ${h.ngay}d${h.dat ? ' ✓' : ''}`;
+    hhEl.appendChild(b);
+  }
+
+  capNhatNhacToiStreak();
+  if (suKien && suKien.vua_thap_lua) {
+    hienAnMungStreak(suKien, st.ngay_hom_nay);
+  }
+}
+setInterval(capNhatNhacToiStreak, 60000);
 
 function veMonVaChuyenDe() {
   const boxMon = $('dsMon');

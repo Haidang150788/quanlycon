@@ -71,6 +71,15 @@ import {
   tomTatTamLyChoBo,
   hoiKhoaHocTuoiTeenAI,
 } from './tam_ly.js';
+import {
+  chuanHoaStreak,
+  doiChieuStreak,
+  ghiNhanHocStreak,
+  boKhoiPhucHoacChinhStreak,
+  boTangKhienBang,
+  tomTatStreak,
+  dauTruongHoanThanhHopLe,
+} from './streak.js';
 
 const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), {
@@ -429,6 +438,15 @@ async function chotGoiDauTruong(env, gd, cfg, goi, now, lyDo = 'hoan_thanh', ctx
     ghiHocThongKe(env, gd, tk),
   ]);
 
+  const hopLeDauTruong = dauTruongHoanThanhHopLe(mucLichSu);
+  const kqStreak = await apDungHocStreak(env, gd, now, {
+    giay_hoc_them: giayCong,
+    giay_hoc_hom_nay: giayHocTrongNgayTuTk(tk, now),
+    hoan_thanh_dau_truong: hopLeDauTruong,
+    nguon: 'dau_truong',
+  }, { q: qMoi, tk });
+  qMoi = kqStreak.q;
+
   const nhanCap20 = goi.loai_goi === 'goi_20' ? ` (Lv.${goi.cap_goi_20 || 1})` : '';
   const saoTxt = (goi.sao_thang || goi.sao_thua) ? `, ⭐+${goi.sao_thang || 0}/−${goi.sao_thua || 0}` : '';
   await ghiNhatKy(
@@ -447,6 +465,8 @@ async function chotGoiDauTruong(env, gd, cfg, goi, now, lyDo = 'hoan_thanh', ctx
     thay_doi_cap_goi_20,
     quy_choi_giay: giayConLive(qMoi, now),
     hom_nay: tomTatHomNay(tk, cfg, now),
+    streak: kqStreak.tom_tat,
+    streak_su_kien: kqStreak.su_kien,
   };
 }
 
@@ -469,9 +489,93 @@ async function ghiMucDoChuyenDe(env, gd, md) {
 }
 
 const THONG_KE_NGAY_MAC_DINH = () => ({
-  giay_kiem: 0, so_bai_dung: 0, so_bai_sai_het: 0, tu_lam: 0, dung_goi_y_1: 0, dung_goi_y_2: 0, chuoi_dung: 0, chuoi_max: 0,
+  giay_kiem: 0, giay_thuong_ky_luc: 0, giay_thuong_streak: 0,
+  so_bai_dung: 0, so_bai_sai_het: 0, tu_lam: 0, dung_goi_y_1: 0, dung_goi_y_2: 0, chuoi_dung: 0, chuoi_max: 0,
   tong_giay_hop_le: 0, so_bai_giay_hop_le: 0, so_qua_nhanh: 0,
 });
+
+// ---------- He thong Streak hoc tap (luu KV cai_dat, 0 migration D1) ----------
+
+async function docStreak(env, gd) {
+  const r = await env.DB.prepare('SELECT v FROM cai_dat WHERE k=?').bind(khoaCaiDat(gd, 'hoc_streak')).first();
+  if (!r) return chuanHoaStreak(null);
+  try { return chuanHoaStreak(JSON.parse(r.v)); } catch { return chuanHoaStreak(null); }
+}
+
+async function ghiStreak(env, gd, st) {
+  const sach = chuanHoaStreak(st);
+  await env.DB.prepare('INSERT INTO cai_dat(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v')
+    .bind(khoaCaiDat(gd, 'hoc_streak'), JSON.stringify(sach)).run();
+}
+
+function giayHocTrongNgayTuTk(tk, now) {
+  const homNay = ngayVN(now);
+  const h = tk && tk.ngay && tk.ngay[homNay];
+  if (!h) return 0;
+  // Chi tinh phut thuong hoc tu 4 che do (giay_kiem + giay_thuong_ky_luc WPM), KHONG tinh giay_thuong_streak hay bo cong tay.
+  return Math.max(0, Math.trunc(Number(h.giay_kiem) || 0)) + Math.max(0, Math.trunc(Number(h.giay_thuong_ky_luc) || 0));
+}
+
+async function docVaDoiChieuStreak(env, gd, now) {
+  const st = await docStreak(env, gd);
+  const dc = doiChieuStreak(st, now);
+  if (dc.doi) {
+    await ghiStreak(env, gd, dc.streak);
+    for (const sk of dc.su_kien) {
+      if (sk && sk.mo_ta) {
+        await ghiNhatKy(env, gd, null, 'hoc_toan', `Streak: ${sk.mo_ta}`, now);
+      }
+    }
+  }
+  return dc.streak;
+}
+
+async function apDungHocStreak(env, gd, now, opts, ctx = {}) {
+  const st = await docStreak(env, gd);
+  const kq = ghiNhanHocStreak(st, opts, now);
+  let qMoi = ctx.q;
+  const tk = ctx.tk;
+
+  if (kq.giay_thuong_streak > 0) {
+    if (!qMoi) {
+      const ch = await docCauHinh(env, gd);
+      qMoi = await docVaCapNhatQuyChoi(env, gd, ch, now);
+    }
+    // Cong phut thuong moc Streak NGOAI tran 20p/ngay (khong cong vao h.giay_kiem!)
+    qMoi = dieuChinhQuyChoi(qMoi, kq.giay_thuong_streak, null, now).quy;
+    await ghiQuyChoi(env, gd, qMoi);
+
+    if (tk) {
+      const homNay = ngayVN(now);
+      if (!tk.ngay[homNay]) tk.ngay[homNay] = THONG_KE_NGAY_MAC_DINH();
+      tk.ngay[homNay].giay_thuong_streak = (tk.ngay[homNay].giay_thuong_streak || 0) + kq.giay_thuong_streak;
+      await ghiHocThongKe(env, gd, tk);
+    }
+  }
+
+  if (kq.doi) {
+    await ghiStreak(env, gd, kq.streak);
+  }
+
+  for (const sk of (kq.su_kien_doi_chieu || [])) {
+    if (sk && sk.mo_ta) {
+      await ghiNhatKy(env, gd, null, 'hoc_toan', `Streak: ${sk.mo_ta}`, now);
+    }
+  }
+  if (kq.vua_thap_lua && kq.su_kien) {
+    const quyTxt = qMoi ? ` (quỹ còn ${dinhDangGiay(giayConLive(qMoi, now))})` : '';
+    await ghiNhatKy(env, gd, null, 'hoc_toan', `Streak: ${kq.su_kien.thong_diep}${quyTxt}`, now);
+  }
+
+  const giayTk = tk ? giayHocTrongNgayTuTk(tk, now) : 0;
+  return {
+    streak: kq.streak,
+    tom_tat: tomTatStreak(kq.streak, now, giayTk),
+    su_kien: kq.su_kien,
+    q: qMoi,
+    giay_thuong_streak: kq.giay_thuong_streak,
+  };
+}
 
 async function docHocThongKe(env, gd) {
   const r = await env.DB.prepare('SELECT v FROM cai_dat WHERE k=?').bind(khoaCaiDat(gd, 'hoc_thong_ke')).first();
@@ -572,6 +676,7 @@ function tomTatHomNay(tk, cfg, now) {
     ngay: homNay,
     giay_kiem: h.giay_kiem || 0,
     giay_thuong_ky_luc: h.giay_thuong_ky_luc || 0,
+    giay_thuong_streak: h.giay_thuong_streak || 0,
     tran_ngay_giay: cfg.tran_ngay_giay,
     so_bai_dung: h.so_bai_dung || 0,
     so_bai_sai_het: h.so_bai_sai_het || 0,
@@ -615,6 +720,9 @@ async function hocTrangThai(env, gd, cfg, reqIp = '') {
     ]);
   }
 
+  const stStreak = await docVaDoiChieuStreak(env, gd, now);
+  const streakTomTat = tomTatStreak(stStreak, now, giayHocTrongNgayTuTk(tk, now));
+
   const cdHoatDong = dsChuyenDeHoatDong(cfg);
   return json({
     now,
@@ -640,6 +748,7 @@ async function hocTrangThai(env, gd, cfg, reqIp = '') {
     quy_choi_dang_choi: q.dang_choi,
     quy_choi_giay: giayConLive(q, now),
     hom_nay: tomTatHomNay(tk, cfg, now),
+    streak: streakTomTat,
     bai_hien_tai: duocHienBai && phien && phien.trang_thai === 'dang_lam' ? baiChoCon(phien, cfg) : null,
     goi_hien_tai: duocHienBai && goiHienTai && !goiHienTai.da_chot ? goiChoCon(goiHienTai, now) : null,
     ochu_hien_tai: duocHienBai && ochuHienTai ? oChuChoCon(ochuHienTai) : null,
@@ -981,6 +1090,8 @@ async function hocGoiTraLoi(env, gd, cfg, body, reqIp = '') {
       tong_ket: tongKet,
       quy_choi_giay: tongKet.quy_choi_giay,
       hom_nay: tongKet.hom_nay,
+      streak: tongKet.streak,
+      streak_su_kien: tongKet.streak_su_kien,
     });
   }
 
@@ -1023,6 +1134,8 @@ async function hocGoiKetThuc(env, gd, cfg, body, reqIp = '') {
     tong_ket: tongKet,
     quy_choi_giay: tongKet.quy_choi_giay,
     hom_nay: tongKet.hom_nay,
+    streak: tongKet.streak,
+    streak_su_kien: tongKet.streak_su_kien,
   });
 }
 
@@ -1290,6 +1403,14 @@ async function hocOChuKiemTra(env, gd, cfg, body, reqIp = '') {
     ghiHocThongKe(env, gd, tk),
   ]);
 
+  const kqStreak = await apDungHocStreak(env, gd, now, {
+    giay_hoc_them: giayThuong,
+    giay_hoc_hom_nay: giayHocTrongNgayTuTk(tk, now),
+    hoan_thanh_dau_truong: false,
+    nguon: 'ochu',
+  }, { q: qMoi, tk });
+  qMoi = kqStreak.q;
+
   await ghiNhatKy(
     env, gd, null, 'hoc_toan',
     `Ô chữ Tiếng Anh (${ochu.ten_loai}, ${ochu.so_tu} từ): hoàn thành trong ${fmtThoiLuongNgan(thoiGianGiay)}, ${ochu.so_goi_y || 0} gợi ý → +${dinhDangGiay(giayThuong)} vào quỹ chơi (còn ${dinhDangGiay(giayConLive(qMoi, now))})`,
@@ -1308,6 +1429,8 @@ async function hocOChuKiemTra(env, gd, cfg, body, reqIp = '') {
     cham_tran: chamTran,
     quy_choi_giay: giayConLive(qMoi, now),
     hom_nay: tomTatHomNay(tk, cfg, now),
+    streak: kqStreak.tom_tat,
+    streak_su_kien: kqStreak.su_kien,
     tu_vung: tongKetTuVungOChu(ochu),
   });
 }
@@ -1524,6 +1647,17 @@ async function hocHangmanDoan(env, gd, cfg, body, reqIp = '') {
     daThang ? ghiHocThongKe(env, gd, tk) : Promise.resolve(),
   ]);
 
+  let kqStreak = null;
+  if (daThang && giayThuong > 0) {
+    kqStreak = await apDungHocStreak(env, gd, now, {
+      giay_hoc_them: giayThuong,
+      giay_hoc_hom_nay: giayHocTrongNgayTuTk(tk, now),
+      hoan_thanh_dau_truong: false,
+      nguon: 'hangman',
+    }, { q: qMoi, tk });
+    qMoi = kqStreak.q;
+  }
+
   if (daThang) {
     await ghiNhatKy(
       env, gd, null, 'hoc_toan',
@@ -1553,6 +1687,8 @@ async function hocHangmanDoan(env, gd, cfg, body, reqIp = '') {
     cham_tran: chamTran,
     quy_choi_giay: giayConLive(qMoi, now),
     hom_nay: tomTatHomNay(tk, cfg, now),
+    streak: kqStreak ? kqStreak.tom_tat : undefined,
+    streak_su_kien: kqStreak ? kqStreak.su_kien : null,
     tu: hm.tu,
     goi_y_vi: hm.goi_y_vi,
     giai_thich: hm.giai_thich,
@@ -1728,6 +1864,17 @@ async function hocGoPhimNop(env, gd, cfg, body, reqIp = '') {
     (giayThuongVong > 0 || giayThuongKyLuc > 0) ? ghiHocThongKe(env, gd, tk) : Promise.resolve(),
   ]);
 
+  let kqStreak = null;
+  if (!kq.nghi_gian_lan && giayThuong > 0) {
+    kqStreak = await apDungHocStreak(env, gd, now, {
+      giay_hoc_them: giayThuong,
+      giay_hoc_hom_nay: giayHocTrongNgayTuTk(tk, now),
+      hoan_thanh_dau_truong: false,
+      nguon: 'go_phim',
+    }, { q: qMoi, tk });
+    qMoi = kqStreak.q;
+  }
+
   if (kq.nghi_gian_lan) {
     await ghiNhatKy(
       env, gd, null, 'hoc_toan',
@@ -1772,6 +1919,8 @@ async function hocGoPhimNop(env, gd, cfg, body, reqIp = '') {
     ly_do_gian_lan: kq.ly_do_gian_lan,
     quy_choi_giay: giayConLive(qMoi, now),
     hom_nay: tomTatHomNay(tk, cfg, now),
+    streak: kqStreak ? kqStreak.tom_tat : undefined,
+    streak_su_kien: kqStreak ? kqStreak.su_kien : null,
   });
 }
 
@@ -2092,6 +2241,14 @@ async function hocNop(env, gd, cfg, body, reqIp = '') {
     }
     await Promise.all([ghiHocPhien(env, gd, phien), ghiHocThongKe(env, gd, tk)]);
 
+    const kqStreak = await apDungHocStreak(env, gd, now, {
+      giay_hoc_them: giayThuong,
+      giay_hoc_hom_nay: giayHocTrongNgayTuTk(tk, now),
+      hoan_thanh_dau_truong: false,
+      nguon: 'luyen_le',
+    }, { q: qMoi, tk });
+    qMoi = kqStreak.q;
+
     const outDung = {
       dung: true,
       giay_thuong: giayThuong,
@@ -2104,6 +2261,8 @@ async function hocNop(env, gd, cfg, body, reqIp = '') {
       loi_giai: phien.loi_giai,
       quy_choi_giay: giayConLive(qMoi, now),
       hom_nay: tomTatHomNay(tk, cfg, now),
+      streak: kqStreak.tom_tat,
+      streak_su_kien: kqStreak.su_kien,
     };
     if (kieuBai === 'trac_nghiem') outDung.dap_an_dung_ma = phien.dap_an;
     return json(outDung);
@@ -2184,6 +2343,8 @@ async function hocBoTongQuan(env, gd, url) {
   const tkGoPhim = thongKeGoPhim(tienDoGoPhim);
   const q = await docVaCapNhatQuyChoi(env, gd, ch, now);
   const cdLm = await docVaCapNhatCheDoLamBai(env, gd, now, q.dang_choi);
+  const stStreak = await docVaDoiChieuStreak(env, gd, now);
+  const streakTomTat = tomTatStreak(stStreak, now, giayHocTrongNgayTuTk(tk, now));
   const ktMangMay = kiemTraMangONha(cfg, mangMay, '', now);
   const homNay = tomTatHomNay(tk, cfg, now);
   // 7 ngay gan nhat
@@ -2253,6 +2414,7 @@ async function hocBoTongQuan(env, gd, url) {
     gemini_model: String(env.GEMINI_MODEL || GEMINI_MODEL_MAC_DINH),
     ai_hom_nay: { dem: luotAi.dem, toi_da: TOI_DA_AI_NGAY },
     hom_nay: homNay,
+    streak: streakTomTat,
     tb_giay_hom_nay: homNay.tb_giay_hom_nay,
     so_qua_nhanh_hom_nay: homNay.so_qua_nhanh_hom_nay,
     danh_gia_chung: danhGia.nhan,
@@ -2407,6 +2569,40 @@ async function hocBoDatDoKhoTatCa(req, env, gd, url) {
     if (!r.loi) await ghiHocCauHinh(env, gd, r.cau_hinh, cuCfg.ma_hoc);
   }
   await ghiNhatKy(env, gd, null, 'hoc_toan', `${lyDo}${capNhatSan ? ` (sàn độ khó = ${tenCap})` : ''}`, now);
+  return hocBoTongQuan(env, gd, url);
+}
+
+async function hocStreakTrangThai(env, gd) {
+  const now = Date.now();
+  const [tk, st] = await Promise.all([docHocThongKe(env, gd), docVaDoiChieuStreak(env, gd, now)]);
+  return json({
+    ok: true,
+    now,
+    streak: tomTatStreak(st, now, giayHocTrongNgayTuTk(tk, now)),
+  });
+}
+
+async function hocBoStreakKhoiPhuc(req, env, gd, url) {
+  const b = await docBody(req);
+  const now = Date.now();
+  const st = await docStreak(env, gd);
+  const r = boKhoiPhucHoacChinhStreak(st, b, now);
+  if (r.loi) return loi(r.loi, 400);
+  await ghiStreak(env, gd, r.streak);
+  const moTa = r.la_khoi_phuc
+    ? `Bố mẹ khôi phục chuỗi học tập ${r.chuoi_moi} ngày`
+    : `Bố mẹ chỉnh chuỗi học tập từ ${r.chuoi_cu} → ${r.chuoi_moi} ngày`;
+  await ghiNhatKy(env, gd, null, 'hoc_toan', `Streak: ${moTa}`, now);
+  return hocBoTongQuan(env, gd, url);
+}
+
+async function hocBoStreakTangKhien(env, gd, url) {
+  const now = Date.now();
+  const st = await docStreak(env, gd);
+  const r = boTangKhienBang(st, now);
+  if (r.loi) return loi(r.loi, 400);
+  await ghiStreak(env, gd, r.streak);
+  await ghiNhatKy(env, gd, null, 'hoc_toan', `Streak: Bố mẹ tặng +1 Khiên băng (hiện có ${r.streak.khien_bang}/2)`, now);
   return hocBoTongQuan(env, gd, url);
 }
 
@@ -3680,6 +3876,7 @@ export default {
         if (!xtHoc) return loi('Mã học bài không đúng', 401);
         const reqIp = layIpClient(req);
         if (p === '/api/hoc/trang-thai' && req.method === 'GET') return await hocTrangThai(env, xtHoc.gd, xtHoc.cfg, reqIp);
+        if (p === '/api/hoc/streak' && req.method === 'GET') return await hocStreakTrangThai(env, xtHoc.gd);
         if (p === '/api/hoc/bat-dau-phien' && req.method === 'POST') return await hocBatDauPhien(env, xtHoc.gd, xtHoc.cfg, reqIp);
         if (p === '/api/hoc/ket-thuc-phien' && req.method === 'POST') return await hocKetThucPhien(env, xtHoc.gd);
         if (p === '/api/hoc/bai-moi' && req.method === 'POST') return await hocBaiMoi(env, xtHoc.gd, xtHoc.cfg, bodyHoc || {}, reqIp);
@@ -3726,6 +3923,9 @@ export default {
         if (p === '/api/hoc-bo/dat-do-kho-tat-ca' && req.method === 'POST') return await hocBoDatDoKhoTatCa(req, env, gd, url);
         if (p === '/api/hoc-bo/luu-mang-nha' && req.method === 'POST') return await hocBoLuuMangNha(req, env, gd, url);
         if (p === '/api/hoc-bo/mo-khoa-lam-bai' && req.method === 'POST') return await hocBoMoKhoaLamBai(env, gd, url);
+        if (p === '/api/hoc-bo/streak' && req.method === 'GET') return await hocStreakTrangThai(env, gd);
+        if (p === '/api/hoc-bo/streak/khoi-phuc' && req.method === 'POST') return await hocBoStreakKhoiPhuc(req, env, gd, url);
+        if (p === '/api/hoc-bo/streak/tang-khien' && req.method === 'POST') return await hocBoStreakTangKhien(env, gd, url);
         if (p === '/api/hoc-bo/tam-ly' && req.method === 'GET') return await hocBoTamLy(env, gd);
         if (p === '/api/hoc-bo/tam-ly/tra-loi' && req.method === 'POST') return await hocBoTamLyTraLoi(req, env, gd);
         if (p === '/api/hoc-bo/tam-ly/cau-hinh' && req.method === 'POST') return await hocBoTamLyCauHinh(req, env, gd);

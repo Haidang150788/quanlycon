@@ -118,9 +118,26 @@
     gemini_model: 'gemini-2.5-flash',
     ai_hom_nay: { dem: 0, toi_da: 60 },
     hom_nay: {
-      giay_kiem: 360, tran_ngay_giay: 1200, so_bai_dung: 4, so_bai_sai_het: 0, tu_lam: 3, dung_goi_y_1: 1, dung_goi_y_2: 0, chuoi_dung: 4, chuoi_max: 4,
+      giay_kiem: 360, giay_thuong_streak: 0, tran_ngay_giay: 1200, so_bai_dung: 4, so_bai_sai_het: 0, tu_lam: 3, dung_goi_y_1: 1, dung_goi_y_2: 0, chuoi_dung: 4, chuoi_max: 4,
       tb_giay_hom_nay: 19, so_qua_nhanh_hom_nay: 3,
     },
+    streak: (() => {
+      const thuLbl = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+      const lich7 = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now + 7 * 3600e3 - i * 864e5);
+        const iso = d.toISOString().slice(0, 10);
+        const tt = i === 0 ? 'chua_hoc' : i === 3 ? 'dong_bang' : 'hoc';
+        lich7.push({ thu: thuLbl[d.getUTCDay()], ngay: iso, trang_thai: tt, la_hom_nay: i === 0, giay_hoc: i === 0 ? 360 : 720, so_tran_dau_truong: i === 0 ? 0 : 1 });
+      }
+      return {
+        chuoi_hien_tai: 8, ky_luc_chuoi: 12, khien_bang: 1, khien_toi_da: 2,
+        da_thap_lua_hom_nay: false, giay_hoc_hom_nay: 360, nguong_giay: 600, giay_con_thieu: 240, phan_tram_hom_nay: 60, so_tran_dau_truong_hom_nay: 0,
+        bac_lua: { ma: 'xanh_lam', ten: 'Lửa xanh bứt phá', nen: '#eff6ff', chu: '#1d4ed8', bieu_tuong: '🔥' },
+        moc_ke_tiep: { ngay: 14, con_ngay: 6, phut_thuong: 15, them_khien: 1, mo_ta: '+15 phút ngoài trần & +1 Khiên băng ❄️' },
+        chuoi_truoc_khi_dut: 0, ngay_dut: '', canh_bao_toi: false, lich_7_ngay: lich7,
+      };
+    })(),
     tb_giay_hom_nay: 19,
     so_qua_nhanh_hom_nay: 3,
     danh_gia_chung: 'Đang quá dễ — đã/nên tăng độ khó',
@@ -283,6 +300,20 @@
       return TAM_LY;
     }
     if (duong === 'hoc-bo/mo-khoa-lam-bai') { HOC.che_do_lam_bai.bat = false; HOC.che_do_lam_bai.da_xac_nhan_khoa = false; return HOC; }
+    if (duong === 'hoc-bo/streak/khoi-phuc') {
+      const n = body.khoi_phuc_truoc_dut ? (HOC.streak.chuoi_truoc_khi_dut || 0) : Number(body.chuoi);
+      if (Number.isInteger(n) && n >= 0) {
+        HOC.streak.chuoi_hien_tai = n;
+        if (n > HOC.streak.ky_luc_chuoi) HOC.streak.ky_luc_chuoi = n;
+        HOC.streak.chuoi_truoc_khi_dut = 0;
+      }
+      return HOC;
+    }
+    if (duong === 'hoc-bo/streak/tang-khien') {
+      if (HOC.streak.khien_bang >= 2) throw new Error('Con đang có đủ tối đa 2 Khiên băng rồi');
+      HOC.streak.khien_bang += 1;
+      return HOC;
+    }
     if (duong === 'hoc-bo/dat-do-kho-tat-ca') {
       const cap = body.cap || 'nang_cao';
       const tenCap = cap === 'thu_thach' ? 'Thử thách' : cap === 'nang_cao' ? 'Nâng cao' : 'Vận dụng';
