@@ -82,17 +82,17 @@ export const TAI_LIEU_MO_RONG = {
     diem_chinh: [
       'Ngô Quyền (938): dùng trận địa cọc gỗ bịt sắt nhọn lợi dụng thuỷ triều trên sông Bạch Đằng đánh tan quân Nam Hán, chấm dứt hơn 1.000 năm Bắc thuộc, mở ra kỷ nguyên độc lập tự chủ.',
       'Nhà Lý (1009–1225): năm 1010, Lý Công Uẩn (Lý Thái Tổ) ban Chiếu dời đô từ Hoa Lư (vùng núi chật hẹp) ra thành Đại La và đổi tên thành Thăng Long (trung tâm đồng bằng rộng lớn, giao thông thuận lợi). Lý Thường Kiệt xây phòng tuyến sông Như Nguyệt chống Tống (1075–1077), gắn với bài thơ thần "Nam quốc sơn hà".',
-      'Nhà Trần (1225–1400; Lý Chiêu Hoàng nhường ngôi tháng 12 âm lịch năm 1225, tính theo dương lịch là đầu năm 1226 nên sách giáo khoa ghi 1226): 3 lần đại thắng quân xâm lược Mông – Nguyên (1258, 1285, 1288). Năm 1285 họp Hội nghị Diên Hồng hỏi ý các bô lão (đồng thanh hô "Đánh!"). Trần Hưng Đạo viết Hịch tướng sĩ, áp dụng kế "vườn không nhà trống", và năm 1288 chỉ huy trận Bạch Đằng đánh tan đoàn thuyền lương và thuỷ quân Nguyên.',
+      'Nhà Trần (1226–1400; tháng 1 năm 1226 Lý Chiêu Hoàng nhường ngôi cho Trần Cảnh): 3 lần đại thắng quân xâm lược Mông – Nguyên (1258, 1285, 1288). Năm 1285 họp Hội nghị Diên Hồng hỏi ý các bô lão (đồng thanh hô "Đánh!"). Trần Hưng Đạo viết Hịch tướng sĩ, áp dụng kế "vườn không nhà trống", và năm 1288 chỉ huy trận Bạch Đằng đánh tan đoàn thuyền lương và thuỷ quân Nguyên.',
       'Nhà Hồ (1400–1407): Hồ Quý Ly lập nhà Hồ, đặt quốc hiệu Đại Ngu, thực hiện nhiều cải cách táo bạo (phát hành tiền giấy Thông bảo hội sao, hạn điền, hạn nô, đề cao chữ Nôm), nhưng chưa tạo được sự đồng lòng của toàn dân nên thất bại khi quân Minh xâm lược.',
       'Nhà Lê sơ (1428–1527): Lê Lợi lãnh đạo Khởi nghĩa Lam Sơn (1418–1427) đánh đuổi quân Minh; Nguyễn Trãi viết "Bình Ngô đại cáo" tuyên bố nền độc lập. Thời vua Lê Thánh Tông ban hành Bộ luật Hồng Đức (Quốc triều hình luật) — bộ luật tiến bộ có điều khoản bảo vệ quyền lợi phụ nữ và toàn vẹn lãnh thổ.',
-      'Các mốc hiện đại trọng đại: Cách mạng Tháng Tám & Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập khai sinh nước Việt Nam Dân chủ Cộng hoà (2/9/1945); Chiến thắng Điện Biên Phủ "lừng lẫy năm châu, chấn động địa cầu" kết thúc kháng chiến chống Pháp (7/5/1954); Chiến dịch Hồ Chí Minh giải phóng miền Nam, thống nhất đất nước (30/4/1975).',
-      'Chiến lược & Quy tắc đổi thế kỷ: Lý Thường Kiệt áp dụng chiến lược "Tiên phát chế nhân" (chủ động tiến công trước vào căn cứ hậu cần quân Tống năm 1075 rồi rút về phòng thủ sông Như Nguyệt); nhà Trần áp dụng "vườn không nhà trống", rút khỏi kinh thành bảo toàn lực lượng rồi phản công quyết định. Thời nhà Hồ, Hồ Nguyên Trừng từng nói "Tôi không sợ đánh, chỉ sợ lòng dân không theo" phản ánh nguyên nhân mất nước năm 1407. Quy tắc tính thế kỷ: năm không chia hết cho 100 thì thế kỷ = phần nguyên(năm/100) + 1 (vd 1010 → thế kỷ XI / 11; 1288 → thế kỷ XIII / 13).',
+      'Các mốc hiện đại trọng đại: ngày 5/6/1911 Nguyễn Tất Thành (Bác Hồ) rời bến Nhà Rồng ra đi tìm đường cứu nước; Cách mạng Tháng Tám & Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập khai sinh nước Việt Nam Dân chủ Cộng hoà (2/9/1945); Chiến thắng Điện Biên Phủ "lừng lẫy năm châu, chấn động địa cầu" kết thúc kháng chiến chống Pháp (7/5/1954); Chiến dịch Hồ Chí Minh giải phóng miền Nam, thống nhất đất nước (30/4/1975).',
+      'Chiến lược & Quy tắc đổi thế kỷ: Lý Thường Kiệt áp dụng chiến lược "Tiên phát chế nhân" (chủ động tiến công trước vào căn cứ hậu cần quân Tống năm 1075 rồi rút về phòng thủ sông Như Nguyệt); nhà Trần áp dụng "vườn không nhà trống", rút khỏi kinh thành bảo toàn lực lượng rồi phản công quyết định. Thời nhà Hồ, Hồ Nguyên Trừng từng nói "Thần không sợ đánh, chỉ sợ lòng dân không theo" phản ánh nguyên nhân mất nước năm 1407. Quy tắc tính thế kỷ: năm không chia hết cho 100 thì thế kỷ = phần nguyên(năm/100) + 1 (vd 1010 → thế kỷ XI / 11; 1288 → thế kỷ XIII / 13).',
       'Buổi đầu độc lập (905–1009): Khúc Thừa Dụ giành quyền tự chủ (905) nhưng vẫn mang danh Tiết độ sứ, một chức quan của nhà Đường. Năm 939 Ngô Quyền bỏ chức đó, xưng vương, đóng đô ở Cổ Loa. Ông mất năm 944, triều đình yếu dần, nhà Ngô sụp đổ năm 965, các hào trưởng chiếm giữ từng vùng (12 sứ quân). Đinh Bộ Lĩnh dẹp yên cuối năm 967, lên ngôi năm 968, đặt tên nước Đại Cồ Việt, đóng đô ở Hoa Lư, đúc tiền riêng. Năm 979 Đinh Tiên Hoàng bị giết, vua mới 6 tuổi, quân Tống sắp sang nên Lê Hoàn được tôn làm vua (980) và đánh thắng năm 981.',
-      'Nhà Lý xây dựng đất nước: ban hành Hình thư (1042), bộ luật thành văn đầu tiên; đổi tên nước là Đại Việt (1054); dựng Văn Miếu thờ Khổng Tử (1070), mở khoa thi đầu tiên (1075), lập Quốc Tử Giám (1076). Vua cày tịch điền để khuyến khích nghề nông, phạt nặng việc giết trâu bò vì đó là sức kéo. "Ngụ binh ư nông": lính thay phiên nhau về cày ruộng, có giặc thì gọi đủ quân. Gả công chúa cho tù trưởng miền núi để giữ yên biên giới. Phật giáo rất thịnh, nhà sư Vạn Hạnh góp phần đưa Lý Công Uẩn lên ngôi.',
+      'Nhà Lý xây dựng đất nước: ban hành Hình thư (1042), bộ luật thành văn đầu tiên; đổi tên nước là Đại Việt (1054); dựng Văn Miếu thờ Khổng Tử (1070), mở khoa thi đầu tiên (1075), lập Quốc Tử Giám (1076). Vua cày tịch điền để khuyến khích nghề nông, phạt nặng việc giết trâu bò vì đó là sức kéo. "Ngụ binh ư nông": lính thay phiên nhau về cày ruộng, có giặc thì gọi đủ quân. Gả công chúa cho tù trưởng miền núi để giữ yên biên giới. Phật giáo rất thịnh, nhà sư Vạn Hạnh góp phần đưa Lý Công Uẩn lên ngôi. Chùa Một Cột mô phỏng bông sen. Thời Lý – Trần có khoa thi Tam giáo, hỏi cả đạo Nho, đạo Phật và đạo Lão.',
       'Kháng chiến chống Tống (1075–1077): Lý Thường Kiệt đánh phá kho lương ở Ung Châu để tự vệ rồi rút ngay về nước. Ông lập phòng tuyến ở bờ nam sông Như Nguyệt, nơi sông chắn ngang đường bộ từ phía bắc về Thăng Long; thuỷ quân Tống bị chặn ở vùng biển Đông Bắc nên không giúp được quân bộ vượt sông. Khi giặc kiệt sức, ông chủ động giảng hoà để bớt đổ máu và giữ quan hệ yên ổn.',
-      'Nhà Trần xây dựng đất nước: nhà Lý suy yếu, Lý Chiêu Hoàng nhường ngôi cho chồng là Trần Cảnh. Vua sớm nhường ngôi cho con, làm Thái thượng hoàng để chỉ bảo. Đặt Hà đê sứ coi việc đắp đê; năm 1266 cho vương hầu chiêu tập dân nghèo khai hoang, lập điền trang. Lê Văn Hưu soạn "Đại Việt sử ký" (1272), Trần Nhân Tông lập Thiền phái Trúc Lâm. Cuối thế kỷ XIV, vua quan ăn chơi, mất mùa, ruộng đất dồn vào tay quý tộc, nông dân nổi dậy nhiều nơi.',
-      'Ba lần chống Mông – Nguyên: năm 1258 thắng ở Đông Bộ Đầu; Mông Cổ còn bận đánh Nam Tống đến năm 1279 nên năm 1285 mới đánh lần hai. Hội nghị Bình Than bàn kế với vương hầu, quan tướng; Hội nghị Diên Hồng hỏi ý bô lão; "Hịch tướng sĩ" thúc giục tướng sĩ luyện tập. Lần ba, Trần Khánh Dư đánh tan thuyền lương ở Vân Đồn, rồi quân ta thắng lớn ở Bạch Đằng (1288). Trần Quốc Tuấn gạt thù nhà, đoàn kết với Trần Quang Khải, và dặn vua "khoan thư sức dân". Thắng lợi còn chặn quân Nguyên tiến xuống Đông Nam Á.',
-      'Hồ Quý Ly và khởi nghĩa Lam Sơn: Hồ Quý Ly phát hành tiền giấy (1396), dời đô vào Tây Đô ở Thanh Hoá và đặt phép hạn điền (1397) để giảm thế lực quý tộc nhà Trần. Lê Lợi cùng 18 người thề ở Lũng Nhai (1416), xưng Bình Định Vương và khởi nghĩa (1418), tạm hoà với quân Minh để củng cố lực lượng (1423), theo kế Nguyễn Chích vào Nghệ An (1424), thắng ở Tốt Động – Chúc Động (1426). Năm 1427 nghĩa quân vây thành Đông Quan, diệt viện binh Liễu Thăng ở Chi Lăng – Xương Giang, Mộc Thạnh bỏ chạy; Hội thề Đông Quan kết thúc chiến tranh, quân Minh được cấp thuyền, ngựa, lương ăn để về nước.',
+      'Nhà Trần xây dựng đất nước: nhà Lý suy yếu, Lý Chiêu Hoàng nhường ngôi cho chồng là Trần Cảnh. Vua sớm nhường ngôi cho con, làm Thái thượng hoàng để chỉ bảo. Đặt Hà đê sứ coi việc đắp đê; năm 1266 cho vương hầu chiêu tập dân nghèo khai hoang, lập điền trang. Lê Văn Hưu soạn "Đại Việt sử ký" (1272), Trần Nhân Tông lập Thiền phái Trúc Lâm. Cuối thế kỷ XIV, vua quan ăn chơi, mất mùa, ruộng đất dồn vào tay quý tộc, nông dân nổi dậy nhiều nơi. Nhà Trần chủ trương người trong họ kết hôn với nhau để họ khác không qua hôn nhân mà giành ngôi.',
+      'Ba lần chống Mông – Nguyên: năm 1258 thắng ở Đông Bộ Đầu; Mông Cổ còn bận đánh Nam Tống đến năm 1279 nên năm 1285 mới đánh lần hai. Hội nghị Bình Than bàn kế với vương hầu, quan tướng; Hội nghị Diên Hồng hỏi ý bô lão; "Hịch tướng sĩ" thúc giục tướng sĩ luyện tập. Lần ba, Trần Khánh Dư đánh tan thuyền lương ở Vân Đồn, rồi quân ta thắng lớn ở Bạch Đằng (1288). Trần Quốc Tuấn gạt thù nhà, đoàn kết với Trần Quang Khải, và dặn vua "khoan thư sức dân". Thắng lợi còn chặn quân Nguyên tiến xuống Đông Nam Á. Quân sĩ tự thích hai chữ "Sát Thát" lên tay để tỏ ý chí giết giặc.',
+      'Hồ Quý Ly và khởi nghĩa Lam Sơn: Hồ Quý Ly phát hành tiền giấy (1396), dời đô vào Tây Đô ở Thanh Hoá và đặt phép hạn điền (1397) để giảm thế lực quý tộc nhà Trần. Lê Lợi cùng 18 người thề ở Lũng Nhai (1416), xưng Bình Định Vương và khởi nghĩa (1418), tạm hoà với quân Minh để củng cố lực lượng (1423), theo kế Nguyễn Chích vào Nghệ An (1424), thắng ở Tốt Động – Chúc Động (1426). Năm 1427 nghĩa quân vây thành Đông Quan, diệt viện binh Liễu Thăng ở Chi Lăng – Xương Giang, Mộc Thạnh bỏ chạy; Hội thề Đông Quan kết thúc chiến tranh, quân Minh được cấp thuyền, ngựa, lương ăn để về nước. Nghĩa quân thắng trước hết nhờ được dân che chở, góp lương và theo quân ngày càng đông. Tiền giấy của Hồ Quý Ly ít người tin dùng vì dân bị ép đổi và tờ giấy tự nó không đáng giá.',
       'Nhà Lê sơ (1428–1527): phép quân điền định kỳ chia ruộng công làng xã cho dân cày. Nho giáo giữ địa vị cao nhất, Phật giáo và Đạo giáo bị hạn chế. Dựng bia tiến sĩ để tôn vinh người tài; cả thời kỳ có 989 tiến sĩ, riêng đời Lê Thánh Tông 501 người. Lê Thánh Tông bỏ chức Tể tướng để trực tiếp nắm sáu bộ, mỗi đạo có ba ti (Đô ti, Thừa ti, Hiến ti), lập hội Tao đàn. Lương Thế Vinh viết "Đại thành toán pháp", Ngô Sĩ Liên soạn "Đại Việt sử ký toàn thư" (1479). Thơ chữ Nôm phát triển, gốm Chu Đậu được chở bán xa bằng đường biển.',
       'Chăm-pa và Nam Bộ: vương triều Vi-giay-a (từ 988) đóng đô ở vùng Bình Định, thịnh đạt nhất từ năm 1220 đến năm 1353, sau khi thoát khỏi sự chiếm đóng của Chân Lạp. Người Chăm trồng lúa, đi biển, buôn bán qua các cảng Đại Chiêm, Thị Nại và xây đền tháp bằng gạch. Vùng Nam Bộ từ thế kỷ X đến đầu thế kỷ XIV trên danh nghĩa thuộc Chân Lạp, nhưng dân cư thưa và khó quản lí.',
       'Cách đọc sử: phân biệt sự kiện (tra cứu được đúng sai) với ý kiến đánh giá (khen, chê, so sánh). Sách viết sau sự kiện nhiều năm vẫn quý nhưng nên đối chiếu với nguồn khác và hiện vật khảo cổ. Chỉ kết luận trong phạm vi bằng chứng cho phép, và kiểm tra xem việc nào xảy ra trước, việc nào xảy ra sau.',
@@ -106,16 +106,16 @@ export const TAI_LIEU_MO_RONG = {
       'Văn minh phương Đông: Trung Quốc đóng góp "Tứ đại phát minh" (kỹ thuật làm giấy, in ấn, la bàn, thuốc súng) lan truyền sang châu Âu qua thương nhân Ả Rập và Con đường Tơ lụa. Ấn Độ sáng tạo hệ chữ số thập phân và đặc biệt là chữ số 0.',
       'Tây Âu trung đại: kinh tế ban đầu khép kín trong các lãnh địa phong kiến; từ thế kỷ XI, thành thị trung đại ra đời thúc đẩy thương nghiệp, thủ công nghiệp và sự xuất hiện các trường đại học đầu tiên (như Bologna, Paris, Oxford).',
       'Phong trào Văn hoá Phục hưng (thế kỷ XIV–XVII): khởi nguồn từ bán đảo Ý (Italy), đề cao tinh thần Nhân văn (giá trị con người, lý trí, khoa học). Tiêu biểu: Leonardo da Vinci (hoạ sĩ – nhà khoa học toàn tài), Nicolaus Copernicus & Galileo Galilei (thuyết Nhật tâm — Trái Đất quay quanh Mặt Trời), Johannes Gutenberg (máy in chữ rời kim loại giúp sách rẻ và tri thức lan rộng nhanh chóng).',
-      'Các cuộc phát kiến địa lý (thế kỷ XV–XVI): bắt nguồn từ nhu cầu tìm đường biển sang phương Đông (Ấn Độ) mua hương liệu/vàng bạc khi đường bộ bị cản trở, nhờ tiến bộ la bàn, bản đồ và tàu caravel. Mốc lớn: Christopher Columbus đến châu Mỹ (1492), Vasco da Gama vòng qua mũi Hảo Vọng tới Ấn Độ (1498), đoàn thám hiểm Ferdinand Magellan đi vòng quanh Trái Đất (1519–1522) chứng minh Trái Đất hình cầu.',
+      'Các cuộc phát kiến địa lý (thế kỷ XV–XVI): bắt nguồn từ nhu cầu tìm đường biển sang phương Đông (Ấn Độ) mua hương liệu/vàng bạc khi đường bộ bị cản trở, nhờ tiến bộ la bàn, bản đồ và tàu caravel. Mốc lớn: Christopher Columbus đến châu Mỹ (1492), Vasco da Gama vòng qua mũi Hảo Vọng tới Ấn Độ (1498), đoàn thám hiểm Ferdinand Magellan đi vòng quanh Trái Đất (1519–1522) chứng minh Trái Đất hình cầu. Trước đó gia vị qua tay nhiều lái buôn nên bán ở Tây Âu rất đắt.',
       'Hệ quả của phát kiến địa lý có hai mặt: thúc đẩy giao lưu kinh tế–văn hoá toàn cầu và thương mại thế giới, đồng thời mở đầu thời kỳ xâm lược thuộc địa và buôn bán nô lệ châu Phi.',
       'Cách mạng công nghiệp (cuối thế kỷ XVIII): khởi phát đầu tiên ở nước Anh (nhờ hội tụ đồng thời cách mạng tư sản sớm, tích luỹ tư bản từ thương mại, nguồn nhân công tự do từ phong trào rào đất và tài nguyên than đá – quặng sắt phong phú). Dấu mốc quyết định là James Watt hoàn thiện máy hơi nước (1784), chuyển từ lao động thủ công sang sản xuất bằng máy móc trong nhà máy, thúc đẩy đường sắt và đô thị hoá.',
       'Trao đổi Columbus & Quy tắc đổi thế kỷ: Phát kiến địa lý tạo ra "Trao đổi Columbus" đưa cây trồng mới (khoai tây, ngô, cà chua) từ châu Mỹ sang Cựu Thế giới giúp tăng lương thực toàn cầu, nhưng cũng kéo theo dịch bệnh, sự suy vong của các nền văn minh bản địa châu Mỹ và nạn buôn bán nô lệ Đại Tây Dương. Đổi năm sang thế kỷ: 1492 → thế kỷ 15; 1522 → thế kỷ 16; 1784 → thế kỷ 18.',
-      'Phong kiến Tây Âu: năm 476 đế quốc Tây La Mã sụp đổ, người Giéc-man lập các vương quốc mới. Lãnh chúa có ruộng đất, quân đội, toà án, luật lệ riêng nên vua khó can thiệp (phân quyền). Nông nô nhận đất của lãnh chúa, phải làm không công, nộp tô và nhiều khoản khác, nhưng có gia đình và công cụ riêng. Lãnh địa tự cấp, tự túc, chỉ mua từ ngoài vài thứ như muối, sắt.',
+      'Phong kiến Tây Âu: năm 476 đế quốc Tây La Mã sụp đổ, người Giéc-man lập các vương quốc mới. Lãnh chúa có ruộng đất, quân đội, toà án, luật lệ riêng nên vua khó can thiệp (phân quyền). Nông nô nhận đất của lãnh chúa, phải làm không công, nộp tô và nhiều khoản khác, nhưng có gia đình và công cụ riêng. Lãnh địa tự cấp, tự túc, chỉ mua từ ngoài vài thứ như muối, sắt. Quý tộc Giéc-man được chia đất thành lãnh chúa; nông dân mất đất và nô lệ được giải phóng thành nông nô.',
       'Thành thị trung đại: thợ thủ công rời lãnh địa, đến nơi đông người qua lại để mở xưởng và bán hàng. Cư dân chủ yếu là thợ thủ công và thương nhân, lập phường hội, thương hội để giữ nghề và bảo vệ nhau. Ở nhiều nơi, nông nô sống trong thành thị đủ một năm một ngày thì được tự do. Thành thị phá vỡ kinh tế khép kín, ủng hộ vua thống nhất đất nước và là nơi các trường đại học ra đời. Giữa thế kỷ XIV, dịch hạch làm thiếu người lao động, chế độ nông nô càng suy yếu.',
       'Sau phát kiến địa lí: Bồ Đào Nha và Tây Ban Nha đi đầu. Columbus tưởng đã tới Ấn Độ nên gọi cư dân châu Mỹ là "Indians", dù họ đã sống ở đó hàng nghìn năm. Magellan mất dọc đường (1521), chỉ 18 người về cùng tàu Victoria. Các cảng bên Đại Tây Dương vươn lên thay Địa Trung Hải; năm 1511 Bồ Đào Nha chiếm Ma-lắc-ca. Vốn từ buôn bán, thuộc địa và nhân công là nông dân mất đất làm nảy sinh chủ nghĩa tư bản: chủ xưởng bỏ vốn (tư sản), thợ làm thuê (vô sản).',
-      'Phục hưng và Cải cách tôn giáo: Phục hưng bắt đầu ở Ý vì nơi đây có thành thị giàu sớm và nhiều di sản La Mã; phong trào học tinh hoa cổ đại để tạo nền văn hoá mới của giai cấp tư sản. Năm 1517 Martin Luther viết 95 luận đề phản đối bán thẻ miễn tội, cho rằng con người được cứu rỗi nhờ đức tin. Nhờ máy in, tư tưởng của ông lan nhanh hơn nhiều so với Jan Hus năm 1415. Đạo Tin Lành bớt lễ nghi tốn kém, hợp với người làm ăn buôn bán.',
-      'Trung Quốc: nhà Đường (618–907) có kinh đô Trường An sầm uất, chọn quan qua khoa thi, có Lý Bạch, Đỗ Phủ, nhà sư Huyền Trang; loạn An Lộc Sơn (755) nổ ra vì tướng biên giới nắm quá nhiều quyền. Nhà Tống (960–1279) có tiền giấy và chữ rời bằng đất sét của Tất Thăng (khoảng 1040). Hốt Tất Liệt lập nhà Nguyên (1271), phân biệt đối xử với người Hán nên bị khởi nghĩa lật đổ. Nhà Minh (từ 1368) xây Tử Cấm Thành, cử Trịnh Hoà đi biển (1405–1433) chủ yếu để thể hiện uy thế.',
-      'Ấn Độ: vương triều Gúp-ta (thế kỷ IV–VI) do người Ấn lập, là thời kỳ hoàng kim về kinh tế, văn học, khoa học; Ka-li-đa-sa viết kịch "Sơ-kun-tơ-la". Vương triều Hồi giáo Đê-li (1206–1526) do người Hồi giáo từ ngoài vào lập, phân biệt đối xử với người theo Hin-đu nên mâu thuẫn tăng cao. Năm 1526 vương triều Mô-gôn thay thế Đê-li.',
+      'Phục hưng và Cải cách tôn giáo: Phục hưng bắt đầu ở Ý vì nơi đây có thành thị giàu sớm và nhiều di sản La Mã; phong trào học tinh hoa cổ đại để tạo nền văn hoá mới của giai cấp tư sản. Năm 1517 Martin Luther viết 95 luận đề phản đối bán thẻ miễn tội, cho rằng con người được cứu rỗi nhờ đức tin. Nhờ máy in, tư tưởng của ông lan nhanh hơn nhiều so với Jan Hus năm 1415. Đạo Tin Lành bớt lễ nghi tốn kém, hợp với người làm ăn buôn bán. Luther dịch Kinh Thánh sang tiếng Đức để người dân tự đọc. Sếch-xpia viết kịch "Rô-mê-ô và Giu-li-ét". Giáo hội xử Ga-li-lê vì ông ủng hộ thuyết Nhật tâm, trái với điều Giáo hội dạy.',
+      'Trung Quốc: nhà Đường (618–907) có kinh đô Trường An sầm uất, chọn quan qua khoa thi, có Lý Bạch, Đỗ Phủ, nhà sư Huyền Trang; loạn An Lộc Sơn (755) nổ ra vì tướng biên giới nắm quá nhiều quyền. Nhà Tống (960–1279) có tiền giấy và chữ rời bằng đất sét của Tất Thăng (khoảng 1040). Hốt Tất Liệt lập nhà Nguyên (1271), phân biệt đối xử với người Hán nên bị khởi nghĩa lật đổ. Nhà Minh (từ 1368) xây Tử Cấm Thành, cử Trịnh Hoà đi biển (1405–1433) chủ yếu để thể hiện uy thế. Đế quốc Mông Cổ gây tàn phá lớn, nhưng về sau việc đi lại Á – Âu dễ hơn, Marco Polo tới được Trung Quốc. "Tây du ký" thường được cho là của Ngô Thừa Ân, "Tam quốc diễn nghĩa" của La Quán Trung.',
+      'Ấn Độ: vương triều Gúp-ta (thế kỷ IV–VI) do người Ấn lập, là thời kỳ hoàng kim về kinh tế, văn học, khoa học; Ka-li-đa-sa viết kịch "Sơ-kun-tơ-la". Vương triều Hồi giáo Đê-li (1206–1526) do người Hồi giáo từ ngoài vào lập, phân biệt đối xử với người theo Hin-đu nên mâu thuẫn tăng cao. Năm 1526 vương triều Mô-gôn thay thế Đê-li. Vua A-cơ-ba của triều Mô-gôn bỏ thuế đánh riêng vào người không theo Hồi giáo và dùng cả người Hin-đu làm quan, nhờ đó đất nước hoà hợp và thịnh vượng.',
       'Đông Nam Á: thương nhân và nhà tu hành đưa tôn giáo, chữ viết Ấn Độ tới; người bản địa tiếp thu có sáng tạo (chữ Khơ-me, chữ Thái, chữ Lào; người Việt tạo chữ Nôm từ chữ Hán). Thuyền buôn chờ gió mùa ở các cảng, Ma-lắc-ca giàu nhờ nằm bên eo biển, đạo Hồi theo thương nhân vào vùng đảo. Thế kỷ XIII người Thái dời xuống phía nam khi quân Mông – Nguyên tấn công. Các mốc: Su-khô-thay của người Thái (1238), Mô-giô-pa-hít ở In-đô-nê-xi-a (1293), A-út-thay-a (1351).',
       'Cam-pu-chia và Lào: thời Ăng-co (từ năm 802), người Khơ-me đào hồ Ba-ray trữ nước cho mùa khô, xây Ăng-co Vát (thế kỷ XII) ban đầu thờ thần Vi-snu, sau thờ Phật. Thế kỷ XV kinh đô dời về phía nam Biển Hồ để tránh người Thái và tiện buôn bán. Pha Ngừm thống nhất các mường Lào (1353), đặt tên nước là Lan Xang nghĩa là "Triệu Voi"; nước này giữ hoà hiếu với láng giềng nhưng kiên quyết chống xâm lược.',
       'Cách đọc sử: hỏi ai viết, viết khi nào, có chứng kiến không. Ví dụ Chu Đạt Quan ở Ăng-co gần một năm (1296–1297) nên ghi chép rất quý, nhưng đó là góc nhìn của người nước ngoài. Với mỗi đồ vật, món ăn, phát minh trong chuyện kể, hãy kiểm tra xem thời đó đã có chưa: cà chua, khoai tây, ngô chỉ tới châu Âu sau năm 1492.',
@@ -271,7 +271,7 @@ function nhapCoDinh(id, do_kho, de_bai, dap_an, dap_an_hien_thi, kieu_dap_an, do
 export const MAU_MO_RONG = {
   // ==================== 1. LICH SU VIET NAM ====================
   ls_viet_nam: [
-    // CO BAN (6)
+    // CO BAN
     nhapCoDinh(
       'lsvn_nam_bach_dang_938', 'co_ban',
       'Ngô Quyền đã đánh tan quân Nam Hán trên sông Bạch Đằng, chấm dứt hơn 1.000 năm Bắc thuộc vào năm nào?',
@@ -279,14 +279,6 @@ export const MAU_MO_RONG = {
       'Sự kiện diễn ra vào đầu thế kỷ X, mở ra kỷ nguyên độc lập tự chủ lâu dài cho dân tộc ta.',
       'Hãy xem lại ý đầu tiên trong Bài học tham khảo về chiến thắng của Ngô Quyền trên sông Bạch Đằng (ba chữ số, thuộc thế kỷ X).',
       'Năm 938, Ngô Quyền lợi dụng thuỷ triều và trận địa cọc gỗ bịt sắt nhọn trên sông Bạch Đằng đánh tan quân Nam Hán, chấm dứt hơn 1.000 năm Bắc thuộc.'
-    ),
-    nhapCoDinh(
-      'lsvn_nam_doi_do_1010', 'co_ban',
-      'Vua Lý Công Uẩn (Lý Thái Tổ) ban Chiếu dời đô từ Hoa Lư ra thành Đại La và đổi tên thành Thăng Long vào năm nào?',
-      '1010', 'Năm 1010', 'nam', 'năm',
-      'Sự kiện diễn ra ngay sau khi nhà Lý thành lập (1009), mở đầu cho lịch sử hơn một nghìn năm của Thăng Long – Hà Nội.',
-      'Năm này là một số tròn chục gồm 4 chữ số rất dễ nhớ ở đầu thế kỷ XI (sau năm 1009 đúng 1 năm).',
-      'Năm 1010, Lý Công Uẩn ban Chiếu dời đô từ Hoa Lư ra Đại La và đổi tên là Thăng Long — trung tâm đồng bằng rộng lớn, thuận lợi cho phát triển lâu dài.'
     ),
     tn(
       'lsvn_ly_thuong_kiet_cb', 'co_ban',
@@ -315,6 +307,14 @@ export const MAU_MO_RONG = {
       'Hội nghị Diên Hồng (đầu năm 1285) do vua Trần triệu tập các bô lão trong cả nước; tiếng hô đồng thanh "Đánh!" thể hiện sức mạnh đoàn kết toàn dân chống giặc.'
     ),
     nhapCoDinh(
+      'lsvn_nam_tim_duong_cuu_nuoc_1911', 'co_ban',
+      'Ngày 5 tháng 6 năm nào, từ bến Nhà Rồng (Sài Gòn), người thanh niên Nguyễn Tất Thành (Bác Hồ) lên tàu ra đi tìm đường cứu nước, mở đầu hành trình đi tới độc lập cho dân tộc?',
+      '1911', 'Năm 1911', 'nam', 'năm',
+      'Khi đó Bác 21 tuổi. Ba mươi năm sau, Bác mới trở về nước trực tiếp lãnh đạo cách mạng.',
+      'Bác về nước năm 1941. Hãy xem ý về các mốc hiện đại trong Bài học tham khảo.',
+      'Ngày 5/6/1911, Nguyễn Tất Thành rời bến Nhà Rồng làm phụ bếp trên tàu Đô đốc La-tu-sơ Tơ-rê-vin. Chuyến đi mở đầu hành trình tìm con đường cứu nước mới, dẫn tới Tuyên ngôn Độc lập năm 1945.'
+    ),
+    nhapCoDinh(
       'lsvn_nam_tuyen_ngon_1945', 'co_ban',
       'Chủ tịch Hồ Chí Minh đọc bản Tuyên ngôn Độc lập tại Quảng trường Ba Đình, khai sinh nước Việt Nam Dân chủ Cộng hoà vào năm nào?',
       '1945', 'Năm 1945', 'nam', 'năm',
@@ -336,15 +336,7 @@ export const MAU_MO_RONG = {
       'Lê Lợi lãnh đạo Khởi nghĩa Lam Sơn (1418–1427) giành thắng lợi trước quân Minh, lên ngôi vua năm 1428 lập ra nhà Lê sơ.'
     ),
 
-    // VAN DUNG (5)
-    nhapCoDinh(
-      'lsvn_nam_bach_dang_1288', 'van_dung',
-      'Trong cuộc kháng chiến chống quân Nguyên lần thứ ba, Trần Hưng Đạo đã chỉ huy trận đại thắng trên sông Bạch Đằng vào năm nào?',
-      '1288', 'Năm 1288', 'nam', 'năm',
-      'Nhà Trần đánh thắng quân Mông – Nguyên 3 lần vào các năm 1258, 1285 và một năm cuối thập niên 1280.',
-      'Trận đánh diễn ra sau chiến thắng lần thứ hai (1285) đúng 3 năm.',
-      'Năm 1288, Trần Hưng Đạo bày trận địa cọc gỗ trên sông Bạch Đằng tiêu diệt đoàn thuỷ quân của Ô Mã Nhi, đập tan hoàn toàn ý chí xâm lược của nhà Nguyên.'
-    ),
+    // VAN DUNG
     tn(
       'lsvn_vuon_khong_nha_trong_vd', 'van_dung',
       'Vì sao trong cả ba lần kháng chiến chống quân Mông – Nguyên, quân dân nhà Trần đều chủ động rút khỏi kinh thành Thăng Long thực hiện kế "vườn không nhà trống"?',
@@ -393,7 +385,7 @@ export const MAU_MO_RONG = {
       '"Bình Ngô đại cáo" do Nguyễn Trãi viết năm 1428 khẳng định nền độc lập, văn hiến lâu đời của Đại Việt và tổng kết cuộc khởi nghĩa Lam Sơn thắng lợi.'
     ),
 
-    // NANG CAO (5)
+    // NANG CAO
     tn(
       'lsvn_y_nghia_doi_do_nc', 'nang_cao',
       'Xét về tầm nhìn chiến lược lâu dài, vì sao quyết định dời đô từ Hoa Lư ra Đại La (Thăng Long) năm 1010 của Lý Công Uẩn được coi là bước ngoặt phát triển của quốc gia Đại Việt?',
@@ -455,65 +447,7 @@ export const MAU_MO_RONG = {
       'Sức mạnh lớn nhất trong lịch sử giữ nước của Việt Nam là tinh thần yêu nước, đại đoàn kết toàn dân và nghệ thuật quân sự sáng tạo (lấy nhỏ thắng lớn, lấy ít địch nhiều, tận dụng địa hình).'
     ),
 
-    // THU THACH (5: 2 sinh dong tinh khoang cach/the ky + 3 trac nghiem phan tich chien luoc)
-    {
-      id: 'lsvn_tt_khoang_cach_moc_lich_su', do_kho: 'thu_thach', kieu: 'nhap',
-      sinh(rng) {
-        const bo = chon(rng, [
-          { sk1: 'chiến thắng Bạch Đằng của Ngô Quyền', n1: 938, sk2: 'khi Lý Công Uẩn ban Chiếu dời đô về Đại La (Thăng Long)', n2: 1010 },
-          { sk1: 'chiến thắng Bạch Đằng của Ngô Quyền', n1: 938, sk2: 'chiến thắng Bạch Đằng của Trần Hưng Đạo đánh quân Nguyên', n2: 1288 },
-          { sk1: 'khi Lý Công Uẩn ban Chiếu dời đô về Đại La (Thăng Long)', n1: 1010, sk2: 'chiến thắng Bạch Đằng thời nhà Trần', n2: 1288 },
-          { sk1: 'khi nhà Lý thành lập (năm 1009)', n1: 1009, sk2: 'khi nhà Trần được thành lập (Lý Chiêu Hoàng nhường ngôi, lấy mốc năm 1225)', n2: 1225 },
-          { sk1: 'khi Khởi nghĩa Lam Sơn bùng nổ', n1: 1418, sk2: 'khi Lê Lợi lên ngôi lập nhà Lê sơ', n2: 1428 },
-          { sk1: 'năm Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập', n1: 1945, sk2: 'năm Giải phóng miền Nam, thống nhất đất nước', n2: 1975 },
-          { sk1: 'chiến thắng lịch sử Điện Biên Phủ', n1: 1954, sk2: 'năm Giải phóng miền Nam, thống nhất đất nước', n2: 1975 },
-        ]);
-        const hieu = bo.n2 - bo.n1;
-        return {
-          kieu: 'nhap',
-          de_bai: `Tính khoảng cách thời gian (bao nhiêu năm) từ ${bo.sk1} đến ${bo.sk2}?`,
-          dap_an: String(hieu), dap_an_hien_thi: `${hieu} năm`, kieu_dap_an: 'so', don_vi: 'năm',
-          goi_y_1: 'Xác định chính xác hai mốc năm lịch sử của hai sự kiện trong Bài học tham khảo, sau đó lấy năm sau trừ năm trước.',
-          goi_y_2: `Mốc thứ nhất là năm ${bo.n1}, mốc thứ hai là năm ${bo.n2}. Thực hiện phép trừ ${bo.n2} − ${bo.n1}.`,
-          loi_giai: `• ${bo.sk1}: năm ${bo.n1}.\n• ${bo.sk2}: năm ${bo.n2}.\nKhoảng cách thời gian giữa hai sự kiện: ${bo.n2} − ${bo.n1} = ${hieu} (năm).`,
-        };
-      },
-    },
-    {
-      id: 'lsvn_tt_trieu_dai_the_ky', do_kho: 'thu_thach', kieu: 'nhap',
-      sinh(rng) {
-        if (rng() < 0.55) {
-          const td = chon(rng, [
-            { ten: 'nhà Lý', tu: 1009, den: 1225, moc: ' (lấy mốc Lý Chiêu Hoàng nhường ngôi năm 1225)' },
-            { ten: 'nhà Trần', tu: 1225, den: 1400, moc: ' (lấy mốc Lý Chiêu Hoàng nhường ngôi năm 1225)' },
-            { ten: 'nhà Lê sơ', tu: 1428, den: 1527 },
-          ]);
-          const soNam = td.den - td.tu;
-          return {
-            kieu: 'nhap',
-            de_bai: `Dựa trên mốc thành lập và kết thúc của ${td.ten} trong lịch sử Việt Nam, triều đại ${td.ten} đã tồn tại trong bao nhiêu năm${td.moc || ''}?`,
-            dap_an: String(soNam), dap_an_hien_thi: `${soNam} năm`, kieu_dap_an: 'so', don_vi: 'năm',
-            goi_y_1: `Tra cứu năm thành lập và năm kết thúc của ${td.ten} trong Bài học tham khảo, rồi tính hiệu hai mốc năm.`,
-            goi_y_2: `${td.ten} trị vì từ năm ${td.tu} đến năm ${td.den}. Lấy ${td.den} − ${td.tu}.`,
-            loi_giai: `${td.ten} tồn tại từ năm ${td.tu} đến năm ${td.den}.\nTổng thời gian tồn tại: ${td.den} − ${td.tu} = ${soNam} (năm).`,
-          };
-        }
-        const sk = chon(rng, [
-          { ten: 'Lý Công Uẩn dời đô về Thăng Long', nam: 1010, tk: 11 },
-          { ten: 'Hội nghị Diên Hồng kháng chiến chống Mông – Nguyên', nam: 1285, tk: 13 },
-          { ten: 'Lê Lợi lập ra triều đại nhà Lê sơ', nam: 1428, tk: 15 },
-          { ten: 'Chiến thắng Điện Biên Phủ kết thúc kháng chiến chống Pháp', nam: 1954, tk: 20 },
-        ]);
-        return {
-          kieu: 'nhap',
-          de_bai: `Sự kiện "${sk.ten}" diễn ra vào thế kỷ thứ mấy (nhập số Ả Rập, ví dụ: 10, 11, 13)?`,
-          dap_an: String(sk.tk), dap_an_hien_thi: `Thế kỷ ${sk.tk}`, kieu_dap_an: 'so', don_vi: 'thế kỷ',
-          goi_y_1: 'Bước 1: Xác định năm diễn ra sự kiện (xem Bài học tham khảo). Bước 2: Dùng quy tắc đổi năm sang thế kỷ (với năm không chia hết cho 100: lấy 2 chữ số đầu + 1).',
-          goi_y_2: `Sự kiện diễn ra vào năm ${sk.nam}. Vì ${sk.nam} không chia hết cho 100 nên lấy phần trăm (${Math.floor(sk.nam / 100)}) cộng thêm 1.`,
-          loi_giai: `Sự kiện "${sk.ten}" diễn ra vào năm ${sk.nam}.\nTheo quy tắc tính thế kỷ: ${Math.floor(sk.nam / 100)} + 1 = ${sk.tk} (thế kỷ ${sk.tk}).`,
-        };
-      },
-    },
+    // THU THACH
     tn(
       'lsvn_tt_so_sanh_ly_tran_tn', 'thu_thach',
       'So sánh nghệ thuật quân sự của Lý Thường Kiệt (kháng chiến chống Tống 1075–1077) với nhà Trần (3 lần chống Mông – Nguyên 1258–1288), nhận định nào phản ánh ĐÚNG sự khác biệt về cách mở đầu chiến lược?',
@@ -560,15 +494,7 @@ export const MAU_MO_RONG = {
 
   // ==================== 2. LICH SU THE GIOI ====================
   ls_the_gioi: [
-    // CO BAN (5)
-    nhapCoDinh(
-      'lstg_nam_columbus_1492', 'co_ban',
-      'Nhà hàng hải Christopher Columbus đã vượt Đại Tây Dương đặt chân tới châu Mỹ vào năm nào?',
-      '1492', 'Năm 1492', 'nam', 'năm',
-      'Đây là một trong những mốc phát kiến địa lý nổi tiếng nhất cuối thế kỷ XV.',
-      'Xem mục Các cuộc phát kiến địa lý trong Bài học tham khảo (năm gồm 4 chữ số bắt đầu bằng 14..).',
-      'Năm 1492, đoàn tàu của Christopher Columbus vượt Đại Tây Dương đến vùng đảo Caribe (châu Mỹ), mở ra thời kỳ giao lưu lớn giữa Cựu Thế giới và Tân Thế giới.'
-    ),
+    // CO BAN
     tn(
       'lstg_que_huong_phuc_hung_cb', 'co_ban',
       'Phong trào Văn hoá Phục hưng (thế kỷ XIV–XVII) khởi phát đầu tiên ở vùng đất nay thuộc nước nào của châu Âu?',
@@ -622,7 +548,7 @@ export const MAU_MO_RONG = {
       'Johannes Gutenberg sáng chế máy in chữ rời kim loại giúp in sách nhanh, rẻ và chính xác, đóng vai trò như một "cuộc cách mạng thông tin" thời Phục hưng.'
     ),
 
-    // VAN DUNG (5)
+    // VAN DUNG
     tn(
       'lstg_magellan_vong_quanh_vd', 'van_dung',
       'Chuyến hải trình của đoàn thám hiểm do Ferdinand Magellan khởi xướng (1519–1522) đã chứng minh trực tiếp điều quan trọng nào về địa lý?',
@@ -689,7 +615,7 @@ export const MAU_MO_RONG = {
       'Người Ấn Độ cổ đại phát minh hệ chữ số thập phân với chữ số 0, sau đó qua các học giả Ả Rập lan sang châu Âu và trở thành hệ chữ số phổ biến toàn cầu.'
     ),
 
-    // NANG CAO (5)
+    // NANG CAO
     tn(
       'lstg_lien_he_la_ban_phat_kien_nc', 'nang_cao',
       'Những yếu tố nào kết hợp với nhau đã tạo điều kiện cho các cuộc phát kiến địa lý thế kỷ XV–XVI diễn ra thành công?',
@@ -756,47 +682,7 @@ export const MAU_MO_RONG = {
       'Máy in chữ rời giảm giá sách đi hàng chục lần và tăng tốc độ phổ biến kiến thức, thúc đẩy giáo dục, Phục hưng và cuộc cách mạng khoa học ở châu Âu.'
     ),
 
-    // THU THACH (5: 2 sinh dong + 3 trac nghiem phan tich sau)
-    {
-      id: 'lstg_tt_khoang_cach_su_kien', do_kho: 'thu_thach', kieu: 'nhap',
-      sinh(rng) {
-        const bo = chon(rng, [
-          { sk1: 'chuyến đi đầu tiên của Columbus tới châu Mỹ', n1: 1492, sk2: 'khi Vasco da Gama cập bến Ấn Độ', n2: 1498 },
-          { sk1: 'chuyến đi đầu tiên của Columbus tới châu Mỹ', n1: 1492, sk2: 'khi đoàn Magellan hoàn thành hành trình vòng quanh Trái Đất', n2: 1522 },
-          { sk1: 'khi Vasco da Gama tới Ấn Độ', n1: 1498, sk2: 'khi James Watt hoàn thiện máy hơi nước (năm 1784)', n2: 1784 },
-          { sk1: 'chuyến đi đầu tiên của Columbus tới châu Mỹ', n1: 1492, sk2: 'khi James Watt hoàn thiện máy hơi nước (năm 1784)', n2: 1784 },
-          { sk1: 'khi đoàn thám hiểm Magellan khởi hành vòng quanh Trái Đất', n1: 1519, sk2: 'khi James Watt hoàn thiện máy hơi nước (năm 1784)', n2: 1784 },
-        ]);
-        const hieu = bo.n2 - bo.n1;
-        return {
-          kieu: 'nhap',
-          de_bai: `Tính khoảng cách thời gian (bao nhiêu năm) từ ${bo.sk1} đến ${bo.sk2}?`,
-          dap_an: String(hieu), dap_an_hien_thi: `${hieu} năm`, kieu_dap_an: 'so', don_vi: 'năm',
-          goi_y_1: 'Tra chính xác năm xảy ra từng sự kiện trong Bài học tham khảo, rồi lấy mốc năm sau trừ mốc năm trước.',
-          goi_y_2: `Sự kiện 1 diễn ra năm ${bo.n1}, sự kiện 2 diễn ra năm ${bo.n2}. Thực hiện phép tính ${bo.n2} − ${bo.n1}.`,
-          loi_giai: `• ${bo.sk1}: năm ${bo.n1}.\n• ${bo.sk2}: năm ${bo.n2}.\nKhoảng cách thời gian: ${bo.n2} − ${bo.n1} = ${hieu} (năm).`,
-        };
-      },
-    },
-    {
-      id: 'lstg_tt_doi_the_ky_su_kien', do_kho: 'thu_thach', kieu: 'nhap',
-      sinh(rng) {
-        const sk = chon(rng, [
-          { ten: 'Christopher Columbus vượt Đại Tây Dương đặt chân tới châu Mỹ', nam: 1492, tk: 15 },
-          { ten: 'Vasco da Gama vòng qua phía nam châu Phi tới Ấn Độ', nam: 1498, tk: 15 },
-          { ten: 'Đoàn thám hiểm Magellan hoàn tất chuyến đi vòng quanh Trái Đất', nam: 1522, tk: 16 },
-          { ten: 'James Watt hoàn thiện máy hơi nước tạo bước ngoặt Cách mạng công nghiệp', nam: 1784, tk: 18 },
-        ]);
-        return {
-          kieu: 'nhap',
-          de_bai: `Sự kiện "${sk.ten}" diễn ra vào thế kỷ thứ mấy (nhập số Ả Rập, ví dụ: 15, 16, 18)?`,
-          dap_an: String(sk.tk), dap_an_hien_thi: `Thế kỷ ${sk.tk}`, kieu_dap_an: 'so', don_vi: 'thế kỷ',
-          goi_y_1: 'Xác định năm của sự kiện từ Bài học tham khảo, sau đó áp dụng quy tắc đổi năm sang thế kỷ (lấy 2 chữ số đầu + 1 với năm không tròn trăm).',
-          goi_y_2: `Sự kiện xảy ra năm ${sk.nam}. Ta có ${Math.floor(sk.nam / 100)} + 1 = ${sk.tk}.`,
-          loi_giai: `Sự kiện diễn ra vào năm ${sk.nam}, thuộc thế kỷ ${sk.tk} (vì ${Math.floor(sk.nam / 100)} + 1 = ${sk.tk}).`,
-        };
-      },
-    },
+    // THU THACH
     tn(
       'lstg_tt_day_chuyen_phuc_hung_phat_kien_tn', 'thu_thach',
       'Xét mối liên hệ nhân – quả giữa văn minh phương Đông, Văn hoá Phục hưng và các cuộc Phát kiến địa lý thế kỷ XV–XVI, chuỗi logic nào sau đây là CHÍNH XÁC nhất?',

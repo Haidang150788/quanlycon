@@ -564,32 +564,6 @@ const numVN = (s) =>
       .replace(/\.(?=\d{3}(\D|$))/g, '')
       .replace(',', '.'),
   );
-const NAM = {
-  'Bạch Đằng của Ngô Quyền': 938,
-  'Chiếu dời đô': 1010,
-  'dời đô về Thăng Long': 1010,
-  'Bạch Đằng của Trần Hưng Đạo': 1288,
-  'Bạch Đằng thời nhà Trần': 1288,
-  'nhà Lý thành lập': 1009,
-  'nhà Trần được thành lập': 1225,
-  'Khởi nghĩa Lam Sơn bùng nổ': 1418,
-  'Lê Lợi lên ngôi': 1428,
-  'Lê Lợi lập ra': 1428,
-  'Tuyên ngôn Độc lập': 1945,
-  'Giải phóng miền Nam': 1975,
-  'Điện Biên Phủ': 1954,
-  'Diên Hồng': 1285,
-  Columbus: 1492,
-  'Vasco da Gama': 1498,
-  'Magellan khởi hành': 1519,
-  Magellan: 1522,
-  'James Watt': 1784,
-  'máy hơi nước': 1784,
-};
-const nam = (t) => {
-  for (const k in NAM) if (t.includes(k)) return NAM[k];
-  throw 'nam? ' + t;
-};
 const AM = { H: 1, C: 12, N: 14, O: 16, Na: 23, Mg: 24, S: 32, Ca: 40, Fe: 56, Cu: 64 };
 const SUB = '₀₁₂₃₄₅₆₇₈₉';
 export const giaiMoRong = (id, d) => {
@@ -605,29 +579,13 @@ export const giaiMoRong = (id, d) => {
   const all = () => (d.match(/\d[\d.]*(?:,\d+)?/g) || []).map((x) => numVN(x.replace(/\.$/, '')));
   const FIX = {
     lsvn_nam_bach_dang_938: 938,
-    lsvn_nam_doi_do_1010: 1010,
+    lsvn_nam_tim_duong_cuu_nuoc_1911: 1911,
     lsvn_nam_tuyen_ngon_1945: 1945,
-    lsvn_nam_bach_dang_1288: 1288,
     lsvn_nam_dien_bien_phu_1954: 1954,
     lsvn_nam_thong_nhat_1975: 1975,
-    lstg_nam_columbus_1492: 1492,
   };
   if (FIX[id]) return FIX[id];
   switch (id) {
-    case 'lsvn_tt_khoang_cach_moc_lich_su':
-    case 'lstg_tt_khoang_cach_su_kien': {
-      const [a, b] = d.replace(/^.*\) từ /, '').split(' đến ' + (d.includes(' đến khi ') ? 'khi ' : ''));
-      const p = d.replace(/^.*\) từ /, '');
-      for (const s of [' đến khi ', ' đến ngày ', ' đến chiến thắng ', ' đến ']) {
-        const i = p.indexOf(s);
-        if (i > 0) return nam(p.slice(i)) - nam(p.slice(0, i));
-      }
-    }
-    case 'lsvn_tt_trieu_dai_the_ky':
-    case 'lstg_tt_doi_the_ky_su_kien':
-      if (/tồn tại trong bao nhiêu năm/.test(d))
-        return /nhà Lý/.test(d) ? 1225 - 1009 : /nhà Trần/.test(d) ? 1400 - 1225 : 1527 - 1428;
-      return Math.ceil(nam(d) / 100);
     case 'kh_tinh_toc_do_cb': {
       const [a, b] = m(/([\d,]+) k?m trong thời gian ([\d,]+)/);
       return a / b;

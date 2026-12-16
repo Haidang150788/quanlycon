@@ -12,6 +12,11 @@ export function chuanHoaSoOnLai(v) {
   return { cau: v && typeof v === 'object' && v.cau && typeof v.cau === 'object' ? v.cau : {} };
 }
 
+// Chi loc khi doc de hoi: so luu van giu nguyen cau da bi bo khoi kho.
+export function chiCauConTrongKho(so, conTrongKho) {
+  return { cau: Object.fromEntries(Object.entries(so.cau).filter(([, c]) => conTrongKho(c))) };
+}
+
 // Sai lan dau hoac sai lai deu ve moc 1 ngay.
 export function ghiCauSai(so, cau, now) {
   const ma = maCau(cau);

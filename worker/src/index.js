@@ -30,10 +30,10 @@ import {
   MON_HOC, TAT_CA_CHUYEN_DE, HOC_CAU_HINH_TONG_MAC_DINH, chuanHoaHocCauHinhTong,
   dsChuyenDeHoatDong, chonChuyenDeTheoMon, sinhBaiTap, chamBaiTap, toiDaLuot,
   tinhThuongBai, taoHatGiong, giaiThichLoiSaiTong, layTaiLieuChuyenDe, thongTinChuyenDe,
-  apDungNangBacCheoToanMon,
+  apDungNangBacCheoToanMon, conTrongKho,
 } from './hoc_tap.js';
 import { themTnGanDay } from './chon_cau.js';
-import { chuanHoaSoOnLai, ghiCauSai, ghiCauDung, cauDenHan, dsCauHaySai } from './on_lai.js';
+import { chuanHoaSoOnLai, ghiCauSai, ghiCauDung, cauDenHan, dsCauHaySai, chiCauConTrongKho } from './on_lai.js';
 import {
   GEMINI_MODEL_MAC_DINH, TOI_DA_AI_NGAY, docLuotAIHomNay, giaiThichLoiSaiAI, bienTauLoiVanAI,
 } from './gia_su_ai.js';
@@ -928,7 +928,7 @@ async function hocTrangThai(env, gd, cfg, reqIp = '') {
     hom_nay: tomTatHomNay(tk, cfg, now),
     streak: streakTomTat,
     doi_bai: tomTatDoiBai(phien, now),
-    bai_hien_tai: duocHienBai && phien && phien.trang_thai === 'dang_lam' ? baiChoCon(phien, cfg) : null,
+    bai_hien_tai: duocHienBai && phien && phien.trang_thai === 'dang_lam' && conTrongKho(phien) ? baiChoCon(phien, cfg) : null,
     goi_hien_tai: duocHienBai && goiHienTai && !goiHienTai.da_chot ? goiChoCon(goiHienTai, now) : null,
     ochu_hien_tai: duocHienBai && ochuHienTai ? oChuChoCon(ochuHienTai) : null,
     hangman_hien_tai: duocHienBai && hangmanHienTai ? hangmanChoCon(hangmanHienTai) : null,
@@ -2171,8 +2171,8 @@ async function hocBaiMoi(env, gd, cfg, body, reqIp = '') {
 
   const cdHoatDong = dsChuyenDeHoatDong(cfg);
   // Cau chua xong phai duoc lam, xem loi giai, hoac doi bang mot luot doi bai.
-  // Bo da tat chuyen de cua cau do thi bo qua, khong tinh luot.
-  const chuaXong = !!phienCu && phienCu.trang_thai === 'dang_lam' && cdHoatDong.includes(phienCu.chuyen_de);
+  // Bo da tat chuyen de cua cau do, hoac cau da bi bo khoi kho, thi bo qua, khong tinh luot.
+  const chuaXong = !!phienCu && phienCu.trang_thai === 'dang_lam' && cdHoatDong.includes(phienCu.chuyen_de) && conTrongKho(phienCu);
   // Phai kem dung bai_id dang lam: bam hai lan hoac tab cu thi khong ton them luot.
   const muonDoi = chuaXong && body.doi_bai === true && body.bai_id === phienCu.bai_id;
   const soDaDoi = soLanDoiBai(phienCu, now);
@@ -2187,7 +2187,7 @@ async function hocBaiMoi(env, gd, cfg, body, reqIp = '') {
   const cdDuocHoi = cdHoatDong.filter((ma) => (cdHoatDong.includes(body.chuyen_de)
     ? ma === body.chuyen_de
     : !body.mon || thongTinChuyenDe(ma)?.mon === String(body.mon)));
-  const cauHen = duocHoiLai ? cauDenHan(soOnLai, cdDuocHoi, now) : null;
+  const cauHen = duocHoiLai ? cauDenHan(chiCauConTrongKho(soOnLai, conTrongKho), cdDuocHoi, now) : null;
 
   let cd = '';
   let dangBai = '';
@@ -2196,7 +2196,7 @@ async function hocBaiMoi(env, gd, cfg, body, reqIp = '') {
     dangBai = cauHen.dang_bai;
   } else if (giongBaiTruoc && phienCu) {
     cd = cdHoatDong.includes(phienCu.chuyen_de) ? phienCu.chuyen_de : chonChuyenDeTheoMon(cfg, tk);
-    if (phienCu.kieu !== 'trac_nghiem' && cd === phienCu.chuyen_de) dangBai = phienCu.dang_bai || '';
+    if (phienCu.kieu !== 'trac_nghiem' && cd === phienCu.chuyen_de && conTrongKho(phienCu)) dangBai = phienCu.dang_bai || '';
   } else if (body.chuyen_de && cdHoatDong.includes(body.chuyen_de)) {
     cd = body.chuyen_de;
   } else if (body.mon) {
@@ -2719,7 +2719,7 @@ async function hocBoTongQuan(env, gd, url) {
     thong_ke_chuyen_de: theoCd,
     theo_chuyen_de: theoCd,
     lich_su_bai: (tk.lich_su_bai || []).slice(0, TOI_DA_LICH_SU_BAI),
-    cau_hay_sai: dsCauHaySai(soOnLai, dsChuyenDeHoatDong(cfg)),
+    cau_hay_sai: dsCauHaySai(chiCauConTrongKho(soOnLai, conTrongKho), dsChuyenDeHoatDong(cfg)),
     cap_goi_20: tienDoDt.cap_goi_20,
     ly_do_cap_goi_20: tienDoDt.ly_do_cap_goi_20,
     so_goi_20_thap_lien_tiep: tienDoDt.so_goi_20_thap_lien_tiep,

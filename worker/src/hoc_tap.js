@@ -32,6 +32,7 @@ import {
   MA_CHUYEN_DE_MO_RONG,
   TAI_LIEU_MO_RONG,
   sinhBaiMoRong,
+  MAU_MO_RONG,
 } from './mon_mo_rong.js';
 import {
   MON_TUOI_MOI_LON,
@@ -307,6 +308,12 @@ export function chonChuyenDeTheoMon(cfg, tk = null, { monChiDinh = '', seed } = 
     return chonTrongSoChuyenDe(theoMon.get(monChon), tk, rng);
   }
   return active[0];
+}
+
+// Cau con mo do hoac dang hen hoi lai co the da bi bo khoi kho mo rong o ban sau.
+export function conTrongKho(cau) {
+  const ds = MAU_MO_RONG[cau?.chuyen_de];
+  return !ds || !cau.dang_bai || ds.some((m) => m.id === cau.dang_bai);
 }
 
 // Sinh bai tap cho BAT KY chuyen de nao trong 18 chuyen de cua 5 mon.

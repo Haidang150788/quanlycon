@@ -189,8 +189,11 @@ test('thu_thach: sinh >= 25 bai cho TAT CA 15/15 chuyen de (4 mon), dap an chuan
     if (canSvg.has(cd.ma)) {
       assert.equal(demSvg, 25, `${cd.ma}: tat ca bai thu_thach phai co SVG (${demSvg}/25)`);
     }
-    // Tat ca 15 chuyen de hoc thuat (Toan + 3 mon mo rong) o bac thu_thach deu phai co bai tu tinh toan nhieu buoc (nhap)
-    if (cd.mon !== 'tuoi_moi_lon') {
+    // Chuyen de hoc thuat o bac thu_thach phai co bai tu tinh toan nhieu buoc (nhap).
+    // Rieng Lich su thi nguoc lai: bai nhap so chi co the la hoi nam, nen khong duoc co.
+    if (cd.mon === 'lich_su') {
+      assert.equal(demNhap, 0, `${cd.ma}: bac thu_thach khong duoc bat tinh nam`);
+    } else if (cd.mon !== 'tuoi_moi_lon') {
       assert.ok(demNhap >= 1, `${cd.ma}: bac thu_thach can co bai tu tinh toan (nhap)`);
     }
   }
