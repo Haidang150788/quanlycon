@@ -1,0 +1,130 @@
+//go:build darwin && dohosts
+
+package main
+
+// Do tra ten mien voi file hosts lon. CHI chay tren may ao dung mot lan (GitHub Actions): no ghi /etc/hosts that cua may dang chay.
+//   sudo QLC_DO_HOSTS=may-ao QLC_DS_CU=<xau.txt.gz ban cu> go test -tags dohosts -run DoHosts -v .
+
+import (
+	"bytes"
+	"compress/gzip"
+	"context"
+	"fmt"
+	"io"
+	"net"
+	"os"
+	"os/exec"
+	"sort"
+	"strings"
+	"testing"
+	"time"
+)
+
+func traMay(ten string, han time.Duration) (time.Duration, []string, error) {
+	ctx, huy := context.WithTimeout(context.Background(), han)
+	defer huy()
+	bd := time.Now()
+	ip, err := (&net.Resolver{}).LookupHost(ctx, ten)
+	return time.Since(bd), ip, err
+}
+
+func TestDoHosts(t *testing.T) {
+	if os.Getenv("QLC_DO_HOSTS") != "may-ao" || os.Getenv("GITHUB_ACTIONS") != "true" || os.Geteuid() != 0 {
+		t.Fatal("chi chay tren may ao GitHub Actions voi quyen root")
+	}
+	goc, err := os.ReadFile(duongHostsMac)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.WriteFile(duongHostsMac, goc, 0644)
+	day := TinhBoLocXau(&LocXau{Bat: true})
+	var cu []string
+	if f, err := os.Open(os.Getenv("QLC_DS_CU")); err == nil {
+		z, err := gzip.NewReader(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, _ := io.ReadAll(z)
+		for _, l := range strings.Split(string(b[bytes.Index(b, []byte("[hosts]"))+7:]), "\n") {
+			if l = strings.TrimSpace(l); l != "" {
+				cu = append(cu, l)
+			}
+		}
+	} else {
+		t.Fatal(err)
+	}
+	var gapBa []string
+	for _, m := range day.Hosts {
+		gapBa = append(gapBa, m, "a1."+m, "b2."+m)
+	}
+	thuong := strings.Fields("wikipedia.org vnexpress.net github.com apple.com microsoft.com mozilla.org python.org nasa.gov bbc.com nytimes.com tuoitre.vn khanacademy.org duolingo.com geogebra.org scratch.mit.edu quizlet.com britannica.com nationalgeographic.com cloudflare.com example.com")
+	cacBo := []struct {
+		ten string
+		bo  *BoLocXau
+	}{{"khong loc", nil}, {"ban gon", gheGon(day, true)}, {"1.9.0", &BoLocXau{Hosts: cu}}, {"1.9.1", day}, {"gap ba 1.9.1", &BoLocXau{Hosts: gapBa}}}
+	for vong := 1; vong <= 2; vong++ {
+		for _, c := range cacBo {
+			var mien []string
+			if c.bo != nil {
+				mien, _ = hostsVoiLoc(DanhSachChan{Loc: c.bo}, false)
+			}
+			if err := ghiHosts(mien); err != nil {
+				t.Fatal(err)
+			}
+			bd := time.Now()
+			dau, _, errDau := traMay("example.org", 60*time.Second)
+			sanSang := time.Since(bd)
+			var tg []time.Duration
+			hong := 0
+			for _, m := range thuong {
+				d, _, err := traMay(m, 10*time.Second)
+				if err != nil {
+					hong++
+				}
+				tg = append(tg, d)
+			}
+			sort.Slice(tg, func(i, j int) bool { return tg[i] < tg[j] })
+			var chanTg time.Duration
+			sai := 0
+			n := min(300, len(mien))
+			for i := 0; i < n; i++ {
+				m := mien[i*len(mien)/n]
+				d, ip, err := traMay(m, 10*time.Second)
+				chanTg += d
+				if err != nil || len(ip) == 0 || (ip[0] != "0.0.0.0" && ip[0] != "::") {
+					sai++
+				}
+			}
+			if n > 0 {
+				chanTg /= time.Duration(n)
+			}
+			ps, _ := exec.Command("/bin/sh", "-c", "ps -axo rss=,time=,comm= | grep -i 'mDNSResponder$' | tr -s ' '").Output()
+			fi, _ := os.Stat(duongHostsMac)
+			fmt.Printf("DO|vong %d|%s|%d ten|%d KB|san sang sau %v (lan dau %v, loi %v)|trang thuong trung vi %v, cham nhat %v, hong %d/%d|trang chan TB %v, sai %d/%d|mDNSResponder %s\n",
+				vong, c.ten, len(mien), fi.Size()/1024, sanSang.Round(time.Millisecond), dau.Round(time.Millisecond), errDau, tg[len(tg)/2].Round(time.Microsecond*100), tg[len(tg)-1].Round(time.Millisecond), hong, len(thuong), chanTg.Round(time.Microsecond), sai, n, strings.ReplaceAll(strings.TrimSpace(string(ps)), "\n", " ; "))
+		}
+	}
+	// Chot an toan that: ghi danh sach 1.9.1 roi de agent tu do nhu tren may con.
+	mien, _ := hostsVoiLoc(DanhSachChan{Loc: day}, false)
+	if err := ghiHosts(mien); err != nil {
+		t.Fatal(err)
+	}
+	bd := time.Now()
+	doDNSSauGhiHosts("github.com")
+	for dangDoDNS.Load() && time.Since(bd) < 2*time.Minute {
+		time.Sleep(5 * time.Millisecond)
+	}
+	fmt.Printf("DO|chot an toan voi 1.9.1|xong sau %v|chuyen sang ban gon: %v\n", time.Since(bd).Round(time.Millisecond), hostsGon.Load())
+	if hostsGon.Load() {
+		t.Error("danh sach 1.9.1 lam may phai ve ban gon")
+	}
+	// Tat loc: tra ten mien tro lai binh thuong.
+	if err := ghiHosts(nil); err != nil {
+		t.Fatal(err)
+	}
+	if _, ip, err := traMay(day.Hosts[len(day.Hosts)/2], 10*time.Second); err == nil && len(ip) > 0 && (ip[0] == "0.0.0.0" || ip[0] == "::") {
+		t.Error("tat loc roi ma ten mien van bi chan")
+	}
+	sau, _ := os.ReadFile(duongHostsMac)
+	fmt.Printf("DO|go loc, hosts tra ve nhu cu: %v\n", strings.TrimSpace(string(sau)) == strings.TrimSpace(string(goc)))
+}

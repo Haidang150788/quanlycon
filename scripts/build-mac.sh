@@ -41,7 +41,7 @@ PHIEN_BAN_HELPER="$(sed -n 's/^[[:space:]]*PhienBanHelper = "\(.*\)"/\1/p' capnh
 PHIEN_BAN_HELPER="${PHIEN_BAN_HELPER:-$PHIEN_BAN}"
 MACOS_MIN="14.0"
 OTA_BASE_URL="${OTA_BASE_URL:-https://github.com/Haidang150788/quanlycon/releases/download/v${PHIEN_BAN}}"
-OTA_GHI_CHU="${OTA_GHI_CHU:-Bản ${PHIEN_BAN}: luôn chặn web người lớn và cờ bạc (cả giờ giải lao, giờ chơi, mở tạm), ép Google và Bing tìm kiếm an toàn; có công tắc riêng và trang cho mở lại trên điện thoại. Giữ nguyên QuanLyCon.app 1.8.1 và quyền quay màn hình}"
+OTA_GHI_CHU="${OTA_GHI_CHU:-Bản ${PHIEN_BAN}: danh sách web người lớn và cờ bạc mới, chặn được nhiều hơn và gỡ hàng trăm trang bị chặn nhầm. Giữ nguyên QuanLyCon.app 1.8.1 và quyền quay màn hình}"
 OTA_INCLUDE_HELPER="${OTA_INCLUDE_HELPER:-}"
 
 # Kiem tra minos cua ca 2 lat arm64 va x86_64 khop chinh xac MACOS_MIN (tranh bi gan theo OS may build).

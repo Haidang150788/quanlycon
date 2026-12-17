@@ -223,3 +223,21 @@ func TestHostsLamHongDNS(t *testing.T) {
 		t.Fatalf("danh sach gon sai: %d ten", len(mien))
 	}
 }
+
+// Ban 1.9.1: moi ten can hai nguon xac nhan. Vai ten bi 1.9.0 chan nham va vai ten xau that 1.9.0 bo lot (chon tu luc soat danh sach).
+func TestDanhSachXau191(t *testing.T) {
+	if cmp, err := SoSanhSemVer(PhienBan, "1.9.1"); err != nil || cmp < 0 {
+		t.Fatalf("PhienBan=%q, phai >= 1.9.1", PhienBan)
+	}
+	d := TinhDanhSachChanVoiGio(banLocXau(func(b *Ban) { b.Bat = false }), lucVNGo(t, "2026-12-17T15:00:00"), false, false)
+	for _, m := range []string{"fc2.com", "virginradio.fr", "hostiserver.com", "cruzswim.org", "treasureisland.com", "gaystarnews.com", "sexinfo101.com", "xyzprinting.com", "gamblersanonymous.org"} {
+		if c, a := moDuoc(m, d); !c || !a {
+			t.Errorf("chan nham %s", m)
+		}
+	}
+	for _, m := range []string{"betpawa.co.ke", "pin-up.world", "wsop.com", "vavada.com", "nudeopal.com", "boyfriendnuts.com", "parimatch.ru"} {
+		if c, a := moDuoc(m, d); c || a {
+			t.Errorf("lot %s", m)
+		}
+	}
+}

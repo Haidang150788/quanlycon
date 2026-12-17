@@ -4,7 +4,9 @@ Dựng bằng `scripts/dung-danh-sach-xau.mjs` (lọc và rút gọn từ các n
 
 - StevenBlack/hosts — MIT, Copyright © 2026 Steven Black
 - bigdargon/hostsVN — MIT, Copyright (c) 2026 BigDargon
-- blocklistproject/Lists — Unlicense (phạm vi công cộng)
+- blocklistproject/Lists, ShadowWhisperer/BlockLists — Unlicense (phạm vi công cộng)
+- UT1 Toulouse và DNS 1.1.1.3 chỉ dùng để xác nhận lần hai, không lấy tên từ đó.
+- Phần soát tay: `scripts/soat-tay-xau.txt`.
 - Tranco top 1M chỉ dùng để xếp hạng lúc dựng, không nằm trong file.
 
 Giấy phép MIT của hai nguồn đầu:

@@ -101,7 +101,7 @@ func TestV190HostsTraVeNhuCu(t *testing.T) {
 }
 
 func TestV190PhienBanVaGiuNguyenHelper181(t *testing.T) {
-	if PhienBan != "1.9.0" || PhienBanHelper != "1.8.1" {
-		t.Fatalf("PhienBan=%q PhienBanHelper=%q", PhienBan, PhienBanHelper)
+	if cmp, err := SoSanhSemVer(PhienBan, "1.9.0"); err != nil || cmp < 0 || PhienBanHelper != "1.8.1" {
+		t.Fatalf("PhienBan=%q PhienBanHelper=%q (err=%v)", PhienBan, PhienBanHelper, err)
 	}
 }

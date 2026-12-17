@@ -1,0 +1,26 @@
+# Do toc do tra ten mien voi file hosts lon tren may Mac ao dung mot lan. Chi chay o nhanh chuan bi, khong phat hanh gi.
+name: do-hosts
+on:
+  push:
+    branches: ['chan-web-xau-*']
+    paths: ['agent/dohosts_darwin_test.go', 'agent/danhsach/xau.txt.gz', '.github/workflows/do-hosts.yml']
+permissions:
+  contents: read
+jobs:
+  do:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-go@v5
+        with: { go-version-file: agent/go.mod, cache: false }
+      - run: |
+          sw_vers; sysctl -n machdep.cpu.brand_string
+          git show 720f7ec:agent/danhsach/xau.txt.gz > /tmp/cu.gz
+          cd agent && go test -c -tags dohosts -o /tmp/do.test .
+          sudo GITHUB_ACTIONS=true QLC_DO_HOSTS=may-ao QLC_DS_CU=/tmp/cu.gz /tmp/do.test -test.run '^TestDoHosts$' -test.v -test.timeout 20m
