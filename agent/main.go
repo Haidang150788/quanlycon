@@ -130,6 +130,12 @@ type TacNhan struct {
 
 	// Ban 30 (1.9.0) — ket qua doc lai tu may sau khi ap loc web xau, hien canh ten may tren dien thoai
 	ghiChuLoc string
+
+	// Ban 31 (1.9.1) — canh bo nho dich vu DNS (bonhodns.go), giu boi mu
+	ghiChuDNS  string
+	locLanGhi  time.Time
+	locDangGhi bool
+	locGon     bool
 }
 
 type trangXin struct {
@@ -411,6 +417,9 @@ func (t *TacNhan) nhip() {
 	if b == nil {
 		return // chua tung nhan cau hinh => khong lam gi (khong doan)
 	}
+	if b.LocXau != nil && !LocXauDangBat(b) {
+		boHostsGon()
+	}
 
 	// Cap nhat trang thai quy phut choi theo dong ho server (het gio -> chan lai ngay; cham gio khoa -> tu tam dung & khoa man hinh).
 	dangKhoa := DangGioKhoa(b, now)
@@ -518,6 +527,7 @@ func (t *TacNhan) nhip() {
 				t.suKien("ap_dung", "Mở chặn (giờ giải lao / cho chơi tạm / tắt chặn)"+ghi)
 			}
 			t.baoLocXau(d)
+			t.danhDauGhiLoc(d)
 			if runtime.GOOS == "darwin" && d.Loc != nil && !d.Loc.Nho {
 				if u, err := url.Parse(t.ch.Server); err == nil {
 					doDNSSauGhiHosts(u.Hostname())
@@ -532,7 +542,7 @@ func (t *TacNhan) nhip() {
 	}
 
 	t.mu.Lock()
-	t.ghiChu = strings.TrimPrefix(ghiChuExt(b, extChrome, extEdge)+t.ghiChuLoc, " · ")
+	t.ghiChu = strings.TrimPrefix(ghiChuExt(b, extChrome, extEdge)+t.ghiChuLoc+t.ghiChuDNS, " · ")
 	t.mu.Unlock()
 
 	if lamBai {
@@ -738,6 +748,10 @@ func (t *TacNhan) chay(dung <-chan struct{}) {
 	}
 
 	go giuBingAnToan(dung)
+	if runtime.GOOS == "darwin" {
+		hostsGon.Store(napHostsGon())
+		go t.canhBoNhoDNS(dung, doBoNhoDNS)
+	}
 	t.hoiNgay()
 	nhip := time.NewTicker(time.Second)
 	hoiLai := time.NewTicker(30 * time.Second)

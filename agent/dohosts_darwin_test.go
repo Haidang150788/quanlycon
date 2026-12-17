@@ -28,6 +28,28 @@ func traMay(ten string, han time.Duration) (time.Duration, []string, error) {
 	return time.Since(bd), ip, err
 }
 
+func dsCuVaGapBa(t *testing.T, day *BoLocXau) (cu, gapBa []string) {
+	f, err := os.Open(os.Getenv("QLC_DS_CU"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	z, err := gzip.NewReader(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, _ := io.ReadAll(z)
+	for _, l := range strings.Split(string(b[bytes.Index(b, []byte("[hosts]"))+7:]), "\n") {
+		if l = strings.TrimSpace(l); l != "" {
+			cu = append(cu, l)
+		}
+	}
+	for _, m := range day.Hosts {
+		gapBa = append(gapBa, m, "a1."+m, "b2."+m)
+	}
+	return cu, gapBa
+}
+
 func TestDoHosts(t *testing.T) {
 	if os.Getenv("QLC_DO_HOSTS") != "may-ao" || os.Getenv("GITHUB_ACTIONS") != "true" || os.Geteuid() != 0 {
 		t.Fatal("chi chay tren may ao GitHub Actions voi quyen root")
@@ -38,25 +60,7 @@ func TestDoHosts(t *testing.T) {
 	}
 	defer os.WriteFile(duongHostsMac, goc, 0644)
 	day := TinhBoLocXau(&LocXau{Bat: true})
-	var cu []string
-	if f, err := os.Open(os.Getenv("QLC_DS_CU")); err == nil {
-		z, err := gzip.NewReader(f)
-		if err != nil {
-			t.Fatal(err)
-		}
-		b, _ := io.ReadAll(z)
-		for _, l := range strings.Split(string(b[bytes.Index(b, []byte("[hosts]"))+7:]), "\n") {
-			if l = strings.TrimSpace(l); l != "" {
-				cu = append(cu, l)
-			}
-		}
-	} else {
-		t.Fatal(err)
-	}
-	var gapBa []string
-	for _, m := range day.Hosts {
-		gapBa = append(gapBa, m, "a1."+m, "b2."+m)
-	}
+	cu, gapBa := dsCuVaGapBa(t, day)
 	thuong := strings.Fields("wikipedia.org vnexpress.net github.com apple.com microsoft.com mozilla.org python.org nasa.gov bbc.com nytimes.com tuoitre.vn khanacademy.org duolingo.com geogebra.org scratch.mit.edu quizlet.com britannica.com nationalgeographic.com cloudflare.com example.com")
 	cacBo := []struct {
 		ten string
@@ -206,4 +210,92 @@ func TestDoBoNho(t *testing.T) {
 	inBoNho("1.9.1, sau khoi dong lai", n)
 	time.Sleep(30 * time.Second)
 	inBoNho("1.9.1, sau khoi dong lai 30s", n)
+	// So tung danh sach tren cung mot thuoc do (footprint), moi lan do sau khi ve ban gon.
+	cu, gapBa := dsCuVaGapBa(t, day)
+	for _, c := range []struct {
+		ten string
+		bo  *BoLocXau
+	}{{"1.9.0", &BoLocXau{Hosts: cu}}, {"gap ba 1.9.1", &BoLocXau{Hosts: gapBa}}} {
+		ghi(gheGon(day, true), true)
+		n = ghi(c.bo, true)
+		inBoNho(c.ten+", ngay sau ghi", n)
+		time.Sleep(60 * time.Second)
+		inBoNho(c.ten+", 60s sau", n)
+	}
+}
+
+// Ca doan duong tren may that (ao): nhip() that ghi hosts -> do that -> qua nguong 3 lan -> nhip() ghi ban gon -> bo nho giam -> khong quay lai.
+// Nguong ha xuong 100 MB de danh sach 1.9.1 binh thuong (~195 MB) cung vuot.
+func TestDoTuVeBanGon(t *testing.T) {
+	if os.Getenv("QLC_DO_HOSTS") != "may-ao" || os.Getenv("GITHUB_ACTIONS") != "true" || os.Geteuid() != 0 {
+		t.Fatal("chi chay tren may ao GitHub Actions voi quyen root")
+	}
+	goc, err := os.ReadFile(duongHostsMac)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.WriteFile(duongHostsMac, goc, 0644)
+	t.Setenv("QUANLYCON_DATA_DIR", t.TempDir())
+	hostsGon.Store(false)
+	defer hostsGon.Store(false)
+	ban := &Ban{Bat: true, TenMien: []string{"facebook.com"}, UrlChan: []string{"facebook.com"}, LocXau: &LocXau{Bat: true}}
+	tn := &TacNhan{ban: ban, daBao: map[int]bool{}, lanBaoDong: map[string]time.Time{}, daQD: map[string]bool{}, extLuc: map[string]time.Time{}}
+	tn.ch.Server = "https://github.com"
+	tn.daExt = "|"
+	m := &TheoDoiBoNho{Nguong: 100 * mb}
+	soTen := func() int {
+		b, _ := os.ReadFile(duongHostsMac)
+		return bytes.Count(b, []byte("\n0.0.0.0 "))
+	}
+	tn.nhip()
+	for bd := time.Now(); dangDoDNS.Load() && time.Since(bd) < time.Minute; {
+		time.Sleep(50 * time.Millisecond)
+	}
+	dayDu := soTen()
+	inBoNho("tu canh: danh sach day du", dayDu)
+	for i := 1; i <= 3; i++ {
+		if hostsGon.Load() {
+			t.Fatalf("chua du 3 lan do ma da ve ban gon (lan %d)", i)
+		}
+		tn.doMotLan(m, doBoNhoDNS)
+		tn.nhip()
+	}
+	gon := soTen()
+	inBoNho("tu canh: ngay sau khi tu ve ban gon", gon)
+	if !hostsGon.Load() || gon > 5000 || dayDu < 50000 {
+		t.Fatalf("phai tu ve ban gon: gon=%v, hosts %d -> %d", hostsGon.Load(), dayDu, gon)
+	}
+	time.Sleep(30 * time.Second)
+	tn.doMotLan(m, doBoNhoDNS)
+	for i := 0; i < 20; i++ {
+		tn.nhip()
+		tn.doMotLan(m, doBoNhoDNS)
+	}
+	if soTen() != gon {
+		t.Error("da tu quay lai danh sach day du")
+	}
+	b, err := doBoNhoDNS()
+	if err != nil || b.Footprint > 100*mb {
+		t.Errorf("ve ban gon ma bo nho khong giam: %+v %v", b, err)
+	}
+	// Do loi: hosts giu nguyen.
+	tn.doMotLan(m, func() (BoNhoDNS, error) { return BoNhoDNS{}, fmt.Errorf("gia loi do") })
+	tn.nhip()
+	if soTen() != gon {
+		t.Error("do loi lam doi file hosts")
+	}
+	// Bo me tat roi bat lai cong tac loc: thu lai danh sach day du.
+	tn.ban = &Ban{Bat: true, TenMien: ban.TenMien, UrlChan: ban.UrlChan, LocXau: &LocXau{Bat: false}}
+	tn.nhip()
+	tat := soTen()
+	tn.ban = ban
+	tn.nhip()
+	fmt.Printf("BN|tu canh: tat loc con %d ten, bat lai %d ten\n", tat, soTen())
+	if tat > 100 || soTen() != dayDu {
+		t.Error("tat roi bat lai phai dung danh sach day du")
+	}
+	for _, s := range tn.hang {
+		fmt.Printf("BN|nhat ky|%s|%s\n", s.Loai, s.NoiDung)
+	}
+	fmt.Printf("BN|ghi chu|%s\n", tn.ghiChu)
 }
