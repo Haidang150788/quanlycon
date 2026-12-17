@@ -18,6 +18,9 @@ import (
 //   - RSS: so cua `ps`, phan dang nam trong RAM. Khi ghi lai file hosts no phong gap doi roi vai phut sau moi xep xuong,
 //     may thieu RAM thi lai tu giam => khong dung lam nguong. (So 190/375 MB trong bao cao cu la RSS.)
 //   - Footprint: so "Memory" cua Activity Monitor, gom ca phan da nen => dung so nay lam nguong.
+//     Day la muc TOI THIEU: danh sach day du -> gon -> day du thi phan bo nho da tra roi dung lai khong duoc macOS tinh
+//     (do that: cap phat 177 MB, footprint bao 28 MB). Het RAM thi so tu ve dung (196 MB) trong khi RSS tut con 19 MB.
+//     => khong bao dong nham, va dung nhat dung luc may thieu RAM. Nhat ky va ghi chu ghi kem RSS de doc cho du.
 type BoNhoDNS struct {
 	Pid            int
 	RSS, Footprint uint64
@@ -161,7 +164,7 @@ func (t *TacNhan) doMotLan(m *TheoDoiBoNho, do func() (BoNhoDNS, error)) {
 	ghi, veGon := m.Nhan(b, err, gon)
 	t.mu.Lock()
 	if t.ghiChuDNS = ""; err == nil && b.Footprint > 0 && t.locDangGhi {
-		t.ghiChuDNS = fmt.Sprintf(" · bộ nhớ DNS %d MB", b.Footprint/mb)
+		t.ghiChuDNS = fmt.Sprintf(" · bộ nhớ DNS %d MB (RSS %d)", b.Footprint/mb, b.RSS/mb)
 	}
 	t.mu.Unlock()
 	if ghi != "" {

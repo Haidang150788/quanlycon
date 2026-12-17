@@ -23,4 +23,4 @@ jobs:
           sw_vers; sysctl -n machdep.cpu.brand_string
           git show 720f7ec:agent/danhsach/xau.txt.gz > /tmp/cu.gz
           cd agent && go test -c -tags dohosts -o /tmp/do.test .
-          sudo GITHUB_ACTIONS=true QLC_DO_HOSTS=may-ao QLC_DS_CU=/tmp/cu.gz /tmp/do.test -test.run '^TestDoThuocDo$' -test.v -test.timeout 20m
+          sudo GITHUB_ACTIONS=true QLC_DO_HOSTS=may-ao QLC_DS_CU=/tmp/cu.gz /tmp/do.test -test.run '^(TestDoHosts|TestDoBoNho|TestDoTuVeBanGon|TestDoThuocDo)$' -test.v -test.timeout 20m

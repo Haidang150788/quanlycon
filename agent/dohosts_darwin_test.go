@@ -210,13 +210,14 @@ func TestDoBoNho(t *testing.T) {
 	inBoNho("1.9.1, sau khoi dong lai", n)
 	time.Sleep(30 * time.Second)
 	inBoNho("1.9.1, sau khoi dong lai 30s", n)
-	// So tung danh sach tren cung mot thuoc do (footprint), moi lan do sau khi ve ban gon.
+	// So tung danh sach tren cung mot thuoc do (footprint), moi danh sach tren mot dich vu vua khoi dong lai (xem TestDoThuocDo).
 	cu, gapBa := dsCuVaGapBa(t, day)
 	for _, c := range []struct {
 		ten string
 		bo  *BoLocXau
 	}{{"1.9.0", &BoLocXau{Hosts: cu}}, {"gap ba 1.9.1", &BoLocXau{Hosts: gapBa}}} {
 		ghi(gheGon(day, true), true)
+		khoiDongLai("truoc " + c.ten)
 		n = ghi(c.bo, true)
 		inBoNho(c.ten+", ngay sau ghi", n)
 		time.Sleep(60 * time.Second)
@@ -247,6 +248,8 @@ func TestDoTuVeBanGon(t *testing.T) {
 		b, _ := os.ReadFile(duongHostsMac)
 		return bytes.Count(b, []byte("\n0.0.0.0 "))
 	}
+	_ = exec.Command("/usr/bin/killall", "-TERM", "mDNSResponder").Run()
+	_, _, _ = traMay("example.org", 60*time.Second)
 	tn.nhip()
 	for bd := time.Now(); dangDoDNS.Load() && time.Since(bd) < time.Minute; {
 		time.Sleep(50 * time.Millisecond)

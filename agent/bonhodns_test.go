@@ -171,7 +171,7 @@ func TestBoNhoDNSGhiChuMay(t *testing.T) {
 	t.Setenv("QUANLYCON_DATA_DIR", t.TempDir())
 	tn := &TacNhan{locDangGhi: true, ghiChuLoc: " · Lọc web xấu ✓"}
 	tn.doMotLan(&TheoDoiBoNho{Nguong: nguongBoNhoDNS}, func() (BoNhoDNS, error) { return doMB(193), nil })
-	if s := tn.ghiChuLoc + tn.ghiChuDNS; s != " · Lọc web xấu ✓ · bộ nhớ DNS 193 MB" {
+	if s := tn.ghiChuLoc + tn.ghiChuDNS; s != " · Lọc web xấu ✓ · bộ nhớ DNS 193 MB (RSS 386)" {
 		t.Fatalf("ghi chu: %q", s)
 	}
 	tn.danhDauGhiLoc(DanhSachChan{})
