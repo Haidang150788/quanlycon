@@ -128,3 +128,82 @@ func TestDoHosts(t *testing.T) {
 	sau, _ := os.ReadFile(duongHostsMac)
 	fmt.Printf("DO|go loc, hosts tra ve nhu cu: %v\n", strings.TrimSpace(string(sau)) == strings.TrimSpace(string(goc)))
 }
+
+func inBoNho(nhan string, n int) {
+	b, err := doBoNhoDNS()
+	fmt.Printf("BN|%s|%d ten|pid %d|RSS %d MB|footprint %d MB|RAM %d MB|%v\n", nhan, n, b.Pid, b.RSS>>20, b.Footprint>>20, b.RAM>>20, err)
+}
+
+// Bo nho dich vu DNS: lap lai viec ghi nhu khi con doi che do, ve ban gon, roi khoi dong lai dich vu.
+func TestDoBoNho(t *testing.T) {
+	if os.Getenv("QLC_DO_HOSTS") != "may-ao" || os.Getenv("GITHUB_ACTIONS") != "true" || os.Geteuid() != 0 {
+		t.Fatal("chi chay tren may ao GitHub Actions voi quyen root")
+	}
+	goc, err := os.ReadFile(duongHostsMac)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.WriteFile(duongHostsMac, goc, 0644)
+	khoiDongLai := func(nhan string) {
+		_ = exec.Command("/usr/bin/killall", "-TERM", "mDNSResponder").Run()
+		bd := time.Now()
+		hong := 0
+		for {
+			if _, _, err := traMay("example.org", 3*time.Second); err == nil {
+				break
+			}
+			if hong++; hong > 40 {
+				t.Fatal("dich vu DNS khong len lai")
+			}
+			time.Sleep(50 * time.Millisecond)
+		}
+		fmt.Printf("BN|khoi dong lai mDNSResponder (%s)|tra lai duoc sau %v, hong %d lan\n", nhan, time.Since(bd).Round(time.Millisecond), hong)
+	}
+	day := TinhBoLocXau(&LocXau{Bat: true})
+	thuong := []string{"facebook.com", "tiktok.com", "roblox.com"}
+	for i := 0; i < 900; i++ {
+		thuong = append(thuong, fmt.Sprintf("chan-them-%d.example.net", i))
+	}
+	ghi := func(bo *BoLocXau, chanThem bool) int {
+		d := DanhSachChan{Loc: bo}
+		if chanThem {
+			d.Mien = thuong
+		}
+		mien, _ := hostsVoiLoc(d, false)
+		if err := ghiHosts(mien); err != nil {
+			t.Fatal(err)
+		}
+		_, _, _ = traMay("example.org", 60*time.Second)
+		return len(mien)
+	}
+	khoiDongLai("luc dau")
+	inBoNho("sach, chua loc", 0)
+	for i := 1; i <= 24; i++ {
+		n := ghi(day, i%2 == 0)
+		if i <= 4 || i%4 == 0 {
+			inBoNho(fmt.Sprintf("1.9.1 ghi lan %d", i), n)
+		}
+	}
+	for _, g := range []int{30, 90} {
+		time.Sleep(time.Duration(g) * time.Second)
+		inBoNho(fmt.Sprintf("1.9.1 nghi them %ds", g), 0)
+	}
+	n := ghi(gheGon(day, true), true)
+	inBoNho("ban gon, ngay sau ghi", n)
+	for _, g := range []int{30, 90} {
+		time.Sleep(time.Duration(g) * time.Second)
+		inBoNho(fmt.Sprintf("ban gon nghi them %ds", g), 0)
+	}
+	for i := 0; i < 4; i++ {
+		ghi(gheGon(day, true), i%2 == 0)
+	}
+	inBoNho("ban gon ghi them 4 lan", n)
+	khoiDongLai("dang ban gon")
+	inBoNho("ban gon, sau khoi dong lai", n)
+	n = ghi(day, true)
+	inBoNho("1.9.1 tren dich vu moi", n)
+	khoiDongLai("dang 1.9.1")
+	inBoNho("1.9.1, sau khoi dong lai", n)
+	time.Sleep(30 * time.Second)
+	inBoNho("1.9.1, sau khoi dong lai 30s", n)
+}
