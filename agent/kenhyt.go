@@ -44,6 +44,8 @@ type DanhSachChan struct {
 	CheDoLamBai bool
 	// Ban 17 (1.8.5): dang trong thoi gian choi (quy_choi.dang_choi == true) -> go bo 100% moi gioi han.
 	KhongGioiHan bool
+	// Ban 30 (1.9.0): loc web nguoi lon + co bac, ap trong MOI trang thai ke ca KhongGioiHan; nil = tat (locxau.go).
+	Loc *BoLocXau
 }
 
 var trinhDuyetKhongExt = []string{
@@ -122,6 +124,14 @@ func TinhDanhSachChan(b *Ban, biChan, chromeSong, edgeSong bool) DanhSachChan {
 
 // TinhDanhSachChanVoiGio: tinh danh sach chan day du theo moc gio server, bao gom che do KhongGioiHan (100% mo trong gio choi).
 func TinhDanhSachChanVoiGio(b *Ban, nowMs int64, chromeSong, edgeSong bool) DanhSachChan {
+	d := tinhDanhSachChanTheoGio(b, nowMs, chromeSong, edgeSong)
+	if LocXauDangBat(b) {
+		d.Loc = gheGon(gheBing(TinhBoLocXau(b.LocXau), layBingAnToan()), hostsGon.Load())
+	}
+	return d
+}
+
+func tinhDanhSachChanTheoGio(b *Ban, nowMs int64, chromeSong, edgeSong bool) DanhSachChan {
 	if b == nil {
 		return DanhSachChan{}
 	}

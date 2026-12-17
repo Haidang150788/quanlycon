@@ -643,6 +643,16 @@ label.ck small,.cong-tac small{font-size:13px}
     <div class="nhom-dau">Website khác <span style="font-weight:400">mỗi dòng một tên miền</span></div>
     <textarea id="webKhac" placeholder="vd: shopee.vn"></textarea>
   </details>
+  <details class="the gap" id="theLocXau">
+    <summary><span><b>Web người lớn &amp; cờ bạc</b><small id="tomLocXau"></small></span></summary>
+    <div class="cong-tac">
+      <div><b>Luôn chặn web người lớn và cờ bạc</b><small>Chặn cả trong giờ giải lao, giờ chơi thưởng, khi mở tạm và cả khi công tắc "Bật chặn" đang tắt. Google và Bing cũng tự ẩn kết quả người lớn. Muốn bỏ thì tắt ở đây. Cần phần mềm trên máy con từ bản 1.9.0.</small></div>
+      <label class="sw"><input type="checkbox" id="locXau"><span></span></label>
+    </div>
+    <div class="nhom-dau">Cho mở lại <span style="font-weight:400">trang bị chặn nhầm, mỗi dòng một tên miền</span></div>
+    <textarea id="locXauNgoaiLe" rows="4" placeholder="vd: trang-hoc.com"></textarea>
+    <p style="margin:6px 0 0;color:var(--mo);font-size:13px">Chỉ bỏ chặn của mục này. Trang nằm trong mục chặn khác vẫn bị chặn như thường.</p>
+  </details>
   <details class="the gap" id="theGio">
     <summary><span><b>Giờ giải lao mỗi ngày</b><small id="tomGio"></small></span></summary>
     <p style="margin:0 0 10px;color:var(--mo);font-size:13px">Trong khung giờ này con được dùng mạng xã hội &amp; game. Để trống = không dùng. Gõ 11:30 hoặc 11h30.</p>
@@ -926,7 +936,7 @@ $('nutBoSua').onclick = () => { veCauHinh(); veTrangThai(); toast('Đã bỏ cá
 // Cong tac Bat chan luu ngay (chi gui truong bat, cac o dang sua do o Cai dat van con nguyen).
 $('bat').onchange = async () => {
   const moi = $('bat').checked;
-  if (!moi && !(await hoiXacNhan('Tắt chặn cho con?', 'Con dùng được mọi nền tảng (Roblox, Facebook, TikTok…) cho tới khi bố mẹ bật lại. Chỉ cho chơi một lúc thì bấm "Cho chơi 30 phút".', 'Tắt chặn'))) { veTat(); return; }
+  if (!moi && !(await hoiXacNhan('Tắt chặn cho con?', 'Con dùng được mọi nền tảng (Roblox, Facebook, TikTok…) cho tới khi bố mẹ bật lại. Chỉ cho chơi một lúc thì bấm "Cho chơi 30 phút".' + conLoc(), 'Tắt chặn'))) { veTat(); return; }
   try {
     S = await api('cau-hinh', { bat: moi });
     if (!ban) veCauHinh();
@@ -957,12 +967,15 @@ function veMay(now) {
 }
 const khungGio = (ch) => (ch.giai_lao || []).filter((k) => k.tu && k.den).map((k) => `${k.tu}–${k.den}`).join(', ');
 // Dong chu nho duoi ten tung muc Cai dat: khong can mo ra cung biet dang dat the nao (theo ban DA LUU).
+const conLoc = () => S.cau_hinh.loc_xau === false ? '' : ' Web người lớn và cờ bạc vẫn bị chặn.';
 function veTomTat() {
   if (!S) return;
   const ch = S.cau_hinh, q = S.quy_choi || {}, cn = S.cap_nhat || {}, ph = cn.phat_hanh || {}, may = (S.may || [])[0];
   const khung = khungGio(ch);
-  $('ghiChan').textContent = !ch.bat ? 'Con dùng được mọi thứ. Gạt công tắc để chặn lại.' : khung ? `Giải lao ${khung}` : 'Không có giờ giải lao';
+  $('ghiChan').textContent = !ch.bat ? 'Con dùng được mạng xã hội và game.' + conLoc() + ' Gạt công tắc để chặn lại.' : khung ? `Giải lao ${khung}` : 'Không có giờ giải lao';
   $('tomGio').textContent = khung || 'Chưa đặt khung giờ nào';
+  const cuLoc = (S.may || []).filter((m) => soSanhVerUI(m.phien_ban, '1.9.0') < 0).length, nl = (ch.loc_xau_ngoai_le || []).length;
+  $('tomLocXau').textContent = ch.loc_xau === false ? 'Đang TẮT' : 'Luôn chặn' + (nl ? ` · ${nl} trang cho mở lại` : '') + (cuLoc ? ` · ${cuLoc} máy chưa có bản 1.9.0 nên chưa chặn` : '');
   $('tomChiCho').textContent = (ch.chi_cho_phep ? 'Đang bật' : 'Đang tắt') + ` · ${(ch.web_cho || []).length} trang`;
   $('tomKenh').textContent = `${(S.kenh || []).length} kênh`;
   $('tomKhoaCai').textContent = (ch.khoa_cai ? 'Đang bật' : 'Đang tắt') + ` · đã duyệt ${S.quy_tac.length} mục`;
@@ -1045,6 +1058,8 @@ function veCauHinh() {
   $('khoaCai').checked = ch.khoa_cai;
   $('chupPhut').value = String(ch.chup_phut ?? 10);
   $('webKhac').value = ch.web_khac.join('\n');
+  $('locXau').checked = ch.loc_xau !== false;
+  $('locXauNgoaiLe').value = (ch.loc_xau_ngoai_le || []).join('\n');
   $('chiCho').checked = !!ch.chi_cho_phep;
   $('webCho').value = (ch.web_cho || []).join('\n');
   const box = $('dsNhom'); box.innerHTML = '';
@@ -2357,7 +2372,7 @@ async function tai(giuSua) {
   } catch (e) { if (e.message !== 'chua-dang-nhap') toast(e.message); }
 }
 
-$('dongTD').onchange = suaDoi; $('webKhac').oninput = suaDoi; $('chiCho').onchange = suaDoi; $('webCho').oninput = suaDoi; $('khoaCai').onchange = suaDoi;
+$('dongTD').onchange = suaDoi; $('webKhac').oninput = suaDoi; $('locXau').onchange = suaDoi; $('locXauNgoaiLe').oninput = suaDoi; $('chiCho').onchange = suaDoi; $('webCho').oninput = suaDoi; $('khoaCai').onchange = suaDoi;
 
 $('chupPhut').onchange = suaDoi;
 
@@ -2583,10 +2598,12 @@ function hoiXacNhan(td, nd, nhan) {
   });
 }
 $('nutLuu').onclick = async () => {
-  if (!S.cau_hinh.bat && !(await hoiXacNhan('Lưu khi chặn đang TẮT?', 'Đã tắt chặn nên con dùng được mọi nền tảng (Roblox, Facebook, TikTok…), kể cả những ô đang chọn là chặn.', 'Vẫn lưu'))) return;
+  if (!S.cau_hinh.bat && !(await hoiXacNhan('Lưu khi chặn đang TẮT?', 'Đã tắt chặn nên con dùng được mọi nền tảng (Roblox, Facebook, TikTok…), kể cả những ô đang chọn là chặn.' + ($('locXau').checked ? ' Web người lớn và cờ bạc vẫn bị chặn.' : ''), 'Vẫn lưu'))) return;
   const body = {
     nen_tang: [...document.querySelectorAll('.nt.chon')].map((o) => o.dataset.ma),
     web_khac: $('webKhac').value.split('\n'),
+    loc_xau: $('locXau').checked,
+    loc_xau_ngoai_le: $('locXauNgoaiLe').value.split('\n'),
     chi_cho_phep: $('chiCho').checked,
     web_cho: $('webCho').value.split('\n'),
     giai_lao: [...document.querySelectorAll('.kh')].map((d) => { const [a, b] = d.querySelectorAll('input'); return { tu: a.value, den: b.value }; }),

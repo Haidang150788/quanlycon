@@ -19,7 +19,8 @@ import (
 func thuMucDuLieu() string { return "./du-lieu-thu" }
 
 func apDungChan(d DanhSachChan) error {
-	log.Printf("(gia) ap dung %d ten mien, Chrome %d url, Edge %d url, cho phep %d", len(d.Mien), len(d.UrlChrome), len(d.UrlEdge), len(d.UrlCho))
+	mien, _ := hostsVoiLoc(d, true)
+	log.Printf("(gia) ap dung %d ten mien, Chrome %d url, Edge %d url, cho phep %d", len(mien), len(d.UrlChrome), len(d.UrlEdge), len(d.UrlCho))
 	return nil
 }
 
@@ -29,6 +30,7 @@ func datExtension(chrome, edge string) error {
 	}
 	return nil
 }
+func kiemLocXau(d DanhSachChan) []string        { return nil }
 func datChongLach() error                       { return nil }
 func baoVeChinhSach()                             {}
 func baoVeChinhSachNhanh(time.Duration)           {}

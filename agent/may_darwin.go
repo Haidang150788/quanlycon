@@ -52,6 +52,8 @@ var khoaQuanLyTrinhDuyet = []string{
 	"ExtensionInstallForcelist",
 	"DeveloperToolsAvailability",
 	"ExtensionDeveloperModeSettings",
+	"ForceGoogleSafeSearch",
+	"ForceBingSafeSearch",
 }
 
 type trinhDuyetMac struct {
@@ -67,6 +69,8 @@ var dsTrinhDuyetMac = []trinhDuyetMac{
 type chinhSachTrinhDuyet struct {
 	AnDanhKey     string
 	ChongLach     bool
+	TatDoH        bool // chi tat DNS-over-HTTPS (gio choi van loc web xau); ChongLach da gom san
+	TimAnToan     bool // ep Google SafeSearch, rieng Edge ep them Bing
 	BoQuaXoaGhiDe bool
 	UrlAllowlist  []string
 	UrlBlocklist  []string
@@ -106,13 +110,16 @@ func boKhoiCuMac(s string) string {
 	}
 }
 
-func noiDungHostsMac(cu string, mien []string) string {
+func noiDungHostsMac(cu string, mien []string, anhXa ...string) string {
 	s := strings.ReplaceAll(cu, "\r\n", "\n")
 	s = strings.TrimRight(boKhoiCuMac(s), "\n \t")
-	if len(mien) > 0 {
+	if len(mien) > 0 || len(anhXa) > 0 {
 		var b strings.Builder
 		b.WriteString(s)
 		b.WriteString("\n\n" + dauKhoiMac + "\n")
+		for _, d := range anhXa {
+			b.WriteString(d + "\n")
+		}
 		for _, m := range mien {
 			m = strings.TrimSpace(m)
 			if m == "" {
@@ -127,7 +134,7 @@ func noiDungHostsMac(cu string, mien []string) string {
 	return s + "\n"
 }
 
-func ghiHosts(mien []string) error {
+func ghiHosts(mien []string, anhXa ...string) error {
 	if os.Geteuid() != 0 {
 		log.Printf("(khong phai root) bo qua ghi %s (%d ten mien)", duongHostsMac, len(mien))
 		return nil
@@ -136,7 +143,7 @@ func ghiHosts(mien []string) error {
 	if err != nil && !os.IsNotExist(err) {
 		return err
 	}
-	moi := noiDungHostsMac(string(cu), mien)
+	moi := noiDungHostsMac(string(cu), mien, anhXa...)
 	if moi == string(cu) {
 		ghiNhanHashFileBaoVe(duongHostsMac)
 		return nil
@@ -171,6 +178,10 @@ func vietMangXML(b *strings.Builder, key string, items []string) {
 	b.WriteString("\t</array>\n")
 }
 
+func (p chinhSachTrinhDuyet) epBing() bool {
+	return p.TimAnToan && p.AnDanhKey == "InPrivateModeAvailability" // chi Edge co chinh sach nay
+}
+
 // Tao noi dung Apple XML plist cho mot trinh duyet (URLAllowlist luon ghi truoc URLBlocklist).
 func taoPlistChinhSach(p chinhSachTrinhDuyet) ([]byte, error) {
 	var b strings.Builder
@@ -183,6 +194,14 @@ func taoPlistChinhSach(p chinhSachTrinhDuyet) ([]byte, error) {
 			b.WriteString("\t<key>" + xmlEscape(p.AnDanhKey) + "</key>\n\t<integer>1</integer>\n")
 		}
 		b.WriteString("\t<key>BrowserGuestModeEnabled</key>\n\t<false/>\n")
+	} else if p.TatDoH {
+		b.WriteString("\t<key>DnsOverHttpsMode</key>\n\t<string>off</string>\n")
+	}
+	if p.TimAnToan {
+		b.WriteString("\t<key>ForceGoogleSafeSearch</key>\n\t<true/>\n")
+		if p.epBing() {
+			b.WriteString("\t<key>ForceBingSafeSearch</key>\n\t<integer>2</integer>\n")
+		}
 	}
 	if len(p.UrlAllowlist) > 0 {
 		vietMangXML(&b, "URLAllowlist", p.UrlAllowlist)
@@ -263,15 +282,38 @@ func ghiChinhSachVaoFile(path string, p chinhSachTrinhDuyet) error {
 			return err
 		}
 	} else {
-		delKey("DnsOverHttpsMode")
+		if p.TatDoH {
+			if err := setVal("DnsOverHttpsMode", "-string", "off"); err != nil {
+				return err
+			}
+		} else {
+			delKey("DnsOverHttpsMode")
+			phaiXoa = append(phaiXoa, "DnsOverHttpsMode")
+		}
 		delKey("IncognitoModeAvailability")
 		delKey("InPrivateModeAvailability")
-		phaiXoa = append(phaiXoa, "DnsOverHttpsMode", "IncognitoModeAvailability", "InPrivateModeAvailability", "BrowserGuestModeEnabled")
+		phaiXoa = append(phaiXoa, "IncognitoModeAvailability", "InPrivateModeAvailability", "BrowserGuestModeEnabled")
 		if p.AnDanhKey != "" && p.AnDanhKey != "IncognitoModeAvailability" && p.AnDanhKey != "InPrivateModeAvailability" {
 			delKey(p.AnDanhKey)
 			phaiXoa = append(phaiXoa, p.AnDanhKey)
 		}
 		delKey("BrowserGuestModeEnabled")
+	}
+	if p.TimAnToan {
+		if err := setVal("ForceGoogleSafeSearch", "-bool", "true"); err != nil {
+			return err
+		}
+	} else {
+		delKey("ForceGoogleSafeSearch")
+		phaiXoa = append(phaiXoa, "ForceGoogleSafeSearch")
+	}
+	if p.epBing() {
+		if err := setVal("ForceBingSafeSearch", "-int", "2"); err != nil {
+			return err
+		}
+	} else {
+		delKey("ForceBingSafeSearch")
+		phaiXoa = append(phaiXoa, "ForceBingSafeSearch")
 	}
 
 	// Thu tu an toan:
@@ -354,8 +396,17 @@ func damBaoDaXoaKhoa(path string, keys []string) error {
 
 func dsKhoaPhaiXoaChoChinhSach(p chinhSachTrinhDuyet) []string {
 	var phaiXoa []string
+	if !p.ChongLach && !p.TatDoH {
+		phaiXoa = append(phaiXoa, "DnsOverHttpsMode")
+	}
+	if !p.TimAnToan {
+		phaiXoa = append(phaiXoa, "ForceGoogleSafeSearch")
+	}
+	if !p.epBing() {
+		phaiXoa = append(phaiXoa, "ForceBingSafeSearch")
+	}
 	if !p.ChongLach {
-		phaiXoa = append(phaiXoa, "DnsOverHttpsMode", "IncognitoModeAvailability", "InPrivateModeAvailability", "BrowserGuestModeEnabled")
+		phaiXoa = append(phaiXoa, "IncognitoModeAvailability", "InPrivateModeAvailability", "BrowserGuestModeEnabled")
 		if p.AnDanhKey != "" && p.AnDanhKey != "IncognitoModeAvailability" && p.AnDanhKey != "InPrivateModeAvailability" {
 			phaiXoa = append(phaiXoa, p.AnDanhKey)
 		}
@@ -872,9 +923,11 @@ func datChongLach() error {
 
 // Xay cau hinh chinh sach cho Chrome/Edge tu DanhSachChan.
 // Khi d.KhongGioiHan == true (dang trong thoi gian choi): xoa sach TOAN BO khoa gioi han va KHONG xoa ~/Library/Preferences/.
+// Rieng loc web nguoi lon + co bac (d.Loc != nil) van giu: danh sach chan do, tim kiem an toan, tat DNS-over-HTTPS
+// (bat DoH thi trinh duyet bo qua hosts); an danh va che do Khach van duoc dung.
 func chinhSachChoTrinhDuyet(td trinhDuyetMac, d DanhSachChan, ext []string) chinhSachTrinhDuyet {
 	if d.KhongGioiHan {
-		return chinhSachTrinhDuyet{
+		p := chinhSachTrinhDuyet{
 			AnDanhKey:     td.anDanhKey,
 			ChongLach:     false,
 			BoQuaXoaGhiDe: true,
@@ -882,22 +935,30 @@ func chinhSachChoTrinhDuyet(td trinhDuyetMac, d DanhSachChan, ext []string) chin
 			UrlBlocklist:  nil,
 			ExtForcelist:  nil,
 		}
+		if d.Loc != nil {
+			p.TatDoH, p.TimAnToan, p.BoQuaXoaGhiDe = true, true, false
+			p.UrlBlocklist, p.UrlAllowlist = urlVoiLoc(d, nil)
+		}
+		return p
 	}
 	urls := d.UrlChrome
 	if td.bundleID == "com.microsoft.edgemac" {
 		urls = d.UrlEdge
 	}
+	chan_, cho := urlVoiLoc(d, urls)
 	return chinhSachTrinhDuyet{
 		AnDanhKey:    td.anDanhKey,
 		ChongLach:    true,
-		UrlAllowlist: d.UrlCho,
-		UrlBlocklist: urls,
+		TimAnToan:    d.Loc != nil,
+		UrlAllowlist: cho,
+		UrlBlocklist: chan_,
 		ExtForcelist: ext,
 	}
 }
 
 func apDungChan(d DanhSachChan) error {
-	e1 := ghiHosts(d.Mien)
+	mien, anhXa := hostsVoiLoc(d, false)
+	e1 := ghiHosts(mien, anhXa...)
 	macChinhSachMu.Lock()
 	extC := append([]string{}, macExtChrome...)
 	extE := append([]string{}, macExtEdge...)
@@ -915,6 +976,32 @@ func apDungChan(d DanhSachChan) error {
 		return fmt.Errorf("hosts: %w", e1)
 	}
 	return e2
+}
+
+// kiemLocXau doc lai tu chinh may (file hosts + CFPreferences nhu Chrome doc) sau khi ap dung; tra cac phan con thieu.
+func kiemLocXau(d DanhSachChan) (thieu []string) {
+	if d.Loc == nil || os.Geteuid() != 0 {
+		return nil
+	}
+	mien, _ := hostsVoiLoc(d, false)
+	nd, err := os.ReadFile(duongHostsMac)
+	if err != nil || len(mien) == 0 || !bytes.Contains(nd, []byte("\n0.0.0.0 "+mien[len(mien)-1]+"\n")) {
+		thieu = append(thieu, "file hosts")
+	}
+	for _, td := range dsTrinhDuyetMac {
+		ten := map[string]string{"com.google.Chrome": "Chrome"}[td.bundleID]
+		if ten == "" {
+			ten = "Edge"
+		}
+		p := chinhSachChoTrinhDuyet(td, d, nil)
+		if co, ok := docCFPrefMangMac(td.bundleID, "URLBlocklist"); !ok || len(co) != len(p.UrlBlocklist) {
+			thieu = append(thieu, ten+" danh sách chặn")
+		}
+		if v, ok := docCFPrefBoolMac(td.bundleID, "ForceGoogleSafeSearch"); !ok || !v {
+			thieu = append(thieu, ten+" tìm kiếm an toàn")
+		}
+	}
+	return thieu
 }
 
 func datExtension(chrome, edge string) error {

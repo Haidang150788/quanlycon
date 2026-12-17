@@ -4,17 +4,17 @@
   const now = Date.now(), p = 60000;
   const dm = [{"ma":"facebook","ten":"Facebook","nhom":"mxh","mau":"#1877f2","chu":"f"},{"ma":"tiktok","ten":"TikTok","nhom":"mxh","mau":"#111","chu":"Tt"},{"ma":"youtube","ten":"YouTube","nhom":"mxh","mau":"#ff0000","chu":"▶"},{"ma":"instagram","ten":"Instagram","nhom":"mxh","mau":"#e1306c","chu":"Ig"},{"ma":"threads","ten":"Threads","nhom":"mxh","mau":"#111","chu":"@"},{"ma":"x","ten":"X (Twitter)","nhom":"mxh","mau":"#111","chu":"X"},{"ma":"telegram","ten":"Telegram","nhom":"mxh","mau":"#27a7e7","chu":"Tg"},{"ma":"discord","ten":"Discord","nhom":"mxh","mau":"#5865f2","chu":"Dc"},{"ma":"roblox","ten":"Roblox","nhom":"game","mau":"#393b3d","chu":"Rb"},{"ma":"minecraft","ten":"Minecraft","nhom":"game","mau":"#5b8731","chu":"Mc"},{"ma":"garena","ten":"Garena","nhom":"game","mau":"#ee4d2d","chu":"G"},{"ma":"riot","ten":"Riot (LMHT, Valorant)","nhom":"game","mau":"#d13639","chu":"R"},{"ma":"steam","ten":"Steam / Epic","nhom":"game","mau":"#1b2838","chu":"St"},{"ma":"gameweb","ten":"Game trên web","nhom":"game","mau":"#7b4fd6","chu":"Gw"}];
   const S = {
-    cau_hinh: { bat: true, nen_tang: dm.map((x) => x.ma).filter((m) => m !== 'minecraft'), web_khac: ['shopee.vn'],
+    cau_hinh: { bat: true, nen_tang: dm.map((x) => x.ma).filter((m) => m !== 'minecraft'), web_khac: ['shopee.vn'], loc_xau: true, loc_xau_ngoai_le: [],
       giai_lao: [{ tu: '11:30', den: '12:30' }, { tu: '19:30', den: '20:30' }], dong_trinh_duyet: true, khoa_cai: true, chup_phut: 10, chup_luc: 0, mo_tam_den: 0, khoa_luc: 0 },
     quy_choi: { bat: true, phut_ngay: 0, tran_phut: 0, giay_con: 600, ngay_cong: new Date(now + 7 * 3600e3).toISOString().slice(0, 10), dang_choi: false, het_luc: 0, cap_nhat_luc: now },
     dang_chan: true, danh_muc: dm, nhom: [{"ma":"mxh","ten":"Mạng xã hội"},{"ma":"game","ten":"Game"}],
-    may: [{ id: 'may-cua-con', ten: 'MAY-CUA-CON', phien_ban: '1.8.0', lan_cuoi: now - 12000, dang_chan: 1, ghi_chu: 'Extension YouTube: Chrome ✓, Edge ✗' }],
+    may: [{ id: 'may-cua-con', ten: 'MAY-CUA-CON', phien_ban: '1.9.0', lan_cuoi: now - 12000, dang_chan: 1, ghi_chu: 'Extension YouTube: Chrome ✓, Edge ✗' }],
     gia_dinh: { ma: 'demo123456', ten: 'Nhà xem thử', la_chu: true, cho_chup: true },
     cap_nhat: {
       phat_hanh: {
         manifest_url: 'https://github.com/Haidang150788/quanlycon/releases/latest/download/manifest-signed.json',
         co_manifest_inline: false,
-        phien_ban: '1.8.1',
+        phien_ban: '1.9.1',
         ngay: '2026-12-12',
         ghi_chu: 'Tối ưu tốc độ kiểm tra và sửa lỗi nhỏ',
         cap_nhat_luc: now - 3600e3,

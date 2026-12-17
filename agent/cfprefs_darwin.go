@@ -403,13 +403,33 @@ func ghiChinhSachCFPrefs(bundleID string, p chinhSachTrinhDuyet, anyUser bool) e
 			return err
 		}
 	} else {
-		_ = xoaCFPrefKhoaMac(bundleID, "DnsOverHttpsMode", anyUser)
+		if p.TatDoH {
+			if err := datCFPrefChuoiMac(bundleID, "DnsOverHttpsMode", "off", anyUser); err != nil {
+				return err
+			}
+		} else {
+			_ = xoaCFPrefKhoaMac(bundleID, "DnsOverHttpsMode", anyUser)
+		}
 		_ = xoaCFPrefKhoaMac(bundleID, "IncognitoModeAvailability", anyUser)
 		_ = xoaCFPrefKhoaMac(bundleID, "InPrivateModeAvailability", anyUser)
 		if p.AnDanhKey != "" && p.AnDanhKey != "IncognitoModeAvailability" && p.AnDanhKey != "InPrivateModeAvailability" {
 			_ = xoaCFPrefKhoaMac(bundleID, p.AnDanhKey, anyUser)
 		}
 		_ = xoaCFPrefKhoaMac(bundleID, "BrowserGuestModeEnabled", anyUser)
+	}
+	if p.TimAnToan {
+		if err := datCFPrefBoolMac(bundleID, "ForceGoogleSafeSearch", true, anyUser); err != nil {
+			return err
+		}
+	} else {
+		_ = xoaCFPrefKhoaMac(bundleID, "ForceGoogleSafeSearch", anyUser)
+	}
+	if p.epBing() {
+		if err := datCFPrefSoMac(bundleID, "ForceBingSafeSearch", 2, anyUser); err != nil {
+			return err
+		}
+	} else {
+		_ = xoaCFPrefKhoaMac(bundleID, "ForceBingSafeSearch", anyUser)
 	}
 
 	// Thu tu an toan:

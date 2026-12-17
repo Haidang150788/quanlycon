@@ -80,4 +80,11 @@ export const DANH_MUC = [
     exe: [] },
 ];
 
+// Web nguoi lon + co bac: danh sach chinh (~29.000 ten mien) nhung san trong agent >= 1.9.0 (scripts/dung-danh-sach-xau.mjs).
+// O day chi de BO SUNG trang moi gap ma khong phai phat hanh lai agent; gui xuong may con trong loc_xau.them.
+export const LOC_XAU_THEM = [
+  'missav.live', 'missav.ws', 'missav.com', 'faphouse2.com', 'videoxx.com', 'simpcity.cr', 'leakgallery.com',
+  'janitorai.com', 'betking.com', 'betway.co.za', 'evo-games.com', 'bingoplus.com',
+];
+
 export const MA_HOP_LE = new Set(DANH_MUC.map((n) => n.ma));

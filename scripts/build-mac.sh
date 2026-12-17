@@ -17,6 +17,11 @@ if [ "$(uname -s)" != "Darwin" ]; then
 fi
 
 GOC="$(cd "$(dirname "$0")/.." && pwd)"
+
+# Don ban dung cu vao Thung rac (lay lai duoc), khong xoa thang.
+vao_thung_rac() {
+  if [ -n "${1:-}" ] && [ -e "$1" ]; then /usr/bin/trash "$1"; fi
+}
 [ -f "$GOC/cau-hinh.env" ] && set -a && . "$GOC/cau-hinh.env" && set +a
 SERVER="${SERVER:-}"
 CAU_HOI="${CAU_HOI:-}"
@@ -36,7 +41,7 @@ PHIEN_BAN_HELPER="$(sed -n 's/^[[:space:]]*PhienBanHelper = "\(.*\)"/\1/p' capnh
 PHIEN_BAN_HELPER="${PHIEN_BAN_HELPER:-$PHIEN_BAN}"
 MACOS_MIN="14.0"
 OTA_BASE_URL="${OTA_BASE_URL:-https://github.com/Haidang150788/quanlycon/releases/download/v${PHIEN_BAN}}"
-OTA_GHI_CHU="${OTA_GHI_CHU:-Bản ${PHIEN_BAN}: sửa dứt điểm lỗi Chrome đang mở không tự gỡ chặn web khi tắt chặn/mở tạm/chơi (ghi CoreFoundation CFPreferences AnyUser trực tiếp không gọi killall cfprefsd trong luồng thường, ghi in-place trigger Managed Preferences kích kqueue NOTE_WRITE giữ nguyên inode, sửa hạ quyền sudo -u cho user cfprefsd, kích lại trigger khi bấm Mở tạm/Tắt chặn; giữ nguyên QuanLyCon.app 1.8.1 & Screen Recording)}"
+OTA_GHI_CHU="${OTA_GHI_CHU:-Bản ${PHIEN_BAN}: luôn chặn web người lớn và cờ bạc (cả giờ giải lao, giờ chơi, mở tạm), ép Google và Bing tìm kiếm an toàn; có công tắc riêng và trang cho mở lại trên điện thoại. Giữ nguyên QuanLyCon.app 1.8.1 và quyền quay màn hình}"
 OTA_INCLUDE_HELPER="${OTA_INCLUDE_HELPER:-}"
 
 # Kiem tra minos cua ca 2 lat arm64 va x86_64 khop chinh xac MACOS_MIN (tranh bi gan theo OS may build).
@@ -66,7 +71,7 @@ build_universal() {
     GOOS=darwin GOARCH=amd64 go build -trimpath -ldflags "$ldflags" -o "$tmpd/quanlycon-amd64" .
   lipo -create -output "$out_bin" "$tmpd/quanlycon-arm64" "$tmpd/quanlycon-amd64"
   chmod 755 "$out_bin"
-  rm -rf "$tmpd"
+  vao_thung_rac "$tmpd"
   kiem_tra_minos "$out_bin"
   codesign --force --sign - "$out_bin" >/dev/null 2>&1
   codesign --verify --strict "$out_bin"
@@ -78,7 +83,7 @@ tao_goi() {
   local co_token="$3"
   local app_bin_sach="${4:-}"
 
-  rm -rf "$thu_muc"
+  vao_thung_rac "$thu_muc"
   mkdir -p "$thu_muc/QuanLyCon.app/Contents/MacOS"
 
   build_universal "$thu_muc/quanlycon" "$ldflags"
@@ -237,7 +242,7 @@ tao_goi "$GOC/dist/QuanLyCon-Mac" "$LD" "0"
 
 # Dong goi phat hanh OTA cong khai sach 100% (KHONG nhung SERVER/CAU_HOI/TOKEN rieng): dist/ota-<PHIEN_BAN>/
 OTA_DIR="$GOC/dist/ota-${PHIEN_BAN}"
-rm -rf "$OTA_DIR"
+vao_thung_rac "$OTA_DIR"
 mkdir -p "$OTA_DIR"
 build_universal "$OTA_DIR/quanlycon-darwin-universal" "-s -w"
 chmod 755 "$OTA_DIR/quanlycon-darwin-universal"
@@ -251,7 +256,7 @@ chmod 755 "$OTA_APP_TMP/QuanLyCon.app/Contents/MacOS/quanlycon"
 codesign --force --deep --sign - --identifier vn.quanlycon.helper "$OTA_APP_TMP/QuanLyCon.app" >/dev/null 2>&1
 codesign --verify --deep --strict "$OTA_APP_TMP/QuanLyCon.app"
 COPYFILE_DISABLE=1 tar -czf "$OTA_DIR/QuanLyCon.app.tar.gz" -C "$OTA_APP_TMP" QuanLyCon.app
-rm -rf "$OTA_APP_TMP"
+vao_thung_rac "$OTA_APP_TMP"
 HELPER_SHA256="$(shasum -a 256 "$OTA_DIR/QuanLyCon.app.tar.gz" | awk '{print $1}')"
 printf '%s\n' "$HELPER_SHA256" > "$GOC/dist/QuanLyCon-Mac/helper-sha256.txt"
 
@@ -287,7 +292,7 @@ else
   echo "Canh bao: chua co khoa-cap-nhat.key — bo qua ky manifest-signed.json (chay scripts/tao-khoa-cap-nhat.sh)."
 fi
 
-(cd "$GOC/dist" && rm -f QuanLyCon-Mac.zip && zip -rq QuanLyCon-Mac.zip QuanLyCon-Mac)
+(cd "$GOC/dist" && vao_thung_rac QuanLyCon-Mac.zip && zip -rq QuanLyCon-Mac.zip QuanLyCon-Mac)
 echo "Đã dựng dist/QuanLyCon-Mac/ và dist/QuanLyCon-Mac.zip"
 echo "Đã dựng gói OTA: dist/ota-${PHIEN_BAN}/ (helper_sha256=${HELPER_SHA256})"
 
@@ -295,6 +300,6 @@ if [ -n "$TOKEN" ]; then
   echo "==> Dung goi cai 1 buoc (co nhung ma): dist/QuanLyCon-Mac-NhaMinh"
   tao_goi "$GOC/dist/QuanLyCon-Mac-NhaMinh" "$LD -X main.tokenNhung=QLCTOKEN=$TOKEN" "1" "$GOC/dist/QuanLyCon-Mac/quanlycon"
   printf '%s\n' "$HELPER_SHA256" > "$GOC/dist/QuanLyCon-Mac-NhaMinh/helper-sha256.txt"
-  (cd "$GOC/dist" && rm -f QuanLyCon-Mac-NhaMinh.zip && zip -rq QuanLyCon-Mac-NhaMinh.zip QuanLyCon-Mac-NhaMinh)
+  (cd "$GOC/dist" && vao_thung_rac QuanLyCon-Mac-NhaMinh.zip && zip -rq QuanLyCon-Mac-NhaMinh.zip QuanLyCon-Mac-NhaMinh)
   echo "Đã dựng dist/QuanLyCon-Mac-NhaMinh/ và dist/QuanLyCon-Mac-NhaMinh.zip (CHỨA MÃ — không chia sẻ công khai, cài xong thì xoá)"
 fi

@@ -112,6 +112,10 @@ cho trình duyệt nào mà extension vừa báo về trong 10 phút gần nhấ
    Chặn được cả video nhúng trên trang khác (`youtube.com/embed`, `youtube-nocookie.com`). Đã mở YouTube cho Chrome/Edge thì trong giờ chặn
    máy con đóng các trình duyệt khác (Firefox, Cốc Cốc, Brave, Opera…), vì chúng không có extension. Extension bị ép cài thì con không gỡ hay tắt được.
    Máy con cũng tắt DevTools và chế độ nhà phát triển của trình duyệt.
+7. Web người lớn và cờ bạc (máy Mac từ bản 1.9.0, mặc định bật): chặn mọi lúc, kể cả giờ giải lao, giờ chơi, mở tạm và khi công tắc "Bật chặn" đang tắt.
+   Khoảng 29.000 tên miền trong file `hosts`, ~600 trang đông người nhất cùng các đuôi `.bet`, `.casino`, `.porn`… trong chính sách Chrome/Edge,
+   Google và Bing bị ép tìm kiếm an toàn. Không đổi DNS của máy. Tắt hoặc mở lại trang bị chặn nhầm ở **Cài đặt → Web người lớn & cờ bạc**.
+   Danh sách dựng bằng `scripts/dung-danh-sach-xau.mjs`, nguồn và giấy phép ở `agent/danhsach/NGUON.md`.
 
 Giờ lấy từ server, con đổi đồng hồ Windows không lách được.
 Danh sách nền tảng (tên miền + tên .exe) nằm ở `worker/src/danhmuc.js` — thêm vào rồi `npx wrangler deploy`,
@@ -123,6 +127,8 @@ không phải cài lại máy con. Luật giờ có **hai bản phải sửa cù
 - Phần mềm `.msi` cài theo người dùng không bị khoá cài bắt. Tiến trình lạ chạy được ~1 giây trước khi bị dừng.
 - Con chép game vào thư mục một app đã được duyệt thì lọt.
 - Trình duyệt khác Chrome/Edge (Firefox, Cốc Cốc…) chỉ chặn bằng file hosts — nên thêm chúng vào danh sách app bị chặn.
+- Web người lớn/cờ bạc: trang mới mở, chưa có trong danh sách thì lọt. Safari, Firefox chỉ chặn đúng tên miền trong danh sách và không ép được
+  Google tìm an toàn. VPN hoặc iCloud Private Relay bỏ qua file `hosts`. Máy Windows chỉ ghi danh sách gọn vào `hosts` (dịch vụ DNS của Windows chậm với file lớn).
 - YouTube theo kênh: extension từ Chrome Web Store mà con tự cài (vd. trình chạy userscript) có thể gỡ lớp che; công cụ dòng lệnh (`curl`)
   giả được tín hiệu "extension đang chạy" (chỉ có hại khi extension thật không chạy); trình duyệt lạ dạng portable phải nhờ khoá cài bắt.
   Thẻ gợi ý video bên trong trình phát vẫn hiện, nhưng bấm vào video kênh khác thì vẫn bị chặn.

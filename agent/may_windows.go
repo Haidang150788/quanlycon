@@ -63,17 +63,20 @@ func boKhoiCu(s string) string {
 	}
 }
 
-func ghiHosts(mien []string) error {
+func ghiHosts(mien []string, anhXa ...string) error {
 	p := duongHosts()
 	cu, err := os.ReadFile(p)
 	if err != nil && !os.IsNotExist(err) {
 		return err
 	}
 	s := strings.TrimRight(boKhoiCu(string(cu)), "\r\n \t")
-	if len(mien) > 0 {
+	if len(mien) > 0 || len(anhXa) > 0 {
 		var b strings.Builder
 		b.WriteString(s)
 		b.WriteString("\r\n\r\n" + dauKhoi + "\r\n")
+		for _, d := range anhXa {
+			b.WriteString(d + "\r\n")
+		}
 		for _, m := range mien {
 			b.WriteString("0.0.0.0 " + m + "\r\n")
 			b.WriteString(":: " + m + "\r\n")
@@ -190,31 +193,72 @@ func boChinhSach() {
 			_ = key.DeleteValue("BrowserGuestModeEnabled")
 			_ = key.DeleteValue("DeveloperToolsAvailability")
 			_ = key.DeleteValue("ExtensionDeveloperModeSettings")
+			_ = key.DeleteValue("ForceGoogleSafeSearch")
+			_ = key.DeleteValue("ForceBingSafeSearch")
 			key.Close()
 		}
 	}
 }
 
+// Ban 30: ep / go tim kiem an toan. tatDoH = gio choi (boChinhSach vua go DnsOverHttpsMode) van phai tat DoH de hosts co tac dung.
+func datTimAnToan(bat, tatDoH bool) error {
+	for i, k := range khoaTrinhDuyet {
+		key, _, err := registry.CreateKey(registry.LOCAL_MACHINE, k.duong, registry.ALL_ACCESS)
+		if err != nil {
+			return err
+		}
+		if bat {
+			err = key.SetDWordValue("ForceGoogleSafeSearch", 1)
+			if i == 1 && err == nil {
+				err = key.SetDWordValue("ForceBingSafeSearch", 2)
+			}
+			if tatDoH {
+				_ = key.SetStringValue("DnsOverHttpsMode", "off")
+			}
+		} else {
+			_ = key.DeleteValue("ForceGoogleSafeSearch")
+			_ = key.DeleteValue("ForceBingSafeSearch")
+		}
+		key.Close()
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func kiemLocXau(d DanhSachChan) (thieu []string) { return nil }
+
 func apDungChan(d DanhSachChan) error {
-	e1 := ghiHosts(d.Mien)
+	mien, anhXa := hostsVoiLoc(d, true)
+	e1 := ghiHosts(mien, anhXa...)
 	if d.KhongGioiHan {
 		boChinhSach()
-		if e1 != nil {
-			return fmt.Errorf("hosts: %w", e1)
+		if d.Loc == nil {
+			if e1 != nil {
+				return fmt.Errorf("hosts: %w", e1)
+			}
+			return nil
 		}
-		return nil
+	} else {
+		_ = datChongLach()
 	}
-	_ = datChongLach()
+	e4 := datTimAnToan(d.Loc != nil, d.KhongGioiHan)
+	chrome, cho := urlVoiLoc(d, d.UrlChrome)
+	edge, choEdge := urlVoiLoc(d, d.UrlEdge)
 	// Cho phep ghi TRUOC chan "*": thu tu nguoc lai co mot nhip trinh duyet chan sach moi trang.
 	var e3 error
-	for _, k := range khoaTrinhDuyet {
-		if err := ghiDanhSachSo(k.duong, "URLAllowlist", d.UrlCho); err != nil && e3 == nil {
+	for i, k := range khoaTrinhDuyet {
+		if err := ghiDanhSachSo(k.duong, "URLAllowlist", [][]string{cho, choEdge}[i]); err != nil && e3 == nil {
 			e3 = err
 		}
 	}
-	e2 := ghiDanhSachChan(d.UrlChrome, d.UrlEdge)
+	e2 := ghiDanhSachChan(chrome, edge)
 	if e2 == nil {
 		e2 = e3
+	}
+	if e2 == nil {
+		e2 = e4
 	}
 	if e1 != nil {
 		return fmt.Errorf("hosts: %w", e1)

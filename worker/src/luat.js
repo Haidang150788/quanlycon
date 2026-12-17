@@ -61,6 +61,12 @@ export function dangChan(ch, nowMs) {
   return !(ch.giai_lao || []).some((k) => trongKhung(m, k));
 }
 
+// Chan web nguoi lon + co bac: CO Y khong xet gio giac, quy choi, mo tam hay cong tac "Bat chan" (ch.bat) —
+// chi cong tac rieng moi tat duoc. Ban sao: agent/lich.go LocXauDangBat.
+export function locXauDangBat(ch) {
+  return !!ch && ch.loc_xau !== false;
+}
+
 // "https://Shopee.vn/abc/" => "shopee.vn/abc"; sai => null
 export function chuanHoaWeb(s) {
   let w = String(s ?? '').trim().toLowerCase();
@@ -88,7 +94,18 @@ export function chuanHoaCauHinh(v, maHopLe) {
     chi_cho_phep: v.chi_cho_phep === true,
     web_cho: [],
     gio_khoa: [],
+    loc_xau: v.loc_xau !== false, // chan web nguoi lon + co bac, mac dinh BAT
+    loc_xau_ngoai_le: [],
   };
+  const ngoaiLe = Array.isArray(v.loc_xau_ngoai_le) ? v.loc_xau_ngoai_le : [];
+  for (const w of ngoaiLe) {
+    if (String(w).trim() === '') continue;
+    const c = chuanHoaWeb(w);
+    if (!c) return { loi: `Trang ngoại lệ không hợp lệ: "${w}"` };
+    const host = c.split('/')[0].replace(/^www\./, ''); // ngoai le theo ca trang, khong theo duong dan
+    if (!ch.loc_xau_ngoai_le.includes(host)) ch.loc_xau_ngoai_le.push(host);
+  }
+  if (ch.loc_xau_ngoai_le.length > 100) return { loi: 'Tối đa 100 trang ngoại lệ' };
   // Che do gio hoc: chi mo trang trong danh sach (09/12/2026). Giu danh sach ca khi tat de bat lai.
   const cho = Array.isArray(v.web_cho) ? v.web_cho : [];
   if (cho.length > 300) return { loi: 'Tối đa 300 trang được phép' };

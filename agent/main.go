@@ -22,8 +22,10 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 	"sync"
@@ -31,7 +33,7 @@ import (
 	"time"
 )
 
-const PhienBan = "1.8.7"
+const PhienBan = "1.9.0"
 
 // Gan luc build (scripts/build-exe.sh): -X main.ServerMacDinh=https://... -X main.CauHoiBo=...
 // Bo trong thi luc cai se hoi dia chi server.
@@ -125,6 +127,9 @@ type TacNhan struct {
 	coMocBoMo  bool
 	batTruoc   bool
 	moTamTruoc int64
+
+	// Ban 30 (1.9.0) — ket qua doc lai tu may sau khi ap loc web xau, hien canh ten may tren dien thoai
+	ghiChuLoc string
 }
 
 type trangXin struct {
@@ -354,10 +359,48 @@ func khoaDanhSach(a, b []string) string {
 }
 
 func khoaDanhSachChan(d DanhSachChan) string {
+	loc := ""
+	if d.Loc != nil {
+		loc = "|loc=" + d.Loc.Khoa
+	}
 	return khoaDanhSach(d.Mien, d.UrlChrome) + "|" +
 		khoaDanhSach(nil, d.UrlEdge) + "|" +
 		khoaDanhSach(nil, d.UrlCho) + "|" +
-		fmt.Sprintf("lb=%t|kgh=%t", d.CheDoLamBai, d.KhongGioiHan)
+		fmt.Sprintf("lb=%t|kgh=%t", d.CheDoLamBai, d.KhongGioiHan) + loc
+}
+
+func locGhi(l *BoLocXau) string {
+	if l.Nho {
+		return fmt.Sprintf(" (danh sách gọn %d tên miền)", len(l.URL))
+	}
+	return fmt.Sprintf(" (%d tên miền)", len(l.Hosts))
+}
+
+// baoLocXau: doc lai tu may xem loc web xau da vao that chua, ghi nhat ky khi ket qua doi.
+func (t *TacNhan) baoLocXau(d DanhSachChan) {
+	moi := ""
+	if d.Loc != nil {
+		if thieu := kiemLocXau(d); len(thieu) > 0 {
+			moi = " · Lọc web xấu ✗ thiếu " + strings.Join(thieu, ", ")
+		} else {
+			moi = " · Lọc web xấu ✓"
+			if d.Loc.Nho {
+				moi += " (bản gọn)"
+			}
+		}
+	}
+	if moi == t.ghiChuLoc {
+		return
+	}
+	t.ghiChuLoc = moi
+	switch {
+	case moi == "":
+		t.suKien("ap_dung", "Đã tắt lọc web người lớn & cờ bạc")
+	case strings.Contains(moi, "✓"):
+		t.suKien("ap_dung", "Đã bật lọc web người lớn & cờ bạc"+locGhi(d.Loc)+" + tìm kiếm an toàn — đọc lại trên máy thấy đủ")
+	default:
+		t.suKien("loi", "Lọc web người lớn & cờ bạc chưa vào đủ:"+strings.TrimPrefix(moi, " · Lọc web xấu ✗"))
+	}
 }
 
 func (t *TacNhan) nhip() {
@@ -448,7 +491,11 @@ func (t *TacNhan) nhip() {
 			if d.CheDoLamBai {
 				t.suKien("ap_dung", fmt.Sprintf("Chế độ làm bài Toán: khoá toàn bộ web khác (chỉ mở /hoc), chặn %d tên miền AI/giải bài", len(mien)))
 			} else if d.KhongGioiHan {
-				t.suKien("ap_dung", "Đang trong thời gian chơi — gỡ bỏ 100% mọi giới hạn")
+				if d.Loc != nil {
+					t.suKien("ap_dung", "Đang trong thời gian chơi — gỡ mọi giới hạn, chỉ giữ chặn web người lớn & cờ bạc")
+				} else {
+					t.suKien("ap_dung", "Đang trong thời gian chơi — gỡ bỏ 100% mọi giới hạn")
+				}
 			} else if biChan {
 				ghi := ""
 				if len(d.UrlCho) > 0 {
@@ -464,7 +511,17 @@ func (t *TacNhan) nhip() {
 				}
 				t.suKien("ap_dung", fmt.Sprintf("Bắt đầu chặn %d tên miền, %d ứng dụng%s", len(mien), len(b.TienTrinh), ghi))
 			} else {
-				t.suKien("ap_dung", "Mở chặn (giờ giải lao / cho chơi tạm / tắt chặn)")
+				ghi := ""
+				if d.Loc != nil {
+					ghi = " — vẫn chặn web người lớn & cờ bạc"
+				}
+				t.suKien("ap_dung", "Mở chặn (giờ giải lao / cho chơi tạm / tắt chặn)"+ghi)
+			}
+			t.baoLocXau(d)
+			if runtime.GOOS == "darwin" && d.Loc != nil && !d.Loc.Nho {
+				if u, err := url.Parse(t.ch.Server); err == nil {
+					doDNSSauGhiHosts(u.Hostname())
+				}
 			}
 		}
 	} else if kichLaiMoChan {
@@ -475,7 +532,7 @@ func (t *TacNhan) nhip() {
 	}
 
 	t.mu.Lock()
-	t.ghiChu = ghiChuExt(b, extChrome, extEdge)
+	t.ghiChu = strings.TrimPrefix(ghiChuExt(b, extChrome, extEdge)+t.ghiChuLoc, " · ")
 	t.mu.Unlock()
 
 	if lamBai {
@@ -567,6 +624,9 @@ func (t *TacNhan) nhip() {
 			t.daBao = map[int]bool{}
 		} else {
 			t.mienDaChan = nil
+			if d.Loc != nil {
+				baoVeChinhSach() // con ghi de URLAllowlist/SafeSearch trong gio choi cung bi don
+			}
 		}
 	}
 	t.lamBaiTruoc = lamBai
@@ -677,6 +737,7 @@ func (t *TacNhan) chay(dung <-chan struct{}) {
 		t.vr.GhiNhanHashFile(p)
 	}
 
+	go giuBingAnToan(dung)
 	t.hoiNgay()
 	nhip := time.NewTicker(time.Second)
 	hoiLai := time.NewTicker(30 * time.Second)

@@ -6,9 +6,9 @@
 // Gia dinh khac: chu server tao ma moi tren web => cai may bang ma moi (/api/dang-ky) => quet QR ghep dien thoai.
 // Moi quyet dinh "luc nay co chan khong" agent tu tinh theo GIO SERVER gui kem (khong tin dong ho may con).
 // Cung mot luat duoc viet lai o agent/lich.go — sua mot ben phai sua ben kia (co test o ca hai).
-import { DANH_MUC, NHOM, MA_HOP_LE } from './danhmuc.js';
+import { DANH_MUC, NHOM, MA_HOP_LE, LOC_XAU_THEM } from './danhmuc.js';
 import {
-  dangChan, dangGioKhoa, chuanHoaCauHinh, quyTacTuDuongDan, danhSachCho, ngayVN,
+  dangChan, dangGioKhoa, locXauDangBat, chuanHoaCauHinh, quyTacTuDuongDan, danhSachCho, ngayVN,
   QUY_CHOI_MAC_DINH, chuanHoaQuyChoi, capNhatQuyChoi, giayConLive, dinhDangGiay,
   batDauQuyChoi, tamDungQuyChoi, dieuChinhQuyChoi, caiDatQuyChoi,
   HAN_LAM_BAI_MS, HAN_ROI_TRANG_MS, tinhVangMs, CHE_DO_LAM_BAI_MAC_DINH, chuanHoaCheDoLamBai, capNhatCheDoLamBai, daXacNhanKhoaLamBai,
@@ -112,6 +112,8 @@ const MAC_DINH = {
   chup_luc: 0, // Sep bam "Chup ngay"
   mo_tam_den: 0,
   khoa_luc: 0,
+  loc_xau: true, // chan web nguoi lon + co bac moi luc, khong theo `bat`
+  loc_xau_ngoai_le: [],
 };
 
 async function docCauHinh(env, gd) {
@@ -3583,6 +3585,8 @@ async function banChoMay(env, gd, g, ch, q, now, capNhatLenh = null, hocBat = tr
     ext_edge: String(env.EXT_EDGE || ''),
     // Ban 10 (1.8.0+) — lenh cap nhat tu xa (OTA) neu co
     cap_nhat: capNhatLenh || null,
+    // Ban 30 (1.9.0+) — chan web nguoi lon + co bac moi luc + tim kiem an toan. Agent cu bo qua truong nay.
+    loc_xau: { bat: locXauDangBat(ch), ngoai_le: ch.loc_xau_ngoai_le || [], them: LOC_XAU_THEM },
     // Ban 12 (1.8.2+) — che do khoa web tuyet doi khi lam bai Toan (chong dung AI)
     che_do_lam_bai: {
       bat: !!(cheDoLamBai && cheDoLamBai.bat),
@@ -3863,7 +3867,7 @@ async function luuCauHinh(req, env, gd) {
   const { cau_hinh, loi: l } = chuanHoaCauHinh({ ...cu, ...body, mo_tam_den: cu.mo_tam_den, khoa_luc: cu.khoa_luc, chup_luc: cu.chup_luc }, MA_HOP_LE);
   if (l) return loi(l);
   await ghiCauHinh(env, gd, cau_hinh);
-  await ghiNhatKy(env, gd, null, 'cau_hinh', `Bố mẹ lưu cài đặt: chặn ${cau_hinh.nen_tang.length} nền tảng, ${cau_hinh.web_khac.length} web khác, ${cau_hinh.giai_lao.length} khung giải lao, khoá cài ${cau_hinh.khoa_cai ? 'BẬT' : 'tắt'}${cau_hinh.bat ? '' : ' — ĐÃ TẮT chặn'}`);
+  await ghiNhatKy(env, gd, null, 'cau_hinh', `Bố mẹ lưu cài đặt: chặn ${cau_hinh.nen_tang.length} nền tảng, ${cau_hinh.web_khac.length} web khác, ${cau_hinh.giai_lao.length} khung giải lao, khoá cài ${cau_hinh.khoa_cai ? 'BẬT' : 'tắt'}${cau_hinh.bat ? '' : ' — ĐÃ TẮT chặn'}${cau_hinh.loc_xau ? '' : ' — ĐÃ TẮT chặn web người lớn & cờ bạc'}`);
   return trangThai(env, gd);
 }
 

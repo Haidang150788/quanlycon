@@ -37,6 +37,13 @@ type CheDoLamBai struct {
 	UrlHoc    string   `json:"url_hoc"`
 }
 
+// LocXau = chan web nguoi lon + co bac (server >= 17/12/2026, agent >= 1.9.0).
+type LocXau struct {
+	Bat     bool     `json:"bat"`
+	NgoaiLe []string `json:"ngoai_le"` // trang bo me cho mo vi bi chan nham (gom ca ten mien con)
+	Them    []string `json:"them"`     // ten mien server bo sung sau khi phat hanh agent
+}
+
 // Ban = dung khuon JSON cua POST /api/may/hoi (worker/src/index.js banChoMay).
 type Ban struct {
 	Now            int64    `json:"now"`
@@ -71,6 +78,8 @@ type Ban struct {
 	CapNhat *LenhCapNhat `json:"cap_nhat"`
 	// Ban 12 (1.8.2+) — che do khoa web tuyet doi khi lam bai Toan (chong dung AI)
 	CheDoLamBai *CheDoLamBai `json:"che_do_lam_bai"`
+	// Ban 30 (1.9.0+) — chan web nguoi lon + co bac; nil = server cu, khong loc
+	LocXau *LocXau `json:"loc_xau"`
 }
 
 type QuyetDinh struct {
@@ -318,6 +327,12 @@ func DangLamBai(b *Ban, nowMs int64) bool {
 		return false
 	}
 	return true
+}
+
+// LocXauDangBat: CO Y khong xet gio giac, quy choi, mo tam hay cong tac "Bat chan" (b.Bat) — chi cong tac rieng
+// moi tat duoc. Ban sao cua worker/src/luat.js locXauDangBat.
+func LocXauDangBat(b *Ban) bool {
+	return b != nil && b.LocXau != nil && b.LocXau.Bat
 }
 
 func DangChan(b *Ban, nowMs int64) bool {

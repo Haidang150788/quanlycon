@@ -281,8 +281,8 @@ func TestV187NativeCFPrefsDaTienTrinhKhongCanKillallCfprefsd(t *testing.T) {
 }
 
 func TestV187PhienBanVaGiuNguyenHelper181(t *testing.T) {
-	if PhienBan != "1.8.7" {
-		t.Fatalf("PhienBan=%q, muon 1.8.7", PhienBan)
+	if cmp, err := SoSanhSemVer(PhienBan, "1.8.7"); err != nil || cmp < 0 {
+		t.Fatalf("PhienBan=%q, phai >= 1.8.7 (err=%v)", PhienBan, err)
 	}
 	if PhienBanHelper != "1.8.1" {
 		t.Fatalf("PhienBanHelper=%q, muon 1.8.1 de giu nguyen QuanLyCon.app va Screen Recording", PhienBanHelper)
