@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chuanHoaCauHinh, dangChan, locXauDangBat } from '../src/luat.js';
-import { LOC_XAU_THEM } from '../src/danhmuc.js';
+import { LOC_XAU_THEM, LOC_XAU_GAN_NHAM } from '../src/danhmuc.js';
 import { taoEnvGia, goi } from './ho_tro/env_gia.js';
 
 const ma = new Set(['facebook']);
@@ -36,7 +36,7 @@ test('API: may con nhan loc_xau, bo tat/them ngoai le duoc, khong dung toi cai d
   env._caiDat.set('cau_hinh', JSON.stringify({ bat: true, nen_tang: ['facebook'], web_khac: ['shopee.vn'] }));
   const hoi = async () => (await goi(env, '/api/may/hoi', { body: { id: 'may-1', phien_ban: '1.8.7' }, token: 'tok-agent-test' })).data;
   let r = await hoi();
-  assert.deepEqual(r.loc_xau, { bat: true, ngoai_le: [], them: LOC_XAU_THEM });
+  assert.deepEqual(r.loc_xau, { bat: true, ngoai_le: LOC_XAU_GAN_NHAM, them: LOC_XAU_THEM });
   assert.equal(r.ten_mien.includes('pornhub.com'), false, 'agent cu khong bi doi danh sach chan');
   assert.deepEqual(r.url_chan.filter((u) => u === 'shopee.vn'), ['shopee.vn']);
 
@@ -44,7 +44,7 @@ test('API: may con nhan loc_xau, bo tat/them ngoai le duoc, khong dung toi cai d
   let l = await goi(env, '/api/cau-hinh', { body: { loc_xau_ngoai_le: ['vi-du.com'] }, cookie });
   assert.equal(l.status, 200);
   r = await hoi();
-  assert.deepEqual(r.loc_xau.ngoai_le, ['vi-du.com']);
+  assert.deepEqual(r.loc_xau.ngoai_le, [...LOC_XAU_GAN_NHAM, 'vi-du.com']);
   assert.ok(r.url_chan.includes('shopee.vn'));
 
   l = await goi(env, '/api/cau-hinh', { body: { bat: false }, cookie });
@@ -61,4 +61,14 @@ test('trang phu huynh va ban xem thu co cong tac + o ngoai le', () => {
   assert.match(html, /id="locXauNgoaiLe"/);
   assert.match(html, /loc_xau_ngoai_le:/);
   assert.match(demo, /loc_xau: true/);
+});
+
+test('danh sach bo sung o server: hop le, khong trung, vua tran cua Chrome, khong dung trang hoc', () => {
+  assert.equal(new Set(LOC_XAU_THEM).size, LOC_XAU_THEM.length);
+  assert.ok(LOC_XAU_THEM.length <= 220, 'dai hon se day danh sach nhung san (gom ca duoi .bet, .casino) ra khoi 1.000 muc cua Chrome');
+  for (const m of [...LOC_XAU_THEM, ...LOC_XAU_GAN_NHAM]) assert.match(m, /^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/);
+  const { mo } = JSON.parse(readFileSync(new URL('../../agent/testdata/loc_xau_mau.json', import.meta.url), 'utf8'));
+  for (const h of mo) for (const m of LOC_XAU_THEM) assert.ok(h !== m && !h.endsWith('.' + m), `${m} chan nham ${h}`);
+  // Da soat la khong phai khieu dam/ca cuoc: giu nguyen, khong them.
+  for (const m of ['mundodeportivo.com', 'flashscore.fr', 'gotinder.com', 'nicovideo.jp', 'cryptonews.com']) assert.ok(!LOC_XAU_THEM.includes(m));
 });

@@ -6,7 +6,7 @@
 // Gia dinh khac: chu server tao ma moi tren web => cai may bang ma moi (/api/dang-ky) => quet QR ghep dien thoai.
 // Moi quyet dinh "luc nay co chan khong" agent tu tinh theo GIO SERVER gui kem (khong tin dong ho may con).
 // Cung mot luat duoc viet lai o agent/lich.go — sua mot ben phai sua ben kia (co test o ca hai).
-import { DANH_MUC, NHOM, MA_HOP_LE, LOC_XAU_THEM } from './danhmuc.js';
+import { DANH_MUC, NHOM, MA_HOP_LE, LOC_XAU_THEM, LOC_XAU_GAN_NHAM } from './danhmuc.js';
 import {
   dangChan, dangGioKhoa, locXauDangBat, chuanHoaCauHinh, quyTacTuDuongDan, danhSachCho, ngayVN,
   QUY_CHOI_MAC_DINH, chuanHoaQuyChoi, capNhatQuyChoi, giayConLive, dinhDangGiay,
@@ -3586,7 +3586,7 @@ async function banChoMay(env, gd, g, ch, q, now, capNhatLenh = null, hocBat = tr
     // Ban 10 (1.8.0+) — lenh cap nhat tu xa (OTA) neu co
     cap_nhat: capNhatLenh || null,
     // Ban 30 (1.9.0+) — chan web nguoi lon + co bac moi luc + tim kiem an toan. Agent cu bo qua truong nay.
-    loc_xau: { bat: locXauDangBat(ch), ngoai_le: ch.loc_xau_ngoai_le || [], them: LOC_XAU_THEM },
+    loc_xau: { bat: locXauDangBat(ch), ngoai_le: [...LOC_XAU_GAN_NHAM, ...(ch.loc_xau_ngoai_le || [])], them: LOC_XAU_THEM },
     // Ban 12 (1.8.2+) — che do khoa web tuyet doi khi lam bai Toan (chong dung AI)
     che_do_lam_bai: {
       bat: !!(cheDoLamBai && cheDoLamBai.bat),

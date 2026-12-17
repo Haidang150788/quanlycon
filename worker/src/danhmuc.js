@@ -82,9 +82,27 @@ export const DANH_MUC = [
 
 // Web nguoi lon + co bac: danh sach chinh (~29.000 ten mien) nhung san trong agent >= 1.9.0 (scripts/dung-danh-sach-xau.mjs).
 // O day chi de BO SUNG trang moi gap ma khong phai phat hanh lai agent; gui xuong may con trong loc_xau.them.
-export const LOC_XAU_THEM = [
-  'missav.live', 'missav.ws', 'missav.com', 'faphouse2.com', 'videoxx.com', 'simpcity.cr', 'leakgallery.com',
-  'janitorai.com', 'betking.com', 'betway.co.za', 'evo-games.com', 'bingoplus.com',
-];
+// Soat tay 17/12/2026 theo ten mien + nguon phan loai (khong mo trang). Bao the thao, ti so, hen ho, ket qua xo so, trang chua ro thi KHONG them.
+// Giu duoi 220 muc: Chrome/Edge nhan toi da 1.000 muc URLBlocklist, dai hon se day bot danh sach nhung san trong agent.
+export const LOC_XAU_THEM = `
+missav.live missav.ws missav.com faphouse2.com videoxx.com simpcity.cr leakgallery.com janitorai.com
+sex-studentki.team sex-studentki.vodka indoav.com txnhh.com darkero.com eroterest.net dto.jp sexnyk.com p4455.com sexwabs.com
+kamareels2.com bhojpurisex.site javwow.com sexmupxinh.net topgirl.co strip2.co annunci69.it av19t.com cityheaven.net fabguys.com
+mmcdn.com doppiocdn.com hath.network
+
+betking.com betway.co.za betway.co.mz evo-games.com bingoplus.com ay267.com nesine.com betano.pe ptgaming.ph nustargame.com
+arionplay.com betpawa.cm betpawa.cd betpawa.mw betpawa.bj polymarket.com kalshi.com case-battle.moe gzone.ph 1x-cricketwin2.com
+zeturf.fr pmu.fr juegosonce.es gamemania.co.ke msport.com snai.it 1win.com stoiximan.gr skyvegas.com lottomatica.it allwyn.cz
+win2day.at kdreams.jp betflag.it misli.az odibets.com sportybet.co.za totogaming.am supersport.hr apuestatotal.com dhlottery.co.kr
+betmexico.mx gogoroyal.com arenaplus.ph planetwin365.it cv666.net ichancy.com afun.mx betcity.ru juan365.com ninogaming.com betclic.ci
+ganamosbet.net ganamosnet.info ganamosonline.com 1jugarbet.com kingdeportes.com winner.rw sportsplus.ph tippmix.hu 1go.plus
+maxwinexch99.com zplaybet.xyz znaki.fm biahosted.com sptpub.com melbetegypt.com apuestasroyal.com playtime.ph bet30.fans
+granjamillonaria.com penidabet-win.com winline.ru jugabet-apuesta.cl f-1-g-h.com rajabandotstar3.com wy903.com a-b-c-8.com betboom.ru
+itsfogo.com 747.live oddschecker.com sportytrader.com happy-gambler.com tombola.it americanwagering.com ycyd123.com stake.us
+ligastavok.ru mrbetlogin.com gametwist.com slotcity.ua
+`.trim().split(/\s+/);
+
+// Ten mien danh sach nhung san gan nham (cai nghien co bac, chuoi sieu thi Casino): server gui kem trang ngoai le cua bo me, khong can ban agent moi.
+export const LOC_XAU_GAN_NHAM = ['gamblersanonymous.org', 'groupe-casino.fr'];
 
 export const MA_HOP_LE = new Set(DANH_MUC.map((n) => n.ma));

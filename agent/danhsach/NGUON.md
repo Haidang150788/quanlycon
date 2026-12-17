@@ -26,3 +26,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+`worker/src/danhmuc.js` (`LOC_XAU_THEM`) là phần bổ sung soát tay từng tên miền ở server, không nằm trong file này.
+Tên được chọn khi đối chiếu tỉ lệ lọt với danh sách HaGeZi (chỉ dùng để đo), rồi phân loại lại bằng DNS 1.1.1.3, blocklistproject, ShadowWhisperer và UT1.
