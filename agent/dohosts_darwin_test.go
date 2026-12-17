@@ -299,3 +299,69 @@ func TestDoTuVeBanGon(t *testing.T) {
 	}
 	fmt.Printf("BN|ghi chu|%s\n", tn.ghiChu)
 }
+
+// Thuoc do nao dung? Day du -> gon -> day du lam footprint bao thieu: in canh nhau rusage, ps, footprint(1), vmmap(1), kem viec danh sach co that su duoc nap khong.
+func TestDoThuocDo(t *testing.T) {
+	if os.Getenv("QLC_DO_HOSTS") != "may-ao" || os.Getenv("GITHUB_ACTIONS") != "true" || os.Geteuid() != 0 {
+		t.Fatal("chi chay tren may ao GitHub Actions voi quyen root")
+	}
+	goc, err := os.ReadFile(duongHostsMac)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.WriteFile(duongHostsMac, goc, 0644)
+	day := TinhBoLocXau(&LocXau{Bat: true})
+	soi := func(nhan string, bo *BoLocXau) {
+		mien, _ := hostsVoiLoc(DanhSachChan{Loc: bo}, false)
+		if bo != nil {
+			if err := ghiHosts(mien); err != nil {
+				t.Fatal(err)
+			}
+		}
+		_, _, _ = traMay("example.org", 60*time.Second)
+		chan_ := 0
+		for i := 0; i < 50 && len(mien) > 0; i++ {
+			if _, ip, err := traMay(mien[i*len(mien)/50], 10*time.Second); err == nil && len(ip) > 0 && (ip[0] == "0.0.0.0" || ip[0] == "::") {
+				chan_++
+			}
+		}
+		inBoNho("thuoc do: "+nhan, len(mien))
+		fmt.Printf("BN|  chan dung %d/50\n", chan_)
+		b, _ := doBoNhoDNS()
+		pid := fmt.Sprint(b.Pid)
+		for _, l := range []string{
+			"/usr/bin/footprint -p " + pid + " 2>&1 | grep -Ei 'footprint|malloc|total|reclaim|error|denied' | head -14",
+			"/usr/bin/vmmap -summary " + pid + " 2>&1 | grep -Ei 'physical|malloc|^total|virtual|error|denied' | head -24",
+			"top -l 1 -pid " + pid + " -stats pid,mem,rsize,cmprs,purg 2>&1 | tail -2",
+		} {
+			bd := time.Now()
+			ra, _ := exec.Command("/bin/sh", "-c", l).CombinedOutput()
+			for _, d := range strings.Split(strings.TrimSpace(string(ra)), "\n") {
+				fmt.Printf("BN|  %s | %s\n", strings.Fields(l)[0], d)
+			}
+			fmt.Printf("BN|  (%v)\n", time.Since(bd).Round(time.Millisecond))
+		}
+	}
+	_ = exec.Command("/usr/bin/killall", "-TERM", "mDNSResponder").Run()
+	_, _, _ = traMay("example.org", 60*time.Second)
+	soi("day du, dich vu moi", day)
+	soi("day du, ghi lai", day)
+	soi("ve gon", gheGon(day, true))
+	soi("lai day du", day)
+	soi("lai day du lan 2", day)
+	// Ep RAM that: phan da tra lai thi mat, phan con dung thi bi nen -> lo so that.
+	var giu [][]byte
+	for i := 0; i < 64; i++ {
+		g := make([]byte, 100*mb)
+		for j := 0; j < len(g); j += 8 {
+			v := uint64(i*len(g)+j) * 0x9E3779B97F4A7C15
+			for k := 0; k < 8; k++ {
+				g[j+k] = byte(v >> (8 * k))
+			}
+		}
+		giu = append(giu, g)
+	}
+	soi("lai day du, sau khi ep RAM 6,4 GB", nil)
+	fmt.Println("BN|  giu", len(giu))
+	giu = nil
+}
