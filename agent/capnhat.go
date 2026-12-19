@@ -18,6 +18,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 )
 
@@ -25,19 +26,19 @@ const (
 	// PhienBanHelper chi tang khi QuanLyCon.app (troly / HUD / chup man hinh) thuc su thay doi.
 	PhienBanHelper = "1.8.1"
 
-	MaxKichThuocTai         int64 = 100 << 20 // 100 MB
-	MaxKichThuocGiaiNen     int64 = 250 << 20 // 250 MB
-	MaxLanCrashTruocRollback      = 2
+	MaxKichThuocTai          int64 = 100 << 20 // 100 MB
+	MaxKichThuocGiaiNen      int64 = 250 << 20 // 250 MB
+	MaxLanCrashTruocRollback       = 2
 
-	tenFileHelperInfo  = "helper-info.json"
-	tenFileChoXacNhan  = "cho-xac-nhan.json"
-	tenFileDaRollback  = "da-rollback.json"
-	tenFileHelperSha   = "helper-sha256.txt"
+	tenFileHelperInfo = "helper-info.json"
+	tenFileChoXacNhan = "cho-xac-nhan.json"
+	tenFileDaRollback = "da-rollback.json"
+	tenFileHelperSha  = "helper-sha256.txt"
 )
 
 var domainTinCayOTA = map[string]bool{
-	"github.com":                         true,
-	"objects.githubusercontent.com":      true,
+	"github.com":                           true,
+	"objects.githubusercontent.com":        true,
 	"release-assets.githubusercontent.com": true,
 }
 
@@ -791,20 +792,56 @@ func guiBaoCapNhat(ch CauHinhMay, trangThai, phienBan, phienBanCu, thongDiep str
 	return nil
 }
 
+var guiBaoCapNhatHam = guiBaoCapNhat
+
 func (t *TacNhan) baoTrangThaiCapNhat(trangThai, phienBan, phienBanCu, thongDiep string, yeuCauLuc int64) {
-	if err := guiBaoCapNhat(t.ch, trangThai, phienBan, phienBanCu, thongDiep, yeuCauLuc); err != nil {
+	if err := guiBaoCapNhatHam(t.ch, trangThai, phienBan, phienBanCu, thongDiep, yeuCauLuc); err != nil {
 		log.Printf("bao trang thai cap nhat (%s) loi: %v", trangThai, err)
 	}
 }
 
+// Bao thanh_cong / da_rollback: ghi vao hang cho truoc, xoa khi server da nhan. Truoc 1.9.2 chi gui mot lan,
+// may ngu ngay sau khi khoi dong ban moi (18/12/2026) la mat han, server ket o dang_cai.
+const tenFileHangBaoCapNhat = "cho-bao-cap-nhat.json"
+
+type baoCapNhatCho struct {
+	TrangThai  string `json:"trang_thai"`
+	PhienBan   string `json:"phien_ban"`
+	PhienBanCu string `json:"phien_ban_cu"`
+	ThongDiep  string `json:"thong_diep"`
+	YeuCauLuc  int64  `json:"yeu_cau_luc"`
+}
+
+var dangGuiHangBao atomic.Bool
+
+func (t *TacNhan) guiHangBaoCapNhat(dir string) {
+	if !dangGuiHangBao.CompareAndSwap(false, true) {
+		return
+	}
+	defer dangGuiHangBao.Store(false)
+	p := filepath.Join(dir, tenFileHangBaoCapNhat)
+	var b baoCapNhatCho
+	if docJSON(p, &b) != nil || b.TrangThai == "" {
+		return
+	}
+	if err := guiBaoCapNhatHam(t.ch, b.TrangThai, b.PhienBan, b.PhienBanCu, b.ThongDiep, b.YeuCauLuc); err != nil {
+		log.Printf("bao trang thai cap nhat (%s) loi, se gui lai o nhip sau: %v", b.TrangThai, err)
+		return
+	}
+	_ = os.Remove(p)
+}
+
 func (t *TacNhan) xuLyXacNhanSauHoiServer() {
 	cfg := swapConfigMacDinh()
+	hang := filepath.Join(cfg.DataDir, tenFileHangBaoCapNhat)
 	if info, err := XacNhanCapNhatThanhCong(cfg); err == nil && info != nil {
 		msg := fmt.Sprintf("Đã cập nhật thành công từ %s lên %s (giữ nguyên cấu hình%s)",
 			info.OldVersion, PhienBan,
 			map[bool]string{true: ", có cập nhật QuanLyCon.app", false: ", giữ nguyên QuanLyCon.app & quyền Screen Recording"}[info.UpdatedHelper])
 		t.suKien("cap_nhat", msg)
-		go t.baoTrangThaiCapNhat("thanh_cong", PhienBan, info.OldVersion, msg, info.YeuCauLuc)
+		if err := ghiJSON(hang, baoCapNhatCho{"thanh_cong", PhienBan, info.OldVersion, msg, info.YeuCauLuc}); err != nil {
+			log.Printf("khong ghi duoc hang bao cap nhat: %v", err)
+		}
 	}
 	// Neu vua duoc rollback truoc khi khoi dong ban cu nay => bao da_rollback ve server.
 	rbPath := filepath.Join(cfg.DataDir, tenFileDaRollback)
@@ -812,8 +849,11 @@ func (t *TacNhan) xuLyXacNhanSauHoiServer() {
 	if err := docJSON(rbPath, &rb); err == nil && rb.NewVersion != "" {
 		_ = os.Remove(rbPath)
 		t.suKien("cap_nhat", rb.LyDo)
-		go t.baoTrangThaiCapNhat("da_rollback", rb.NewVersion, rb.OldVersion, rb.LyDo, rb.YeuCauLuc)
+		if err := ghiJSON(hang, baoCapNhatCho{"da_rollback", rb.NewVersion, rb.OldVersion, rb.LyDo, rb.YeuCauLuc}); err != nil {
+			log.Printf("khong ghi duoc hang bao cap nhat: %v", err)
+		}
 	}
+	go t.guiHangBaoCapNhat(cfg.DataDir)
 }
 
 // Lenh CLI: quanlycon kiem-manifest <file> — xac minh manifest-signed.json bang chinh khoa cong khai nhung trong binary.

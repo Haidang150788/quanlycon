@@ -309,3 +309,44 @@ test('API OTA: phat hanh (chi chu server), chan may < 1.8.0, lenh cap nhat, tu d
   assert.equal(tt2.data.cap_nhat.yeu_cau_cap_nhat, null);
   assert.equal(tt2.data.cap_nhat.trang_thai_cap_nhat, null);
 });
+
+// Ca that 18/12/2026: may 1.9.0 -> 1.9.1 bao dang_cai roi khoi dong ban moi, nhung ngu ngay sau 2 giay nen
+// lan bao thanh_cong rieng bi mat. Nhip hoi sau do da bao phien_ban 1.9.1 => server phai tu chot thanh_cong.
+test('OTA: may da bao dung phien ban moi qua nhip hoi thi trang thai tu ve thanh_cong du mat lan bao rieng', async () => {
+  const env = taoEnvGia();
+  const dn = await goi(env, '/api/dang-nhap', { body: { pin: '246810' } });
+  const cookie = dn.setCookie.split(';')[0];
+  const hoi = (id, pb) => goi(env, '/api/may/hoi', { token: env.AGENT_TOKEN, body: { id, ten: id, phien_ban: pb } });
+  const trangThai = async () => (await goi(env, '/api/trang-thai', { method: 'GET', cookie })).data.cap_nhat;
+  await goi(env, '/api/cap-nhat/phat-hanh', { cookie, body: { manifest_signed: taoManifestSignedMau('1.9.1', 'Danh sach moi') } });
+  await hoi('mac-con', '1.9.0');
+  assert.equal((await goi(env, '/api/cap-nhat/yeu-cau', { cookie, body: {} })).status, 200);
+  for (const tt of ['dang_tai', 'dang_cai']) {
+    await goi(env, '/api/may/cap-nhat', {
+      token: env.AGENT_TOKEN,
+      body: { may: 'mac-con', trang_thai: tt, phien_ban: '1.9.1', phien_ban_cu: '1.9.0', thong_diep: tt, yeu_cau_luc: 1 },
+    });
+  }
+  // Con dang ban cu, hoac may KHAC bao ban moi: chua duoc chot.
+  await hoi('mac-con', '1.9.0');
+  await hoi('may-khac', '1.9.1');
+  assert.equal((await trangThai()).trang_thai_cap_nhat.trang_thai, 'dang_cai');
+  // Dung may do bao 1.9.1 (khong co lan bao thanh_cong rieng) => tu chot.
+  await hoi('mac-con', '1.9.1');
+  const cn = await trangThai();
+  assert.equal(cn.trang_thai_cap_nhat.trang_thai, 'thanh_cong');
+  assert.equal(cn.trang_thai_cap_nhat.phien_ban, '1.9.1');
+  assert.equal(cn.trang_thai_cap_nhat.phien_ban_cu, '1.9.0');
+  assert.equal(cn.trang_thai_cap_nhat.may, 'mac-con');
+  assert.equal(cn.yeu_cau_cap_nhat, null);
+  // Nhip sau khong ghi lai, khong de len that_bai / da_rollback.
+  const luc = cn.trang_thai_cap_nhat.luc;
+  await hoi('mac-con', '1.9.1');
+  assert.equal((await trangThai()).trang_thai_cap_nhat.luc, luc);
+  await goi(env, '/api/may/cap-nhat', {
+    token: env.AGENT_TOKEN,
+    body: { may: 'mac-con', trang_thai: 'da_rollback', phien_ban: '1.9.2', phien_ban_cu: '1.9.1', thong_diep: 'rb' },
+  });
+  await hoi('mac-con', '1.9.1');
+  assert.equal((await trangThai()).trang_thai_cap_nhat.trang_thai, 'da_rollback');
+});

@@ -3129,6 +3129,7 @@ const CAP_NHAT_MAC_DINH = {
   trang_thai_cap_nhat: null,
 };
 const TRANG_THAI_OTA_HOP_LE = new Set(['cho_may', 'dang_tai', 'dang_cai', 'thanh_cong', 'that_bai', 'da_rollback']);
+const TRANG_THAI_OTA_DANG_CHAY = new Set(['cho_may', 'dang_tai', 'dang_cai']);
 
 async function docPhatHanh(env) {
   const macDinh = {
@@ -3698,10 +3699,26 @@ async function mayHoi(req, env, ctx, xt) {
     await luuTrangThaiCapNhatTuMay(env, gd, id, body.trang_thai_cap_nhat, now);
   }
   const [phatHanh, cn, hocCfg] = await Promise.all([docPhatHanh(env), docCapNhat(env, gd), docHocCauHinhKhongTao(env, gd)]);
+  let doiCn = false;
   if (cn.yeu_cau_cap_nhat && cn.yeu_cau_cap_nhat.phien_ban_dich && soSanhSemVer(mayVer, cn.yeu_cau_cap_nhat.phien_ban_dich) >= 0) {
     cn.yeu_cau_cap_nhat = null;
-    await ghiCapNhat(env, gd, cn);
+    doiCn = true;
   }
+  // Lan bao thanh_cong rieng co the mat (may ngu ngay sau khi khoi dong ban moi, 18/12/2026).
+  // Chinh may do da chay dung ban dich => chot thanh_cong tai day.
+  const stCn = cn.trang_thai_cap_nhat;
+  if (stCn && TRANG_THAI_OTA_DANG_CHAY.has(stCn.trang_thai) && stCn.phien_ban && (!stCn.may || stCn.may === id)
+    && soSanhSemVer(mayVer, stCn.phien_ban) >= 0) {
+    cn.trang_thai_cap_nhat = {
+      ...stCn,
+      trang_thai: 'thanh_cong',
+      thong_diep: `Máy đã chạy bản ${mayVer} (server tự xác nhận, máy chưa kịp báo xong)`,
+      may: id,
+      luc: now,
+    };
+    doiCn = true;
+  }
+  if (doiCn) await ghiCapNhat(env, gd, cn);
   const capNhatLenh = tinhLenhCapNhatChoMay(phatHanh, cn, mayVer, now);
   let cdLm = await docVaCapNhatCheDoLamBai(env, gd, now, q.dang_choi);
   if (cdLm.bat) {
